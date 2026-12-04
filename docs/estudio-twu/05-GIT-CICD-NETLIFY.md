@@ -63,6 +63,8 @@ feature/* → trabajo aislado por tarea/feature
 ### 2.1 Reglas
 | Regla | Detalle |
 |---|---|
+| **Push al remoto** | **Solo se suben `dev` y `main`.** ❌ PROHIBIDO `git push origin feature/*` (ni `-u`/`--set-upstream`) o cualquier otra rama local. Si algo indebido llega al remoto → `git push origin --delete <rama>` y verificar con `git ls-remote --heads origin` |
+| Ciclo de vida | Toda `feature/*` **nace en `dev` y muere en `dev`**: se mergea con `--no-ff` y **se borra** (`git branch -d`). No se dejan ramas feature vivas |
 | Rama base de features | `feature/*` sale de **`dev`** y se mergea a **`dev`** |
 | `main` | Solo avanza por merge desde `dev` **con tag** (`v*`) o hotfix |
 | Hotfix | `hotfix/*` sale de `main`, merge a `main` **y** `dev` |
@@ -77,10 +79,16 @@ feature/* → trabajo aislado por tarea/feature
 1. git checkout dev && git pull
 2. git checkout -b feature/012-punto-dulce-svg
 3. commit(s) convencionales
-4. PR feature/* → dev   → CI + Deploy Preview de Netlify → probar en móvil
-5. Review/merge (squash o merge commit)
-6. Cuando toque release: PR dev → main → tag v1.x → Deploy producción
+4. npm run ci                      ← debe quedar en verde
+5. git checkout dev
+6. git merge --no-ff feature/012-punto-dulce-svg -m "merge(feature/012): integracion en dev (Git Flow)"
+7. git branch -d feature/012-punto-dulce-svg      ← la rama MUERE en dev
+8. git push origin dev             ← SOLO dev (y main solo en release con tag)
+9. Cuando toque release: PR dev → main → tag v1.x → Deploy producción
 ```
+
+> El agente **`git-flow`** (`.opencode/agents/git-flow.md`) revisa este flujo antes
+> de integrar: rama origen, push indebido, CI verde y borrado de la feature.
 
 ---
 

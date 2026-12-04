@@ -29,7 +29,7 @@
 | D7 | **Repo GitHub** | **Público** → `joseluisgs/SwingLab` (✅ creado; el directorio local se mantiene `PersonalizaTusRaquetas`). Actions + Netlify conectados. |
 | D8 | **Soporte navegador** | **Últimos 2 años** (Chrome/Edge/Firefox/Safari actual, iOS Safari 16+, Android Chrome gama media). Sin soporte legacy. |
 | D9 | **Despliegue** | **Netlify** (ver 05-GIT-CICD-NETLIFY.md). |
-| D10 | **Git** | **GitFlow reducido**: `main` (tags/releases → prod), `dev` (integración), `feature/*`. Commits convencionales. |
+| D10 | **Git** | **GitFlow reducido**: `main` = **solo producción** (avanza por merge desde `dev` **con tag** `v*`), `dev` = integración, `feature/*`. **Toda rama `feature/*` nace en `dev` y muere en `dev`** (merge `--no-ff` + borrado). **Al remoto solo se suben `dev` y `main`: PROHIBIDO subir `feature/*` u otras ramas locales** — si se sube algo indebido, se borra de inmediato (`git push origin --delete`). Commits convencionales. |
 | D11 | **Idiomas** | **es-ES por defecto** + en. Cambio en vivo. |
 | D12 | **Unidades** | **Métrico por defecto** + imperial en vivo (sin re-pedir datos). |
 | D13 | **Temas** | **Claro + oscuro**, persistencia + `prefers-color-scheme`, paleta exacta de joseluisgs.dev (03-MARCA). |
