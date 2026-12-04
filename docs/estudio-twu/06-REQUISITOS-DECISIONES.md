@@ -1,0 +1,91 @@
+# ✅ Requisitos y decisiones confirmados (v1)
+## Fuente única de verdad de QUÉ construimos — *SwingLab*
+
+> Decisiones validadas directamente por José Luis (04/12/2026).
+> Si algo no está aquí, no está decidido → preguntar antes de implementar.
+
+---
+
+## 1. Decisiones confirmadas
+
+| # | Área | Decisión |
+|---|---|---|
+| D1 | **Persistencia** | **LocalStorage / IndexedDB** en el dispositivo. Sin backend, sin login, sin nube. Guardar: raquetas del usuario, personalizaciones, experimentos, preferencias (idioma/unidades/tema). Export/import manual opcional. |
+| D2 | **PWA** | **PWA completa**: manifest + service worker + offline (usable en pista/taller sin cobertura). Icono propio (spec en 03-MARCA §7). |
+| D3 | **Catálogo de raquetas** | **Por ahora: solo Yonex Ezone 2025 300g como plantilla** + entrada manual de specs por el usuario. El catálogo amplio de modelos reales va en **iteraciones posteriores** (hoy no hay mediciones fiables de specs de fábrica de otros modelos — curar con cuidado antes de publicar cifras). |
+| D4 | **Exportar/compartir** | **Los tres**: imagen PNG del resultado + **PDF informe técnico** + **enlace compartible** (config codificada en URL, sin backend). |
+| D5 | **Motor consejero** | **Reglas deterministas** (árbol "sintoma → recomendación" alimentado por las fórmulas y umbrales de los docs 01/02/04). Explicable, offline, testeable. Sin IA en v1. |
+| D6 | **Gráficos** | **SVG 2D animado** (vista frontal de raqueta, capas, drag de cinta, balance animado, punto dulce morph). Sin Three.js en v1. |
+| D7 | **Repo GitHub** | **Público** → `joseluisgs/SwingLab` (✅ creado; el directorio local se mantiene `PersonalizaTusRaquetas`). Actions + Netlify conectados. |
+| D8 | **Soporte navegador** | **Últimos 2 años** (Chrome/Edge/Firefox/Safari actual, iOS Safari 16+, Android Chrome gama media). Sin soporte legacy. |
+| D9 | **Despliegue** | **Netlify** (ver 05-GIT-CICD-NETLIFY.md). |
+| D10 | **Git** | **GitFlow reducido**: `main` (tags/releases → prod), `dev` (integración), `feature/*`. Commits convencionales. |
+| D11 | **Idiomas** | **es-ES por defecto** + en. Cambio en vivo. |
+| D12 | **Unidades** | **Métrico por defecto** + imperial en vivo (sin re-pedir datos). |
+| D13 | **Temas** | **Claro + oscuro**, persistencia + `prefers-color-scheme`, paleta exacta de joseluisgs.dev (03-MARCA). |
+| D14 | **Referencia de test** | **Yonex Ezone 2025 300g** para validar TODA fórmula (specs y experimentos en ESTUDIO-TWU.md). |
+| D15 | **Alcance de flujos** | **Directo** (quiero X → cómo lo consigo) + **Inverso** (qué he hecho → qué efecto tiene) + **Consejero** (síntoma → receta), como TWU. |
+| D16 | **Lenguaje** | **TypeScript estricto** (`strict`, `noUncheckedIndexedAccess`...) — NUNCA JavaScript. `typecheck` bloqueante en CI. |
+| D17 | **Testing** | **Vitest** para los servicios TS puros y duros (física, unidades, i18n, reglas) con cobertura ≥ 90% en `physics/**`. Tests de componentes opcionales (Vue Test Utils). **Playwright E2E para TODO**, en TODOS los dispositivos (8 proyectos: Chromium/Firefox/WebKit + iPhone 13/Pixel 5/iSE + iPad), SIEMPRE como puerta de calidad. Ver `08-TESTING-CALIDAD-PLAYWRIGHT.md`. |
+| D18 | **Idioma y vocabulario** | **Español de España con normas RAE** siempre que exista equivalente: *raqueta, encordado, cuerda, plomo, cinta, tensión, punto dulce, culatín, aro, garganta*. Anglicismo solo si es sigla técnica consagrada (SW, TW, RA, MGR/I) o término ya asimilado. Ortografía es-ES (tildes, «solo» sin tilde, comillas «», guion). Cero calcos del inglés en la UI. |
+| D19 | **Apartado «Física» (modo friki)** | Pestaña independiente que explica **cada fórmula con causa-efecto**: qué la determina, fórmula viva con unidades, slider que muestra Δ en directo + reacción en el SVG. 7 bloques: peso/balance, swingweight, twistweight, MGR/I y punto dulce, rigidez/torsión, cuerdas/patrón/longitud, péndulo TWU. Las fórmulas mostradas son **literalmente** las funciones de `src/services/physics/*` (mismo código, mismo test). Fuente: `01-FORMULAS.md` + `07-RIGIDEZ-Y-TORSION.md`. No es el flujo principal: accesible desde el menú. |
+| D20 | **Sección «Acerca de»** | Bio del autor (José Luis González Sánchez, PhD), enlaces a web personal (`joseluisgs.dev`), repositorio y redes (X, LinkedIn, Instagram, YouTube), créditos de fuentes y licencia MIT. Textos bilingües listos en `10-CONTENIDO-ACERCA-ADVERTENCIAS.md`. |
+| D21 | **Sección «Advertencias»** | Aviso de primera visita (una vez) + pestaña permanente: medidas **orientativas**, no sustituyen a máquinas profesionales especializadas; objetivo = **guía de experimentación y conocimiento** antes de aplicar cambios o pedir medida profesional. Exposición en modal, pestaña, pie de Física, resultados, exportes PNG/PDF y enlace compartible. Textos ES/EN en `10-CONTENIDO-ACERCA-ADVERTENCIAS.md`. |
+| D22 | **Pros y contras obligatorios** | Toda opción/receta de personalización se presenta con **LO QUE GANAS / LO QUE PAGAS** (12 vs 3/9 vs 10/2, polarizado vs depolarizado, tensiones, patrones) + **alternativa B** con sus contras. Selector de perfil que reordena recetas (potencia/torsión/punto dulce/brazo/maniobrabilidad). Fuente: `11-PROS-CONTRAS-OPCIONES.md`. |
+| D23 | **Nombre del producto** | App: **SwingLab** (marca corta, bilingüe, aire de laboratorio técnico). Repo remoto: `joseluisgs/SwingLab` ✅. Directorio local: se mantiene `PersonalizaTusRaquetas` (no renombrable en caliente). Tagline: *«SwingLab — la física de tu raqueta, en el bolsillo»*. |
+
+---
+
+## 2. Alcance de la iteración 1 (MVP) — propuesto
+
+> Orden pensado para tener algo usable pronto y validar el motor físico.
+
+1. **Motor físico** (`PhysicsEngine`): balance, ΔSW, ΔTW, MGR/I, RW, punto dulce
+   (docs 01) + tests unitarios con la Ezone (cobertura ≥ 90%).
+2. **Shell de la app**: Vue 3 + Vite + router, i18n (es/en), temas claro/oscuro,
+   unidades métrico/imperial, layout responsive (móvil-first, 03-MARCA §5).
+3. **SVG de la raqueta** con capas: marco, cordaje, grip, zonas de reloj,
+   punto dulce, centro de masas, eje SW — animaciones core (03-MARCA §6).
+4. **Flujo directo**: especificaciones base (Ezone precargada) + añadir componentes
+   (overgrip, antivibrador, cuerdas, cinta por zonas) → resultados animados en vivo.
+5. **Flujo inverso**: elegir qué has cambiado → ver efecto en todos los parámetros.
+6. **Consejero por reglas**: mapeo síntoma → receta (tablas 02-GUIA §4.2).
+7. **Export**: PNG + enlace (PDF puede ir al final del MVP).
+8. **PWA + Netlify + GitFlow + Actions** (05-GIT-CICD).
+
+**Fuera del MVP (iteraciones siguientes):** catálogo amplio de raquetas, matching
+de raquetas, modo medición por péndulo, chat IA opcional, multi-idioma extra.
+
+---
+
+## 3. Restricciones de calidad ("nivel profesional ATP")
+
+- [ ] Toda fórmula validada contra TWU/Matcheur/TW (docs 01/02) y contra la Ezone.
+- [ ] Nunca inventar specs: si un dato no se conoce, el usuario lo introduce
+      (regla: "si no hay base, solo se muestran Δ, no absolutos").
+- [ ] Advertencias TW visibles: SW irreversible, no cargar punta en HH sin contrapeso,
+      simetría 10/2 y 3/9, límite 3" de cinta en punta.
+- [ ] El usuario VE el cambio: animación de balance, deltas, punto dulce (03-MARCA §6).
+- [ ] 60 fps en móvil gama media; sin scroll horizontal nunca; touch ≥ 44 px.
+- [ ] `prefers-reduced-motion` y tema oscuro sin regresiones.
+- [ ] i18n: cero strings hardcodeados; unidades por `Intl` + factores del doc 03 §4.2.
+
+---
+
+## 4. Abierto / por confirmar (NO dar por supuesto)
+
+| Pregunta | Nota |
+|---|---|
+| Nombre exacto del repo al crearlo | ✅ `joseluisgs/SwingLab` (creado; app se llama **SwingLab**) |
+| Package manager (npm vs pnpm) | Decidir con vue-architect en el scaffold |
+| Dominio final (netlify.app vs dominio propio) | El usuario "publicará en Netlify" — ¿dominio propio? |
+| ¿Alta en Netlify desde cuenta personal o team de Joséluis? | Acceso/organización de Netlify |
+| ¿Mantener `docs/estudio-twu/` en el repo público? | El estudio es valioso; ¿lo publicamos como documentación del proyecto? |
+| Fecha/límite de la iteración 1 | El usuario dice "poco a poco" — ritmo sin fecha |
+| PDF: ¿jsPDF o imprimir a PDF del navegador? | Decisión de implementación |
+| ¿Incluir "matching de raquetas" (igualar ejemplares) en MVP? | Feature de la guía TW (02-GUIA §4.3) — candidata a iteración 2 |
+
+---
+
+*Ver: ESTUDIO-TWU.md · 01-FORMULAS.md · 02-GUIA-TRUCOS-TW.md ·
+03-MARCA-INTERFAZ-UI.md · 04-TIRAS-PLOMO-TUNGSTENO.md · 05-GIT-CICD-NETLIFY.md*

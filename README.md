@@ -1,0 +1,121 @@
+# 🎾 SwingLab
+
+> **La física de tu raqueta, en el bolsillo.**
+> Herramienta de personalización de raquetas de tenis con cálculos reales,
+> visualización interactiva y un consejero que razona *por qué* — no solo *cuánto*.
+
+[![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vitest](https://img.shields.io/badge/Vitest-unit-729b1b?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Playwright](https://img.shields.io/badge/Playwright-E2E-2ead33?logo=playwright&logoColor=white)](https://playwright.dev)
+[![PWA](https://img.shields.io/badge/PWA-offline-blueviolet)](#)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-blue)](LICENSE)
+
+---
+
+## ¿Qué es SwingLab?
+
+SwingLab es una **SPA (aplicación de una sola página) en español e inglés** para
+**personalizar raquetas de tenis** con criterio de laboratorio: introdues las
+especificaciones de tu raqueta (o eliges una de plantilla, como la
+**Yonex Ezone 2025 300 g**), añades modificaciones —plomo, cuerdas, tensión,
+overgrip, antivibrador— y ves **en vivo**, con gráficos espectaculares, cómo
+cambian:
+
+| Magnitud | Qué te dice |
+|---|---|
+| **Peso** | Gramos totales tras cada modificación |
+| **Balance** | Centro de masas en mm/puntos HL-HH, con barra animada |
+| **Swingweight (SW)** | Inercia al girar; potencia y «plow-through» |
+| **Twistweight (TW)** | Resistencia a la torsión: estabilidad en golpes descentrados |
+| **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje |
+| **Rigidez y torsión** | Qué cambia de verdad (y qué **nunca** cambia: el RA) |
+
+### Flujos, como en las herramientas de Tennis Warehouse
+
+1. **Directo** — *«Quiero más potencia»* → la app te dice **qué receta** aplicar.
+2. **Inverso** — *«He puesto 4 g a 3 y 9»* → la app te muestra **todos los efectos**.
+3. **Consejero 🧭** — *«La bola se me tuerce»* → árbol de reglas deterministas
+   que propone recetas **con pros, contras y alternativas** (nunca «la mejor
+   receta», sino *la receta para tu queja*).
+4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
+   slider vivo y enlace al test que la valida.
+
+## Principios (no negociables)
+
+- 🇪🇸 **Español de España (RAE)** por defecto + inglés; **sistema métrico** por
+  defecto + imperial — ambos conmutables en vivo.
+- 📐 **Cálculos verificados**: cada fórmula reproduce los números reales de las
+  herramientas TWU de Tennis Warehouse y de fuentes especializadas (Rod Cross,
+  2001; Cross & Lindsey, 2019…). **Si un número es estimado, se marca como tal.**
+- ⚠️ **Honestidad**: las medidas son **orientativas** — no sustituyen a una
+  máquina profesional. SwingLab es una **guía de experimentación y conocimiento**
+  antes de tocar la raqueta.
+- 🚫 **Sin servidores, sin cuentas, sin cookies de terceros**: todo el cálculo
+  ocurre en tu dispositivo (PWA, funciona sin conexión).
+- ⚛️ **TypeScript estricto** + **Vitest** para la lógica de física y
+  **Playwright E2E en todos los dispositivos** (escritorio, móvil y tablet).
+- 🎨 Identidad visual heredada de [joseluisgs.dev](https://joseluisgs.dev)
+  (tipografía Ubuntu, azul de marca, temas claro/oscuro).
+
+## Estado
+
+🟢 **Fase de estudio y diseño completada.** Toda la investigación está
+documentada en [`docs/estudio-twu/`](docs/estudio-twu/INDICE.md):
+
+| Doc | Contenido |
+|---|---|
+| [01-FORMULAS](docs/estudio-twu/01-FORMULAS.md) | Catálogo completo de fórmulas verificado numéricamente |
+| [02-GUIA-TRUCOS-TW](docs/estudio-twu/02-GUIA-TRUCOS-TW.md) | Recetas y reglas de oro de personalización |
+| [03-MARCA-INTERFAZ-UI](docs/estudio-twu/03-MARCA-INTERFAZ-UI.md) | Paleta, temas, i18n, responsive, animaciones |
+| [04-TIRAS-PLOMO-TUNGSTENO](docs/estudio-twu/04-TIRAS-PLOMO-TUNGSTENO.md) | Mercado de cintas, densidades y guía de «tamaño» |
+| [05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md) | Netlify + GitFlow reducido + GitHub Actions |
+| [06-REQUISITOS-DECISIONES](docs/estudio-twu/06-REQUISITOS-DECISIONES.md) | **Fuente única de verdad**: decisiones D1-D23 |
+| [07-RIGIDEZ-Y-TORSION](docs/estudio-twu/07-RIGIDEZ-Y-TORSION.md) | RA, rigidez dinámica, torsión y qué cambia de verdad |
+| [08-TESTING-CALIDAD-PLAYWRIGHT](docs/estudio-twu/08-TESTING-CALIDAD-PLAYWRIGHT.md) | Estrategia de calidad Vitest + Playwright |
+| [09-MATRICES-EZONE](docs/estudio-twu/09-MATRICES-EZONE.md) | Matrices fábrica vs. personalizado con la Ezone 2025 |
+| [10-CONTENIDO-ACERCA-ADVERTENCIAS](docs/estudio-twu/10-CONTENIDO-ACERCA-ADVERTENCIAS.md) | Textos de «Acerca de» y «Advertencias» (ES/EN) |
+| [11-PROS-CONTRAS-OPCIONES](docs/estudio-twu/11-PROS-CONTRAS-OPCIONES.md) | Pros y contras de cada opción (12 vs 3/9, polarización…) |
+
+**Siguiente paso:** *scaffold* del proyecto (Vue 3 + Vite + TS estricto), tests
+de física y primer *deploy preview* en Netlify.
+
+## Desarrollo
+
+```bash
+git clone https://github.com/joseluisgs/SwingLab.git
+cd SwingLab
+npm install
+npm run dev        # desarrollo
+npm run test       # Vitest (unidad)
+npm run test:e2e   # Playwright (todos los dispositivos)
+npm run build      # producción
+```
+
+Flujo Git: `main` (etiquetas `v*`) ← `dev` ← `feature/*` (commits convencionales).
+CI con GitHub Actions; despliegue en Netlify. Detalle en
+[05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md).
+
+## Autor
+
+**[José Luis González Sánchez, PhD](https://joseluisgs.dev)** — Doctor en
+Informática y profesor de Desarrollo de Software (IES Luis Vives · Universidad
+Carlos III de Madrid). Kotlin Trainer Certified by JetBrains · GitHub Campus
+Advisor. Tenista de fin de semana obsesionado con los números.
+
+📫 [Web](https://joseluisgs.dev) · [GitHub](https://github.com/joseluisgs) ·
+[X](https://x.com/JoseLuisGSDev) ·
+[LinkedIn](https://www.linkedin.com/in/joseluisgsdev) ·
+[Instagram](https://www.instagram.com/joseluisgs.dev) ·
+[YouTube](https://www.youtube.com/@joseluisgs)
+
+## Aviso legal
+
+Los cálculos de SwingLab son **orientativos** y se basan en fórmulas físicas
+verificadas. **No sustituyen** a la medición con equipos profesionales
+especializados. Úsala como guía de experimentación y conocimiento; modifica tu
+raqueta bajo tu responsabilidad. Consulta la sección «Advertencias» de la app.
+
+## Licencia
+
+[MIT](LICENSE)
