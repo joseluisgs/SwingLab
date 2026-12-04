@@ -123,6 +123,45 @@
     "avatarAlt": "Portrait of José Luis González Sánchez",
     "web": "Personal website"
   },
+  "physics": {
+    "intro": "All of SwingLab's formulas with their units, constants and verification values cross-checked against real data. No number comes out of nowhere.",
+    "units": "Canonical units: mass in grams, distances in centimetres, SW and TW in kg·cm². 1 kg·cm² = 1000 g·cm² and 1 SW point = 10 g·cm².",
+    "verified": "Verified against real data",
+    "items": {
+      "conversion": {
+        "title": "Unit conversion",
+        "desc": "Inches to centimetres, ounces to grams and balance points to millimetres. One point is 1/8 inch: 3.175 mm."
+      },
+      "balance": {
+        "title": "Balance (centre of mass)",
+        "desc": "Base mass times its balance plus each component times its position, over the total mass. Verified: 300 g at 32.00 cm with a 6 g overgrip at 12.7 cm gives 31.62 cm."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "desc": "The axis sits 10 cm from the butt, where the hand goes: that is why an overgrip, falling right on the axis, does not change SW. Verified: 10 g at the tip add 34.31."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "desc": "Torsional stiffness: it depends only on the lateral distance from the mass to the central axis. At 12 o'clock that distance is zero and the contribution is nil."
+      },
+      "mgr": {
+        "title": "Polarization MGR/I",
+        "desc": "Tells whether the racquet is dragged or pushed. Below 20.5 it is polarized; above 21.5, depolarized."
+      },
+      "rw": {
+        "title": "Recoil Weight",
+        "desc": "Impact stability: more mass and a more head-light balance means more RW and less kick-back on heavy balls."
+      },
+      "cop": {
+        "title": "Centre of percussion and sweet spot",
+        "desc": "The sweet spot is not a point but a band: from the centre of percussion to the vibration node, about 5.4 cm apart."
+      },
+      "pendulum": {
+        "title": "Swingweight by pendulum",
+        "desc": "Measurement method using the time of ten oscillations and the hanging distance; it reproduces TWU's result with 318 g."
+      }
+    }
+  },
   "footer": {
     "note": "Measurements are approximate and do not replace a professional measurement.",
     "warnings": "Read warnings",
