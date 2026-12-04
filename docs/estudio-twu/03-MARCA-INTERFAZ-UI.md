@@ -278,6 +278,26 @@ cambia tiene animación; cada masa que se coloca tiene animación.
 | `og-image.png` | 1200×630 | Compartir en redes |
 | `manifest.webmanifest` | — | `name: "SwingLab"`, `short_name: "SL"`, `theme_color: #5c92d1`, `background_color: #1b1b1f`, `display: standalone`, `lang: es-ES` |
 
+### 7.3 Splash screen (decisión: SÍ, pero «gratis»)
+La app es una PWA con `display: standalone` → **el sistema operativo muestra un
+splash automáticamente** entre el icono del home y el primer frame. Ese splash
+lo **diseñamos nosotros** con los datos del manifest (sin código extra):
+
+| Capa | Cuándo se ve | Cómo se consigue |
+|---|---|---|
+| **1. Splash del SO** (automático) | Al tocar el icono, ~200-500 ms | `background_color: #1b1b1f` + `theme_color: #5c92d1` + icono 512×512 centrado (el SO lo compone solo) |
+| **2. Primer frame con marca** | Mientras carga el bundle | `<body>` con fondo oscuro/claro según `prefers-color-scheme` + logo SVG inline (sin espera de JS ni flash blanco) |
+| **3. Intro de bienvenida** | Solo **primera visita** (~600 ms) | Logo + tagline *«la física de tu raqueta, en el bolsillo»* con la animación de resorte del balance (coreografía §6.1); se salta con `prefers-reduced-motion` y nunca bloquea interacción (se puede tocar para saltar) |
+
+**Reglas:**
+- **Nunca** un splash artificial en cargas siguientes: con service worker la
+  app abre **instantánea** y una pantalla de espera repetida sería ruido.
+- **Nunca** ocultar el contenido tras animaciones largas (máx. 600 ms).
+- El splash **respeta el tema activo** (claro = fondo `#fff`, oscuro = `#1b1b1f`).
+- Icono del splash = mismo artefacto `icon-512x512.png` (§7.2) — sin crear nada nuevo.
+- Test Playwright E12 verifica la intro; E15 (offline) comprueba que el splash
+  de la PWA instalada no deja pantalla en blanco.
+
 ---
 
 ## 8. Checklist de accesibilidad (mínimo)
