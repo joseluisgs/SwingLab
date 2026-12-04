@@ -9,65 +9,55 @@
 
 ## 1. Estado base — canónico
 
-### 1.0 🎯 PLANTILLA: Yonex Ezone 100 (2025) — medida propia
+### 1.0 🎯 PLANTILLA: Yonex Ezone 100 (2025) — base de FÁBRICA
 
-**Esta es la plantilla oficial de la app.** Datos medidos en las raquetas de
-José Luis (balanza + péndulo + máquina de SW), no estimados. Sustituye a las
-cifras A/B de abajo, que se corrigieron el 04/12/2026.
+**Esta es la plantilla oficial de la app.** Base de **fábrica** (sin tocar), nunca
+una raqueta personalizada. Verificada el 04/12/2026 contra la ficha de Yonex y la
+de Tennis Warehouse. El SW se **deriva**: Yonex no lo publica.
 
-| Estado | Peso | Balance | Pts HL | SW | RA | Origen |
-|---|---|---|---|---|---|---|
-| **A′ — Sin encordar (medido)** | **302,6 g** | **318,0 mm** | **7,8 HL** | **284,5** | **67** | Medida propia, Ezone 100 #1 |
-| **B′ — «Todo» montado (medido)** | **329,6 g** | **325,2 mm** | **5,6 HL** | **320,5** (aprox.) | — | Medida propia («Alberto») |
+| Estado | Peso | Balance | Pts HL | SW | Origen |
+|---|---|---|---|---|---|
+| **1 · Fábrica, sin encordar** | **300,0 g** | **320,0 mm** | **7,2 HL** | **286,2** | Yonex (peso/balance); SW = 315 − 28,8 |
+| **2 · + cuerdas** (18 g @ 50 cm) | **318,0 g** | **330,2 mm** | **4,0 HL** | **315,0** | TW Europe / TW USA |
+| **3 · + cuerdas + over** (6 g @ 12,7 cm) | **324,0 g** | **326,4 mm** | **5,2 HL** | **315,0** | calculado |
+| **4 · + cuerdas + over + dumper** (3 g @ 40 cm) | **327,0 g** | **327,1 mm** | **5,0 HL** | **317,7** | calculado |
 
-#### Desglose de B′ — ingeniería inversa (cierra EXACTO)
+#### Desglose de componentes
 
 | Componente | Masa | Posición `x` | Fuente |
 |---|---|---|---|
-| Marco sin encordar | 302,6 g | — | medida propia |
-| Cuerdas (set completo) | **18,0 g** | **50,0 cm** | `318 − 300` de la ficha TW |
+| Marco de fábrica | 300,0 g | — | Yonex oficial (yonex.com/ez100) |
+| Cuerdas (set completo) | **18,0 g** | **50,0 cm** | `318 − 300` (ficha TW) |
 | Overgrip | **6,0 g** | **12,7 cm** (5") | Yonex Super Grap (01 §10) |
-| Antivibrador | **3,0 g** | **40,0 cm** | fondo del cordaje (01 §10) |
-| **Total** | **329,6 g** | | `302,6 + 18 + 6 + 3 = 329,6` ✓ **EXACTO** |
+| Dumper / antivibrador | **3,0 g** | **40,0 cm** | fondo del cordaje (01 §10) |
 
-#### Verificación de balance (error 0,2 mm)
-
-```
-h = (302,6·31,8 + 18·50 + 6·12,7 + 3·40) / 329,6
-  = (9622,68 + 900 + 76,2 + 120) / 329,6
-  = 10.718,88 / 329,6 = 32,521 cm      medido: 32,5 cm  ✓
-```
-
-#### Verificación de SW (predicho vs medido)
+#### Verificación del estado 2 — reproduce la ficha de TW EXACTO
 
 ```
-Δ cuerdas      = 0,018·(50−10)²   = 28,80
-Δ overgrip     = 0,006·(12,7−10)² =  0,04
-Δ antivibrador = 0,003·(40−10)²   =  2,70
-Σ Δ = 31,54  →  284,5 + 31,54 = 316,0     medido: 320,5  (Δ 4,5 · 1,4 %)
+peso    = 300 + 18                                   = 318,0 g   TW: 318   ✓
+balance = (300·32 + 18·50) / 318 = 10500/318         = 33,019 cm
+                                                          = 330,2 mm   TW: 330,2 ✓
+pts HL  = (342,9 − 330,2) / 3,175                    = 4,0       TW: 4 pts HL ✓
+SW      = 286,2 + 0,018·(50−10)² = 286,2 + 28,8      = 315,0     TW: 315   ✓
 ```
 
-> **Residual de 4,5 SW:** tolerancia entre máquinas/sesiones distintas + el hecho
-> de que las cuerdas son masa **distribuida** (el 2º momento crece ≈ +0,6 sobre el
-> modelo de masa puntual). **Tratar el SW como aproximado.**
+#### SW de fábrica: **286,2** (derivado, confirmado por el autor)
 
-#### Contraste cruzado con la ficha publicada
+Yonex **no publica** swingweight. Se deriva de `315 (TW, encordado) − 28,8 (Δcuerdas)`.
 
-| | Ficha TW | Medido propio | Δ |
-|---|---|---|---|
-| Peso sin encordar | 300 g | 302,6 g | +2,6 (tolerancia de fábrica) |
-| Balance sin encordar | 320 mm / 7,2 HL | 318 mm / 7,8 HL | −2 mm |
-| SW sin encordar | ≈286,2 (derivado: 315 − 28,8) | **284,5** | **1,7 ✓** |
-| Peso, solo cuerdas | 318 g | 320,6 g | +2,6 (el marco) |
-| Balance, solo cuerdas | 330,2 mm / 4,0 HL | 328,2 mm / 4,6 HL | −2 mm |
-| SW, solo cuerdas | 315 | 313,3 | −1,7 ✓ |
-| Rigidez (RA) | 68 | 67 | 1 |
+> ⚠️ **El SW es aproximado.** Confiamos siempre en los **Δ**, nunca en el absoluto.
 
-> **Tres confirmaciones exactas:**
-> 1. `302,6 + 18 + 6 + 3 = 329,6` = peso medido.
-> 2. El balance con `x_cuerda = 50` da 32,521 cm frente a los 32,5 medidos.
-> 3. `318 − 300 = 18 g` de cuerda reproduce el balance de TW con error **0,01 mm**
->    y da exactamente los «4 pts HL» publicados.
+#### Calibración con medida propia (NO es la plantilla)
+
+La Ezone de José Luis está **plomada en el mango** (~2,5 g en la base del puño),
+por eso sirve para calibrar el modelo y nada más:
+
+| | Fábrica | Medido | Δ | Explicación |
+|---|---|---|---|---|
+| Peso | 300,0 g | 302,6 g | **+2,6** | ≈2,5 g de plomo en la base del puño |
+| Balance | 320,0 mm | 318,0 mm | **−2,0 mm** | `2,5 g a x=2` → −2,1 mm ✓ |
+| SW | 286,2 | 284,5 | **−1,7** | tolerancia de máquina (±2) |
+| Rigidez | 68 (TW) | 67 | 1 | diferencia de muestra |
 
 ### 1.0.1 Ficha publicada de referencia (Yonex + Tennis Warehouse)
 
