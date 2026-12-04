@@ -80,7 +80,14 @@ src/
 
 ---
 
-## 3. CSS: tokens + CSS moderno (sin framework)
+## 3. CSS: tokens + CSS moderno (sin framework) — ✅ D29
+
+> **D29 confirmado por José Luis (04/12/2026): CSS moderno con tokens propios,
+> sin Tailwind ni otro framework.** Se evaluó Tailwind 4 (que ya es CSS-first)
+> y se descartó: la app es física+SVG+animación, no formulario/layout — el CSS
+> a medida que D24 exige se escribiría igual, pero con dos sistemas que
+> mantener y una paleta duplicada (`@theme` + tokens). Un solo sistema auditable
+> que espeja `03-MARCA` es lo mejor aquí.
 
 **Por qué sin Tailwind/u framework:** la identidad es 100% bespoke (paleta
 literal de `joseluisgs.dev`, D24), el grueso de la UI es SVG interactivo y los

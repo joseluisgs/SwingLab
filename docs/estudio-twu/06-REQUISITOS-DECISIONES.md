@@ -38,6 +38,7 @@
 | D26 | **Sección «Aprendizaje»** | Ficha por parámetro para novatos: ¿qué es?, ¿cómo se mide?, ¿qué pasa si lo subo/bajo?, ¿qué lo cambia?, síntoma típico, advertencia, ver también — con mini-sliders animados, glosario, nivel avanzado (fórmula) desplegable y **ruta de 7 fichas** con progreso. Ver `14` §2. |
 | D27 | **Laboratorio visual (jugar sin números)** | Taller visual para entender *por qué*: **«¿por qué 32 cm?»** con fulcro arrastrable y torques visibles (Στ = 0), **mesa de trabajo** (arrastrar plomo a la silueta y ver balance/SW/punto dulce moverse en vivo), taller de punto dulce, de cuerdas/tensión y del asa. Sin formulario: se mueve, se ve, se entiende. Ver `14` §3. |
 | D28 | **10 ideas novedosas** | Complementos «de la app soñada»: mesa de trabajo, traductor de sensaciones, duelo A/B ciego, diario de sensaciones, ruta del novato, tu raqueta vs. el circuito, simulador descentrado, péndulo con el móvil, modo hipótesis «¿qué me pasa si…?», ficha/QR del setup. Prioridad en `14` §4-§5. |
+| D29 | **Sistema de estilos** | **CSS moderno con tokens propios (`--sl-*`), SIN framework** (sin Tailwind). `tokens.css` = espejo literal de `03-MARCA` (fuente única de verdad). CSS nativo: `clamp()`, `:has()`, container queries, `@layer`, `dvh`, `tabular-nums`, `@keyframes`, transiciones GPU. Motivo: la app es física+SVG+animación, no formulario/layout — el CSS a medida que D24 exige se escribiría igual con Tailwind; así, un solo sistema auditable. Detalle completo en `15-TECNOLOGIAS-STACK.md` §3. |
 
 ---
 
