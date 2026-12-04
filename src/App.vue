@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faBars, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
@@ -109,7 +109,10 @@ watch(
   <footer class="sl-footer">
     <div class="sl-container sl-footer__inner">
       <p class="sl-footer__credits">
-        <span>{{ t('author.name') }}.</span>
+        <span class="sl-footer__name">
+          <FontAwesomeIcon :icon="faCode" aria-hidden="true" />
+          {{ t('author.name') }}.
+        </span>
         <span>© {{ year }}</span>
         <a href="https://joseluisgs.dev" target="_blank" rel="noopener noreferrer">
           {{ t('author.site') }}
@@ -148,6 +151,8 @@ watch(
   text-decoration: none;
   color: inherit;
   flex: none;
+  /* Target táctil ≥44 px (doc 03 §5) — el icono solo mide 34 px */
+  min-height: var(--sl-tap);
 }
 
 .sl-brand__mark {
@@ -307,6 +312,12 @@ watch(
   font-size: 0.7rem;
   line-height: 1.4;
   color: var(--sl-text-subtle);
+}
+
+.sl-footer__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .sl-footer__credits a {
