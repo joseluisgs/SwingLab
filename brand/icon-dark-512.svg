@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-label="SwingLab">
+  <!--
+    SwingLab · variante TEMA OSCURO — SIN fondo (transparente).
+    Hexes exactos de joseluisgs.dev (style-CjNiKtrj.css, dark):
+      trazo  --vp-c-accent      #4967cf
+      punto dulce (semántico éxito oscuro) #3dd68c
+    Para usar sobre superficies oscuras (#1b1b1f / #161618 / #202127).
+  -->
+  <g fill="none" stroke="#4967cf" stroke-width="26" stroke-linecap="round">
+    <g stroke-width="9" stroke-opacity=".65">
+      <path d="M160 97v216M192 89v232M224 85v240M256 85v240M288 85v240M320 89v232M352 97v216"/>
+      <path d="M147 141h218M140 173h232M137 205h238M140 237h232M147 269h218"/>
+    </g>
+    <circle cx="256" cy="205" r="118"/>
+    <path d="M256 356 196 448h120Z" stroke-width="24" stroke-linejoin="round"/>
+  </g>
+  <circle cx="256" cy="205" r="25" fill="#3dd68c"/>
+</svg>

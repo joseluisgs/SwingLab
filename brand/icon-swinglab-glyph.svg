@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-label="SwingLab">
+  <!--
+    SwingLab · glifo SIN fondo (transparente) — para favicon claro / usos sobre blanco.
+    Paleta literal 03-MARCA §2.3: trazo #304db6 · punto dulce #30a46c (§2.4).
+    Estilo §7.1: geometría limpia, plano, SIN degradados. Legible a 16 px.
+  -->
+  <g fill="none" stroke="#304db6" stroke-width="26" stroke-linecap="round">
+    <!-- lecho de cuerdas -->
+    <g stroke-width="9" stroke-opacity=".65">
+      <path d="M160 97v216M192 89v232M224 85v240M256 85v240M288 85v240M320 89v232M352 97v216"/>
+      <path d="M147 141h218M140 173h232M137 205h238M140 237h232M147 269h218"/>
+    </g>
+    <!-- cabeza -->
+    <circle cx="256" cy="205" r="118"/>
+    <!-- fulcro (equilibrio: Στ = 0) -->
+    <path d="M256 356 196 448h120Z" stroke-width="24" stroke-linejoin="round"/>
+  </g>
+  <!-- punto dulce -->
+  <circle cx="256" cy="205" r="25" fill="#30a46c"/>
+</svg>
