@@ -170,7 +170,7 @@
       },
       "copCross": {
         "title": "Centre of percussion (Cross)",
-        "desc": "Distance from the centre of mass to the point where the base of the grip does not kick on impact. It is algebraically equivalent to the MGR/I formula: both give 47.0 cm on the Ezone."
+        "desc": "Distance from the centre of mass to the impact point at which the blow is not transmitted to the base of the grip. It is algebraically equivalent to the MGR/I formula."
       },
       "vibration": {
         "title": "Nodes and frequency",

@@ -21,7 +21,7 @@ describe('MGR/I — polarización', () => {
   })
 })
 
-describe('Recoil Weight — estabilidad en el impacto', () => {
+describe('Inercia de retroceso (RW) — estabilidad en el impacto', () => {
   it('285 g / 34 cm / SW 320 → ≈ 156', () => {
     expect(Math.round(recoilWeight(320, 285, 34))).toBe(156)
   })

@@ -62,6 +62,9 @@ watch(
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  /* El tamaño de la fórmula depende del ancho de ESTA caja, no de la pantalla:
+     así en móvil/tablet no desborda y no hace falta scroll. */
+  container-type: inline-size;
 }
 
 .sl-formula--block {
@@ -77,8 +80,30 @@ watch(
 
 /* KaTeX hereda el color y la tipografía del contenedor */
 .sl-formula__math :deep(.katex) {
-  font-size: 1.08em;
+  font-size: 1.06em;
   color: inherit;
+}
+
+/* Escalado por ancho de caja (container queries): evita el scroll horizontal */
+@container (max-width: 460px) {
+  .sl-formula__math :deep(.katex) {
+    font-size: 0.94em;
+  }
+}
+@container (max-width: 360px) {
+  .sl-formula__math :deep(.katex) {
+    font-size: 0.82em;
+  }
+}
+@container (max-width: 280px) {
+  .sl-formula__math :deep(.katex) {
+    font-size: 0.72em;
+  }
+}
+@container (max-width: 200px) {
+  .sl-formula__math :deep(.katex) {
+    font-size: 0.64em;
+  }
 }
 .sl-formula__math :deep(.katex-display) {
   margin: 0;

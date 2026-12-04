@@ -137,11 +137,11 @@
         "desc": "Masa base por su balance más cada componente por su posición, entre la masa total. Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm."
       },
       "swing": {
-        "title": "Swingweight",
+        "title": "Swingweight (inercia de giro)",
         "desc": "El eje está a 10 cm de la base del puño, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31."
       },
       "twist": {
-        "title": "Twistweight",
+        "title": "Twistweight (inercia torsional)",
         "desc": "Rigidez torsional: depende solo de la distancia lateral de la masa al eje central. A las 12 esa distancia es cero y el aporte es nulo."
       },
       "mgr": {
@@ -149,7 +149,7 @@
         "desc": "Dice si la raqueta se arrastra o se empuja. Por debajo de 20,5 es polarizada; por encima de 21,5, despolarizada."
       },
       "rw": {
-        "title": "Recoil Weight",
+        "title": "Recoil Weight (inercia de retroceso)",
         "desc": "Estabilidad ante el impacto: a más masa y balance más head-light hay más RW y menos retroceso con bolas pesadas."
       },
       "cop": {
@@ -157,7 +157,7 @@
         "desc": "El punto dulce no es un punto sino una banda: del centro de percusión al nodo de vibración, separados unos 5,4 cm."
       },
       "pendulum": {
-        "title": "Swingweight por péndulo",
+        "title": "Swingweight por péndulo (método del péndulo)",
         "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de suspensión; reproduce el resultado de TWU con 318 g."
       },
       "segments": {
@@ -170,15 +170,15 @@
       },
       "copCross": {
         "title": "Centro de percusión (Cross)",
-        "desc": "Distancia desde el centro de masas hasta el punto donde la base del puño no se sacude al golpear. Es algebraicamente equivalente a la fórmula de MGR/I: ambas dan 47,0 cm en la Ezone."
+        "desc": "Distancia desde el centro de masas hasta el punto de impacto en el que el golpe no transmite sacudida a la base del puño. Es equivalente por álgebra a la fórmula del MGR/I."
       },
       "vibration": {
         "title": "Nodos y frecuencia",
-        "desc": "En una viga uniforme libre los nodos quedan a 0,224 de la longitud de cada extremo. Medido: 148 Hz el marco desnudo, 141 Hz con grommets y 129 Hz encordado — la tensión reduce la rigidez transversal."
+        "desc": "La raqueta se modela como una viga uniforme libre en ambos extremos: así los nodos quedan a 0,224 de su longitud desde cada extremo. Medido: 148 Hz el marco desnudo, 141 Hz con grommets y 129 Hz encordado — la tensión reduce la rigidez transversal."
       },
       "power": {
         "title": "Potencia de saque",
-        "desc": "En el saque la velocidad de cabezal pesa mucho más que el rebote: +20 % de velocidad de cabezal dan +20 % de saque, mientras que +20 % de coeficiente de rebote dan solo +5,7 %."
+        "desc": "En el saque la velocidad de la cabeza pesa mucho más que el rebote: +20 % de velocidad de la cabeza dan +20 % de saque, mientras que +20 % de coeficiente de rebote dan solo +5,7 %."
       }
     }
   },

@@ -34,7 +34,9 @@ export function polarizationOf(mgrIValue: number): Polarization {
 }
 
 /**
- * Recoil Weight — estabilidad ante el impacto (doc 01 §6.2).
+ * Inercia de retroceso (RW) — estabilidad ante el impacto (doc 01 §6.2).
+ * Es la inercia respecto al centro de masas: mide el retroceso de la raqueta
+ * al golpear.
  *
  * ```
  * RW = SW − 0.001 · M · (h − 10)²
