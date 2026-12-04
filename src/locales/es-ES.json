@@ -123,6 +123,45 @@
     "avatarAlt": "Retrato de José Luis González Sánchez",
     "web": "Web personal"
   },
+  "physics": {
+    "intro": "Todas las fórmulas de SwingLab con sus unidades, sus constantes y los valores de verificación contrastados con datos reales. Ningún número sale de la nada.",
+    "units": "Unidades canónicas: masa en gramos, distancias en centímetros, SW y TW en kg·cm². 1 kg·cm² = 1000 g·cm² y 1 punto de SW = 10 g·cm².",
+    "verified": "Verificado con datos reales",
+    "items": {
+      "conversion": {
+        "title": "Conversiones de unidad",
+        "desc": "Pulgadas a centímetros, onzas a gramos y puntos de balance a milímetros. Un punto son 1/8 de pulgada: 3,175 mm."
+      },
+      "balance": {
+        "title": "Balance (centro de masas)",
+        "desc": "Masa base por su balance más cada componente por su posición, entre la masa total. Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "desc": "El eje está a 10 cm del culatín, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "desc": "Rigidez torsional: depende solo de la distancia lateral de la masa al eje central. A las 12 esa distancia es cero y el aporte es nulo."
+      },
+      "mgr": {
+        "title": "Polarización MGR/I",
+        "desc": "Dice si la raqueta se arrastra o se empuja. Por debajo de 20,5 es polarizada; por encima de 21,5, despolarizada."
+      },
+      "rw": {
+        "title": "Recoil Weight",
+        "desc": "Estabilidad ante el impacto: a más masa y balance más head-light hay más RW y menos retroceso con bolas pesadas."
+      },
+      "cop": {
+        "title": "Centro de percusión y punto dulce",
+        "desc": "El punto dulce no es un punto sino una banda: del centro de percusión al nodo de vibración, separados unos 5,4 cm."
+      },
+      "pendulum": {
+        "title": "Swingweight por péndulo",
+        "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de colgamiento; reproduce el resultado de TWU con 318 g."
+      }
+    }
+  },
   "footer": {
     "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
     "warnings": "Leer advertencias",

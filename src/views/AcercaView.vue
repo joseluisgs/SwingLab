@@ -44,6 +44,8 @@ const LINKS = [
 
     <section class="sl-about__block">
       <h2>{{ t('about.authorLabel') }}</h2>
+      <!-- Columna: foto a la izquierda, texto a la derecha SIN hueco entre el
+           nombre y la bio. La foto se desplaza para igualar la línea superior. -->
       <div class="sl-about__author">
         <img
           class="sl-about__avatar"
@@ -57,16 +59,16 @@ const LINKS = [
         <div class="sl-about__authorText">
           <p class="sl-about__authorName">{{ t('author.name') }}</p>
           <p>{{ t('about.authorBio') }}</p>
+          <ul class="sl-about__links">
+            <li v-for="link in LINKS" :key="link.href">
+              <a :href="link.href" target="_blank" rel="noopener noreferrer">
+                {{ t(link.labelKey) }} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+          <SocialLinks :size="20" class="sl-about__social" />
         </div>
       </div>
-      <ul class="sl-about__links">
-        <li v-for="link in LINKS" :key="link.href">
-          <a :href="link.href" target="_blank" rel="noopener noreferrer">
-            {{ t(link.labelKey) }} <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-      </ul>
-      <SocialLinks :size="20" class="sl-about__social" />
     </section>
 
     <section class="sl-about__block sl-about__block--muted">
@@ -97,23 +99,30 @@ const LINKS = [
 
 .sl-about__author {
   display: flex;
-  align-items: center;
+  /* Arriba: la foto arranca a la altura del nombre, sin vacío debajo de él */
+  align-items: flex-start;
   gap: var(--sl-space-4);
 }
 
 .sl-about__authorText {
   display: grid;
-  gap: var(--sl-space-1);
+  gap: var(--sl-space-3);
   min-width: 0;
 }
 
 .sl-about__authorName {
+  margin: 0;
+  font-size: var(--sl-text-lg);
   font-weight: var(--sl-weight-bold);
-  color: var(--sl-text) !important;
+  line-height: 1.3;
+  color: var(--sl-text);
 }
 
 .sl-about__avatar {
   flex: none;
+  /* Ajuste óptico: el círculo toca el borde de la caja y el texto arranca
+     unos px más abajo por el interlineado; los igualamos. */
+  margin-top: 5px;
   width: 96px;
   height: 96px;
   border: 3px solid var(--sl-accent);
@@ -187,7 +196,7 @@ const LINKS = [
 }
 
 .sl-about__social {
-  margin-top: var(--sl-space-1);
+  justify-content: flex-start;
 }
 
 @media (max-width: 560px) {
@@ -198,8 +207,9 @@ const LINKS = [
   }
   .sl-about__author {
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--sl-space-3);
+  }
+  .sl-about__avatar {
+    margin-top: 0;
   }
 }
 </style>
