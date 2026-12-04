@@ -2,7 +2,7 @@
 
 > **La física de tu raqueta, en el bolsillo.**
 > Herramienta de personalización de raquetas de tenis con cálculos reales,
-> visualización interactiva y un consejero que razona *por qué* — no solo *cuánto*.
+> visualización interactiva y un consejero que razona _por qué_ — no solo _cuánto_.
 
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -22,22 +22,22 @@ especificaciones de tu raqueta (o eliges una de plantilla, como la
 overgrip, antivibrador— y ves **en vivo**, con gráficos espectaculares, cómo
 cambian:
 
-| Magnitud | Qué te dice |
-|---|---|
-| **Peso** | Gramos totales tras cada modificación |
-| **Balance** | Centro de masas en mm/puntos HL-HH, con barra animada |
-| **Swingweight (SW)** | Inercia al girar; potencia y «plow-through» |
-| **Twistweight (TW)** | Resistencia a la torsión: estabilidad en golpes descentrados |
-| **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje |
-| **Rigidez y torsión** | Qué cambia de verdad (y qué **nunca** cambia: el RA) |
+| Magnitud                | Qué te dice                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| **Peso**                | Gramos totales tras cada modificación                        |
+| **Balance**             | Centro de masas en mm/puntos HL-HH, con barra animada        |
+| **Swingweight (SW)**    | Inercia al girar; potencia y «plow-through»                  |
+| **Twistweight (TW)**    | Resistencia a la torsión: estabilidad en golpes descentrados |
+| **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje          |
+| **Rigidez y torsión**   | Qué cambia de verdad (y qué **nunca** cambia: el RA)         |
 
 ### Flujos
 
-1. **Directo** — *«Quiero más potencia»* → la app te dice **qué receta** aplicar.
-2. **Inverso** — *«He puesto 4 g a 3 y 9»* → la app te muestra **todos los efectos**.
-3. **Consejero 🧭** — *«La bola se me tuerce»* → árbol de reglas deterministas
+1. **Directo** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
+2. **Inverso** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
+3. **Consejero 🧭** — _«La bola se me tuerce»_ → árbol de reglas deterministas
    que propone recetas **con pros, contras y alternativas** (nunca «la mejor
-   receta», sino *la receta para tu queja*).
+   receta», sino _la receta para tu queja_).
 4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
    slider vivo y enlace al test que la valida.
 
@@ -67,22 +67,42 @@ cambian:
 🟢 **Fase de estudio y diseño completada.** Toda la investigación está
 documentada en [`docs/estudio-twu/`](docs/estudio-twu/INDICE.md):
 
-| Doc | Contenido |
-|---|---|
-| [01-FORMULAS](docs/estudio-twu/01-FORMULAS.md) | Catálogo completo de fórmulas verificado numéricamente |
-| [02-GUIA-TRUCOS-TW](docs/estudio-twu/02-GUIA-TRUCOS-TW.md) | Recetas y reglas de oro de personalización |
-| [03-MARCA-INTERFAZ-UI](docs/estudio-twu/03-MARCA-INTERFAZ-UI.md) | Paleta, temas, i18n, responsive, animaciones |
-| [04-TIRAS-PLOMO-TUNGSTENO](docs/estudio-twu/04-TIRAS-PLOMO-TUNGSTENO.md) | Mercado de cintas, densidades y guía de «tamaño» |
-| [05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md) | Netlify + GitFlow reducido + GitHub Actions |
-| [06-REQUISITOS-DECISIONES](docs/estudio-twu/06-REQUISITOS-DECISIONES.md) | **Fuente única de verdad**: decisiones D1-D23 |
-| [07-RIGIDEZ-Y-TORSION](docs/estudio-twu/07-RIGIDEZ-Y-TORSION.md) | RA, rigidez dinámica, torsión y qué cambia de verdad |
-| [08-TESTING-CALIDAD-PLAYWRIGHT](docs/estudio-twu/08-TESTING-CALIDAD-PLAYWRIGHT.md) | Estrategia de calidad Vitest + Playwright |
-| [09-MATRICES-EZONE](docs/estudio-twu/09-MATRICES-EZONE.md) | Matrices fábrica vs. personalizado con la Ezone 2025 |
-| [10-CONTENIDO-ACERCA-ADVERTENCIAS](docs/estudio-twu/10-CONTENIDO-ACERCA-ADVERTENCIAS.md) | Textos de «Acerca de» y «Advertencias» (ES/EN) |
-| [11-PROS-CONTRAS-OPCIONES](docs/estudio-twu/11-PROS-CONTRAS-OPCIONES.md) | Pros y contras de cada opción (12 vs 3/9, polarización…) |
+| Doc                                                                                      | Contenido                                                |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [01-FORMULAS](docs/estudio-twu/01-FORMULAS.md)                                           | Catálogo completo de fórmulas verificado numéricamente   |
+| [02-GUIA-TRUCOS-TW](docs/estudio-twu/02-GUIA-TRUCOS-TW.md)                               | Recetas y reglas de oro de personalización               |
+| [03-MARCA-INTERFAZ-UI](docs/estudio-twu/03-MARCA-INTERFAZ-UI.md)                         | Paleta, temas, i18n, responsive, animaciones             |
+| [04-TIRAS-PLOMO-TUNGSTENO](docs/estudio-twu/04-TIRAS-PLOMO-TUNGSTENO.md)                 | Mercado de cintas, densidades y guía de «tamaño»         |
+| [05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md)                           | Netlify + GitFlow reducido + GitHub Actions              |
+| [06-REQUISITOS-DECISIONES](docs/estudio-twu/06-REQUISITOS-DECISIONES.md)                 | **Fuente única de verdad**: decisiones D1-D23            |
+| [07-RIGIDEZ-Y-TORSION](docs/estudio-twu/07-RIGIDEZ-Y-TORSION.md)                         | RA, rigidez dinámica, torsión y qué cambia de verdad     |
+| [08-TESTING-CALIDAD-PLAYWRIGHT](docs/estudio-twu/08-TESTING-CALIDAD-PLAYWRIGHT.md)       | Estrategia de calidad Vitest + Playwright                |
+| [09-MATRICES-EZONE](docs/estudio-twu/09-MATRICES-EZONE.md)                               | Matrices fábrica vs. personalizado con la Ezone 2025     |
+| [10-CONTENIDO-ACERCA-ADVERTENCIAS](docs/estudio-twu/10-CONTENIDO-ACERCA-ADVERTENCIAS.md) | Textos de «Acerca de» y «Advertencias» (ES/EN)           |
+| [11-PROS-CONTRAS-OPCIONES](docs/estudio-twu/11-PROS-CONTRAS-OPCIONES.md)                 | Pros y contras de cada opción (12 vs 3/9, polarización…) |
 
-**Siguiente paso:** *scaffold* del proyecto (Vue 3 + Vite + TS estricto), tests
-de física y primer *deploy preview* en Netlify.
+### Estado del build — iteración 1 ✅
+
+Scaffold completo y en verde:
+
+- Vue 3.5 + Vite 8 + **TypeScript estricto** (`strict`, `noUncheckedIndexedAccess`).
+- Tokens `--sl-*` con la **paleta exacta de joseluisgs.dev**, verificada contra su CSS
+  (incluido el acento oscuro `#7289da`, el `accent-soft #1438b824/29` y el hover).
+- i18n **es-ES / en** e unidades métrico/imperial, conmutables en vivo.
+- Shell: cabecera, router con carga perezosa, **menú burger + cajón** (< 1024 px),
+  pie con autoría y redes. Iconos **Font Awesome** (misma librería que joseluisgs.dev).
+- `src/services/physics/` — balance, swingweight, twistweight, MGR/I, RW, punto dulce
+  con **40 tests Vitest** verificados contra TWU.
+- CI en GitHub Actions: `lint · format:check · typecheck · vitest · build`.
+- Bundle actual: **97 kB gzip** (presupuesto ≤ 180 kB).
+
+### ▶ Siguiente paso
+
+1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
+   es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
+2. **Flujo directo**: specs base de la Ezone 2025 300 g, alta de componentes con
+   Δ en vivo y el SVG interactivo de la raqueta.
+3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
 
 ## Desarrollo
 
