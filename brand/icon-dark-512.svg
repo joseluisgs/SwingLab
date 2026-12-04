@@ -1,19 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
      role="img" aria-label="SwingLab">
   <!--
-    SwingLab · variante TEMA OSCURO — SIN fondo (transparente).
-    Hexes exactos de joseluisgs.dev (style-CjNiKtrj.css, dark):
-      trazo  --vp-c-accent      #4967cf
-      punto dulce (semántico éxito oscuro) #3dd68c
-    Para usar sobre superficies oscuras (#1b1b1f / #161618 / #202127).
+    SwingLab · TEMA OSCURO — sin fondo. Hexes joseluisgs.dev (dark):
+    trazo #4967cf · punto dulce #3dd68c.
+    v5: ovalado · cuerdas 7×5 · haz de swing · regla + fulcro.
   -->
-  <g fill="none" stroke="#4967cf" stroke-width="26" stroke-linecap="round">
-    <g stroke-width="9" stroke-opacity=".65">
-      <path d="M160 97v216M192 89v232M224 85v240M256 85v240M288 85v240M320 89v232M352 97v216"/>
-      <path d="M147 141h218M140 173h232M137 205h238M140 237h232M147 269h218"/>
+  <defs>
+    <clipPath id="sl-bed-d"><ellipse cx="222" cy="191" rx="97" ry="113"/></clipPath>
+  </defs>
+
+  <g fill="none" stroke="#4967cf" stroke-linecap="round">
+    <g clip-path="url(#sl-bed-d)" stroke-width="10" stroke-opacity=".65">
+      <path d="M126 71v240M158 71v240M190 71v240M222 71v240M254 71v240M286 71v240M318 71v240"/>
+      <path d="M103 101h238M103 146h238M103 191h238M103 236h238M103 281h238"/>
     </g>
-    <circle cx="256" cy="205" r="118"/>
-    <path d="M256 356 196 448h120Z" stroke-width="24" stroke-linejoin="round"/>
+    <ellipse cx="222" cy="191" rx="110" ry="126" stroke-width="26"/>
+    <path d="M132 437h180" stroke-width="18"/>
+    <path d="M142 437v16M166 437v16M190 437v16M214 437v16M238 437v16M262 437v16M286 437v16M310 437v16" stroke-width="7"/>
+    <path d="M222 337 162 437h120Z" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M314 73A150 150 0 0 1 314 309" stroke-width="14" stroke-opacity=".55"/>
+    <path d="M365 95A172 172 0 0 1 365 287" stroke-width="11" stroke-opacity=".4"/>
+    <path d="M408 137A194 194 0 0 1 408 245" stroke-width="8" stroke-opacity=".28"/>
   </g>
-  <circle cx="256" cy="205" r="25" fill="#3dd68c"/>
+  <circle cx="222" cy="180" r="25" fill="#3dd68c"/>
 </svg>
