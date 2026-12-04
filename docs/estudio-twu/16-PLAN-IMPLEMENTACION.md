@@ -4,6 +4,8 @@
 > y validadas (Playwright + Vitest) antes de encarar lo complejo.
 > Fuente: `06-REQUISITOS-DECISIONES.md` §2 (MVP + C1-C5 + iteración 2 + D25-D28).
 > Actualizado: 04/12/2026.
+>
+> 👉 **La respuesta corta está en §8: las vistas del menú, de fácil a difícil.**
 
 ---
 
@@ -119,3 +121,33 @@ FASE D — remate (⭐⭐⭐⭐, solo con A-D verdes)
 
 Catálogo amplio de raquetas · chat IA · más idiomas · cuentas/nube ·
 notificaciones push de servidor.
+
+---
+
+## 8. 🎯 Las vistas del MENÚ — de más fácil a más difícil (por dónde empezar)
+
+Son las 10 opciones del menú + Inicio. **4 ya están hechas**; este es el orden
+en que construiría las 7 que faltan, de lo más directo a lo más duro.
+
+| # | Vista del menú | Estado | Dificultad | Qué necesita | Por qué este puesto |
+|---|---|---|---|---|---|
+| **1** | **Advertencias** | 🕓 placeholder | ⭐ **Fácil** | El texto ES/EN **ya está redactado** en `10` §2 | Es maquetar una página de texto + el aviso de primera visita. Nada de física ni de estado |
+| **2** | **Aprendizaje** | 🕓 placeholder | ⭐ **Fácil / ⭐⭐** | Las fichas **ya están escritas** en `14` §2 y §2.1 (incluidas las 4 observaciones de Cross) | Contenido listo; solo maquetar y añadir los sliders pequeños |
+| **3** | **Flujo directo** | 🕓 placeholder | ⭐⭐ **Medio** | **Prerequisito: el SVG de la raqueta** (no es una vista del menú, es pieza compartida) + specs base 300 g | El resto de vistas dependen del SVG; aquí se empieza a *ver* la física |
+| **4** | **Bitácora** | 🕓 placeholder | ⭐⭐ **Medio** | Store con versiones A/B/C + deshacer/rehacer + notas | Lógica de estado pura → se puede cubrir con **Vitest** sin tocar UI |
+| **5** | **Consejero** | 🕓 placeholder | ⭐⭐⭐ **Difícil** | Tabla síntoma → receta de `02` §4.2 con pros/contras (`11`) | Muchas reglas y hay que evitar recomendaciones contradictorias |
+| **6** | **Matching de set** | 🕓 placeholder | ⭐⭐⭐ **Difícil** | Algoritmo C1: referencia = la más pesada, masa solo se añade, igualar peso→balance→SW con tolerancias ±1 g / ±1-2 mm / ±3-5 SW | Requiere reparto iterativo + tabla de desviaciones + receta |
+| **7** | **Flujo inverso** | 🕓 placeholder | ⭐⭐⭐⭐ **Muy difícil** | Inversa del motor: resolver para varias incógnitas y devolver **múltiples soluciones** ordenadas | La matemática más dura de toda la app |
+
+### ✅ Ya construidas (4 de 11)
+
+| Vista | Qué tiene |
+|---|---|
+| **Inicio** | hero, tarjetas, footer, i18n, temas |
+| **Física** | 13 fórmulas KaTeX, 2 columnas, sin scroll, impresión |
+| **Ajustes** | tema, idioma, unidades |
+| **Acerca de** | avatar local, bio, enlaces, redes, créditos |
+
+> **Conclusión:** empezar por **Advertencias** y **Aprendizaje** — son las dos
+> únicas que se pueden cerrar en una tarde **sin tocar la física ni el SVG**,
+> y las dos que más valor dan a un novato. Después, **SVG → Flujo directo**.
