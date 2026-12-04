@@ -55,6 +55,10 @@ cambian:
   ocurre en tu dispositivo (PWA, funciona sin conexión).
 - ⚛️ **TypeScript estricto** + **Vitest** para la lógica de física y
   **Playwright E2E en todos los dispositivos** (escritorio, móvil y tablet).
+- 🚫 **Diseño espectacular, NO negociable:** moderno, animaciones y presentación
+  de la información **increíbles** — requisito duro del proyecto, verificado en
+  cada PR con regresión visual. Si no se ve y se siente profesional en móvil,
+  tablet y escritorio, no se aprueba.
 - 🎨 Identidad visual heredada de [joseluisgs.dev](https://joseluisgs.dev)
   (tipografía Ubuntu, azul de marca, temas claro/oscuro).
 
