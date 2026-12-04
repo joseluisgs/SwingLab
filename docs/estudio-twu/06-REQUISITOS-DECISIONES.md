@@ -4,6 +4,16 @@
 > Decisiones validadas directamente por José Luis (04/12/2026).
 > Si algo no está aquí, no está decidido → preguntar antes de implementar.
 
+> ## 🟢 ESTUDIO COMPLETO — LISTO PARA CONSTRUIR (04/12/2026)
+> **16 documentos** (`ESTUDIO-TWU` + 01-15) cubren: fórmulas verificadas,
+> recetas, marca/interfaz, cintas, Git/CI, requisitos **D1-D29**, rigidez,
+> testing, matrices Ezone, contenido, pros/contras, auditoría profesional (C1-C5
+> + iteración 2), auditoría de nombre, pedagogía (D25-D28) y stack (D29).
+> **Todo apuntado. Falta únicamente la orden «apunta todo» para empezar el
+> scaffold** (Vue 3 + Vite + TS estricto + Vitest + Playwright + Netlify).
+> Pendientes menores de §4 (package manager, dominio, Netlify, publicar docs)
+> se resuelven en el propio scaffold sin bloquear.
+
 ---
 
 ## 1. Decisiones confirmadas

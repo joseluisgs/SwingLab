@@ -1,6 +1,9 @@
 # 📚 Índice maestro — Documentación de *SwingLab*
 ## Lee en este orden
 
+> 🟢 **Estado: ESTUDIO COMPLETO (04/12/2026) — 16 docs, D1-D29, todo apuntado.**
+> Siguiente paso: orden «apunta todo» → scaffold. Ver `06-REQUISITOS-DECISIONES.md`.
+
 | # | Documento | Qué contiene | Estado |
 |---|---|---|---|
 | 0 | `ESTUDIO-TWU.md` | Análisis de las 3 herramientas TWU con Playwright + capturas + experimentos con la Ezone | ✅ |
