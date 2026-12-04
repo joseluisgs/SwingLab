@@ -82,7 +82,7 @@ por eso sirve para calibrar el modelo y nada más:
 I_butto = 320,5 + 0,001·329,6·(20·32,521 − 100) = 501,9
 MGR/I   = (0,001·329,6·980,5·32,521)/501,9      = 20,94   (zona normal)
 RW      = 320,5 − 0,001·329,6·(32,521 − 10)²    = 153,3
-CoP     = 980,5 / 20,94                         = 46,8 cm del culatín  (nodo ≈ 52,2 cm)
+CoP     = 980,5 / 20,94                         = 46,8 cm de la base del puño  (nodo ≈ 52,2 cm)
 ```
 
 ---
@@ -157,11 +157,11 @@ r ≈ 10,5 cm (radio efectivo del aro), d = x − 10.
 | Zona (reloj) | x (cm) | m (g) | ΔPeso | ΔBalance | **ΔSW** | **ΔTW** | Efecto principal |
 |---|---|---|---|---|---|---|---|
 | **12 (punta)** | 67,5 | 2,5 | +2,5 | +3,5 mm | **+9,1** | ≈ 0 | SW↑↑, CoP sube |
-| **10 y 2** (5" + 5") | 63 | 2,5 | +2,5 | +3,1 mm | **+7,7** | +0,4 | SW↑, cabezal más estable |
+| **10 y 2** (5" + 5") | 63 | 2,5 | +2,5 | +3,1 mm | **+7,7** | +0,4 | SW↑, cabeza más estable |
 | **3 y 9** (5" + 5") | 54 | 2,5 | +2,5 | +1,9 mm | **+4,6** | **+2,7** | **TW↑↑ rey anti-torsión** |
 | **Garganta (6)** | 30 | 2,5 | +2,5 | −0,1 mm | +0,6 | ≈ 0 | casi neutro, suaviza |
 | **Mitad mango** | 15 | 2,5 | +2,5 | −1,2 mm | **−0,1** | ≈ 0 | SW ≈ 0, más HL |
-| **Culatín (butt)** | 2 | 2,5 | +2,5 | −2,1 mm | **−0,4** | ≈ 0 | ⚠️ **blanda + SW↓** |
+| **Base del puño (butt)** | 2 | 2,5 | +2,5 | −2,1 mm | **−0,4** | ≈ 0 | ⚠️ **blanda + SW↓** |
 
 > Con **tungsteno 1 g/pulg** (10" = 10 g): multiplicar ΔSW por 4 → 12 o'clock
 > **+36 SW**. Por eso el tungsteno es para ajustes finos de alta densidad.
@@ -174,13 +174,13 @@ r ≈ 10,5 cm (radio efectivo del aro), d = x − 10.
 10 y 2         █████  +7,7   ▒ +0,4     ██ +3,1 mm HH
 3 y 9          ███    +4,6   █████ +2,7 ██ +1,9 mm HH
 garganta       ▏+0,6         ░ 0        ░ 0
-culatín        ▍−0,4 (baja!) ░ 0        ██ −2,1 mm HL
+base del puño        ▍−0,4 (baja!) ░ 0        ██ −2,1 mm HL
 ```
 
 - ¿Quieres **potencia/swingweight**? → **12 o'clock**.
 - ¿Quieres **anti-torsión sin subir SW**? → **3 y 9** (la zona más infravalorada).
 - **10 y 2** = punto medio: sube SW manteniendo más estabilidad que 12.
-- **Nunca** plomo en culatín salvo para bajar balance drásticamente (y aceptas −SW).
+- **Nunca** plomo en base del puño salvo para bajar balance drásticamente (y aceptas −SW).
 
 ---
 

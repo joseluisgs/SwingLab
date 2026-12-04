@@ -136,7 +136,7 @@ aplicarla o de pagar una medida profesional. Comunicado con honestidad, esto
   "disclaimer.d3.t": "Objetivo: experimentar y aprender",
   "disclaimer.d3.b": "Esta app existe para que puedas predecir el impacto y el efecto de cada modificación —plomo, cuerdas, tensión, overgrip— antes de tocar la raqueta. Es una guía de conocimiento, no un certificado de especificaciones.",
   "disclaimer.d4.t": "Seguridad y responsabilidad",
-  "disclaimer.d4.b": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3" en la punta), no sobrecargues el culatín sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional.",
+  "disclaimer.d4.b": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3" en la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional.",
   "disclaimer.d5.t": "Sin datos, sin garantías",
   "disclaimer.d5.b": "La aplicación funciona sin servidores: nada sale de tu dispositivo. Se ofrece «tal cual», sin garantías de exactitud; los responsables del proyecto no se hacen cargo de decisiones tomadas únicamente con estos datos."
 }
