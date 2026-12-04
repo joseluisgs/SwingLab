@@ -1,8 +1,8 @@
-/** Componente de masa añadido, con su posición medida desde el culatín. */
+/** Componente de masa añadido, con su posición medida desde la base del puño. */
 export interface MassPlacement {
   /** Masa en gramos (≥ 0). */
   massG: number
-  /** Distancia desde el culatín hasta el centro de la masa, en cm. */
+  /** Distancia desde la base del puño hasta el centro de la masa, en cm. */
   positionCm: number
 }
 
