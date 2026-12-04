@@ -1,22 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
      role="img" aria-label="SwingLab">
   <!--
-    SwingLab · icono plano 512×512 — fondo MACISO de marca, sin degradado.
-    Fondo #304db6 (03-MARCA §2.3 --sl-accent-bg) · glifo blanco · punto dulce #30a46c.
-    Esquinas rx=112 (iOS). Derivados: icon-swinglab-maskable-512.svg (safe zone 80%).
+    SwingLab · icono PLANO PWA/favicon — fondo macizo #304db6, glifo blanco.
+    v5: ovalado · cuerdas 7×5 · haz de swing · regla + fulcro · punto #30a46c con aro blanco.
   -->
+  <defs>
+    <clipPath id="sl-bed-f"><ellipse cx="222" cy="191" rx="97" ry="113"/></clipPath>
+  </defs>
   <rect width="512" height="512" rx="112" fill="#304db6"/>
-  <g fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round">
-    <!-- lecho de cuerdas -->
-    <g stroke-width="9" stroke-opacity=".55">
-      <path d="M160 97v216M192 89v232M224 85v240M256 85v240M288 85v240M320 89v232M352 97v216"/>
-      <path d="M147 141h218M140 173h232M137 205h238M140 237h232M147 269h218"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <g clip-path="url(#sl-bed-f)" stroke-width="10" stroke-opacity=".55">
+      <path d="M126 71v240M158 71v240M190 71v240M222 71v240M254 71v240M286 71v240M318 71v240"/>
+      <path d="M103 101h238M103 146h238M103 191h238M103 236h238M103 281h238"/>
     </g>
-    <!-- cabeza -->
-    <circle cx="256" cy="205" r="118"/>
-    <!-- fulcro (equilibrio: Στ = 0) -->
-    <path d="M256 356 196 448h120Z" stroke-width="24" stroke-linejoin="round"/>
+    <ellipse cx="222" cy="191" rx="110" ry="126" stroke-width="26"/>
+    <path d="M132 437h180" stroke-width="18"/>
+    <path d="M142 437v16M166 437v16M190 437v16M214 437v16M238 437v16M262 437v16M286 437v16M310 437v16" stroke-width="7"/>
+    <path d="M222 337 162 437h120Z" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M314 73A150 150 0 0 1 314 309" stroke-width="14" stroke-opacity=".55"/>
+    <path d="M365 95A172 172 0 0 1 365 287" stroke-width="11" stroke-opacity=".4"/>
+    <path d="M408 137A194 194 0 0 1 408 245" stroke-width="8" stroke-opacity=".28"/>
   </g>
-  <!-- punto dulce (aro blanco para que resalte sobre azul) -->
-  <circle cx="256" cy="205" r="25" fill="#30a46c" stroke="#ffffff" stroke-width="6"/>
+  <circle cx="222" cy="180" r="25" fill="#30a46c" stroke="#ffffff" stroke-width="6"/>
 </svg>
