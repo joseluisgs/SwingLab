@@ -23,7 +23,7 @@ describe('computeBalanceCm — centro de masas', () => {
     expect(balanceDeltaMm(32, despues)).toBeGreaterThan(0)
   })
 
-  it('masa en el culatín baja el balance (contrapeso)', () => {
+  it('masa en la base del puño baja el balance (contrapeso)', () => {
     const despues = computeBalanceCm(300, 32, [{ massG: 10, positionCm: 2 }])
     expect(despues).toBeLessThan(32)
     expect(balanceDeltaMm(32, despues)).toBeLessThan(0)

@@ -48,7 +48,7 @@ export function recoilWeight(sw: number, massG: number, balanceCm: number): numb
 }
 
 /**
- * Centro de percusión (CoP): `CoP = 980,5 / MGR/I` → cm del culatín.
+ * Centro de percusión (CoP): `CoP = 980,5 / MGR/I` → cm de la base del puño.
  * Ejemplo: MGR/I 20,56 → **47,7 cm** ✓
  */
 export function centerOfPercussionCm(mgrIValue: number): number {
@@ -64,9 +64,9 @@ export function vibrationNodeCm(mgrIValue: number): number {
 }
 
 export interface SweetSpotBand {
-  /** Centro de percusión (cm del culatín). */
+  /** Centro de percusión (cm de la base del puño). */
   copCm: number
-  /** Nodo de vibración (cm del culatín). */
+  /** Nodo de vibración (cm de la base del puño). */
   nodeCm: number
   /** Banda de comodidad: de CoP a nodo. */
   fromCm: number
