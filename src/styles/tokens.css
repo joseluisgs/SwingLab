@@ -119,7 +119,9 @@
 
   /* --- Superficies --- */
   --sl-bg: #010c18;
-  --sl-bg-alt: #161618;
+  /* Navy en lugar del gris neutro de la web (#161618): con el fondo navy
+     (#010c18) y las tarjetas (#011221), un gris cálido destonaba. */
+  --sl-bg-alt: #010f1a;
   --sl-bg-elv: #011221;
   --sl-bg-soft: #011221;
 

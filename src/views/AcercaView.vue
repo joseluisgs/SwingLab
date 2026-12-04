@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import BrandMark from '@/components/ui/BrandMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -24,15 +25,7 @@ const LINKS = [
 <template>
   <article class="sl-about sl-container sl-rise">
     <header class="sl-about__hero">
-      <img
-        class="sl-about__avatar"
-        :src="AVATAR"
-        :alt="t('about.avatarAlt')"
-        width="112"
-        height="112"
-        loading="lazy"
-        decoding="async"
-      />
+      <BrandMark :size="96" detail="full" class="sl-about__logo" />
       <div class="sl-about__heading">
         <h1>{{ t('about.title') }}</h1>
         <p class="sl-about__subtitle">{{ t('about.subtitle') }}</p>
@@ -51,7 +44,21 @@ const LINKS = [
 
     <section class="sl-about__block">
       <h2>{{ t('about.authorLabel') }}</h2>
-      <p>{{ t('about.authorBio') }}</p>
+      <div class="sl-about__author">
+        <img
+          class="sl-about__avatar"
+          :src="AVATAR"
+          :alt="t('about.avatarAlt')"
+          width="96"
+          height="96"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="sl-about__authorText">
+          <p class="sl-about__authorName">{{ t('author.name') }}</p>
+          <p>{{ t('about.authorBio') }}</p>
+        </div>
+      </div>
       <ul class="sl-about__links">
         <li v-for="link in LINKS" :key="link.href">
           <a :href="link.href" target="_blank" rel="noopener noreferrer">
@@ -82,10 +89,33 @@ const LINKS = [
   gap: var(--sl-space-5);
 }
 
+/* El logo es de la APLICACIÓN; la cara del autor va en el bloque «Autor». */
+.sl-about__logo {
+  flex: none;
+  color: var(--sl-accent);
+}
+
+.sl-about__author {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-4);
+}
+
+.sl-about__authorText {
+  display: grid;
+  gap: var(--sl-space-1);
+  min-width: 0;
+}
+
+.sl-about__authorName {
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text) !important;
+}
+
 .sl-about__avatar {
   flex: none;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border: 3px solid var(--sl-accent);
   border-radius: 50%;
   object-fit: cover;
@@ -165,6 +195,11 @@ const LINKS = [
     flex-direction: column;
     align-items: flex-start;
     gap: var(--sl-space-4);
+  }
+  .sl-about__author {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sl-space-3);
   }
 }
 </style>
