@@ -107,6 +107,24 @@
       "text": "La dirección solicitada no corresponde a ninguna vista. Vuelve al inicio."
     }
   },
+  "about": {
+    "title": "Acerca de",
+    "subtitle": "SwingLab — la física de tu raqueta, en el bolsillo",
+    "whatIsLabel": "Qué es",
+    "whatIs": "Aplicación de bolsillo para entender y predecir cómo cambia una raqueta de tenis al personalizarla: peso, balance, swingweight, twistweight, punto dulce y más. Cálculos 100 % en tu dispositivo, sin servidores ni cuentas.",
+    "forWhoLabel": "Para quién",
+    "forWho": "Pensada para técnicos, jugadores exigentes y curiosos que quieren saber el porqué de cada cambio antes de tocar la raqueta.",
+    "authorLabel": "Autor",
+    "authorBio": "José Luis González Sánchez, PhD. Doctor en Informática y profesor de Desarrollo de Software (IES Luis Vives y Universidad Carlos III de Madrid). Kotlin Trainer Certified by JetBrains y GitHub Campus Advisor. Tenista de fin de semana con obsesión por los números.",
+    "repo": "Código fuente",
+    "license": "Licencia MIT",
+    "creditsLabel": "Créditos",
+    "credits": "Fórmulas de cálculo verificadas con las herramientas de Tennis Warehouse (TWU), la guía de personalización de Tennis Warehouse y la investigación «Customizing a tennis racket by adding weights» de Rod Cross (Sports Engineering, 2001).",
+    "techLabel": "Tecnología",
+    "tech": "Vue 3 · TypeScript · SVG · PWA",
+    "avatarAlt": "Retrato de José Luis González Sánchez",
+    "web": "Web personal"
+  },
   "footer": {
     "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
     "warnings": "Leer advertencias",
