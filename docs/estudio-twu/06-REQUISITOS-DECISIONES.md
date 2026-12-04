@@ -33,6 +33,7 @@
 | D21 | **Sección «Advertencias»** | Aviso de primera visita (una vez) + pestaña permanente: medidas **orientativas**, no sustituyen a máquinas profesionales especializadas; objetivo = **guía de experimentación y conocimiento** antes de aplicar cambios o pedir medida profesional. Exposición en modal, pestaña, pie de Física, resultados, exportes PNG/PDF y enlace compartible. Textos ES/EN en `10-CONTENIDO-ACERCA-ADVERTENCIAS.md`. |
 | D22 | **Pros y contras obligatorios** | Toda opción/receta de personalización se presenta con **LO QUE GANAS / LO QUE PAGAS** (12 vs 3/9 vs 10/2, polarizado vs depolarizado, tensiones, patrones) + **alternativa B** con sus contras. Selector de perfil que reordena recetas (potencia/torsión/punto dulce/brazo/maniobrabilidad). Fuente: `11-PROS-CONTRAS-OPCIONES.md`. |
 | D23 | **Nombre del producto** | App: **SwingLab** (marca corta, bilingüe, aire de laboratorio técnico). Repo remoto: `joseluisgs/SwingLab` ✅. Directorio local: se mantiene `PersonalizaTusRaquetas` (no renombrable en caliente). Tagline: *«SwingLab — la física de tu raqueta, en el bolsillo»*. |
+| D24 | **Diseño espectacular (NO NEGOCIABLE)** | **Diseño moderno, animaciones y presentación de la información increíbles son requisito duro**, no aspiracional. Afecta a TODA la app: transiciones de datos (conteo, spring del balance), gráficos espectaculares (SVG animado), microinteracciones, jerarquía visual impecable, estados vacíos/carga diseñados, coreografía de entrada. **Nada se da por bueno si no se ve y se siente profesional en móvil, tablet y escritorio.** Verificado con Playwright E12/E13 (animaciones + regresión visual) y checklist `08-TESTING` §4.4. |
 
 ---
 
@@ -60,12 +61,21 @@ de raquetas, modo medición por péndulo, chat IA opcional, multi-idioma extra.
 
 ## 3. Restricciones de calidad ("nivel profesional ATP")
 
+> 🚫 **NO NEGOCIABLE (D24):** diseño **espectacular**, moderno y una experiencia
+> de usuario **increíble** en animaciones y presentación de la información.
+> Si no se ve y se siente profesional en móvil, tablet y escritorio → **no se
+> aprueba**, da igual que la física cuadre. Este criterio se revisa en cada PR
+> (checklist `08-TESTING` §4.4 + capturas E13).
+
 - [ ] Toda fórmula validada contra TWU/Matcheur/TW (docs 01/02) y contra la Ezone.
 - [ ] Nunca inventar specs: si un dato no se conoce, el usuario lo introduce
       (regla: "si no hay base, solo se muestran Δ, no absolutos").
 - [ ] Advertencias TW visibles: SW irreversible, no cargar punta en HH sin contrapeso,
       simetría 10/2 y 3/9, límite 3" de cinta en punta.
 - [ ] El usuario VE el cambio: animación de balance, deltas, punto dulce (03-MARCA §6).
+- [ ] **Diseño espectacular**: coreografía de datos (conteo, spring, morfo),
+      microinteracciones en cada control, estados vacío/carga/error diseñados,
+      gráficos animados, 60 fps en gama media (D24).
 - [ ] 60 fps en móvil gama media; sin scroll horizontal nunca; touch ≥ 44 px.
 - [ ] `prefers-reduced-motion` y tema oscuro sin regresiones.
 - [ ] i18n: cero strings hardcodeados; unidades por `Intl` + factores del doc 03 §4.2.

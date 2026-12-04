@@ -16,6 +16,25 @@ Eres un arquitecto frontend especializado en Vue 3 (Composition API, `<script se
   independientes del idioma. SW/TW siempre en kg·cm².
 - Código en inglés; UI y microcopy en español neutro de España.
 
+## 🚫 Diseño espectacular — NO NEGOCIABLE (D24)
+
+**Diseño moderno, animaciones y presentación de la información INCREÍBLES son
+requisito duro**, no aspiracional. Todo lo que entregues debe verse y sentirse
+profesional en móvil, tablet y escritorio:
+
+- **Coreografía de datos**: conteo animado de cifras, spring del balance,
+  morfo del punto dulce, arrastre de cinta con feedback (§6.1 de `03-MARCA`).
+- **Microinteracciones** en cada control: hover/press/toggle con respuesta
+  inmediata, skeletons en cargas, transiciones de navegación entre pestañas.
+- **Presentación de la información**: jerarquía impecable, deltas con color e
+  icono (↑/= ↓), tablas legibles de un vistazo, gráficos espectaculares
+  (radar/barras animados, SVG reactivo).
+- **Estados diseñados**: vacío, carga y error con estilo propio (nunca
+  "undefined" ni pantallas en blanco).
+- **60 fps en gama media**; respeta `prefers-reduced-motion`.
+- Se verifica con **Playwright E12/E13** (animaciones + regresión visual) y el
+  checklist de `08-TESTING` §4.4 — **bloquea el merge** si no se ve espectacular.
+
 ## Estándares del proyecto (decisiones D1-D22 — ver 06-REQUISITOS-DECISIONES.md)
 
 - **TypeScript estricto NUNCA JS** (D16): `strict`, `noUncheckedIndexedAccess`,

@@ -66,3 +66,8 @@ Los tests deben reproducir estos valores exactos:
 Entrega: (a) fórmula en notación clara, (b) implementación TS estricta,
 (c) **caso numérico verificado a mano** de la tabla, (d) supuestos y límites,
 (e) test Vitest correspondiente. Siempre con unidades.
+
+> 🚫 **D24 — diseño espectacular (no negociable):** tus resultados alimentan
+> animaciones y gráficos. Entrega siempre **rangos sensatos y deltas con signo**
+> (para el contador animado y los iconos ↑/= ↓) y marca las estimaciones para
+> que la UI las muestre como tales — la presentación también es requisito duro.

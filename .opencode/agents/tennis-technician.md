@@ -67,3 +67,8 @@ Conciso y práctico. Tablas para efectos numéricos, unidades siempre, distingue
 lo medible de lo cualitativo («el jugador notará…»). Si un dato es imposible o
 incoherente, dilo explícitamente antes de continuar. Cita la fuente cuando
 el dato venga de un estudio.
+
+> 🚫 **D24 — diseño espectacular (no negociable):** cuando propongas recetas o
+> efectos, recuerda que se presentarán con animación e iconos ↑/= ↓ — aporta
+> siempre el **sentido** del cambio (mejora / igual / empeora) para que la UI lo
+> muestre de un vistazo.

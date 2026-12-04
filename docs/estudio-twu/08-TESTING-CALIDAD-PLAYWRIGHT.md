@@ -3,7 +3,9 @@
 
 > Regla del proyecto (orden de José Luis, 04/12/2026):
 > **1) Todo en TypeScript estricto. 2) Vitest para los servicios TS puros y duros.
-> 3) Playwright se prueba TODO E2E, en TODOS los dispositivos, SIEMPRE.**
+> 3) Playwright se prueba TODO E2E, en TODOS los dispositivos, SIEMPRE.
+> 4) 🚫 Diseño espectacular, animaciones e información increíbles: NO NEGOCIABLE
+> (D24) — se verifica en cada PR y bloquea el merge.**
 > APIs verificadas con Context7 (Playwright `/microsoft/playwright`, Vitest `/vitest-dev/vitest`).
 
 ---
@@ -196,11 +198,19 @@ export default defineConfig({
 | E17 | **Rendimiento**: sin largos bloqueos; `largest-contentful-paint` razonable (medición informativa) | chromium |
 
 ### 4.4 Análisis de "calidad profesional" (más allá de pasar)
+> 🚫 **NO NEGOCIABLE (D24):** diseño **espectacular**, moderno y una experiencia
+> de usuario **increíble** en animaciones y presentación de la información.
+> Este checklist **bloquea el merge**: si no se ve y se siente profesional en
+> móvil, tablet y escritorio, no se aprueba — da igual que los cálculos pasen.
+
 Checklist que se revisa en **cada Deploy Preview** (humano + capturas E13):
 - [ ] **Números**: siempre unidades visibles, sin saltos de layout al cambiar cifras (tabular-nums).
 - [ ] **Jerarquía**: el dato principal (peso/balance/SW/TW) manda visualmente.
 - [ ] **Coherencia de marca**: paleta `03-MARCA` literal, tipografía Ubuntu, mismos radios/sombras.
 - [ ] **Feedback**: todo cambio tiene animación o transición (nada aparece de golpe).
+- [ ] **Animaciones espectaculares**: conteo de cifras, spring del balance, morfo del punto dulce, drag de cinta — presentes y fluidas (60 fps en gama media).
+- [ ] **Microinteracciones**: hover/press/toggle con respuesta inmediata; skeletons en cargas.
+- [ ] **Presentación de datos**: cada tabla/gráfico se entiende de un vistazo; deltas con color e icono ↑/= ↓.
 - [ ] **Vacios/errores**: estados empty, loading y error diseñados (no "undefined").
 - [ ] **Microcopy ES**: tono técnico-profesional, sin anglicismos innecesarios.
 - [ ] **Movimiento**: respeta `prefers-reduced-motion`; sin parpadeos al cambiar tema.

@@ -24,3 +24,5 @@
    Netlify, GitFlow, Playwright siempre.
 4. **Calidad** (08): Vitest para la lógica dura, Playwright E2E en 8 dispositivos
    para todo lo demás — ningún merge sin la puerta de calidad verde.
+5. **Diseño** (D24): **espectacular y no negociable** — animaciones increíbles,
+   información impecable, profesional en todo dispositivo o no se aprueba.

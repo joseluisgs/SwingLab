@@ -1,6 +1,13 @@
 # 🎨 Marca, idiomas, temas y experiencia visual
 ## Requisitos de UI/UX para *SwingLab*
 
+> # 🚫 NO NEGOCIABLE — DISEÑO ESPETACULAR
+> **Diseño moderno, animaciones y presentación de la información INCREÍBLES**
+> es requisito duro de primera línea, igual que la física o los tests. No es
+> «bonito si cabe»: es lo que hace que la app se sienta profesional. Nada se
+> aprueba si no se ve y se siente espectacular en TODOS los dispositivos.
+> Ver §6 (coreografía), `08-TESTING` §4.4 (checklist de calidad visual) y D24.
+
 > Fuente de la identidad: **https://joseluisgs.dev** (VuePress Theme Hope, Vue 3).
 > Paleta extraída literalmente de `/assets/style-CjNiKtrj.css` de esa web — la app
 > debe ser un "hermano visual" de tu web personal.
@@ -217,6 +224,10 @@ Requisitos:
 ---
 
 ## 6. Animaciones y visualización (nivel espectacular)
+
+> 🚫 **NO NEGOCIABLE (D24):** diseño moderno, animaciones y presentación de la
+> información **increíbles**. Esta sección es **requisito de alcance**, no
+> «mejora opcional» — sin ella la app no se aprueba.
 
 Filosofía: **la raqueta siempre se ve reaccionar** a cada cambio. Cada número que
 cambia tiene animación; cada masa que se coloca tiene animación.
