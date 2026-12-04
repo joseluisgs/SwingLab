@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+pnpm-lock.yaml
+public/
+brand/
+docs/
+.opencode/
+*.min.js
