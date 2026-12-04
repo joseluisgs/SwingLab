@@ -120,8 +120,6 @@
     "license": "Licencia MIT",
     "creditsLabel": "Créditos y fuentes",
     "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero.",
-    "libsLabel": "Construido con",
-    "libs": "Vue 3 · Vite · TypeScript · Pinia · vue-i18n · Vitest · Playwright · Font Awesome Free · Ubuntu",
     "avatarAlt": "Retrato de José Luis González Sánchez",
     "web": "Web personal"
   },
