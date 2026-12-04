@@ -41,8 +41,12 @@
 
 ---
 
-## 2. Alcance de la iteración 1 (MVP) — propuesto
+## 2. Alcance de la iteración 1 (MVP) — confirmado por José Luis (04/12/2026)
 
+> ⏸️ **TODO APUNTADO. NO SE EMPIEZA A CONSTRUIR hasta la orden «apunta todo»**
+> (o luz verde equivalente de José Luis). Hasta entonces: solo documentación.
+
+### 2.1 Base del MVP
 > Orden pensado para tener algo usable pronto y validar el motor físico.
 
 1. **Motor físico** (`PhysicsEngine`): balance, ΔSW, ΔTW, MGR/I, RW, punto dulce
@@ -58,13 +62,38 @@
 7. **Export**: PNG + enlace (PDF puede ir al final del MVP).
 8. **PWA + Netlify + GitFlow + Actions** (05-GIT-CICD).
 
-**Fuera del MVP (iteraciones siguientes):** catálogo amplio de raquetas, matching
-de raquetas, modo medición por péndulo, chat IA opcional, multi-idioma extra.
+### 2.2 Críticos del MVP (apuntados por José Luis — 12-AUDIT-PROFESIONAL)
 
-> 📌 **Auditoría profesional (12-AUDIT-PROFESIONAL)** propone mover al MVP:
-> matching de set, bitácora/versiones + deshacer, export/import JSON,
-> comprobador ITF y avisos de reencordado. **Pendiente de priorizar** — preguntar.
-> Pedagogía (D25-D28) según prioridad de `14` §5.
+| # | Feature | Detalle acordado |
+|---|---|---|
+| C1 | **Matching de set** | El flujo nº 1 del profesional: 4-6 raquetas idénticas; **referencia = la más pesada** (masa solo se añade); igualar peso → balance → SW; tolerancias **±1 g, ±1-2 mm balance, ±3-5 SW**; tabla de desviaciones por marco + receta de igualación. |
+| C2 | **Bitácora / versiones con deshacer** | Evolución, no solo estado actual: versiones A/B/C del setup, deshacer/rehacer, notas por sesión. |
+| C3 | **Ciclo de vida del encordado** | Fecha de encordado + horas → «tensión efectiva actual» y aviso «te toca reencordar»: **poly ~41% de pérdida, nylon ~21%, gut ~15%**. |
+| C4 | **Comprobador ITF** | Regla 4 + Apéndice II: longitud ≤ **73,7 cm (29 in)**, ancho ≤ **31,7 cm (12,5 in)**, área de golpeo ≤ **39,4 × 29,2 cm (15,5 × 11,5 in)**; adornos fijos (nada móvil); antivibrador inferior. Avisa si la configuración es legal. |
+| C5 | **Export/import JSON** | Todas las raquetas + versiones a JSON (y restauración) — sin esto los datos del navegador se pueden perder. |
+
+### 2.3 Iteración 2 (apuntada)
+
+- **Ficha de encordado** (cuerda, calibre, tensión, patrón, fecha, nudos)
+- **Simulador de golpe descentrado** (Cross & Lindsey 2019: rebote 0,4 centro → 0,1-0,2 borde)
+- **Asa / build-up** (sleeves, calibre, cuero vs sintético)
+- **Recetas guardadas** (biblioteca del usuario + aplicar a otra raqueta)
+- **Perfil del jugador** (nivel, brazo, estilo) para sesgar el consejero
+- **Modo medición guiada** (cómo pesar, balance en el borde, método del péndulo)
+- **Ficha imprimible (PDF)** de la raqueta
+
+**Frikis (si hay tiempo):** SW con el móvil (péndulo), mapa de impactos,
+launch angle por patrón/tensión, QR del setup, glosario interactivo.
+
+### 2.4 Fuera de alcance (decidido)
+
+Catálogo amplio de raquetas (hasta nuevo aviso), chat IA, multi-idioma extra,
+cuentas/nube, notificaciones push de servidor (ver `12` §4).
+
+### 2.5 Pedagogía (D25-D28)
+
+Tutoriales por sección, sección «Aprendizaje», laboratorio visual y las 10
+ideas → prioridad según `14-TUTORIALES-APRENDIZAJE.md` §5.
 
 ---
 
@@ -102,7 +131,7 @@ de raquetas, modo medición por péndulo, chat IA opcional, multi-idioma extra.
 | ¿Mantener `docs/estudio-twu/` en el repo público? | El estudio es valioso; ¿lo publicamos como documentación del proyecto? |
 | Fecha/límite de la iteración 1 | El usuario dice "poco a poco" — ritmo sin fecha |
 | PDF: ¿jsPDF o imprimir a PDF del navegador? | Decisión de implementación |
-| ¿Incluir "matching de raquetas" (igualar ejemplares) en MVP? | Feature de la guía TW (02-GUIA §4.3) — candidata a iteración 2 |
+| ¿Incluir "matching de raquetas" (igualar ejemplares) en MVP? | ✅ **SÍ — C1** (apuntado 04/12/2026, ver §2.2) |
 
 ---
 
