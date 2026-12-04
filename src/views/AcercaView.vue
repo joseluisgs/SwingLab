@@ -91,6 +91,7 @@ const LINKS = [
   flex: none;
   width: 112px;
   height: 112px;
+  border: 3px solid var(--sl-accent);
   border-radius: 50%;
   object-fit: cover;
   background: var(--sl-control);
