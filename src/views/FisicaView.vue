@@ -32,7 +32,11 @@ interface FormulaItem {
 const ITEMS: readonly FormulaItem[] = [
   {
     id: 'conversion',
-    tex: String.raw`\mathrm{cm} = \mathrm{in} \times 2.54,\quad \mathrm{g} = \mathrm{oz} \times 28.3495,\quad \mathrm{mm} = \mathrm{pt} \times 3.175`,
+    tex: String.raw`\begin{aligned}
+\mathrm{cm} &= \mathrm{in} \times 2.54 \\
+\mathrm{g} &= \mathrm{oz} \times 28.3495 \\
+\mathrm{mm} &= \mathrm{pt} \times 3.175
+\end{aligned}`,
   },
   {
     id: 'balance',
@@ -40,7 +44,10 @@ const ITEMS: readonly FormulaItem[] = [
   },
   {
     id: 'swing',
-    tex: String.raw`\Delta SW = \frac{m}{1000}\, d^{2}, \qquad d = x - 10`,
+    tex: String.raw`\begin{aligned}
+\Delta SW &= \frac{m}{1000}\, d^{2} \\
+d &= x - 10
+\end{aligned}`,
   },
   {
     id: 'twist',
@@ -48,7 +55,10 @@ const ITEMS: readonly FormulaItem[] = [
   },
   {
     id: 'mgr',
-    tex: String.raw`I = SW + 0.001\, M\, (20h - 100), \qquad \mathrm{MGR/I} = \frac{0.001 \cdot M \cdot 980.5 \cdot h}{I}`,
+    tex: String.raw`\begin{aligned}
+I &= SW + 0.001\, M\, (20h - 100) \\
+\mathrm{MGR/I} &= \frac{0.001 \cdot M \cdot 980.5 \cdot h}{I}
+\end{aligned}`,
   },
   {
     id: 'rw',
@@ -56,16 +66,25 @@ const ITEMS: readonly FormulaItem[] = [
   },
   {
     id: 'cop',
-    tex: String.raw`\mathrm{CoP} = \frac{980.5}{\mathrm{MGR/I}}, \qquad \mathrm{nodo} \approx \mathrm{CoP} + 5.4`,
+    tex: String.raw`\begin{aligned}
+\mathrm{CoP} &= \frac{980.5}{\mathrm{MGR/I}} \\
+\mathrm{nodo} &\approx \mathrm{CoP} + 5.4
+\end{aligned}`,
   },
   {
     id: 'pendulum',
-    tex: String.raw`SW = \mathrm{round}\!\left( M \left( \frac{b\, T^{2}}{40.28} - \frac{b^{2}}{1000} + \frac{(h - 10)^{2}}{1000} \right) \right)`,
+    tex: String.raw`\begin{aligned}
+SW &= \mathrm{round}\!\left( M \cdot Q \right) \\
+Q &= \frac{b\, T^{2}}{40.28} - \frac{b^{2}}{1000} + \frac{(h - 10)^{2}}{1000}
+\end{aligned}`,
   },
   // --- Cross (2001), Sports Engineering 4(2) ---
   {
     id: 'segments',
-    tex: String.raw`h = \frac{L\,(M_{1} + 3M_{2})}{4\,(M_{1} + M_{2})}, \qquad I_{h} = \frac{(M_{1} + 7M_{2})\,L^{2}}{12}`,
+    tex: String.raw`\begin{aligned}
+h &= \frac{L\,(M_{1} + 3M_{2})}{4\,(M_{1} + M_{2})} \\
+I_{h} &= \frac{(M_{1} + 7M_{2})\,L^{2}}{12}
+\end{aligned}`,
   },
   {
     id: 'ratio',
@@ -73,15 +92,24 @@ const ITEMS: readonly FormulaItem[] = [
   },
   {
     id: 'copCross',
-    tex: String.raw`b = \frac{I_{cm}}{M\,c}, \qquad d = L - h - b`,
+    tex: String.raw`\begin{aligned}
+b &= \frac{I_{cm}}{M\,c} \\
+d &= L - h - b
+\end{aligned}`,
   },
   {
     id: 'vibration',
-    tex: String.raw`\mathrm{nodo} = 0{,}224\,L, \qquad \omega = \frac{G^{2}\,a}{L^{2}}\,\sqrt{\frac{E}{12\rho}}`,
+    tex: String.raw`\begin{aligned}
+\mathrm{nodo} &= 0{,}224\,L \\
+\omega &= \frac{G^{2}\,a}{L^{2}}\,\sqrt{\frac{E}{12\rho}}
+\end{aligned}`,
   },
   {
     id: 'power',
-    tex: String.raw`v = \frac{k\,(1 + e_{A})\,(A + L - x)}{\sqrt{I_{cm} + (A + h)^{2}}}, \qquad n \approx 0{,}314`,
+    tex: String.raw`\begin{aligned}
+v &= \frac{k\,(1 + e_{A})\,(A + L - x)}{\sqrt{I_{cm} + (A + h)^{2}}} \\
+n &\approx 0{,}314
+\end{aligned}`,
   },
 ]
 </script>
@@ -149,8 +177,15 @@ const ITEMS: readonly FormulaItem[] = [
 
 .sl-physics__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  /* Como máximo 2 columnas en cualquier ancho de pantalla */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sl-space-4);
+}
+
+@media (max-width: 720px) {
+  .sl-physics__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .sl-physics__card {
@@ -172,5 +207,53 @@ const ITEMS: readonly FormulaItem[] = [
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
+}
+
+/* ------------------------------------------------------------------
+   Impresión: las fórmulas nunca se cortan ni muestran scroll.
+   ------------------------------------------------------------------ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .sl-physics__grid {
+    /* 1 columna en papel: las fórmulas cogen todo el ancho de la página */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .sl-physics__card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+    padding: 8px 10px;
+  }
+
+  .sl-physics__head {
+    break-after: avoid;
+  }
+
+  /* Nada recortado: fuera los contenedores con scroll.
+     `.sl-formula` es raíz de un componente hijo, así que hereda el scope. */
+  .sl-formula,
+  .sl-physics__card,
+  .sl-physics {
+    overflow: visible !important;
+  }
+
+  .sl-formula--block {
+    background: #f2f2f2;
+    color: #000;
+    padding: 6px 8px;
+  }
+
+  /* Sin forzar tamaño: siguen mandando las container queries de FormulaBlock,
+     así la fórmula se adapta al ancho de la columna impresa. */
+  .sl-formula :deep(.katex) {
+    color: #000;
+  }
 }
 </style>

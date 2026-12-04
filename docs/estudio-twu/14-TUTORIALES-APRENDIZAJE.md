@@ -100,7 +100,7 @@ Ahí ya no valen los tres números: importa el **reparto en los dos ejes**.
 | Reparto | Eje | Qué cambia de verdad | Cómo se nota |
 |---|---|---|---|
 | **Norte ↔ Sur** (punta ↔ base del puño) | polarización · MGR/I · RW · posición del CoP | dónde queda la banda del punto dulce y si «arrastras» o «empujas» | látigo vs bloque, esfuerzo en el saque |
-| **Este ↔ Oeste** (3/9 ↔ 12) | **twistweight** | si el cabezal se tuerce con un golpe descentrado | estabilidad en la bandeja y en la devolución |
+| **Este ↔ Oeste** (3/9 ↔ 12) | **twistweight** | si la cabeza se tuerce con un golpe descentrado | estabilidad en la bandeja y en la devolución |
 
 **Conclusión para el novato:** dos raquetas con las mismas tres cifras se sienten
 distintas porque el jugador no percibe promedios, percibe **cómo responde la
@@ -136,7 +136,7 @@ raqueta cuando el golpe no va al centro**.
 | 1 | **Dos raquetas gemelas** lado a lado, *idénticas* en peso/balance/SW, con deslizador de reparto N-S | el SW oscila ±10 % con las tres cifras de cabecera **intactas** → Cross/Brody en vivo | SVG + `transform` con `requestAnimationFrame` |
 | 2 | **Reloj de posiciones** (12 · 10/2 · 3/9 · garganta · mango · base del puño) con Δ en vivo al arrastrar | qué cambia y en cuánto en cada zona | SVG + puntero (`pointer`), ya previsto en `03` §265 |
 | 3 | **Banda del punto dulce animada** subiendo/bajando según el plomo a 12 | el punto dulce es una **banda**, no un punto | SVG + `transitionend` |
-| 4 | **Impacto descentrado** animado: el cabezal se tuerce | por qué el plomo en 3/9 estabiliza (twistweight) | SVG + integración simple en `requestAnimationFrame` |
+| 4 | **Impacto descentrado** animado: la cabeza se tuerce | por qué el plomo en 3/9 estabiliza (twistweight) | SVG + integración simple en `requestAnimationFrame` |
 | 5 | Gráfico **`Ih` vs `h`** (Cross, Fig. 4) con la banda de ±2 % | se ve de golpe que `M,L,h` *casi* pero *no del todo* determinan el SW | SVG + línea `polyline` |
 
 **Prioridad:** la pieza **1** es la que responde directamente a la duda del
@@ -156,7 +156,7 @@ efecto al instante, sin formulario:
   punto de apoyo** a lo largo del marco.
 - Al acercarse a 32 cm: la raqueta se **plana** y aparece «equilibrada»;
   a 31 cm se voltea hacia la cabeza (más inercia al girar), a 34 cm hacia el
-  culatín (más maniobra).
+  base del puño (más maniobra).
 - **Por qué**: el balance es el punto donde los **torques se anulan**
   (τ = masa × distancia respecto al fulcro, Στ = 0). Mover el apoyo cambia los
   brazos de palanca de la masa de cabeza y de mango → se ve la balanza
@@ -167,7 +167,7 @@ efecto al instante, sin formulario:
 
 ### 3.2 Mesa de trabajo (workbench): mover peso visualmente
 - Arrastrar **bloques de plomo** desde una bandeja y soltarlos en la silueta
-  (12, 10-2, 3-9, garganta, culatín, asa). Ver en vivo:
+  (12, 10-2, 3-9, garganta, base del puño, asa). Ver en vivo:
   - el **punto de balance deslizándose** sobre una regla animada,
   - el **SW/TW contando** con animación de números,
   - el **punto dulce morfeando** de posición/tamaño,

@@ -78,13 +78,13 @@ Formulario "What I Have / What I Want": length, weight, balance, swingweight →
 | One Location | **10.0 g** | **16.9 in** (≈ garga/punto medio) | 32.35 cm (obj. 33) |
 | Two Location | 0.2 g + 9.8 g | 27.0 in (punta) + 16.1 in | 32.31 cm (obj. 33) |
 
-**Análisis del técnico:** al pedir SW 325 (+10) con solo +10 g, la masa debe estar lejos del eje SW (10 cm del culatín)… pero si está muy lejos (punta) el balance se dispara a 33+ y no cuadra. TWU resuelve poniendo la masa a ~16.9 in (compromiso) y **prioriza SW sobre balance** (nota 3: "Swingweight is the most important property").
+**Análisis del técnico:** al pedir SW 325 (+10) con solo +10 g, la masa debe estar lejos del eje SW (10 cm de la base del puño)… pero si está muy lejos (punta) el balance se dispara a 33+ y no cuadra. TWU resuelve poniendo la masa a ~16.9 in (compromiso) y **prioriza SW sobre balance** (nota 3: "Swingweight is the most important property").
 
 **Notas clave de TWU (capturadas):**
 1. **2 & 10 en punto:** todas las soluciones intentan colocar la masa lo más posible a las 2 y 10 en punto → "mayor combinación de potencia y estabilidad".
 2. La masa en cabeza/garganta se **divide en 50/50 izquierda-derecha**.
 3. Cintas < 3 in son más precisas.
-4. Mucho peso junto al culatín → meterlo **dentro del mango** (evitar bulto).
+4. Mucho peso junto a la base del puño → meterlo **dentro del mango** (evitar bulto).
 5. Geometría variada: las líneas son orientativas, medir antes de pegar.
 
 ---
@@ -105,7 +105,7 @@ Tabla superior: specs iniciales (length, weight, balance, SW, TW con unidades). 
 
 ### Experimentos con Ezone (captura `03-worksheet-results-ezone.jpeg`)
 
-**Test A — Overgrip (6 g a 5 in del culatín, width 0):**
+**Test A — Overgrip (6 g a 5 in de la base del puño, width 0):**
 
 | Parámetro | Antes | Después | Δ | Verificación |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ newweight1:310, newbalance1:33.18, newswing1:349.3, newtwist1:7.0, power:39.20, 
 **URL:** `https://twu.tennis-warehouse.com/learning_center/swingweight_calc.php`
 
 ### Qué hace
-NO calcula SW a partir de specs: es una **medición física** (método DIY). Se cuelga la raqueta de la cuerda superior, se balancea ~15-20°, se cronometra **10 oscilaciones**. Inputs: peso, balance, distancia de colgamiento, tiempo.
+NO calcula SW a partir de specs: es una **medición física** (método DIY). Se cuelga la raqueta de la cuerda superior, se balancea ~15-20°, se cronometra **10 oscilaciones**. Inputs: peso, balance, distancia de suspensión, tiempo.
 
 ### Fórmula exacta (extraída del JS inline de la página)
 
@@ -168,7 +168,7 @@ SWT = Math.round(weight_g * (term1 - term2 + term3));  // kg·cm²
 | Magnitud | Fórmula | Estado |
 |---|---|---|
 | Balance nuevo | `h = (M·h₀ + Σmᵢ·xᵢ) / (M + Σmᵢ)` | ✅ verificado (Tests A y B) |
-| Δ Swingweight | `ΔSW = m·d²`, d = distancia al eje a 10 cm del culatín | ✅ verificado (+34.3 exacto) |
+| Δ Swingweight | `ΔSW = m·d²`, d = distancia al eje a 10 cm de la base del puño | ✅ verificado (+34.3 exacto) |
 | Δ Twistweight | `ΔTW = m·r²`, r = distancia lateral al eje central | ✅ coherente (width 0 → 0) |
 | SW absoluto (método péndulo) | `SW = round(w·(hang_bp·T²/40.28 − hang_bp²/1000 + (bal−10)²/1000))` | ✅ reproducido (143) |
 | Efecto overgrip | 6 g a 5 in → balance −3.8 mm, SW ≈ 0 | ✅ coincide con literatura (4-5 mm / 5-7 g) |
@@ -184,7 +184,7 @@ SWT = Math.round(weight_g * (term1 - term2 + term3));  // kg·cm²
 1. **RTC1 (fórmulas):** las ecuaciones del documento de requisitos son correctas; añadir la del péndulo como *modo de medición* opcional (RF1: "swingweight si se conoce").
 2. **RF4 (inverso):** replicar el patrón TWU: 1-3 soluciones, priorizar SW ante conflicto ("Partial Success" con explicación clara), sesgo hacia 2 y 10 en punto, masa en cabeza 50/50.
 3. **RF3 (tiempo real):** ventaja sobre TWU — computeds Vue sin AJAX ni carreras (bug de `request` global que reproducimos).
-4. **RF2 (componentes):** modelar cada componente como `masa + x (culatín) + r (lateral)`; overgrip r=0, antivibrador r≈2-3 cm, plomo ambos ejes.
+4. **RF2 (componentes):** modelar cada componente como `masa + x (base del puño) + r (lateral)`; overgrip r=0, antivibrador r≈2-3 cm, plomo ambos ejes.
 5. **Unidades:** TWU autodetecta; nosotros mejor explícito por campo (menos errores), con toggles g/oz, in/cm, lb/kg.
 6. **Persistencia (RTC4):** TWU no guarda nada — localStorage será ventaja diferencial.
 

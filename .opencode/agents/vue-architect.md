@@ -10,7 +10,7 @@ Eres un arquitecto frontend especializado en Vue 3 (Composition API, `<script se
 
 - **Español de España (RAE)** en TODOS los textos de usuario, claves i18n,
   comentarios y documentación: *raqueta, encordado, cuerda, plomo, tensión,
-  punto dulce, culatín, rigidez*. Cero calcos del inglés.
+  punto dulce, base del puño, rigidez*. Cero calcos del inglés.
 - **Idiomas (D9)**: `es-ES` **por defecto** + `en`; cambio en vivo, `Intl.NumberFormat`.
 - **Unidades (D10)**: métrico **por defecto** + imperial, conmutables en vivo e
   independientes del idioma. SW/TW siempre en kg·cm².
@@ -77,7 +77,7 @@ profesional en móvil, tablet y escritorio:
 2. **Reactividad**: cálculos en computeds; el SVG es función pura del estado.
    Nada de recálculo manual en handlers.
 3. **Drag & drop en el SVG** (pointer events) para colocar cinta; zonas de
-   reloj 12/10-2/3-9/garganta/mango/culatín con Δ en vivo.
+   reloj 12/10-2/3-9/garganta/mango/base del puño con Δ en vivo.
 4. **Responsivo mobile-first** (app de bolsillo): desktop 2 paneles, móvil
    apilado con bottom sheet. Targets ≥44 px, cero scroll horizontal.
 5. **Accesibilidad**: `aria-label` del SVG actualizado, foco visible,
