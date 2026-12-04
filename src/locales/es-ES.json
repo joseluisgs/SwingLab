@@ -159,6 +159,26 @@
       "pendulum": {
         "title": "Swingweight por péndulo",
         "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de suspensión; reproduce el resultado de TWU con 318 g."
+      },
+      "segments": {
+        "title": "Reparto de masa (dos segmentos)",
+        "desc": "Modela la raqueta como asa y cabeza. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
+      },
+      "ratio": {
+        "title": "Reparto desde el balance",
+        "desc": "Deduce cuánto pesa la cabeza respecto al asa a partir del balance medido, sin tener que abrir la raqueta."
+      },
+      "copCross": {
+        "title": "Centro de percusión (Cross)",
+        "desc": "Distancia desde el centro de masas hasta el punto donde la base del puño no se sacude al golpear. Es algebraicamente equivalente a la fórmula de MGR/I: ambas dan 47,0 cm en la Ezone."
+      },
+      "vibration": {
+        "title": "Nodos y frecuencia",
+        "desc": "En una viga uniforme libre los nodos quedan a 0,224 de la longitud de cada extremo. Medido: 148 Hz el marco desnudo, 141 Hz con grommets y 129 Hz encordado — la tensión reduce la rigidez transversal."
+      },
+      "power": {
+        "title": "Potencia de saque",
+        "desc": "En el saque la velocidad de cabezal pesa mucho más que el rebote: +20 % de velocidad de cabezal dan +20 % de saque, mientras que +20 % de coeficiente de rebote dan solo +5,7 %."
       }
     }
   },

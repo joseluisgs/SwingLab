@@ -158,7 +158,27 @@
       },
       "pendulum": {
         "title": "Swingweight by pendulum",
-        "desc": "Measurement method using the time of ten oscillations and the hanging distance; it reproduces TWU's result with 318 g."
+        "desc": "Measurement method using the time of ten oscillations and the suspension distance; it reproduces TWU's result with 318 g."
+      },
+      "segments": {
+        "title": "Mass split (two-segment model)",
+        "desc": "Models the racquet as handle and head. The head mass is seven times more significant than the handle mass for the swingweight: that is why lead in the head is felt and lead at the base of the grip is not."
+      },
+      "ratio": {
+        "title": "Split from the balance point",
+        "desc": "Deduces how much the head weighs relative to the handle from the measured balance point, without having to open the racquet."
+      },
+      "copCross": {
+        "title": "Centre of percussion (Cross)",
+        "desc": "Distance from the centre of mass to the point where the base of the grip does not kick on impact. It is algebraically equivalent to the MGR/I formula: both give 47.0 cm on the Ezone."
+      },
+      "vibration": {
+        "title": "Nodes and frequency",
+        "desc": "On a uniform free beam the nodes sit 0.224 of the length from each end. Measured: 148 Hz for the bare frame, 141 Hz with grommets and 129 Hz strung — string tension reduces the transverse stiffness."
+      },
+      "power": {
+        "title": "Serve power",
+        "desc": "On a serve the head speed matters far more than the rebound: +20 % of head speed gives +20 % of serve speed, while +20 % of coefficient of restitution gives only +5,7 %."
       }
     }
   },

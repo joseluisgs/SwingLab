@@ -5,7 +5,20 @@ import FormulaBlock from '@/components/ui/FormulaBlock.vue'
 const { t } = useI18n({ useScope: 'global' })
 
 /** Identificadores de fórmula → claves `physics.items.*` tipadas en compilación. */
-type PhysicsId = 'conversion' | 'balance' | 'swing' | 'twist' | 'mgr' | 'rw' | 'cop' | 'pendulum'
+type PhysicsId =
+  | 'conversion'
+  | 'balance'
+  | 'swing'
+  | 'twist'
+  | 'mgr'
+  | 'rw'
+  | 'cop'
+  | 'pendulum'
+  | 'segments'
+  | 'ratio'
+  | 'copCross'
+  | 'vibration'
+  | 'power'
 
 interface FormulaItem {
   readonly id: PhysicsId
@@ -48,6 +61,27 @@ const ITEMS: readonly FormulaItem[] = [
   {
     id: 'pendulum',
     tex: String.raw`SW = \mathrm{round}\!\left( M \left( \frac{b\, T^{2}}{40.28} - \frac{b^{2}}{1000} + \frac{(h - 10)^{2}}{1000} \right) \right)`,
+  },
+  // --- Cross (2001), Sports Engineering 4(2) ---
+  {
+    id: 'segments',
+    tex: String.raw`h = \frac{L\,(M_{1} + 3M_{2})}{4\,(M_{1} + M_{2})}, \qquad I_{h} = \frac{(M_{1} + 7M_{2})\,L^{2}}{12}`,
+  },
+  {
+    id: 'ratio',
+    tex: String.raw`\frac{M_{2}}{M_{1}} = \frac{4h - L}{3L - 4h}`,
+  },
+  {
+    id: 'copCross',
+    tex: String.raw`b = \frac{I_{cm}}{M\,c}, \qquad d = L - h - b`,
+  },
+  {
+    id: 'vibration',
+    tex: String.raw`\mathrm{nodo} = 0{,}224\,L, \qquad \omega = \frac{G^{2}\,a}{L^{2}}\,\sqrt{\frac{E}{12\rho}}`,
+  },
+  {
+    id: 'power',
+    tex: String.raw`v = \frac{k\,(1 + e_{A})\,(A + L - x)}{\sqrt{I_{cm} + (A + h)^{2}}}, \qquad n \approx 0{,}314`,
   },
 ]
 </script>

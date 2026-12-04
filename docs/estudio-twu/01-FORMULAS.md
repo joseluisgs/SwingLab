@@ -319,6 +319,152 @@ montada completa **329,6 g / 325,2 mm / SW 316,0** (medido 320,5) →
 
 ---
 
+---
+
+## 12. Modelo de dos segmentos, vibración y potencia — Cross (2001)
+
+> **Fuente:** R. Cross, *«Customising a tennis racket by adding weights»*,
+> Sports Engineering 4(2), 2001, pp. 1-14.
+> `physics.usyd.edu.au/~cross/customising.pdf` — **PDF leído completo el 04/12/2026**.
+
+### 12.1 Reparto de masa: modelo de dos segmentos
+
+La raqueta se modela como **asa** (longitud `L1`, masa `M1`) + **cabeza**
+(`L2`, `M2`), con `L = L1 + L2` y `M = M1 + M2`.
+
+```
+h  = (M1·L1 + M2·L2 + 2·M2·L1) / (2·(M1 + M2))          (2)
+```
+
+Con `L1 = L2 = L/2` (aproximación habitual) se simplifica:
+
+```
+h  = L·(M1 + 3·M2) / (4·(M1 + M2))                      (4)
+Ih = (M1 + 7·M2)·L² / 12                                (5)
+```
+
+> **La masa de la cabeza pesa 7 veces más** que la del asa para determinar `Ih`.
+> Por eso el plomo de la cabeza se nota y el de la base del puño casi no.
+
+Inversa — reparto de masa a partir del balance medido:
+
+```
+M2/M1 = (4h − L) / (3L − 4h)                            (8)
+```
+
+### 12.2 Masa puntual a una distancia `p` de la punta
+
+```
+h/L = (M1 + 3·M2) / (4·(M + m)) + m·(1 − p/L) / (M + m) (6)
+Ih  = (M1 + 7·M2)·L²/12 + m·(L − p)²                    (7)
+```
+
+> La ec. (7) **es** nuestra `ΔSW = m·d²`: `L − p` es la distancia de la masa al
+> extremo del asa. Verificado: 10 g a la punta con `L − p = 58,58 cm`
+> → `0,01 × 58,58² = 34,31` ✓ (TWU 315 → 349,3).
+
+### 12.3 Centro de percusión (según Cross)
+
+Si el punto conjugado está a distancia `c` del centro de masas:
+
+```
+b = Icm / (M·c)        ← b: distancia del CM al COP (hacia la cabeza)
+d = L − h − b          ← d: distancia de la punta al COP
+```
+
+Con el punto conjugado en la base del puño (`c = h`):
+
+```
+COP = h + Icm/(M·h)  ≡  I_butto / (M·h)
+```
+
+> **Verificado: coincide exactamente con el `CoP = 980,5 / (MGR/I)` de Matcheur.**
+> Ezone estado 2 (318 g · 33,02 cm · SW 315): `I_butto = 493,2` →
+> `493,2 / (0,318 × 33,02) = 46,97 cm` = **47,0 cm** ✓.
+> Idéntico por álgebra: `h + (I_b − M·h²)/(M·h) = I_b/(M·h)`.
+
+### 12.4 Vibración y nodos
+
+- Viga uniforme **libre** en ambos extremos: nodos a **0,224 · L** de cada
+  extremo. Con `L = 0,7 m` → **15,7 cm**. En una raqueta: nodo ≈ **16 cm de la
+  punta** (sobre el cordaje) y ≈ **15 cm de la base del puño**.
+- Frecuencias de modo de una viga rectangular uniforme:
+
+```
+ω = (G²·a / L²) · √( E / (12·ρ) )                       (13)
+G = 4,730 (fundamental) · 7,853 (2.º) · 10,996 (3.º)
+```
+
+  `a` = dimensión de la sección en la dirección de la vibración, `E` = módulo de
+  Young, `ρ` = densidad, `EI` = rigidez a la flexión.
+- **Medido** (Topsin 660, 660 cm²): **148 Hz** marco desnudo → **141 Hz** con
+  grommets → **129 Hz encordado**. Segundo modo: **373 Hz**.
+
+### 12.5 ACOR y potencia
+
+- **ACOR** (`e_A`) = velocidad de rebote / velocidad de incidente con la raqueta
+  **libre**. Con la cabeza sujeta: `e_A = COR = 0,86` (máximo teórico).
+- El **`e_A` máximo se consigue con plomo en la PUNTA**, no en el centro del
+  cordaje: la punta da el mayor `ΔSW` y acerca el CM al centro del cordaje.
+- **Saque:** `v = (1 + e_A)·V`. Un **+20 % en `V`** (velocidad de cabezal) da
+  **+20 %** de saque; un **+20 % en `e_A`** (de 0,40 a 0,48) da solo **+5,7 %**.
+  > **La velocidad de cabezal importa mucho más que el rebote.**
+- Modelo general de potencia:
+
+```
+v = k·(1 + e_A)·(A + L − x) / √( Icm + (A + h)² )        (14)
+ω = k / I^n
+```
+
+  `A` = distancia del eje de rotación más allá de la base del puño (5-20 cm
+  según Brody 1997). Ajuste experimental de Cross: **`ω = 28,64 / I^0,314`** →
+  **n ≈ 0,314**. (`n = 0,5` si la energía del raqueta es constante; `n = 0` si
+  la del brazo; ≈0,2 en golf y béisbol según Daish y Watts & Bahill.)
+
+### 12.6 Cuatro observaciones de oro (Cross 2001)
+
+1. **`M·h` es momento de 1.er orden; `Ih` es de 2.º orden.**
+   `M, L, h` bastan para estimar `Ih` con error **< 2 %**… pero **Brody (2000)**
+   varió `Ih` **hasta un 10 %** manteniendo `M`, `L` y `h` **constantes**:
+   masa en el **punto de equilibrio** → minimiza `Ih`;
+   **mitad en la punta + mitad en la base del puño** → lo maximiza.
+   *Es la prueba física de la polarización.* → `14-TUTORIALES` §2.1 (A).
+
+2. **Encordar *baja* la frecuencia ~8,5 %** (148 → 141 → **129 Hz**).
+   Contraintuitivo: la tensión de la cuerda **reduce la rigidez transversal**;
+   solo ~2 % del descuento se explica por la masa de la cuerda.
+
+3. **Peso en 3 y 9 no cambia frecuencia, nodo ni COP** (medido: 129 Hz y nodo a
+   168 mm **idénticos** con 15 g en 3 y 9). Está **sobre el nodo**: su única
+   función es subir el **momento polar** (twistweight).
+
+4. **Las cuatro excepciones:**
+   - masa **en el punto de equilibrio** → no mueve el equilibrio;
+   - masa **en el COP** → no mueve el COP;
+   - masa **en un nodo** → no mueve nodo ni frecuencia;
+   - masa **en el asa** → no cambia el SW de ese punto.
+
+### 12.7 Banco de ensayo (Topsin 660 Powerlite)
+
+| Parámetro | Sin masa añadida | +15 g en 3 y 9 | +30 g en la punta |
+|---|---|---|---|
+| Masa `M` | 332 g = marco 236,4 + asa 60,6 + grommets 19,6 + **cuerdas 15,4** | 362 g | 362 g |
+| Balance `h` | 327 ± 1 mm | 345 mm | 357 mm |
+| `Ih` (eje en el culatín) | 0,049 kg·m² | 0,058 | 0,064 |
+| `Icm` | 0,0133 kg·m² | 0,0153 | 0,0178 |
+| COP desde la punta | 220 ± 5 mm | **220 mm (¡igual!)** | 205 mm |
+| Frecuencia `f1` | 129 ± 1 Hz | **129 Hz (¡igual!)** | 117 Hz |
+| Nodo `N` | 168 ± 2 mm | **168 mm (¡igual!)** | 120 mm |
+
+> ⚠️ **La cuerda de Cross pesa 15,4 g** (cabeza de 660 cm²); la de la Ezone 100
+> (645 cm², 16×19) son **18 g**. La masa del set depende del área, el patrón y
+> el calibre: **no usar un número único para todas las raquetas.**
+
+> **Nota de unidades:** `Ih` de Cross está referido al **culatín**, no al eje de
+> SW a 10 cm. Para pasar: `I_butto = SW + 0,001·M·(20h − 100)` (§3.2).
+> Comprobado: `0,049 kg·m² = 490 kg·cm²` con `M = 332 g, h = 32,7 cm` →
+> `SW = 490 − 0,332×554 = 303` ✓ coherente.
+
 *Fuentes: TWU (worksheet + swingweight_calc + customizer, verificados con Playwright),
 Matcheur (twistweight/recoilweight/sweet-spot/MGR-I), TennCom, Tier Zero, ImpactingTennis,
 thetennisindex (pesos de cuerda), padel.how (Wet Super Grap), TennisCompanion/Gamma/Wilson
