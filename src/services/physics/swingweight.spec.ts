@@ -10,7 +10,7 @@ import {
   totalDeltaSw,
 } from './swingweight'
 
-describe('eje de swingweight (10 cm del culatín)', () => {
+describe('eje de swingweight (10 cm de la base del puño)', () => {
   it('la distancia al eje es x − 10', () => {
     expect(distanceFromAxisCm(10)).toBe(0)
     expect(distanceFromAxisCm(68.58)).toBeCloseTo(58.58, 6)
@@ -36,7 +36,7 @@ describe('eje de swingweight (10 cm del culatín)', () => {
     expect(deltaSw(1, 54)).toBeCloseTo(1.936, 3)
     // 10 y 2 (~62 cm): ~2,6 SW por gramo
     expect(deltaSw(1, 62)).toBeCloseTo(2.704, 3)
-    // Culatín (5 cm): prácticamente 0
+    // Base del puño (5 cm): prácticamente 0
     expect(deltaSw(1, 5)).toBeCloseTo(0.025, 3)
   })
 
@@ -54,7 +54,7 @@ describe('eje de swingweight (10 cm del culatín)', () => {
   })
 })
 
-describe('momento respecto al culatín', () => {
+describe('momento respecto a la base del puño', () => {
   it('ida y vuelta entre SW e I son exactas', () => {
     const i = momentAboutButt(320, 320, 31)
     expect(swFromMomentAboutButt(i, 320, 31)).toBeCloseTo(320, 10)

@@ -140,7 +140,8 @@ técnica ya es universal o no existe equivalente usado en España:
 | racket, stringing, string | **raqueta**, **encordado**, **cuerda** |
 | lead (tape), weight | **plomo**, **cinta de plomo** |
 | sweet spot | **punto dulce** («sweet spot» solo como glosa) |
-| butt, grip | **culatín**, **empuñadura** («grip» como glosa) |
+| butt, grip | **base del puño**, **empuñadura** («grip» como glosa) — ❌ *culatín* no: en el DLE es el culatín de las **metralletas** (D18) |
+| hanging distance | **distancia de suspensión** (punto de suspensión del péndulo) |
 | throat | **garganta** |
 | head-light / head-heavy | **más equilibrada / más pesada de cabeza** («HL/HH» como sigla) |
 | stringbed, tension | **lecho de cuerdas**, **tensión** |

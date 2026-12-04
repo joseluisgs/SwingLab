@@ -2,7 +2,7 @@ import { PENDULUM_CONSTANT, SW_AXIS_CM } from './constants'
 import { roundTo } from './units'
 
 /**
- * Distancia de una masa al **eje de swingweight** (10 cm del culatín).
+ * Distancia de una masa al **eje de swingweight** (10 cm de la base del puño).
  * `d = x − 10`
  */
 export function distanceFromAxisCm(positionFromButtCm: number): number {
@@ -29,7 +29,7 @@ export function deltaSwFromAxis(massG: number, axisDistanceCm: number): number {
 }
 
 /**
- * Momento de inercia respecto al **culatín** a partir del SW (eje a 10 cm).
+ * Momento de inercia respecto a la **base del puño** a partir del SW (eje a 10 cm).
  *
  * ```
  * I = SW + 0.001 · M · (20·h − 100)
@@ -39,7 +39,7 @@ export function momentAboutButt(sw: number, massG: number, balanceCm: number): n
   return sw + 0.001 * massG * (20 * balanceCm - 100)
 }
 
-/** Inversa: SW (eje a 10 cm) a partir del momento respecto al culatín. */
+/** Inversa: SW (eje a 10 cm) a partir del momento respecto a la base del puño. */
 export function swFromMomentAboutButt(moment: number, massG: number, balanceCm: number): number {
   return moment - 0.001 * massG * (20 * balanceCm - 100)
 }
@@ -47,9 +47,9 @@ export function swFromMomentAboutButt(moment: number, massG: number, balanceCm: 
 export interface PendulumInput {
   /** Masa de la raqueta en gramos. */
   massG: number
-  /** Balance en cm (desde el culatín). */
+  /** Balance en cm (desde la base del puño). */
   balanceCm: number
-  /** Distancia del punto de colgamiento al culatín, en cm. */
+  /** Distancia desde la base del puño hasta el punto de suspensión, en cm. */
   hangDistanceCm: number
   /** Tiempo total de las oscilaciones medidas, en segundos. */
   oscillationTimeS: number
@@ -62,8 +62,8 @@ export interface PendulumInput {
  *
  * ```
  * T       = tiempo_n_oscilaciones / n
- * hang_bp = |distancia_colgamiento − balance|
- * SW      = round( M · ( hang_bp·T²/40,28 − hang_bp²/1000 + (h−10)²/1000 ) )
+ * d_susp  = |distancia de suspensión − balance|
+ * SW      = round( M · ( d_susp·T²/40,28 − d_susp²/1000 + (h−10)²/1000 ) )
  * ```
  *
  * Reproducido: 318 g / 31,7 cm / 55 cm / 9,5 s → **143**, igual que TWU ✓

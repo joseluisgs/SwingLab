@@ -18,7 +18,7 @@ export const BALANCE_POINT_MM = 3.175
 /** 1 punto de swingweight = 10 g·cm² */
 export const SW_POINT_G_CM2 = 10
 
-/** El eje de swingweight está a 10 cm del culatín (donde está la mano). */
+/** El eje de swingweight está a 10 cm de la base del puño (donde está la mano). */
 export const SW_AXIS_CM = 10
 
 /** Gravedad en cm/s² (≈ 9,805 m/s²). Usada por MGR/I y el péndulo. */
@@ -30,7 +30,7 @@ export const PENDULUM_CONSTANT = 40.28
 /** Separación empírica entre centro de percusión y nodo de vibración (cm). */
 export const NODE_OFFSET_FROM_COP_CM = 5.4
 
-/** El centro del cordaje está a≈ 50 cm del culatín en una raqueta de 27". */
+/** El centro del cordaje está a≈ 50 cm de la base del puño en una raqueta de 27". */
 export const STRING_BED_X_CM = 50
 
 /** Longitud estándar de una raqueta de tenis (27 in = 68,58 cm). */
