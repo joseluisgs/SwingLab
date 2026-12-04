@@ -43,7 +43,7 @@ const LINKS = [
       <h2>{{ t('about.whatIsLabel') }}</h2>
       <p>{{ t('about.whatIs') }}</p>
       <ul class="sl-about__tech">
-        <li v-for="item in t('about.tech').split(' · ')" :key="item" class="sl-about__chip">
+        <li v-for="item in t('about.libs').split(' · ')" :key="item" class="sl-about__chip">
           {{ item }}
         </li>
       </ul>
@@ -111,10 +111,10 @@ const LINKS = [
 .sl-about__block {
   display: grid;
   gap: var(--sl-space-3);
-  padding: var(--sl-space-5);
-  border: 1px solid var(--sl-divider);
+  padding: var(--sl-space-4) var(--sl-space-5);
   border-radius: var(--sl-radius-md);
   background: var(--sl-bg-elv);
+  box-shadow: var(--sl-elev-1);
 }
 
 .sl-about__block h2 {

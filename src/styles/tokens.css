@@ -50,12 +50,12 @@
   --sl-delta-down: #2f7d4f;
   --sl-delta-flat: #3c3c438f;
 
-  /* --- Radios --- */
-  --sl-radius-xs: 4px;
-  --sl-radius-sm: 8px;
-  --sl-radius-md: 12px;
-  --sl-radius-lg: 18px;
-  --sl-radius-xl: 26px;
+  /* --- Radios (tu web: 3px badges · 6-8px tarjetas y botones · 50% círculos) --- */
+  --sl-radius-xs: 3px;
+  --sl-radius-sm: 6px;
+  --sl-radius-md: 8px;
+  --sl-radius-lg: 12px;
+  --sl-radius-xl: 20px;
   --sl-radius-pill: 999px;
 
   /* --- Espaciado (escala 4 px) --- */
@@ -87,10 +87,11 @@
   --sl-weight-medium: 500;
   --sl-weight-bold: 700;
 
-  /* --- Elevación --- */
-  --sl-elev-1: 0 1px 2px var(--sl-shadow);
-  --sl-elev-2: 0 2px 6px var(--sl-shadow), 0 1px 2px #00000014;
-  --sl-elev-3: 0 8px 24px #0000001f, 0 2px 6px #00000014;
+  /* --- Elevación: mismas formas que joseluisgs.dev --- */
+  --sl-elev-1: 0 1px 3px 1px var(--sl-shadow); /* tarjeta en reposo */
+  --sl-elev-2: 0 2px 6px 2px var(--sl-shadow); /* tarjeta al pasar el ratón */
+  --sl-elev-3: 2px 2px 10px 0 var(--sl-shadow); /* superficie elevada / .vp-card */
+  --sl-elev-pop: 0 4px 12px #0000000f; /* --shadow-pop */
 
   /* --- Movimiento (doc 15 §3: capas) --- */
   --sl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -116,22 +117,26 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --sl-bg: #1b1b1f;
+  /* --- Superficies --- */
+  --sl-bg: #010c18;
   --sl-bg-alt: #161618;
-  --sl-bg-elv: #202127;
-  --sl-bg-soft: #1b1b1fe6;
+  --sl-bg-elv: #011221;
+  --sl-bg-soft: #011221;
 
+  /* --- Texto --- */
   --sl-text: #ebebf5db;
   --sl-text-mute: #ebebf59a;
   --sl-text-subtle: #ebebf560;
 
-  --sl-border: #3c3f44;
+  /* --- Bordes --- */
+  --sl-border: #0a1826;
   --sl-border-hard: #45484e;
   --sl-divider: #2e2e32;
 
-  --sl-shadow: #0000004d;
-  --sl-control: #ffffff14;
-  --sl-control-hover: #ffffff24;
+  /* --- Sombra / controles --- */
+  --sl-shadow: #000000b3;
+  --sl-control: #6575851f;
+  --sl-control-hover: #6575852e;
 
   /* En oscuro la web usa el blurple de Discord con !important (#7289da) */
   --sl-accent: #7289da;
@@ -154,7 +159,6 @@
   --sl-delta-subtle: #ebebf560;
   --sl-delta-flat: #ebebf560;
 
-  --sl-elev-1: 0 1px 2px #00000040;
-  --sl-elev-2: 0 2px 6px #00000059, 0 1px 2px #00000040;
-  --sl-elev-3: 0 8px 24px #00000073, 0 2px 6px #00000059;
+  /* Las elevaciones NO se redefinen aquí: --sl-elev-* ya referencian
+     var(--sl-shadow), que en oscuro vale #000000b3. */
 }
