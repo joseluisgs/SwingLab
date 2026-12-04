@@ -1,0 +1,121 @@
+# 📋 Plan de implementación — de lo más fácil a lo más difícil
+
+> **Objetivo:** empezar SIEMPRE por lo más directo, para tener cosas funcionando
+> y validadas (Playwright + Vitest) antes de encarar lo complejo.
+> Fuente: `06-REQUISITOS-DECISIONES.md` §2 (MVP + C1-C5 + iteración 2 + D25-D28).
+> Actualizado: 04/12/2026.
+
+---
+
+## 0. Leyenda
+
+| Marca | Significado |
+|---|---|
+| ✅ | Hecho y verificado (CI verde) |
+| ⭐ | Fácil — TS/CSS puro, sin dependencias nuevas, sin SVG |
+| ⭐⭐ | Medio — toca el SVG, el store o la UI en varios sitios |
+| ⭐⭐⭐ | Difícil — algoritmo, inversa o interacción compleja |
+| ⭐⭐⭐⭐ | Muy difícil — APIs de dispositivo, overlays o UX novedosa |
+
+**Criterio de orden:** primero lo que **desbloquea** lo demás (motor → SVG →
+flujos), y dentro de cada nivel lo que se puede **probar y enseñar** el mismo día.
+
+---
+
+## 1. ✅ Ya hecho (no tocar, solo mantener en verde)
+
+| # | Pieza | Estado |
+|---|---|---|
+| 1 | **Motor físico** `services/physics/` — balance, ΔSW, ΔTW, MGR/I, RW, punto dulce | ✅ 40 tests Vitest |
+| 2 | **Shell**: router lazy, cabecera, burger+cajón, pie, 404 | ✅ |
+| 3 | **i18n es/en** + **temas** claro/oscuro + **unidades** (base) | ✅ |
+| 4 | **Tokens `--sl-*`** con la paleta real de joseluisgs.dev | ✅ |
+| 5 | **Sección Física** — 13 fórmulas KaTeX, 2 columnas, sin scroll, impresión | ✅ |
+| 6 | **Acerca de** (avatar local, bio, enlaces, redes) · **Ajustes** | ✅ |
+| 7 | **CI**: lint · format · typecheck · vitest · build | ✅ |
+| 8 | **Playwright 8 dispositivos** + E1/E7/E8/E9/E10/Física | ✅ 85 passed |
+| 9 | **GitFlow** (feature → dev → main con tag) + agente `git-flow` | ✅ |
+
+---
+
+## 2. ⭐ FÁCIL — empezar aquí (1-2 h cada uno, sin dependencias)
+
+| # | Feature | Fuente | Qué hay que hacer | Por qué es fácil |
+|---|---|---|---|---|
+| **F1** | **Advertencias (D21)** | `10` §2 | Vista con el texto bilingüe ya escrito + aviso modal de **primera visita** (1 sola vez) | El contenido ya está redactado; solo HTML + `localStorage` |
+| **F2** | **Comprobador ITF (C4)** | `06` C4 | Tabla de constantes (≤73,7 cm · ≤31,7 cm · ≤39,4×29,2 cm) + 3 comparaciones + veredicto legal | Lógica pura → **Vitest** de primeras |
+| **F3** | **Export / import JSON (C5)** | `06` C5 | `JSON.stringify` → `Blob` → descarga; lectura con `<input type=file>` + validación de esquema | Sin dependencias; ya existe `services/storage/local.ts` |
+| **F4** | **Unidades imperiales en vivo** | `03` §4.2 | Factor desde `units.ts` + `Intl.NumberFormat` en cada número mostrado | Los factores ya están testados |
+| **F5** | **Estados vacío / carga / error** | `08` §4.4 | Diseñarlos de verdad (no son huecos grises) | Solo CSS + Vue, sube el listón de D24 barato |
+| **F6** | **PWA: manifest + iconos** | `05` | Rasterizar `brand/` a 16/32/180/192/512 + maskable, `vite-plugin-pwa`, theme-color | Script Node + config |
+| **F7** | **Enlace compartible** | `15` | `lz-string` (ya instalado) → config en el hash de la URL | 1 dependencia ya presente |
+| **F8** | **Glosario interactivo** | `02` | Tooltip/`<abbr>` con la definición al tocar cada término | Contenido en los docs |
+
+---
+
+## 3. ⭐⭐ MEDIO — el corazón visual (medio día cada uno)
+
+| # | Feature | Fuente | Dependencia | Nota |
+|---|---|---|---|---|
+| **M1** | **SVG de la raqueta con capas** | `06` §2.3 | — | **Es el desbloqueador**: marco, cordaje, zonas de reloj, punto dulce, centro de masas, eje SW |
+| **M2** | **Flujo directo** | `06` §2.4 | M1 | Specs base (Ezone 300 g) + componentes → **Δ en vivo** |
+| **M3** | **Export PNG** | `06` §2.7 | M1 | Serializar el SVG → `canvas` → PNG |
+| **M4** | **Ciclo de encordado (C3)** | `06` C3 | F2 (poca) | Fecha + horas → tensión efectiva: poly −41 %, nylon −21 %, gut −15 % |
+| **M5** | **Aprendizaje (D26)** | `14` §2 + §2.1 | — | Fichas por parámetro; **el texto ya está escrito**, incluidas las 4 observaciones de Cross |
+| **M6** | **Tutoriales: aviso de primera visita** | `D25` | F1 | El modal simple; el coach-mark va en T4 |
+| **M7** | **Ficha imprimible** | `06` §2.3 | M2 | Generalizar el `@media print` que ya tiene Física |
+
+---
+
+## 4. ⭐⭐⭐ DIFÍCIL — algoritmo e inversa
+
+| # | Feature | Fuente | Por qué es difícil |
+|---|---|---|---|
+| **D1** | **Flujo inverso** | `06` §2.5 | Inversa del motor: resolver para varias incógnitas, rangos y **múltiples soluciones** ordenadas |
+| **D2** | **Consejero por reglas** | `06` §2.6 + `02` §4.2 | Mapeo síntoma → receta con pros/contras; evitar recomendaciones contradictorias |
+| **D3** | **Matching de set (C1)** | `06` C1 | Referencia = la más pesada, masa solo se añade; igualar peso→balance→SW con tolerancias ±1 g / ±1-2 mm / ±3-5 SW + tabla de desviaciones + receta |
+| **D4** | **Bitácora con deshacer (C2)** | `06` C2 | Versiones A/B/C, undo/redo, notas por sesión, persistencia |
+| **D5** | **Laboratorio visual (D27)** | `14` §3 | Palanca, mesa de trabajo (drag), taller del punto dulce: **arrastrar en el SVG** con `pointer` y Δ animado |
+
+---
+
+## 5. ⭐⭐⭐⭐ MUY DIFÍCIL — al final, con lo demás ya verde
+
+| # | Feature | Fuente | Por qué |
+|---|---|---|---|
+| **V1** | **Tutoriales coach-mark (D25)** | `14` §1 | Spotlight por sección, pasos, persistencia, foco, 8 dispositivos |
+| **V2** | **Péndulo con el móvil** | `D28` | `DeviceMotion` + permisos + calibración + ruido real |
+| **V3** | **Simulador de golpe descentrado** | `06` §2.3 | Modelo Cross & Lindsey 2019 (rebote 0,4 centro → 0,1-0,2 borde) |
+| **V4** | **Perfil del jugador** | `06` §2.3 | Sesgar el consejero por nivel/brazo/estilo sin perder trazabilidad |
+| **V5** | **Las 10 ideas (D28)** | `14` §4 | Traductor de sensaciones, duelo A/B ciego, ruta del novato, QR del setup… |
+
+---
+
+## 6. Orden de ejecución recomendado
+
+```
+FASE A — cierre del MVP (todo ⭐, días 1-3)
+  F1 Advertencias → F2 ITF → F3 JSON → F4 unidades → F5 estados → F6 PWA → F7 enlace → F8 glosario
+
+FASE B — el corazón (⭐⭐, días 4-7)
+  M1 SVG raqueta  →  M2 flujo directo  →  M3 export PNG
+                  ↘ M5 Aprendizaje (paralelo, el texto ya existe)
+  M4 encordado · M6 primera visita · M7 impresión
+
+FASE C — inteligencia (⭐⭐⭐, días 8-12)
+  D1 inverso → D2 consejero → D3 matching → D4 bitácora → D5 laboratorio visual
+
+FASE D — remate (⭐⭐⭐⭐, solo con A-D verdes)
+  V1 coach-mark → V2-V5 iteración 2 / frikis
+```
+
+> **Regla:** cada elemento se cierra con su **Vitest** (si es lógica) y su
+> **test E2E en los 8 dispositivos** antes de pasar al siguiente. Nada avanza
+> con CI rojo.
+
+---
+
+## 7. Fuera de alcance (recordatorio, `06` §2.4)
+
+Catálogo amplio de raquetas · chat IA · más idiomas · cuentas/nube ·
+notificaciones push de servidor.
