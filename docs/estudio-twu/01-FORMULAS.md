@@ -228,16 +228,20 @@ La cuerda es masa **en la cabeza**: `x_media ≈ 50 cm` del culatín (centro del
 | Sintética | 1.25 (17) | **13 g** | +21 | +8 mm |
 | Sintética | 1.30 (16) | **14 g** | +22 | +8 mm |
 | Multifilamento | 1.30 | **15-16 g** | +24 | +9 mm |
-| **Poliéster** | 1.25 (17) | **15-16 g** | +26 | +9 mm |
+| **Poliéster** | 1.25 (17) | **17-18 g** | +29 | +10 mm |
 | Poliéster | 1.30 (16) | **18 g** | +29 | +10 mm |
 | Natural gut | 1.30 | **14 g** | +22 | +8 mm |
 | Híbrido (poly+gut) | — | **15 g** | +24 | +9 mm |
 | **Patrón 18x20** | vs 16x19 | **+1.5-3 g** extra | +3-5 SW | +1 mm |
 
-*Con base 300 g @ 32 cm. Encordado típico: **+15-18 g, SW +25, balance +8-10 mm**.
+*Con base 300 g @ 32 cm. Encordado típico: **+18 g, SW +29, balance +10 mm**.
+(18 g confirmado el 04/12/2026 por la ficha TW: `318 − 300 = 18`, y por
+ingeniería inversa sobre la Ezone medida — ver `09-MATRICES-EZONE.md` §1.0.)
 
-**Verificación cruzada:** Ezone sin encordar 300 g/320 mm/SW~294 → encordado
-316 g/330 mm (4 pts HL)/SW 320 → **cuadra con las fichas publicadas** ✓.
+**Verificación cruzada:** Ezone sin encordar **302,6 g / 318 mm / SW 284,5**
+(medido) → con 18 g de cuerda a x = 50 → **320,6 g / 328,2 mm / SW 313,3**, y
+montada completa **329,6 g / 325,2 mm / SW 316,0** (medido 320,5) →
+**cuadra con las fichas publicadas de TW** ✓ (ver `09` §1.0).
 
 ### 8.2 Tensión (NO cambia masa — cambia comportamiento)
 | Tensión | Potencia | Punto dulce | Control | Comodidad |
