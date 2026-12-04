@@ -6,10 +6,10 @@ const { t } = useI18n({ useScope: 'global' })
 
 /**
  * Avatar del autor (D20 / doc 10 §1.3): solo se usa en esta página,
- * nunca en la UI de cálculo.
+ * nunca en la UI de cálculo. Alojado en local para que cargue también
+ * sin conexión (la app promete funcionar offline).
  */
-const AVATAR =
-  'https://avatars.githubusercontent.com/u/47913953?s=400&u=cdbbaa5a7b248b08a833dcaebd89a8dbf402f36d&v=4'
+const AVATAR = '/img/avatar.jpg'
 
 const LINKS = [
   { href: 'https://joseluisgs.dev', labelKey: 'about.web' as const },
@@ -42,11 +42,6 @@ const LINKS = [
     <section class="sl-about__block">
       <h2>{{ t('about.whatIsLabel') }}</h2>
       <p>{{ t('about.whatIs') }}</p>
-      <ul class="sl-about__tech">
-        <li v-for="item in t('about.libs').split(' · ')" :key="item" class="sl-about__chip">
-          {{ item }}
-        </li>
-      </ul>
     </section>
 
     <section class="sl-about__block">
@@ -134,7 +129,6 @@ const LINKS = [
   background: var(--sl-bg-alt);
 }
 
-.sl-about__tech,
 .sl-about__links {
   display: flex;
   flex-wrap: wrap;
@@ -142,16 +136,6 @@ const LINKS = [
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.sl-about__chip {
-  padding: var(--sl-space-1) var(--sl-space-3);
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-mute);
 }
 
 .sl-about__links a {
