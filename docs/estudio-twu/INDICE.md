@@ -18,6 +18,7 @@
 | 12 | `12-AUDIT-PROFESIONAL.md` | **Auditoría como profesional del sector**: qué falta (matching, bitácora, ITF, encordado, export/import…) con encaje solo-cliente | ✅ |
 | 13 | `13-AUDIT-NOMBRE-SWINGLAB.md` | **Auditoría de nombre**: apps en uso, marcas, dominios — veredicto y opciones | ✅ |
 | 14 | `14-TUTORIALES-APRENDIZAJE.md` | **D25-D28**: tutoriales por sección, sección de Aprendizaje, laboratorio visual («¿por qué 32 cm?») y 10 ideas novedosas | ✅ |
+| 15 | `15-TECNOLOGIAS-STACK.md` | **Stack tecnológico completo**: Vue/Vite/TS, CSS con tokens, animaciones en 3 capas (CSS+spring propio+GSAP opcional), SVG interactivo, IDB, PWA, testing, CI, presupuestos de rendimiento | ✅ |
 | — | `capturas/` | 3 screenshots de TWU (input, resultados, worksheet) | ✅ |
 
 ## Resumen ejecutivo (si solo vas a leer una cosa)
