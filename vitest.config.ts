@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
@@ -15,6 +15,8 @@ export default defineConfig({
     // `// @vitest-environment happy-dom` en la primera línea.
     environment: 'node',
     include: ['src/**/*.{test,spec}.ts', 'tests/**/*.{test,spec}.ts'],
+    // Los E2E son de Playwright, no de Vitest.
+    exclude: [...configDefaults.exclude, 'tests/e2e/**', '**/node_modules/**'],
     globals: false,
     restoreMocks: true,
     coverage: {
