@@ -1,0 +1,78 @@
+/* =========================================================================
+   SwingLab · transiciones de vista (doc 15 §3 — capa 1: entradas de UI)
+   Se aplican con <RouterView v-slot> + <Transition> en App.vue.
+   ========================================================================= */
+
+.sl-fade-up-enter-active,
+.sl-fade-up-leave-active {
+  transition:
+    opacity var(--sl-dur-base) var(--sl-ease-out),
+    transform var(--sl-dur-base) var(--sl-ease-out);
+}
+.sl-fade-up-enter-from {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.sl-fade-up-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.sl-slide-right-enter-active,
+.sl-slide-right-leave-active {
+  transition:
+    opacity var(--sl-dur-base) var(--sl-ease-out),
+    transform var(--sl-dur-base) var(--sl-ease-out);
+}
+.sl-slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(28px);
+}
+.sl-slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+/* Aparición escalonada de tarjetas y bloques de contenido */
+@keyframes sl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sl-rise {
+  animation: sl-rise var(--sl-dur-slow) var(--sl-ease-out) both;
+}
+
+/* Brillo que recorre el haz de swing del icono (sutil, una sola vez) */
+@keyframes sl-swing-pulse {
+  0% {
+    opacity: 0.35;
+    transform: rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+    transform: rotate(8deg);
+  }
+}
+
+.sl-swing-pulse {
+  transform-origin: 222px 191px;
+  animation: sl-swing-pulse 2.6s var(--sl-ease-in-out) infinite;
+}
+
+/* Número que cuenta hacia arriba (usado por CountUp) */
+@media (prefers-reduced-motion: reduce) {
+  .sl-rise,
+  .sl-swing-pulse {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,33 @@
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import { router } from './router'
+import { i18n } from './i18n'
+import { useSettingsStore } from './stores/settings'
+
+// Tipografía auto-alojada (sin CDN): Ubuntu 300/400/500/700 + itálica (doc 03 §1).
+// Solo subsets latin/latin-ext: el español no necesita cirílico ni griego.
+import '@fontsource/ubuntu/latin-300.css'
+import '@fontsource/ubuntu/latin-400.css'
+import '@fontsource/ubuntu/latin-400-italic.css'
+import '@fontsource/ubuntu/latin-500.css'
+import '@fontsource/ubuntu/latin-700.css'
+import '@fontsource/ubuntu/latin-ext-400.css'
+import '@fontsource/ubuntu/latin-ext-700.css'
+
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/transitions.css'
+
+const app = createApp(App)
+
+const pinia = createPinia()
+app.use(pinia)
+app.use(router)
+app.use(i18n)
+
+// El store aplica tema + idioma (y los persiste) al crearse, ANTES del montaje,
+// así no hay parpadeo ni duplicamos lógica aquí.
+useSettingsStore(pinia)
+
+app.mount('#app')

@@ -1,0 +1,130 @@
+{
+  "app": {
+    "name": "SwingLab",
+    "tagline": "La física de tu raqueta, en el bolsillo.",
+    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un consejero que razona por qué."
+  },
+  "common": {
+    "loading": "Cargando…",
+    "close": "Cerrar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "accept": "Aceptar",
+    "cancel": "Cancelar",
+    "reset": "Restablecer",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "soon": "En construcción",
+    "skipContent": "Saltar al contenido"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "home": "Inicio",
+    "directo": "Flujo directo",
+    "inverso": "Flujo inverso",
+    "consejero": "Consejero",
+    "fisica": "Física",
+    "aprendizaje": "Aprendizaje",
+    "matching": "Matching",
+    "bitacora": "Bitácora",
+    "acerca": "Acerca de",
+    "advertencias": "Advertencias",
+    "ajustes": "Ajustes"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "toggle": "Cambiar entre tema claro y oscuro"
+  },
+  "lang": {
+    "label": "Idioma",
+    "es-ES": "Español",
+    "en": "English"
+  },
+  "units": {
+    "label": "Unidades",
+    "metric": "Métrico",
+    "imperial": "Imperial"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Laboratorio de personalización",
+      "title": "La física de tu raqueta, en el bolsillo",
+      "subtitle": "Motor de cálculo sobre las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
+      "ctaPrimary": "Empezar el cálculo",
+      "ctaSecondary": "Ver las fórmulas"
+    },
+    "stats": {
+      "formulas": "Fórmulas verificadas con datos reales",
+      "deltas": "Δ de peso, balance, SW y TW en cada cambio",
+      "offline": "Funciona sin conexión"
+    }
+  },
+  "sections": {
+    "directo": {
+      "title": "Flujo directo",
+      "text": "Partes de las especificaciones de la raqueta y añades componentes —plomo, overgrip, encordado—. El motor devuelve el delta exacto de peso, balance, swingweight y twistweight."
+    },
+    "inverso": {
+      "title": "Flujo inverso",
+      "text": "Partes del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen ese cambio dentro de tolerancia."
+    },
+    "consejero": {
+      "title": "Consejero",
+      "text": "No se limita a indicar cuánto: explica por qué, con la fórmula empleada, sus límites de validez y los pros y contras de cada opción."
+    },
+    "fisica": {
+      "title": "Física",
+      "text": "Fórmulas completas con sus unidades, sus constantes y los valores de verificación contrastados con datos reales."
+    },
+    "aprendizaje": {
+      "title": "Aprendizaje",
+      "text": "Qué mide cada magnitud, qué hace el plomo según su posición y cómo se traduce un cambio en sensación sobre la pista."
+    },
+    "matching": {
+      "title": "Matching de set",
+      "text": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight con tolerancias de ±1 g, ±1-2 mm y ±3-5 SW, con tabla de desviaciones y receta de igualación por marco."
+    },
+    "bitacora": {
+      "title": "Bitácora",
+      "text": "Registro de cada modificación con fecha, deltas y deshacer, para revertir cualquier cambio sin perder el historial de la raqueta."
+    },
+    "acerca": {
+      "title": "Acerca de SwingLab",
+      "text": "Autoría, método de cálculo, fuentes verificadas y límites de validez de las medidas."
+    },
+    "advertencias": {
+      "title": "Advertencias",
+      "text": "Los valores son estimaciones de cálculo: no sustituyen la medición en máquinas o herramientas especializadas."
+    },
+    "ajustes": {
+      "title": "Ajustes",
+      "text": "Tema, idioma, sistema de unidades y datos almacenados localmente en el navegador."
+    },
+    "notFound": {
+      "title": "Esta página no existe",
+      "text": "La dirección solicitada no corresponde a ninguna vista. Vuelve al inicio."
+    }
+  },
+  "footer": {
+    "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
+    "warnings": "Leer advertencias",
+    "madeBy": "Hecho por José Luis González Sánchez"
+  },
+  "author": {
+    "name": "José Luis González Sánchez",
+    "short": "José Luis González",
+    "credentials": "PhD · Profesor de Desarrollo de Software",
+    "site": "joseluisgs.dev",
+    "visitSite": "Visitar joseluisgs.dev"
+  },
+  "social": {
+    "label": "Redes sociales de José Luis González Sánchez",
+    "github": "GitHub",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "instagram": "Instagram",
+    "youtube": "YouTube"
+  }
+}
