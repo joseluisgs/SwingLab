@@ -31,7 +31,7 @@ cambian:
 | **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje |
 | **Rigidez y torsión** | Qué cambia de verdad (y qué **nunca** cambia: el RA) |
 
-### Flujos, como en las herramientas de Tennis Warehouse
+### Flujos
 
 1. **Directo** — *«Quiero más potencia»* → la app te dice **qué receta** aplicar.
 2. **Inverso** — *«He puesto 4 g a 3 y 9»* → la app te muestra **todos los efectos**.
@@ -45,9 +45,9 @@ cambian:
 
 - 🇪🇸 **Español de España (RAE)** por defecto + inglés; **sistema métrico** por
   defecto + imperial — ambos conmutables en vivo.
-- 📐 **Cálculos verificados**: cada fórmula reproduce los números reales de las
-  herramientas TWU de Tennis Warehouse y de fuentes especializadas (Rod Cross,
-  2001; Cross & Lindsey, 2019…). **Si un número es estimado, se marca como tal.**
+- 📐 **Cálculos verificados**: cada fórmula está contrastada con la literatura
+  especializada de ingeniería del tenis (Cross, 2001; Cross & Lindsey, 2019…).
+  **Si un número es estimado, se marca como tal.**
 - ⚠️ **Honestidad**: las medidas son **orientativas** — no sustituyen a una
   máquina profesional. SwingLab es una **guía de experimentación y conocimiento**
   antes de tocar la raqueta.
