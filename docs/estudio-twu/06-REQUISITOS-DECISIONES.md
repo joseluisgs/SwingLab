@@ -34,6 +34,10 @@
 | D22 | **Pros y contras obligatorios** | Toda opción/receta de personalización se presenta con **LO QUE GANAS / LO QUE PAGAS** (12 vs 3/9 vs 10/2, polarizado vs depolarizado, tensiones, patrones) + **alternativa B** con sus contras. Selector de perfil que reordena recetas (potencia/torsión/punto dulce/brazo/maniobrabilidad). Fuente: `11-PROS-CONTRAS-OPCIONES.md`. |
 | D23 | **Nombre del producto** | App: **SwingLab** (marca corta, bilingüe, aire de laboratorio técnico). Repo remoto: `joseluisgs/SwingLab` ✅. Directorio local: se mantiene `PersonalizaTusRaquetas` (no renombrable en caliente). Tagline: *«SwingLab — la física de tu raqueta, en el bolsillo»*. |
 | D24 | **Diseño espectacular (NO NEGOCIABLE)** | **Diseño moderno, animaciones y presentación de la información increíbles son requisito duro**, no aspiracional. Afecta a TODA la app: transiciones de datos (conteo, spring del balance), gráficos espectaculares (SVG animado), microinteracciones, jerarquía visual impecable, estados vacíos/carga diseñados, coreografía de entrada. **Nada se da por bueno si no se ve y se siente profesional en móvil, tablet y escritorio.** Verificado con Playwright E12/E13 (animaciones + regresión visual) y checklist `08-TESTING` §4.4. |
+| D25 | **Tutoriales por sección** | Cada sección tiene un **tutorial breve** (coach marks, 3-6 pasos sobre la interfaz). **Solo se muestra la primera visita** (guardado en LocalStorage); después nunca solo, siempre con botón **«¿Cómo funciona?»**. Ajustes: «repetir todos», modo «solo a petición». Nunca bloqueante (✕ en cualquier paso). Ver `14-TUTORIALES-APRENDIZAJE.md` §1. |
+| D26 | **Sección «Aprendizaje»** | Ficha por parámetro para novatos: ¿qué es?, ¿cómo se mide?, ¿qué pasa si lo subo/bajo?, ¿qué lo cambia?, síntoma típico, advertencia, ver también — con mini-sliders animados, glosario, nivel avanzado (fórmula) desplegable y **ruta de 7 fichas** con progreso. Ver `14` §2. |
+| D27 | **Laboratorio visual (jugar sin números)** | Taller visual para entender *por qué*: **«¿por qué 32 cm?»** con fulcro arrastrable y torques visibles (Στ = 0), **mesa de trabajo** (arrastrar plomo a la silueta y ver balance/SW/punto dulce moverse en vivo), taller de punto dulce, de cuerdas/tensión y del asa. Sin formulario: se mueve, se ve, se entiende. Ver `14` §3. |
+| D28 | **10 ideas novedosas** | Complementos «de la app soñada»: mesa de trabajo, traductor de sensaciones, duelo A/B ciego, diario de sensaciones, ruta del novato, tu raqueta vs. el circuito, simulador descentrado, péndulo con el móvil, modo hipótesis «¿qué me pasa si…?», ficha/QR del setup. Prioridad en `14` §4-§5. |
 
 ---
 
@@ -56,6 +60,11 @@
 
 **Fuera del MVP (iteraciones siguientes):** catálogo amplio de raquetas, matching
 de raquetas, modo medición por péndulo, chat IA opcional, multi-idioma extra.
+
+> 📌 **Auditoría profesional (12-AUDIT-PROFESIONAL)** propone mover al MVP:
+> matching de set, bitácora/versiones + deshacer, export/import JSON,
+> comprobador ITF y avisos de reencordado. **Pendiente de priorizar** — preguntar.
+> Pedagogía (D25-D28) según prioridad de `14` §5.
 
 ---
 
