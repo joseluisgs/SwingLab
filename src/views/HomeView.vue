@@ -178,22 +178,20 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
   display: grid;
   gap: var(--sl-space-2);
   align-content: start;
-  padding: var(--sl-space-5);
-  border: 1px solid var(--sl-divider);
-  border-radius: var(--sl-radius-lg);
+  padding: var(--sl-space-4);
+  /* Sin borde: la separación la da la sombra, igual que .vp-article-item */
+  border-radius: var(--sl-radius-md);
   background: var(--sl-bg-elv);
   text-decoration: none;
   color: inherit;
   box-shadow: var(--sl-elev-1);
   transition:
     transform var(--sl-dur-base) var(--sl-ease-out),
-    box-shadow var(--sl-dur-base) var(--sl-ease-out),
-    border-color var(--sl-dur-base) var(--sl-ease-out);
+    box-shadow var(--sl-dur-base) var(--sl-ease-out);
 }
 .sl-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sl-elev-3);
-  border-color: var(--sl-accent);
+  transform: translateY(-3px);
+  box-shadow: var(--sl-elev-2);
 }
 
 .sl-card__title {
