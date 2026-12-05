@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
+import SlTabs from '@/components/ui/SlTabs.vue'
 import { RACQUET, cmToX } from './racquet'
 
 /**
@@ -94,7 +95,14 @@ const MARKS = [
   { key: 'threeNine', cx: RACQUET.headCx, cy: RACQUET.axisY + 133 },
 ] as const
 
-const stopIndex = ref(2)
+/** Pestaña activa del aro (clave, no índice: así encaja con `SlTabs`). */
+const stopKey = ref('threeNine')
+const stopIndex = computed(() =>
+  Math.max(
+    0,
+    STOPS.findIndex((s) => s.key === stopKey.value),
+  ),
+)
 const stop = computed(() => STOPS[stopIndex.value] ?? STOPS[0]!)
 
 /** ΔSW por gramo en esa posición del aro. */
@@ -148,81 +156,86 @@ const ewPosLabel = computed(() => {
         </svg>
       </div>
 
-      <div class="sl-axislab__readouts">
-        <div class="sl-axislab__stat">
-          <span class="sl-axislab__k">{{ t('learn.ns.sw') }}</span>
-          <span class="sl-axislab__v sl-num">{{ fmt(swPerGram, 2) }}</span>
-          <span class="sl-axislab__u">kg·cm²</span>
+      <div class="sl-readouts">
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.ns.sw') }}</span>
+          <span class="sl-stat__v sl-num">{{ fmt(swPerGram, 2) }}</span>
+          <span class="sl-stat__u">kg·cm²</span>
         </div>
-        <div class="sl-axislab__stat">
-          <span class="sl-axislab__k">{{ t('learn.ns.bal') }}</span>
-          <span class="sl-axislab__v sl-num">
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.ns.bal') }}</span>
+          <span class="sl-stat__v sl-num">
             {{ balPerGram > 0 ? '+' : '' }}{{ fmt(balPerGram, 2) }}
           </span>
-          <span class="sl-axislab__u">mm</span>
+          <span class="sl-stat__u">mm</span>
         </div>
       </div>
+
+      <footer class="sl-exp__foot">
+        <h3>{{ t('learn.whyTitle') }}</h3>
+        <p>{{ t('learn.axisNSWhat') }}</p>
+        <p>{{ t('learn.axisNSFeel') }}</p>
+      </footer>
     </template>
 
     <!-- ======================= E-W ======================= -->
     <template v-else>
-      <div class="sl-axislab__control sl-axislab__control--buttons" role="group">
-        <button
-          v-for="(s, i) in STOPS"
-          :key="s.key"
-          type="button"
-          class="sl-axislab__btn"
-          :class="{ 'is-active': stopIndex === i }"
-          :aria-pressed="stopIndex === i"
-          @click="stopIndex = i"
-        >
-          {{ t(s.labelKey) }}
-        </button>
-      </div>
-
-      <div class="sl-axislab__stage sl-axislab__stage--head">
-        <svg
-          class="sl-axislab__svg"
-          :viewBox="RACQUET.headViewBox"
-          fill="none"
-          role="img"
-          :aria-label="`${t('learn.ew.title')}: ${t(stop.labelKey)}`"
-        >
-          <RacquetArt variant="head" inline :strings="true" />
-
-          <!-- cada punto se pinta UNA vez y se marca según el stop activo -->
-          <g
-            v-for="(m, i) in MARKS"
-            :key="`${m.key}-${i}`"
-            class="sl-axislab__mark"
-            :class="{ 'is-active': m.key === stop.key }"
+      <SlTabs
+        :model-value="stopKey"
+        :items="STOPS.map((s) => ({ key: s.key, label: t(s.labelKey) }))"
+        :label="t('learn.ew.title')"
+        @update:model-value="stopKey = $event"
+      >
+        <div class="sl-axislab__stage sl-axislab__stage--head">
+          <svg
+            class="sl-axislab__svg"
+            :viewBox="RACQUET.headViewBox"
+            fill="none"
+            role="img"
+            :aria-label="`${t('learn.ew.title')}: ${t(stop.labelKey)}`"
           >
-            <circle :cx="m.cx" :cy="m.cy" r="9" />
-          </g>
+            <RacquetArt variant="head" inline :strings="true" />
 
-          <text
-            :x="RACQUET.headCx"
-            :y="RACQUET.axisY + 5"
-            text-anchor="middle"
-            class="sl-axislab__hint"
-          >
-            {{ t(stop.labelKey) }} · {{ ewPosLabel }}
-          </text>
-        </svg>
-      </div>
+            <!-- cada punto se pinta UNA vez y se marca según el stop activo -->
+            <g
+              v-for="(m, i) in MARKS"
+              :key="`${m.key}-${i}`"
+              class="sl-axislab__mark"
+              :class="{ 'is-active': m.key === stop.key }"
+            >
+              <circle :cx="m.cx" :cy="m.cy" r="9" />
+            </g>
 
-      <div class="sl-axislab__readouts">
-        <div class="sl-axislab__stat">
-          <span class="sl-axislab__k">{{ t('learn.ew.tw') }}</span>
-          <span class="sl-axislab__v sl-num">{{ fmt(ewTwPerGram, 2) }}</span>
-          <span class="sl-axislab__u">kg·cm²</span>
+            <text
+              :x="RACQUET.headCx"
+              :y="RACQUET.axisY + 5"
+              text-anchor="middle"
+              class="sl-axislab__hint"
+            >
+              {{ t(stop.labelKey) }} · {{ ewPosLabel }}
+            </text>
+          </svg>
         </div>
-        <div class="sl-axislab__stat">
-          <span class="sl-axislab__k">{{ t('learn.ew.sw') }}</span>
-          <span class="sl-axislab__v sl-num">{{ fmt(ewSwPerGram, 2) }}</span>
-          <span class="sl-axislab__u">kg·cm²</span>
+
+        <div class="sl-readouts">
+          <div class="sl-stat">
+            <span class="sl-stat__k">{{ t('learn.ew.tw') }}</span>
+            <span class="sl-stat__v sl-num">{{ fmt(ewTwPerGram, 2) }}</span>
+            <span class="sl-stat__u">kg·cm²</span>
+          </div>
+          <div class="sl-stat">
+            <span class="sl-stat__k">{{ t('learn.ew.sw') }}</span>
+            <span class="sl-stat__v sl-num">{{ fmt(ewSwPerGram, 2) }}</span>
+            <span class="sl-stat__u">kg·cm²</span>
+          </div>
         </div>
-      </div>
+      </SlTabs>
+
+      <footer class="sl-exp__foot">
+        <h3>{{ t('learn.whyTitle') }}</h3>
+        <p>{{ t('learn.axisEWWhat') }}</p>
+        <p>{{ t('learn.axisEWFeel') }}</p>
+      </footer>
     </template>
   </div>
 </template>

@@ -3,9 +3,13 @@ import { computed, useId } from 'vue'
 import { RACQUET } from './racquet'
 
 /**
- * Raqueta SwingLab — variante **D4 · Técnica** (la elegida para
- * representaciones con puntos y plomos: trazos finos que no compiten con los
- * marcadores).
+ * Raqueta SwingLab — 3 candidatas, misma geometría (D4 · Técnica base):
+ *
+ *  · `overgrip` (D3, por defecto) → **la definitiva**: contorno de D2 con las
+ *    anillas de overgrip de D4. Cabeza 11 px, brazos 11, mango 9, cuerda 4.
+ *  · `linea`    (D2)             → igual pero SIN anillas.
+ *  · `tecnica`  (D4)             → marco DOBLE fino (3 px) y trazos de 6-7 px
+ *    que dejan más hueco a los marcadores de masa.
  *
  * Va inline (no como `<img>`) para que:
  *  · se recoloree con `currentColor` y los tokens de la app,
@@ -32,8 +36,17 @@ const props = withDefaults(
     rotate?: number
     /** Raíz `<g>` en vez de `<svg>` (para anidar en otro SVG). */
     inline?: boolean
+    /** Candidata: D3 overgrip (defecto) · D2 línea · D4 técnica. */
+    design?: 'overgrip' | 'linea' | 'tecnica'
   }>(),
-  { variant: 'full', strings: true, viewBox: undefined, rotate: 0, inline: false },
+  {
+    variant: 'full',
+    strings: true,
+    viewBox: undefined,
+    rotate: 0,
+    inline: false,
+    design: 'overgrip',
+  },
 )
 
 const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0'
@@ -44,6 +57,22 @@ const box = computed(
   () => props.viewBox ?? (props.variant === 'head' ? RACQUET.headViewBox : RACQUET.fullViewBox),
 )
 const showAll = computed(() => props.variant === 'full')
+
+/* --- grosor de trazo por candidata --- */
+/** D4 es la única con marco doble. */
+const isTec = computed(() => props.design === 'tecnica')
+/** D3 y D4 llevan anillas de overgrip; D2 no. */
+const hasTape = computed(() => props.design !== 'linea')
+/** Grosor de las anillas: 3,2 en D3 (la definitiva), 3 en D4. */
+const tapeStroke = computed(() => (props.design === 'overgrip' ? 3.2 : 3))
+
+/** D2 y D3 comparten trazo contundente; D4 va fino. */
+const headStroke = computed(() => (isTec.value ? 3 : 11))
+const armStroke = computed(() => (isTec.value ? 7 : 11))
+const gripStroke = computed(() => (isTec.value ? 6 : 9))
+const stringStroke = computed(() => (isTec.value ? 2.6 : 4))
+const innerRx = computed(() => (isTec.value ? 145 : 142))
+const innerRy = computed(() => (isTec.value ? 117 : 115))
 
 /**
  * Punto de apoyo: el balance de fábrica (32 cm), sobre el brazo inferior de
@@ -75,7 +104,7 @@ const rootAttrs = computed(() =>
   <component :is="root" v-bind="rootAttrs">
     <defs>
       <clipPath :id="stringsId">
-        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
+        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="innerRx" :ry="innerRy" />
       </clipPath>
       <clipPath :id="tapeId">
         <rect x="44" y="124" width="172" height="52" rx="10" />
@@ -85,15 +114,16 @@ const rootAttrs = computed(() =>
 
     <!-- ============ gira con la raqueta ============ -->
     <g :transform="inline ? undefined : transform">
-      <!-- cabeza: marco doble -->
+      <!-- cabeza: marco doble (D4) o marco simple (D2) -->
       <ellipse
         :cx="RACQUET.headCx"
         :cy="RACQUET.axisY"
         :rx="RACQUET.headRx"
         :ry="RACQUET.headRy"
-        stroke-width="3"
+        :stroke-width="headStroke"
       />
       <ellipse
+        v-if="isTec"
         :cx="RACQUET.headCx"
         :cy="RACQUET.axisY"
         :rx="RACQUET.headRx - 13"
@@ -102,7 +132,7 @@ const rootAttrs = computed(() =>
       />
 
       <!-- cordaje -->
-      <g v-if="strings" :clip-path="`url(#${stringsId})`" stroke-width="2.6">
+      <g v-if="strings" :clip-path="`url(#${stringsId})`" :stroke-width="stringStroke">
         <path
           d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
         />
@@ -115,20 +145,25 @@ const rootAttrs = computed(() =>
       <template v-if="showAll">
         <path
           d="M216 134C279.6 133 333.66 106.31 375 72.47"
-          stroke-width="7"
+          :stroke-width="armStroke"
           stroke-linecap="round"
         />
         <path
           d="M216 166C279.6 167 333.66 193.69 375 227.53"
-          stroke-width="7"
+          :stroke-width="armStroke"
           stroke-linecap="round"
         />
         <path
           d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
-          stroke-width="6"
+          :stroke-width="gripStroke"
           stroke-linejoin="round"
         />
-        <g :clip-path="`url(#${tapeId})`" stroke-width="3" stroke-opacity=".6">
+        <g
+          v-if="hasTape"
+          :clip-path="`url(#${tapeId})`"
+          :stroke-width="tapeStroke"
+          stroke-opacity=".6"
+        >
           <path d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176" />
         </g>
       </template>

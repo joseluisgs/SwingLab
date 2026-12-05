@@ -20,6 +20,7 @@
 | E1-2 | Exp 1 | «CÓMO» → «cómo» (es) · «HOW» → «how» (en) | 🟢 baja | ✅ |
 | E1-3 | Exp 1 | Quitar «· idéntico» de la leyenda y la marca «punta» del eje | 🟢 baja | ✅ |
 | E1-4 | Exp 1 | Eliminar el «puente» `tableTitle`/`tableText` del Exp 3 (sobraba) | 🟢 baja | ✅ |
+| E1-5 | Exp 1 | El texto del reparto B decía «mitad y mitad» pero muestra **4,6 / 5,4** — corregida la prosa (el cálculo era el correcto: único que da 320,0 mm **y** 301,7 kg·cm²) | 🟡 media | ✅ |
 | E2-1 | Exp 2 | Zonas del slider derivadas de la geometría real | 🔴 alta | ⬜ |
 | E2-2 | Exp 2 | Bola más grande (r 14 → 19) | 🟡 media | ⬜ |
 | E2-3 | Exp 2 | Número **sincronizado** con la bola (mismo `<g>` con `transform`) | 🔴 alta | ⬜ |
@@ -34,11 +35,20 @@
 | E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape | 🔴 alta | ⬜ |
 | E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas | 🔴 alta | ⬜ |
 | E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza (§6.3) | 🟡 media | ⬜ |
+| E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5 (4 y 5 deben ser idénticos) | 🟡 media | ⬜ |
 | E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza) | 🔴 alta | ⬜ |
 | E5-2 | Exp 5 | Texto legible (hoy al 37,6 % sobre el cordaje) | 🔴 alta | ⬜ |
+| E5-3 | Exp 5 | **Botones → tabs de verdad** (`role="tablist"` / `role="tab"` / `aria-selected`), hoy son botones con `aria-pressed` | 🔴 alta | ⬜ |
+| E5-4 | Exp 5 | **Set completo de posiciones**: hoy solo `12 · 10 y 2 · 3 y 9`; falta **`11 y 1`** → `12 · 11 y 1 · 10 y 2 · 9 y 3` | 🔴 alta | ⬜ |
+| E5-5 | Exp 5 | **Orden de mayor a menor**: `12 · 11 y 1 · 10 y 2 · 9 y 3` (hoy el orden no sigue ese criterio) | 🟡 media | ⬜ |
+| E5-6 | Exp 5 | Derivar **(x, r)** de «11 y 1» y resolver la discrepancia **doc vs geometría**: el doc da `r=7,7` para 10 y 2, nuestra elipse da `12,13` | 🔴 alta | ⬜ |
 | Q-1 | §7 | Selector de masa 1 / 5 / 10 g en **todos** los experimentos | 🟡 media | ⬜ |
 | Q-2 | §7 | Decidir masa en imperial (recomendación: gramos siempre) | 🟡 media | ⬜ |
 | Q-3 | §7 | Círculo y lectura con **misma letra y estilo** | 🟡 media | ⬜ |
+| G-3a | Global | **Pie unificado**: una sola clase `.sl-exp__foot` con `border-top` + h3 + párrafos. Hoy hay 4 clases distintas (`sl-lab__why`, `sl-tilt__note`, `sl-ss__note`, `sl-exp__extra`) y el separador aparece en 3 de 5 | 🔴 alta | ⬜ |
+| G-3b | Global | **Un solo h3 de conclusión** en los 5 («¿Por qué ocurre?»). El Exp 1 tiene 3 h3 → se funden sus bloques en párrafos | 🔴 alta | ⬜ |
+| G-3c | Global | **Lecturas unificadas**: hoy 3 / 3 / 2 / 4 / 2 columnas → `repeat(auto-fit, minmax(150px, 1fr))` con clases compartidas `.sl-readouts` / `.sl-stat` | 🔴 alta | ⬜ |
+| G-3d | Global | **Los 3 grupos de botones → tabs** con el mismo estilo (Exp 1, 4 y 5) | 🟡 media | ⬜ |
 
 ---
 
