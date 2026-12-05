@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
+import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, balanceDeltaMm, cmToX, swingDeltaPerGram, zoneAt } from './racquet'
+import { RACQUET, balanceDeltaMm, cmToX, lateralToY, swingDeltaPerGram, zoneAt } from './racquet'
 
 /**
  * Laboratorio por eje (doc 01 §3.1 y §5), sobre la raqueta real D4.
@@ -57,33 +58,50 @@ const xLabel = computed(() =>
 )
 
 /* --------------------------- eje E-W --------------------------- */
+type StopKey = 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
+
 interface Stop {
-  readonly key: 'twelve' | 'tenTwo' | 'threeNine'
+  readonly key: StopKey
   readonly labelKey: string
   /** x desde la base del puño (cm) — para el ΔSW. */
   readonly x: number
-  /** Distancia al eje largo (cm) — para el ΔTW. */
+  /** Distancia **lateral desde el eje largo** (cm) — para el ΔTW. */
   readonly r: number
 }
 
+/**
+ * Posiciones del aro, **de la punta hacia los lados**: E5-4 (faltaba
+ * `11 y 1`) y E5-5 (orden `12 · 11 y 1 · 10 y 2 · 9 y 3`).
+ *
+ * E5-6: el `7,7` que había en `tenTwo` **no era una distancia**: era el
+ * ΔSW de la tabla del doc 09 §5 (columna `+7,7`), usado como si fuera `r`.
+ * Aquí `r` sale de la elipse.
+ */
 const STOPS: readonly Stop[] = [
   { key: 'twelve', labelKey: 'learn.clock.twelve', x: 66, r: 0 },
-  { key: 'tenTwo', labelKey: 'learn.clock.tenTwo', x: 61, r: 7.7 },
+  { key: 'elevenOne', labelKey: 'learn.clock.elevenOne', x: 63.5, r: 8 },
+  { key: 'tenTwo', labelKey: 'learn.clock.tenTwo', x: 61, r: 12.13 },
   { key: 'threeNine', labelKey: 'learn.clock.threeNine', x: 54, r: 13 },
 ]
 
 /**
- * Puntos del aro en el SVG, en coordenadas de la cabeza.
- * El racquet va horizontal con la punta a la derecha, así que el 12 queda en la
- * punta, el 3 abajo y el 9 arriba (raqueta vertical → 90° horario).
+ * Puntos del aro en el SVG, **derivados de (x, r)**: así el marcador y el
+ * número que se lee nunca pueden discordar (E5-6).
+ *
+ * El racquet va horizontal con la punta a la derecha, así que el 12 queda en
+ * la punta, el 3 abajo y el 9 arriba (raqueta vertical → 90° horario).
  */
-const MARKS = [
-  { key: 'twelve', cx: 665, cy: RACQUET.axisY },
-  { key: 'tenTwo', cx: 585, cy: RACQUET.axisY - 115 },
-  { key: 'tenTwo', cx: 585, cy: RACQUET.axisY + 115 },
-  { key: 'threeNine', cx: RACQUET.headCx, cy: RACQUET.axisY - 133 },
-  { key: 'threeNine', cx: RACQUET.headCx, cy: RACQUET.axisY + 133 },
-] as const
+const MARKS = computed(() =>
+  STOPS.flatMap((s): { key: StopKey; cx: number; cy: number }[] =>
+    s.r === 0
+      ? [{ key: s.key, cx: cmToX(s.x), cy: RACQUET.axisY }]
+      : ([1, -1] as const).map((side) => ({
+          key: s.key,
+          cx: cmToX(s.x),
+          cy: lateralToY(s.r, side),
+        })),
+  ),
+)
 
 /** Pestaña activa del aro (clave, no índice: así encaja con `SlTabs`). */
 const stopKey = ref('twelve')
@@ -140,10 +158,7 @@ const ewPosLabel = computed(() => {
           <RacquetArt inline :strings="true" />
 
           <!-- la masa recorre toda la raqueta, pegada al eje -->
-          <g class="sl-axislab__mass">
-            <circle :cx="massX" :cy="RACQUET.axisY" r="15" />
-            <text :x="massX" :y="RACQUET.axisY + 5" text-anchor="middle">1 g</text>
-          </g>
+          <MassDot :x="massX" :y="RACQUET.axisY" />
         </svg>
       </div>
 
@@ -179,7 +194,8 @@ const ewPosLabel = computed(() => {
       >
         <!-- rótulo FUERA del SVG: sobre el cordaje no se leía (E5-2) -->
         <p class="sl-axislab__label">
-          {{ t(stop.labelKey) }} · <strong class="sl-num">{{ ewPosLabel }}</strong>
+          {{ t('learn.exp.posLabel') }}: {{ t(stop.labelKey) }} ·
+          <strong class="sl-num">{{ ewPosLabel }}</strong>
         </p>
         <div class="sl-exp__stage">
           <svg
@@ -282,19 +298,6 @@ const ewPosLabel = computed(() => {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-
-.sl-axislab__mass circle {
-  fill: var(--sl-accent);
-  stroke: var(--sl-bg-elv);
-  stroke-width: 3;
-  transition: cx var(--sl-dur-base) var(--sl-ease-out);
-}
-.sl-axislab__mass text {
-  fill: var(--sl-accent-contrast);
-  font-family: var(--sl-font-mono);
-  font-size: 14px;
-  font-weight: var(--sl-weight-bold);
 }
 
 .sl-axislab__mark circle {
