@@ -16,6 +16,8 @@
 | G-1 | Global SVG | Color sólido (alfa = 1) en la raqueta: eliminar costuras por solape | 🔴 alta | ✅ |
 | G-2 | Global SVG | Un único token para el trazo técnico (`--sl-art`, claro/oscuro) | 🟡 media | ✅ |
 | G-3 | Global | **Unificar estilo y pie de los 5 experimentos** → resuelto en G-3a/b/c/d | 🔴 alta | ✅ |
+| G-4 | Global | **Bolas de masa del Exp 2 y 3**: mismo **tamaño** y misma **tipografía**, que el número **quepa** dentro (hoy el «1 g» sale sobre bola **gris** en una y bola **blanca** en otra, y no lo tapa) y **asegurar la animación** correcta | 🔴 alta | ⬜ |
+| G-5 | Global | **Etiqueta «Posición de la masa: X · zona» idéntica en Exp 2 y 3**. El Exp 3 la mostraba **al revés** y sin rótulo («garganta · 32,0 cm»). *Verificado con Playwright: las dos dan `Posición de la masa: 32,0 cm · garganta`* | 🔴 alta | ✅ |
 | E1-1 | Exp 1 | Centrar **todos** los conmutadores de tabs (Exp 1, 4 y 5) | 🟢 baja | ✅ |
 | E1-2 | Exp 1 | «CÓMO» → «cómo» (es) · «HOW» → «how» (en) | 🟢 baja | ✅ |
 | E1-3 | Exp 1 | Quitar «· idéntico» de la leyenda y la marca «punta» del eje | 🟢 baja | ✅ |
@@ -29,7 +31,7 @@
 | E3-2 | Exp 3 | Misma tipografía que Exp 2 (bola 14 px, r 19) | 🟡 media | ⬜ |
 | E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ✅ |
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
-| E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm | 🔴 alta | ⬜ |
+| E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm. *Resuelto: lógica extraída a `sweetspot.ts → sweetSpotState()` con las helpers ya testeadas + 5 tests. Verificado: CoP `46,7` · Nodo `52,1` · **`±0,0 cm`*** | 🔴 alta | ✅ |
 | E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"` | 🔴 alta | ⬜ |
 | E4-3 | Exp 4 | Representación del punto dulce: banda pálida + 2 marcadores (§6) | 🔴 alta | ⬜ |
 | E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape | 🔴 alta | ⬜ |
@@ -384,6 +386,13 @@ Eso es parte de «la regla inferior está mal».
 
 **Corrección:** `mass = p.x === 0 ? BASE_MASS : BASE_MASS + ADDED_G`.
 
+**✅ RESUELTO (E4-1):** la lógica vive ahora en `lab/sweetspot.ts →
+sweetSpotState(leadG, xCm)` y va **entera** por helpers ya testeadas
+(`computeBalanceCm`, `totalMassG`, `deltaSw`), así que no se puede volver a
+montar un estado a mano. **5 tests** en `sweetspot.spec.ts` fijan: sin plomo →
+300 g / 32,0 / 286,2 y banda idéntica a la de referencia; con 6 g → 306 g /
+32,4314 / 297,816. Verificado en pantalla: `46,7 · 52,1 · 5,4 · ±0,0 cm`.
+
 #### Por qué parece un rectángulo
 
 El clip **sí funciona**, pero la banda va de `x=451,6` a `x=503`, y el centro
@@ -539,7 +548,7 @@ cambiar el estilo cambia en los 5 experimentos a la vez.
 | ID | Qué | Gravedad |
 |---|---|---|
 | **E3-1** | ~~`balPerGram` usa `*1000` en vez de `*10`~~ → **✅ resuelto** (`balanceDeltaMm()` + 5 tests) | ✅ |
-| **E4-1** | Masa 306 g con «sin plomo» → COP mal y «Se mueve −0,6» sin mover nada | 🔴 |
+| **E4-1** | ~~Masa 306 g con «sin plomo» → COP mal y «Se mueve −0,6» sin mover nada~~ → **✅ resuelto** (`sweetspot.ts` + 5 tests) | ✅ |
 | **E4-2** | Exp 4 usa `design="linea"` (D2) en vez de D3 | 🔴 |
 | **E2-3** | Número sin transición → se desincroniza de la bola 0,52 s | 🔴 |
 | **E2-1/E3-3** | Zonas del slider no cuadran con la geometría | 🔴 |
