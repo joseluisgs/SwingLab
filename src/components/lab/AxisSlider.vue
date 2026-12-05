@@ -115,7 +115,8 @@ const ewPosLabel = computed(() => {
     <template v-if="isNs">
       <div class="sl-axislab__control">
         <label class="sl-axislab__label" for="sl-ns-range">
-          {{ t(zoneKey) }} · <strong class="sl-num">{{ xLabel }}</strong>
+          {{ t('learn.exp.posLabel') }}: <strong class="sl-num">{{ xLabel }}</strong> ·
+          {{ t(zoneKey) }}
         </label>
         <input
           id="sl-ns-range"
