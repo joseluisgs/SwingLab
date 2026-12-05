@@ -271,7 +271,8 @@
     "metric": {
       "weight": "Peso",
       "balance": "Balance",
-      "sw": "Swingweight"
+      "sw": "Swingweight",
+      "tw": "Twistweight"
     },
     "same": "idéntico",
     "deltaLabel": "Δ sobre la base",
@@ -314,7 +315,34 @@
     },
     "ew": {
       "tw": "TW por gramo",
-      "sw": "SW por gramo"
+      "sw": "SW por gramo",
+      "title": "Este ↔ Oeste"
+    },
+    "expTitle": "Laboratorio · 5 experimentos",
+    "expLead": "Cada bloque es una pregunta con su gráfico: mueve el control y comprueba la respuesta. Las cifras salen de las fórmulas verificadas del apartado de Física.",
+    "exp": {
+      "q1": "Mismo peso y mismo balance, ¿por qué no se sienten igual?",
+      "q2": "¿Qué pasa si muevo el plomo por la raqueta?",
+      "q3": "¿Qué cambia al subir de norte a sur?",
+      "q4": "¿Se mueve el punto dulce si muevo el plomo a 12, a 2 o a 3?",
+      "q5": "¿Y de este a oeste?",
+      "a1": "Porque el swingweight no es un momento de primer orden: depende de CÓMO se reparte la masa, no de cuánta hay.",
+      "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano. El TW no se entera: la masa viaja sobre el eje largo.",
+      "a3": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
+      "a4": "Sí. La banda depende del reparto longitudinal: más plomo en la punta empuja el centro de percusión y el nodo hacia la punta.",
+      "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo.",
+      "posLabel": "Posición de la masa",
+      "twNoMove": "no cambia · r = 0",
+      "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido. Fíjate en que el TW se queda en cero mientras la masa vaya por el eje.",
+      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su ANCHURA se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}."
+    },
+    "ss": {
+      "label": "Dónde colocar el plomo",
+      "none": "sin plomo",
+      "cop": "Centro de percusión",
+      "node": "Nodo",
+      "width": "Anchura",
+      "shift": "Se mueve"
     }
   },
   "notice": {

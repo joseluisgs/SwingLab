@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('Aprendizaje: 7 fichas, cada una enlaza a Física', async ({ page }) => {
+test('Aprendizaje: 9 fichas, cada una enlaza a Física', async ({ page }) => {
   await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprendizaje')
@@ -13,7 +13,14 @@ test('Aprendizaje: 7 fichas, cada una enlaza a Física', async ({ page }) => {
   expect(hrefs).toEqual(Array(9).fill('/fisica'))
 
   await expect(page.locator('.sl-learn__cross li')).toHaveCount(4)
-  await expect(page.locator('.sl-axis')).toHaveCount(2)
+
+  // Laboratorio: 5 experimentos, cada uno con su pregunta y su gráfico
+  await expect(page.locator('.sl-exp')).toHaveCount(5)
+  await expect(page.locator('.sl-exp__q')).toHaveCount(5)
+  await expect(page.locator('.sl-exp__a')).toHaveCount(5)
+  // los ejes conservan su subtítulo y sus textos de apoyo
+  await expect(page.locator('.sl-exp__sub')).toHaveCount(2)
+  await expect(page.locator('.sl-exp__extra p')).toHaveCount(5)
 })
 
 /**
