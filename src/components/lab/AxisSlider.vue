@@ -242,6 +242,9 @@ const ewPosLabel = computed(() => {
 }
 .sl-axislab__control--buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  justify-self: center;
   gap: var(--sl-space-1);
 }
 
@@ -261,7 +264,6 @@ const ewPosLabel = computed(() => {
 }
 
 .sl-axislab__btn {
-  flex: 1;
   min-height: var(--sl-tap);
   border: none;
   border-radius: var(--sl-radius-pill);
@@ -283,7 +285,7 @@ const ewPosLabel = computed(() => {
   border-radius: var(--sl-radius-sm);
   background: var(--sl-bg-elv);
   padding: var(--sl-space-3);
-  color: var(--sl-text-subtle);
+  color: var(--sl-art);
 }
 .sl-axislab__stage--head {
   max-width: 340px;

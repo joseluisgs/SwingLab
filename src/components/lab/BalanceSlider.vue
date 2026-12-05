@@ -207,7 +207,7 @@ const SCENE = '0 -46 680 396'
   width: 100%;
   height: auto;
   overflow: visible;
-  color: var(--sl-text-subtle);
+  color: var(--sl-art);
 }
 
 .sl-tilt__ground {
