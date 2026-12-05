@@ -141,7 +141,6 @@ const RQ_TRANSFORM = `translate(${RQ_TX.toFixed(2)} ${RQ_TY.toFixed(2)}) scale($
 const ticks = computed(() => [
   { x: px(0), label: isMetric.value ? 'base' : 'base' },
   { x: px(EQUILIBRIUM_CM), label: equilibriumLabel.value },
-  { x: px(LENGTH_CM), label: 'punta' },
 ])
 
 /** Círculos de masa; el valor va FUERA, encima, para que nunca desborde. */
@@ -195,7 +194,7 @@ const blobs = computed(() =>
       :aria-label="t('learn.labLabel')"
     >
       <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
-        {{ fmtMass(ADDED_G) }} · {{ t('learn.same') }}
+        {{ fmtMass(ADDED_G) }}
       </text>
 
       <!-- eje de la raqueta -->
@@ -216,10 +215,6 @@ const blobs = computed(() =>
       <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
       <g class="sl-lab__racquet">
         <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
-        <text :x="PAD_L" y="352" class="sl-lab__rqLabel">{{ t('learn.same') }}</text>
-        <text :x="PAD_L + SPAN" y="352" text-anchor="end" class="sl-lab__rqLabel">
-          {{ t('learn.zone.tip') }}
-        </text>
       </g>
     </svg>
 
@@ -273,7 +268,7 @@ const blobs = computed(() =>
   padding: var(--sl-space-1);
   border-radius: var(--sl-radius-pill);
   background: var(--sl-control);
-  justify-self: start;
+  justify-self: center;
 }
 
 .sl-lab__btn {
@@ -353,12 +348,7 @@ const blobs = computed(() =>
 
 /* la raqueta de abajo: mismo tono tenue que la línea, para no competir */
 .sl-lab__racquet {
-  color: var(--sl-text-subtle);
-}
-.sl-lab__rqLabel {
-  fill: var(--sl-text-subtle);
-  font-family: var(--sl-font-mono);
-  font-size: 13px;
+  color: var(--sl-art);
 }
 
 .sl-lab__readouts {
