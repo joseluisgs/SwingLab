@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | G-1 | Global SVG | Color sólido (alfa = 1) en la raqueta: eliminar costuras por solape | 🔴 alta | ✅ |
 | G-2 | Global SVG | Un único token para el trazo técnico (`--sl-art`, claro/oscuro) | 🟡 media | ✅ |
-| G-3 | Global | **Unificar estilo y pie de los 5 experimentos** — hoy: Exp 1 tiene separador + «¿Por qué ocurre?»; Exp 3 y 5 tienen separador sin título; Exp 2 y 4 solo una nota. Todos iguales | 🔴 alta | ⬜ |
+| G-3 | Global | **Unificar estilo y pie de los 5 experimentos** → resuelto en G-3a/b/c/d | 🔴 alta | ✅ |
 | E1-1 | Exp 1 | Centrar **todos** los conmutadores de tabs (Exp 1, 4 y 5) | 🟢 baja | ✅ |
 | E1-2 | Exp 1 | «CÓMO» → «cómo» (es) · «HOW» → «how» (en) | 🟢 baja | ✅ |
 | E1-3 | Exp 1 | Quitar «· idéntico» de la leyenda y la marca «punta» del eje | 🟢 baja | ✅ |
@@ -45,10 +45,11 @@
 | Q-1 | §7 | Selector de masa 1 / 5 / 10 g en **todos** los experimentos | 🟡 media | ⬜ |
 | Q-2 | §7 | Decidir masa en imperial (recomendación: gramos siempre) | 🟡 media | ⬜ |
 | Q-3 | §7 | Círculo y lectura con **misma letra y estilo** | 🟡 media | ⬜ |
-| G-3a | Global | **Pie unificado**: una sola clase `.sl-exp__foot` con `border-top` + h3 + párrafos. Hoy hay 4 clases distintas (`sl-lab__why`, `sl-tilt__note`, `sl-ss__note`, `sl-exp__extra`) y el separador aparece en 3 de 5 | 🔴 alta | ⬜ |
-| G-3b | Global | **Un solo h3 de conclusión** en los 5 («¿Por qué ocurre?»). El Exp 1 tiene 3 h3 → se funden sus bloques en párrafos | 🔴 alta | ⬜ |
-| G-3c | Global | **Lecturas unificadas**: hoy 3 / 3 / 2 / 4 / 2 columnas → `repeat(auto-fit, minmax(150px, 1fr))` con clases compartidas `.sl-readouts` / `.sl-stat` | 🔴 alta | ⬜ |
-| G-3d | Global | **Los 3 grupos de botones → tabs** con el mismo estilo (Exp 1, 4 y 5) | 🟡 media | ⬜ |
+| G-3a | Global | **Pie unificado**: una sola clase `.sl-exp__foot` con `border-top` + h3 + párrafos. Antes había 4 clases distintas (`sl-lab__why`, `sl-tilt__note`, `sl-ss__note`, `sl-exp__extra`) | 🔴 alta | ✅ |
+| G-3b | Global | **Un solo h3 de conclusión** en los 5 («¿Por qué ocurre?»). El Exp 1 tenía 3 h3 → sus bloques fundidos en párrafos | 🔴 alta | ✅ |
+| G-3c | Global | **Lecturas unificadas**: antes 3 / 3 / 2 / 4 / 2 columnas → `repeat(auto-fit, minmax(140px, 1fr))` con `.sl-readouts` / `.sl-stat` compartidas | 🔴 alta | ✅ |
+| G-3d | Global | **Los 3 grupos de botones → tabs ARIA** (`SlTabs.vue`: tablist/tab/panel + flechas) | 🟡 media | ✅ |
+| N-1 | Global | **Posiciones iniciales neutras**: hoy Exp 2 y 3 arrancan en **54,0 cm (3 y 9)** y Exp 5 en **3 y 9** — deben arrancar en el punto de equilibrio (**32,0 cm**) y, en E-O, en **12** (r = 0, TW intacto). Exp 1 y 4 ya arrancan neutros | 🔴 alta | ⬜ |
 
 ---
 
