@@ -16,19 +16,21 @@
 | G-1 | Global SVG | Color sólido (alfa = 1) en la raqueta: eliminar costuras por solape | 🔴 alta | ✅ |
 | G-2 | Global SVG | Un único token para el trazo técnico (`--sl-art`, claro/oscuro) | 🟡 media | ✅ |
 | G-3 | Global | **Unificar estilo y pie de los 5 experimentos** → resuelto en G-3a/b/c/d | 🔴 alta | ✅ |
-| G-4 | Global | **Bolas de masa del Exp 2 y 3**: mismo **tamaño** y misma **tipografía**, que el número **quepa** dentro (hoy el «1 g» sale sobre bola **gris** en una y bola **blanca** en otra, y no lo tapa) y **asegurar la animación** correcta | 🔴 alta | ⬜ |
+| G-4 | Global | **Bolas de masa del Exp 2 y 3**: mismo **tamaño** y misma **tipografía**, que el número **quepa** dentro y **animación** correcta. *Resuelto: `MassDot.vue` compartido — r **19**, Mono **15/700**, bola y número en el **mismo `<g>`** (imposible despegarse), `transform` 0,26 s en las dos. Causa del «texto gris»: la bola viaja **dentro** de `RacquetArt`, que pone `stroke="currentColor"`, y la letra blanca heredaba un reborde gris de 1 px → `stroke: none`* | 🔴 alta | ✅ |
 | G-5 | Global | **Etiqueta «Posición de la masa: X · zona» idéntica en Exp 2 y 3**. El Exp 3 la mostraba **al revés** y sin rótulo («garganta · 32,0 cm»). *Verificado con Playwright: las dos dan `Posición de la masa: 32,0 cm · garganta`* | 🔴 alta | ✅ |
+| G-6 | Global | **Un solo fondo de escena**: `.sl-exp__stage` en `lab.css`. Antes el Exp 1 iba sin escena, el 2 y el 4 en gris y el 3 y el 5 en blanco **dentro** de un bloque gris (doble fondo). *Verificado: las 5 escenas con el mismo `rgba(142,150,170,.1)` y las 4 raíces transparentes con `padding: 0`* | 🔴 alta | ✅ |
+| G-7 | Global | **Tipografía SVG única**: hoy 4 tamaños (13/14/15/22), 2 pesos y 2 familias. Propuesta: `.sl-svg-label` / `.sl-svg-num` / `.sl-svg-hint` a **15 px** (y 22 solo para la cifra grande) | 🔴 alta | ⬜ |
 | E1-1 | Exp 1 | Centrar **todos** los conmutadores de tabs (Exp 1, 4 y 5) | 🟢 baja | ✅ |
 | E1-2 | Exp 1 | «CÓMO» → «cómo» (es) · «HOW» → «how» (en) | 🟢 baja | ✅ |
 | E1-3 | Exp 1 | Quitar «· idéntico» de la leyenda y la marca «punta» del eje | 🟢 baja | ✅ |
 | E1-4 | Exp 1 | Eliminar el «puente» `tableTitle`/`tableText` del Exp 3 (sobraba) | 🟢 baja | ✅ |
 | E1-5 | Exp 1 | El texto del reparto B decía «mitad y mitad» pero muestra **4,6 / 5,4** — corregida la prosa (el cálculo era el correcto: único que da 320,0 mm **y** 301,7 kg·cm²) | 🟡 media | ✅ |
 | E2-1 | Exp 2 | Zonas del slider derivadas de la geometría real | 🔴 alta | ✅ |
-| E2-2 | Exp 2 | Bola más grande (r 14 → 19) | 🟡 media | ⬜ |
-| E2-3 | Exp 2 | Número **sincronizado** con la bola (mismo `<g>` con `transform`) | 🔴 alta | ⬜ |
+| E2-2 | Exp 2 | Bola más grande (r 14 → 19) — *hecho en G-4* | 🟡 media | ✅ |
+| E2-3 | Exp 2 | Número **sincronizado** con la bola (mismo `<g>` con `transform`) — *hecho en G-4* | 🔴 alta | ✅ |
 | E2-4 | Exp 2 | Masa 1 g → 5 g + recalibrar `TILT_GAIN` | 🟡 media | ⬜ |
 | E3-1 | Exp 3 | **BUG: ΔBalance ×100** (`*1000` → `*10`). *Resuelto: `balanceDeltaMm()` en `racquet.ts` + 5 tests. Verificado con Playwright: `0,00` a 32 cm, `+0,73` a 54, `-0,73` a 10* | 🔴 alta | ✅ |
-| E3-2 | Exp 3 | Misma tipografía que Exp 2 (bola 14 px, r 19) | 🟡 media | ⬜ |
+| E3-2 | Exp 3 | Misma tipografía que Exp 2 — *hecho en G-4: las dos `r 19` / Mono 15 px / 700* | 🟡 media | ✅ |
 | E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ✅ |
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
 | E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm. *Resuelto: lógica extraída a `sweetspot.ts → sweetSpotState()` con las helpers ya testeadas + 5 tests. Verificado: CoP `46,7` · Nodo `52,1` · **`±0,0 cm`*** | 🔴 alta | ✅ |
@@ -38,12 +40,12 @@
 | E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas | 🔴 alta | ⬜ |
 | E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza (§6.3) | 🟡 media | ⬜ |
 | E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5 (4 y 5 deben ser idénticos) | 🟡 media | ⬜ |
-| E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza) | 🔴 alta | ⬜ |
-| E5-2 | Exp 5 | Texto legible (hoy al 37,6 % sobre el cordaje) | 🔴 alta | ⬜ |
-| E5-3 | Exp 5 | **Botones → tabs de verdad** (`role="tablist"` / `role="tab"` / `aria-selected`), hoy son botones con `aria-pressed` | 🔴 alta | ⬜ |
-| E5-4 | Exp 5 | **Set completo de posiciones**: hoy solo `12 · 10 y 2 · 3 y 9`; falta **`11 y 1`** → `12 · 11 y 1 · 10 y 2 · 9 y 3` | 🔴 alta | ⬜ |
-| E5-5 | Exp 5 | **Orden de mayor a menor**: `12 · 11 y 1 · 10 y 2 · 9 y 3` (hoy el orden no sigue ese criterio) | 🟡 media | ⬜ |
-| E5-6 | Exp 5 | Derivar **(x, r)** de «11 y 1» y resolver la discrepancia **doc vs geometría**: el doc da `r=7,7` para 10 y 2, nuestra elipse da `12,13` | 🔴 alta | ⬜ |
+| E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza). *Hecho: `viewBox` completo + `variant="full"`; escena de **768 px**, la misma que el Exp 3* | 🔴 alta | ✅ |
+| E5-2 | Exp 5 | Texto legible (estaba al 37,6 % sobre el cordaje). *Hecho: el rótulo sale del SVG a una línea HTML* | 🔴 alta | ✅ |
+| E5-3 | Exp 5 | **Botones → tabs de verdad** (`role="tablist"` / `role="tab"` / `aria-selected`). *Hecho con `SlTabs` en G-3d* | 🔴 alta | ✅ |
+| E5-4 | Exp 5 | **Set completo de posiciones**: `12 · 11 y 1 · 10 y 2 · 9 y 3` | 🔴 alta | ✅ |
+| E5-5 | Exp 5 | **Orden de mayor a menor**: `12 · 11 y 1 · 10 y 2 · 9 y 3` | 🟡 media | ✅ |
+| E5-6 | Exp 5 | Derivar **(x, r)** de «11 y 1» y resolver la discrepancia **doc vs geometría**. *Hecho: los marcadores salen de `(x, r)` con `cmToX`/`lateralToY`. Aviso: el `r=7,7` de «10 y 2» **no era una distancia** — era el ΔSW de la tabla del doc 09 §5; ahora vale `12,13`* | 🔴 alta | ✅ |
 | Q-1 | §7 | Selector de masa 1 / 5 / 10 g en **todos** los experimentos | 🟡 media | ⬜ |
 | Q-2 | §7 | Decidir masa en imperial (recomendación: gramos siempre) | 🟡 media | ⬜ |
 | Q-3 | §7 | Círculo y lectura con **misma letra y estilo** | 🟡 media | ⬜ |
