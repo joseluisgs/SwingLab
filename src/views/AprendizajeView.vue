@@ -44,7 +44,6 @@ const EXPERIMENTS = [
     n: 3,
     component: AxisSlider,
     props: { axis: 'ns' as const },
-    bridge: true,
     sub: 'learn.axisNS',
     extra: ['learn.axisNSWhat', 'learn.axisNSFeel'],
   },
@@ -129,11 +128,6 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
 
       <ol class="sl-learn__exps">
         <li v-for="exp in EXPERIMENTS" :key="exp.n" class="sl-exp">
-          <!-- puente: reagrupa los dos ejes bajo el enunciado de la sección -->
-          <p v-if="exp.bridge" class="sl-exp__bridge">
-            <strong>{{ t('learn.tableTitle') }}</strong> {{ t('learn.tableText') }}
-          </p>
-
           <header class="sl-exp__head">
             <span class="sl-exp__num sl-num">{{ exp.n }}</span>
             <div class="sl-exp__titles">
@@ -345,20 +339,6 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
 
 /* sin content-visibility: dejaba las cajas en blanco hasta que entraban
    en pantalla (y en capturas/impreión salían vacías) */
-.sl-exp__bridge {
-  margin: 0;
-  padding: var(--sl-space-3) var(--sl-space-4);
-  border-left: 3px solid var(--sl-accent);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-accent-soft);
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-.sl-exp__bridge strong {
-  display: block;
-  color: var(--sl-text);
-  font-size: var(--sl-text-base);
-}
 
 .sl-exp__sub {
   margin: 0;

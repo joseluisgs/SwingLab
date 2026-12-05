@@ -159,8 +159,7 @@ function cmLabel(cm: number): string {
           </clipPath>
         </defs>
 
-        <RacquetArt inline :strings="true" />
-
+        <RacquetArt inline design="linea" :strings="true" />
         <!-- banda de referencia (sin plomo), en punta de trazo -->
         <rect
           :x="baseX1"
@@ -277,7 +276,7 @@ function cmLabel(cm: number): string {
   padding: var(--sl-space-1);
   border-radius: var(--sl-radius-pill);
   background: var(--sl-control);
-  justify-self: start;
+  justify-self: center;
 }
 .sl-ss__btn {
   min-height: var(--sl-tap);
@@ -303,7 +302,7 @@ function cmLabel(cm: number): string {
   border-radius: var(--sl-radius-sm);
   background: var(--sl-control);
   padding: var(--sl-space-3);
-  color: var(--sl-text-subtle);
+  color: var(--sl-art);
 }
 .sl-ss__svg {
   width: 100%;
@@ -324,7 +323,7 @@ function cmLabel(cm: number): string {
 }
 .sl-ss__ghost {
   fill: none;
-  stroke: var(--sl-text-subtle);
+  stroke: var(--sl-art);
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
