@@ -38,23 +38,11 @@ const ITEMS: readonly LearnId[] = [
  * del punto dulce se mueve POR la polarización).
  */
 const EXPERIMENTS = [
-  { n: 1, component: TwinRacquets, props: {}, extra: ['learn.introLab'] },
-  { n: 2, component: BalanceSlider, props: {}, extra: [] },
-  {
-    n: 3,
-    component: AxisSlider,
-    props: { axis: 'ns' as const },
-    sub: 'learn.axisNS',
-    extra: ['learn.axisNSWhat', 'learn.axisNSFeel'],
-  },
-  { n: 4, component: SweetSpotLab, props: {}, extra: [] },
-  {
-    n: 5,
-    component: AxisSlider,
-    props: { axis: 'ew' as const },
-    sub: 'learn.axisEW',
-    extra: ['learn.axisEWWhat', 'learn.axisEWFeel'],
-  },
+  { n: 1, component: TwinRacquets, props: {} },
+  { n: 2, component: BalanceSlider, props: {} },
+  { n: 3, component: AxisSlider, props: { axis: 'ns' as const }, sub: 'learn.axisNS' },
+  { n: 4, component: SweetSpotLab, props: {} },
+  { n: 5, component: AxisSlider, props: { axis: 'ew' as const }, sub: 'learn.axisEW' },
 ]
 
 const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
@@ -141,10 +129,7 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
 
           <component :is="exp.component" v-bind="exp.props" />
 
-          <!-- textos de apoyo que ya existían -->
-          <div v-if="exp.extra.length" class="sl-exp__extra">
-            <p v-for="key in exp.extra" :key="key">{{ t(key) }}</p>
-          </div>
+          <!-- textos de apoyo: cada experimento lleva su propio pie -->
         </li>
       </ol>
     </section>

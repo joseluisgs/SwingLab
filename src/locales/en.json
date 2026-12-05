@@ -267,7 +267,7 @@
     "repartoA": "Mass at the balance point",
     "repartoB": "Mass at tip and base of the grip",
     "repartoADesc": "All the weight where the centre of mass already was: it does not move the balance and barely touches the SW.",
-    "repartoBDesc": "Half at the tip and half at the base of the grip: the balance stays the same, but the SW shoots up.",
+    "repartoBDesc": "Split between tip and butt: the tip lever arm is longer than the butt one, so it takes less mass there. The balance does not move, but the SW shoots up.",
     "metric": {
       "weight": "Weight",
       "balance": "Balance",

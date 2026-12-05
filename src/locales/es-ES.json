@@ -267,7 +267,7 @@
     "repartoA": "Masa en el punto de equilibrio",
     "repartoB": "Masa en punta y base del puño",
     "repartoADesc": "Todo el peso donde ya estaba el centro de masas: no mueve el balance y apenas toca el SW.",
-    "repartoBDesc": "Mitad en la punta y mitad en la base del puño: el balance sigue igual, pero el SW se dispara.",
+    "repartoBDesc": "Repartido entre punta y base: el brazo de la punta es más largo que el de la base, así que hace falta menos masa allí. El balance no se mueve, pero el SW se dispara.",
     "metric": {
       "weight": "Peso",
       "balance": "Balance",

@@ -18,6 +18,9 @@ import '@fontsource/ubuntu/latin-ext-700.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/transitions.css'
+// Clases compartidas del laboratorio: pie, lecturas y tabs de los 5
+// experimentos (doc 17 · G-3). Global a propósito para que no haya deriva.
+import './styles/lab.css'
 
 const app = createApp(App)
 
