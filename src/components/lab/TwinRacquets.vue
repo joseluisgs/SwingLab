@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { cmToInches, gToOz } from '@/services/physics/units'
+import RacquetArt from './RacquetArt.vue'
+import { RACQUET } from './racquet'
 
 /**
  * «Mismo peso y mismo balance, SW distinto» — doc 14 §2.1 (A).
@@ -115,7 +117,7 @@ const baseNote = computed(() =>
 
 /** Coordenadas del SVG: x en cm → píxeles dentro del viewBox de 600. */
 const VB_W = 600
-const VB_H = 170
+const VB_H = 366
 const AXIS_Y = 92
 const PAD_L = 56
 const SPAN = 490
@@ -123,6 +125,18 @@ const SPAN = 490
 function px(cm: number): number {
   return PAD_L + (cm / LENGTH_CM) * SPAN
 }
+
+/**
+ * Raqueta real debajo de la línea, alineada con ella: la base cae en `PAD_L`
+ * y la punta en `PAD_L + SPAN`, así los puntos de masa de arriba coinciden en
+ * x con su sitio de abajo. Escala = SPAN / (punta − base) en unidades SVG.
+ */
+const RQ_SCALE = SPAN / (RACQUET.tipX - RACQUET.buttX)
+const RQ_TX = PAD_L - RACQUET.buttX * RQ_SCALE
+/** El eje largo de la raqueta (y = 150 en sus coordenadas) cae en RQ_AXIS_Y. */
+const RQ_AXIS_Y = 246
+const RQ_TY = RQ_AXIS_Y - RACQUET.axisY * RQ_SCALE
+const RQ_TRANSFORM = `translate(${RQ_TX.toFixed(2)} ${RQ_TY.toFixed(2)}) scale(${RQ_SCALE.toFixed(4)})`
 
 const ticks = computed(() => [
   { x: px(0), label: isMetric.value ? 'base' : 'base' },
@@ -197,6 +211,15 @@ const blobs = computed(() =>
       <g v-for="blob in blobs" :key="blob.key" class="sl-lab__mass">
         <circle :cx="blob.cx" :cy="blob.cy" :r="blob.r" />
         <text :x="blob.cx" :y="blob.labelY" text-anchor="middle">{{ blob.grams }}</text>
+      </g>
+
+      <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
+      <g class="sl-lab__racquet">
+        <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
+        <text :x="PAD_L" y="352" class="sl-lab__rqLabel">{{ t('learn.same') }}</text>
+        <text :x="PAD_L + SPAN" y="352" text-anchor="end" class="sl-lab__rqLabel">
+          {{ t('learn.zone.tip') }}
+        </text>
       </g>
     </svg>
 
@@ -326,6 +349,16 @@ const blobs = computed(() =>
   fill: var(--sl-text-subtle);
   font-size: 14px;
   letter-spacing: 0.04em;
+}
+
+/* la raqueta de abajo: mismo tono tenue que la línea, para no competir */
+.sl-lab__racquet {
+  color: var(--sl-text-subtle);
+}
+.sl-lab__rqLabel {
+  fill: var(--sl-text-subtle);
+  font-family: var(--sl-font-mono);
+  font-size: 13px;
 }
 
 .sl-lab__readouts {
