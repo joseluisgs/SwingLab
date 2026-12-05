@@ -87,7 +87,31 @@ const balanceLabel = computed(() =>
     : `${fmt(cmToInches(current.value.balanceCm), 2)} in`,
 )
 
-const swLabel = computed(() => fmt(current.value.sw, 1))
+const swLabel = computed(() => `${fmt(current.value.sw, 1)} kg·cm²`)
+
+/** Δ SW sobre la base de fábrica, para el texto de sensaciones. */
+const deltaSwLabel = computed(() => fmt(current.value.sw - BASE_SW, 1))
+const swBaseLabel = computed(() => fmt(BASE_SW, 1))
+const feelKey = computed(() => (reparto.value === 'A' ? 'learn.feelA' : 'learn.feelB'))
+
+/** Masa de una etiqueta del gráfico: gramos u onzas según el sistema. */
+function fmtMass(grams: number): string {
+  return isMetric.value ? `${fmt(grams, 1)} g` : `${fmt(gToOz(grams), 2)} oz`
+}
+
+/** Etiqueta del eje: mm o pulgadas según el sistema (nunca «cm» a secas). */
+const equilibriumLabel = computed(() =>
+  isMetric.value
+    ? `≈ ${fmt(EQUILIBRIUM_CM * 10, 0)} mm`
+    : `≈ ${fmt(cmToInches(EQUILIBRIUM_CM), 2)} in`,
+)
+
+/** Nota de la base de fábrica, también contextualizada. */
+const baseNote = computed(() =>
+  isMetric.value
+    ? `Base: ${fmt(BASE_MASS, 0)} g · ${fmt(BASE_BAL_CM * 10, 0)} mm · SW ${fmt(BASE_SW, 1)} kg·cm²`
+    : `Base: ${fmt(gToOz(BASE_MASS), 2)} oz · ${fmt(cmToInches(BASE_BAL_CM), 2)} in · SW ${fmt(BASE_SW, 1)} kg·cm²`,
+)
 
 /** Coordenadas del SVG: x en cm → píxeles dentro del viewBox de 600. */
 const VB_W = 600
@@ -101,8 +125,8 @@ function px(cm: number): number {
 }
 
 const ticks = computed(() => [
-  { x: px(0), label: 'base' },
-  { x: px(EQUILIBRIUM_CM), label: '≈ 32 cm' },
+  { x: px(0), label: isMetric.value ? 'base' : 'base' },
+  { x: px(EQUILIBRIUM_CM), label: equilibriumLabel.value },
   { x: px(LENGTH_CM), label: 'punta' },
 ])
 
@@ -117,7 +141,7 @@ const blobs = computed(() =>
       cy: AXIS_Y,
       r,
       labelY: AXIS_Y - r - 10,
-      grams: fmt(m.g, 1),
+      grams: fmtMass(m.g),
     }
   }),
 )
@@ -157,7 +181,7 @@ const blobs = computed(() =>
       :aria-label="t('learn.labLabel')"
     >
       <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
-        {{ ADDED_G }} g · {{ t('learn.same') }}
+        {{ fmtMass(ADDED_G) }} · {{ t('learn.same') }}
       </text>
 
       <!-- eje de la raqueta -->
@@ -194,10 +218,18 @@ const blobs = computed(() =>
       </div>
     </div>
 
+    <div class="sl-lab__feel">
+      <h3>{{ t('learn.feelLabel') }}</h3>
+      <p class="sl-lab__feelIntro">{{ t('learn.feelIntro') }}</p>
+      <p class="sl-lab__feelNow">
+        {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swLabel }) }}
+      </p>
+    </div>
+
     <div class="sl-lab__why">
       <h3>{{ t('learn.whyTitle') }}</h3>
       <p>{{ t('learn.whyText') }}</p>
-      <p class="sl-lab__note">{{ t('learn.baseNote') }}</p>
+      <p class="sl-lab__note">{{ baseNote }}</p>
     </div>
   </div>
 </template>
