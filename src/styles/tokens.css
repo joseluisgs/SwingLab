@@ -17,6 +17,11 @@
   --sl-text-mute: #3c3c43c7;
   --sl-text-subtle: #3c3c438f;
 
+  /* Dibujo técnico (raqueta, ejes, fulcro). OPACO a propósito: los trazos se
+     solapan en garganta↔puño y garganta↔cabeza, y con alfa la transparencia
+     se compone (0,376 → 0,611) y deja una costura más clara en la unión. */
+  --sl-art: #6d6f7a;
+
   /* --- Bordes --- */
   --sl-border: #c2c2c4;
   --sl-border-hard: #b8b8ba;
@@ -129,6 +134,9 @@
   --sl-text: #ebebf5db;
   --sl-text-mute: #ebebf59a;
   --sl-text-subtle: #ebebf560;
+
+  /* Dibujo técnico: OPACO (ver nota en :root). Sólido y legible sobre navy. */
+  --sl-art: #949aab;
 
   /* --- Bordes --- */
   --sl-border: #0a1826;
