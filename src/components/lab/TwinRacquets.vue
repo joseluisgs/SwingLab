@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { cmToInches, gToOz } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
+import SlTabs from '@/components/ui/SlTabs.vue'
 import { RACQUET } from './racquet'
 
 /**
@@ -19,6 +20,11 @@ const settings = useSettingsStore()
 
 type RepartoId = 'A' | 'B'
 const reparto = ref<RepartoId>('A')
+
+/** `SlTabs` emite `string`; aquí se estrecha al tipo de los repartos. */
+function setReparto(key: string) {
+  reparto.value = key as RepartoId
+}
 
 const BASE_MASS = 300 // g
 const BASE_BAL_CM = 32.0 // cm
@@ -38,8 +44,10 @@ interface Placement {
 
 /**
  * Reparto A: los 10 g justo sobre el punto de equilibrio → no lo mueve.
- * Reparto B: mitad en la punta y mitad en la base del puño, resuelto para que
- * el balance siga exactamente en 320 mm.
+ * Reparto B: entre punta y base, con la masa en RAZÓN INVERSA a los brazos
+ * sobre el punto de equilibrio (punta +35,5 cm · base −30,0 cm), para que el
+ * balance siga exactamente en 320 mm. Con 5/5 el balance se iría a 320,9 mm
+ * y el SW a 303,1 en vez de los 301,7 documentados.
  *   67,5·m₁ + 2·(10 − m₁) = 320  →  m₁ = 4,58 g  ·  m₂ = 5,42 g
  */
 const REPARTOS: Record<RepartoId, readonly Placement[]> = {
@@ -162,93 +170,78 @@ const blobs = computed(() =>
 
 <template>
   <div class="sl-lab">
-    <div class="sl-lab__switch" role="group" :aria-label="t('learn.labLabel')">
-      <button
-        type="button"
-        class="sl-lab__btn"
-        :class="{ 'is-active': reparto === 'A' }"
-        :aria-pressed="reparto === 'A'"
-        @click="reparto = 'A'"
-      >
-        {{ t('learn.repartoA') }}
-      </button>
-      <button
-        type="button"
-        class="sl-lab__btn"
-        :class="{ 'is-active': reparto === 'B' }"
-        :aria-pressed="reparto === 'B'"
-        @click="reparto = 'B'"
-      >
-        {{ t('learn.repartoB') }}
-      </button>
-    </div>
-
-    <p class="sl-lab__desc">
-      {{ reparto === 'A' ? t('learn.repartoADesc') : t('learn.repartoBDesc') }}
-    </p>
-
-    <svg
-      class="sl-lab__svg"
-      :viewBox="`0 0 ${VB_W} ${VB_H}`"
-      role="img"
-      :aria-label="t('learn.labLabel')"
+    <SlTabs
+      :model-value="reparto"
+      :items="[
+        { key: 'A', label: t('learn.repartoA') },
+        { key: 'B', label: t('learn.repartoB') },
+      ]"
+      :label="t('learn.labLabel')"
+      @update:model-value="setReparto"
     >
-      <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
-        {{ fmtMass(ADDED_G) }}
-      </text>
-
-      <!-- eje de la raqueta -->
-      <line :x1="PAD_L" :y1="AXIS_Y" :x2="PAD_L + SPAN" :y2="AXIS_Y" class="sl-lab__axis" />
-
-      <!-- marcas del eje -->
-      <g v-for="tick in ticks" :key="tick.label" class="sl-lab__tick">
-        <line :x1="tick.x" :y1="AXIS_Y - 9" :x2="tick.x" :y2="AXIS_Y + 9" />
-        <text :x="tick.x" :y="AXIS_Y + 34" text-anchor="middle">{{ tick.label }}</text>
-      </g>
-
-      <!-- masas: valor FUERA del círculo, encima -->
-      <g v-for="blob in blobs" :key="blob.key" class="sl-lab__mass">
-        <circle :cx="blob.cx" :cy="blob.cy" :r="blob.r" />
-        <text :x="blob.cx" :y="blob.labelY" text-anchor="middle">{{ blob.grams }}</text>
-      </g>
-
-      <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
-      <g class="sl-lab__racquet">
-        <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
-      </g>
-    </svg>
-
-    <div class="sl-lab__readouts">
-      <div class="sl-lab__stat">
-        <span class="sl-lab__k">{{ t('learn.metric.weight') }}</span>
-        <span class="sl-lab__v sl-num">{{ weightLabel }}</span>
-        <span class="sl-lab__same">{{ t('learn.same') }}</span>
-      </div>
-      <div class="sl-lab__stat">
-        <span class="sl-lab__k">{{ t('learn.metric.balance') }}</span>
-        <span class="sl-lab__v sl-num">{{ balanceLabel }}</span>
-        <span class="sl-lab__same">{{ t('learn.same') }}</span>
-      </div>
-      <div class="sl-lab__stat sl-lab__stat--diff">
-        <span class="sl-lab__k">{{ t('learn.metric.sw') }}</span>
-        <span class="sl-lab__v sl-num">{{ swLabel }}</span>
-        <span class="sl-lab__delta">{{ t('learn.deltaLabel') }}</span>
-      </div>
-    </div>
-
-    <div class="sl-lab__feel">
-      <h3>{{ t('learn.feelLabel') }}</h3>
-      <p class="sl-lab__feelIntro">{{ t('learn.feelIntro') }}</p>
-      <p class="sl-lab__feelNow">
-        {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swLabel }) }}
+      <p class="sl-lab__desc">
+        {{ reparto === 'A' ? t('learn.repartoADesc') : t('learn.repartoBDesc') }}
       </p>
-    </div>
 
-    <div class="sl-lab__why">
+      <svg
+        class="sl-lab__svg"
+        :viewBox="`0 0 ${VB_W} ${VB_H}`"
+        role="img"
+        :aria-label="t('learn.labLabel')"
+      >
+        <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
+          {{ fmtMass(ADDED_G) }}
+        </text>
+
+        <!-- eje de la raqueta -->
+        <line :x1="PAD_L" :y1="AXIS_Y" :x2="PAD_L + SPAN" :y2="AXIS_Y" class="sl-lab__axis" />
+
+        <!-- marcas del eje -->
+        <g v-for="tick in ticks" :key="tick.label" class="sl-lab__tick">
+          <line :x1="tick.x" :y1="AXIS_Y - 9" :x2="tick.x" :y2="AXIS_Y + 9" />
+          <text :x="tick.x" :y="AXIS_Y + 34" text-anchor="middle">{{ tick.label }}</text>
+        </g>
+
+        <!-- masas: valor FUERA del círculo, encima -->
+        <g v-for="blob in blobs" :key="blob.key" class="sl-lab__mass">
+          <circle :cx="blob.cx" :cy="blob.cy" :r="blob.r" />
+          <text :x="blob.cx" :y="blob.labelY" text-anchor="middle">{{ blob.grams }}</text>
+        </g>
+
+        <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
+        <g class="sl-lab__racquet">
+          <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
+        </g>
+      </svg>
+
+      <div class="sl-readouts">
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.metric.weight') }}</span>
+          <span class="sl-stat__v sl-num">{{ weightLabel }}</span>
+          <span class="sl-stat__d">{{ t('learn.same') }}</span>
+        </div>
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.metric.balance') }}</span>
+          <span class="sl-stat__v sl-num">{{ balanceLabel }}</span>
+          <span class="sl-stat__d">{{ t('learn.same') }}</span>
+        </div>
+        <div class="sl-stat sl-stat--hl">
+          <span class="sl-stat__k">{{ t('learn.metric.sw') }}</span>
+          <span class="sl-stat__v sl-num">{{ swLabel }}</span>
+          <span class="sl-stat__d">{{ t('learn.deltaLabel') }}</span>
+        </div>
+      </div>
+    </SlTabs>
+
+    <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
       <p>{{ t('learn.whyText') }}</p>
-      <p class="sl-lab__note">{{ baseNote }}</p>
-    </div>
+      <p>
+        {{ t('learn.feelIntro') }}
+        {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swLabel }) }}
+      </p>
+      <p class="sl-exp__footNote">{{ baseNote }}</p>
+    </footer>
   </div>
 </template>
 

@@ -151,25 +151,28 @@ const SCENE = '0 -46 680 396'
       </svg>
     </div>
 
-    <div class="sl-tilt__readouts">
-      <div class="sl-tilt__stat">
-        <span class="sl-tilt__k">{{ t('learn.metric.balance') }}</span>
-        <span class="sl-tilt__v sl-num">{{ balanceLabel }}</span>
-        <span class="sl-tilt__d sl-num">{{ deltaBalLabel }}</span>
+    <div class="sl-readouts">
+      <div class="sl-stat">
+        <span class="sl-stat__k">{{ t('learn.metric.balance') }}</span>
+        <span class="sl-stat__v sl-num">{{ balanceLabel }}</span>
+        <span class="sl-stat__d sl-num">{{ deltaBalLabel }}</span>
       </div>
-      <div class="sl-tilt__stat">
-        <span class="sl-tilt__k">{{ t('learn.metric.sw') }}</span>
-        <span class="sl-tilt__v sl-num">{{ swLabel }}</span>
-        <span class="sl-tilt__d sl-num">{{ deltaSwLabel }}</span>
+      <div class="sl-stat">
+        <span class="sl-stat__k">{{ t('learn.metric.sw') }}</span>
+        <span class="sl-stat__v sl-num">{{ swLabel }}</span>
+        <span class="sl-stat__d sl-num">{{ deltaSwLabel }}</span>
       </div>
-      <div class="sl-tilt__stat sl-tilt__stat--still">
-        <span class="sl-tilt__k">{{ t('learn.metric.tw') }}</span>
-        <span class="sl-tilt__v sl-num">{{ twLabel }}</span>
-        <span class="sl-tilt__d">{{ t('learn.exp.twNoMove') }}</span>
+      <div class="sl-stat sl-stat--hl">
+        <span class="sl-stat__k">{{ t('learn.metric.tw') }}</span>
+        <span class="sl-stat__v sl-num">{{ twLabel }}</span>
+        <span class="sl-stat__d">{{ t('learn.exp.twNoMove') }}</span>
       </div>
     </div>
 
-    <p class="sl-tilt__note">{{ t('learn.exp.obs2') }}</p>
+    <footer class="sl-exp__foot">
+      <h3>{{ t('learn.whyTitle') }}</h3>
+      <p>{{ t('learn.exp.obs2') }}</p>
+    </footer>
   </div>
 </template>
 
