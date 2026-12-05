@@ -81,14 +81,40 @@ const innerRy = computed(() => (isTec.value ? 117 : 115))
 const PIVOT_X = RACQUET.buttX + 32 * ((RACQUET.tipX - RACQUET.buttX) / RACQUET.lengthCm)
 const PIVOT_Y = 196
 
+/** Rotación en modo raíz `<svg>` (va por atributo, sin animación). */
 const transform = computed(() =>
   props.rotate ? `rotate(${props.rotate} ${PIVOT_X} ${PIVOT_Y})` : undefined,
 )
 
 const root = computed(() => (props.inline ? 'g' : 'svg'))
+
+/**
+ * Rotación en modo `inline` por **CSS** y no por el atributo `transform`:
+ * solo así se anima en todos los navegadores (Safari no transiciona el
+ * atributo) y así la bola de masa, que viaja dentro del grupo, se mueve a la
+ * par con la raqueta (G-4: animación correcta).
+ *
+ * Si no hay `rotate` no se toca nada, para no interferir con el `transform`
+ * que `TwinRacquets` pasa por atributo.
+ */
+const inlineStyle = computed(() =>
+  props.rotate
+    ? {
+        transform: `rotate(${props.rotate}deg)`,
+        transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px`,
+        transformBox: 'view-box' as const,
+      }
+    : {},
+)
+
 const rootAttrs = computed(() =>
   props.inline
-    ? { fill: 'none', stroke: 'currentColor', transform: transform.value }
+    ? {
+        fill: 'none',
+        stroke: 'currentColor',
+        class: 'sl-racquet--inline',
+        style: inlineStyle.value,
+      }
     : {
         class: 'sl-racquet',
         viewBox: box.value,
@@ -183,5 +209,11 @@ const rootAttrs = computed(() =>
   width: 100%;
   height: auto;
   color: inherit;
+}
+
+/* Mismo tiempo y curva que la bola de masa (G-4): si no, la raqueta se mueve
+   de golpe y la bola se desliza por separado durante 260 ms. */
+.sl-racquet--inline {
+  transition: transform var(--sl-dur-base) var(--sl-ease-out);
 }
 </style>
