@@ -125,6 +125,29 @@ const ewPosLabel = computed(() => {
   if (isMetric.value) return `r = ${fmt(r, 1)} cm`
   return `r = ${fmt(r / 2.54, 2)} in`
 })
+
+/**
+ * La masa, **pintada en el gráfico** (M-1): el Exp 5 solo decía «por gramo»
+ * en las lecturas y no pintaba el plomo.
+ *
+ * Son **1 g en total**: sobre el eje va una sola bola («1 g») y en las
+ * posiciones laterales van **dos, de 0,5 g cada una** — que es como se
+ * pega el plomo, en los dos lados del aro.
+ */
+const leadDots = computed(() => {
+  const s = stop.value
+  const total = 1 // g — los readouts son «por gramo»
+  /** «1 g» y «0,5 g»: sin decimal si es entero, con uno si no. */
+  const g = (v: number) => `${fmt(v, Number.isInteger(v) ? 0 : 1)} g`
+  if (s.r === 0) {
+    return [{ x: cmToX(s.x), y: lateralToY(s.r), label: g(total) }]
+  }
+  return ([1, -1] as const).map((side) => ({
+    x: cmToX(s.x),
+    y: lateralToY(s.r, side),
+    label: g(total / 2),
+  }))
+})
 </script>
 
 <template>
@@ -216,6 +239,10 @@ const ewPosLabel = computed(() => {
             >
               <circle :cx="m.cx" :cy="m.cy" r="9" />
             </g>
+
+            <!-- la masa en la posición activa (M-1):1 g en total —0,5 g por
+                 lado cuando la posición es lateral, como se pega el plomo -->
+            <MassDot v-for="(d, i) in leadDots" :key="i" :x="d.x" :y="d.y" :label="d.label" />
           </svg>
         </div>
 

@@ -94,11 +94,23 @@ const baseBand = computed(() => sweetSpotState(0, 0).band)
  * La masa, **pintada en el gráfico** (M-1): el Exp 4 era el único de los
  * cinco que no la mostraba — el 1 pone «10,0 g» y el 2 y el 3 la llevan en
  * la bola. Con «sin plomo» no hay bola.
+ *
+ * Como en el Exp 5: sobre el eje va una bola con el total, y en las
+ * posiciones laterales van **dos, mitad en cada lado del aro**.
  */
-const leadDot = computed(() => {
-  if (preset.value === 'none') return null
+const leadDots = computed(() => {
+  if (preset.value === 'none') return []
   const p = PRESETS[preset.value]
-  return { x: cmToX(p.x), y: lateralToY(p.r), label: `${fmt(SS_LEAD_G, 0)} g` }
+  /** «6 g» y «3 g»: sin decimal si es entero, con uno si no. */
+  const g = (v: number) => `${fmt(v, Number.isInteger(v) ? 0 : 1)} g`
+  if (p.r === 0) {
+    return [{ x: cmToX(p.x), y: lateralToY(p.r), label: g(SS_LEAD_G) }]
+  }
+  return ([1, -1] as const).map((side) => ({
+    x: cmToX(p.x),
+    y: lateralToY(p.r, side),
+    label: g(SS_LEAD_G / 2),
+  }))
 })
 
 /* --------------------------- coordenadas --------------------------- */
@@ -220,7 +232,7 @@ function cmLabel(cm: number): string {
           />
 
           <!-- la masa, con la misma bola que el Exp 2 y el 3 (M-1) -->
-          <MassDot v-if="leadDot" :x="leadDot.x" :y="leadDot.y" :label="leadDot.label" />
+          <MassDot v-for="(d, i) in leadDots" :key="i" :x="d.x" :y="d.y" :label="d.label" />
 
           <!-- rótulos -->
           <text :x="bandX1" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
