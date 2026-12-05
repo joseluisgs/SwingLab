@@ -309,7 +309,7 @@ const blobs = computed(() =>
 .sl-lab__tick text {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .sl-lab__mass circle {
@@ -335,7 +335,8 @@ const blobs = computed(() =>
 
 .sl-lab__caption {
   fill: var(--sl-text-subtle);
-  font-size: 14px;
+  font-family: var(--sl-font-mono);
+  font-size: 15px;
   letter-spacing: 0.04em;
 }
 
