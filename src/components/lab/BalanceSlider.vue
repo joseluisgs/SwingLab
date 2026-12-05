@@ -103,7 +103,7 @@ const SCENE = '0 -46 680 396'
   <div class="sl-tilt">
     <div class="sl-tilt__control">
       <label class="sl-tilt__label" for="sl-tilt-range">
-        {{ t('learn.exp.posLabel') }} · <strong class="sl-num">{{ xLabel }}</strong> ·
+        {{ t('learn.exp.posLabel') }}: <strong class="sl-num">{{ xLabel }}</strong> ·
         {{ t(zoneKey) }}
       </label>
       <input

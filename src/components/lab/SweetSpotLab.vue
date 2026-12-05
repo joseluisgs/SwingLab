@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
-import { mgrI, sweetSpotBand } from '@/services/physics/polarization'
+import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
 import { RACQUET, cmToX } from './racquet'
+import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
  * Experimento 4 — «¿se mueve el punto dulce si muevo el plomo?»
@@ -28,11 +29,6 @@ import { RACQUET, cmToX } from './racquet'
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
-
-const BASE_MASS = 300 // g
-const BASE_BAL_CM = 32.0 // cm
-const BASE_SW = 286.2 // kg·cm²
-const ADDED_G = 6 // g de plomo
 
 type PresetId = 'none' | 'threeNine' | 'tenTwo' | 'twelve'
 
@@ -68,20 +64,24 @@ function fmt(value: number, decimals: number): string {
   }).format(value)
 }
 
-/** Estado resultante: masa, balance y SW con el plomo colocado. */
+/**
+ * Estado resultante: masa, balance y SW con el plomo colocado.
+ *
+ * **E4-1:** «sin plomo» → `leadG = 0` → exactamente la base. Antes se
+ * sumaban 6 g aunque el preset fuera `none` y la lectura decía
+ * «Se mueve −0,6 cm» sin haber movido nada.
+ */
 const state = computed(() => {
   const p = PRESETS[preset.value]
-  const mass = BASE_MASS + ADDED_G
-  const balanceCm = p.x === 0 ? BASE_BAL_CM : (BASE_MASS * BASE_BAL_CM + ADDED_G * p.x) / mass
-  const sw = p.x === 0 ? BASE_SW : BASE_SW + (ADDED_G / 1000) * (p.x - 10) ** 2
-  return { mass, balanceCm, sw, lateral: p.r }
+  const leadG = preset.value === 'none' ? 0 : SS_LEAD_G
+  return { ...sweetSpotState(leadG, p.x), lateral: p.r }
 })
 
-const band = computed(() => sweetSpotBand(state.value.sw, state.value.mass, state.value.balanceCm))
+const band = computed(() => state.value.band)
 const ratio = computed(() => mgrI(state.value.sw, state.value.mass, state.value.balanceCm))
 
 /** Banda de la raqueta SIN plomo, para la referencia fantasma. */
-const baseBand = computed(() => sweetSpotBand(BASE_SW, BASE_MASS, BASE_BAL_CM))
+const baseBand = computed(() => sweetSpotState(0, 0).band)
 
 /* --------------------------- coordenadas --------------------------- */
 const bandX1 = computed(() => cmToX(band.value.fromCm))
