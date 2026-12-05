@@ -145,7 +145,7 @@ function cmLabel(cm: number): string {
       @update:model-value="setPreset"
     >
       <!-- ===================== la raqueta con el ÁREA ===================== -->
-      <div class="sl-ss__stage">
+      <div class="sl-exp__stage">
         <svg
           class="sl-ss__svg"
           :viewBox="RACQUET.fullViewBox"
@@ -300,12 +300,6 @@ function cmLabel(cm: number): string {
   box-shadow: var(--sl-elev-1);
 }
 
-.sl-ss__stage {
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  padding: var(--sl-space-3);
-  color: var(--sl-art);
-}
 .sl-ss__svg {
   width: 100%;
   height: auto;

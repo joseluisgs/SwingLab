@@ -129,7 +129,7 @@ const ewPosLabel = computed(() => {
         />
       </div>
 
-      <div class="sl-axislab__stage">
+      <div class="sl-exp__stage">
         <svg
           class="sl-axislab__svg"
           :viewBox="RACQUET.fullViewBox"
@@ -177,15 +177,19 @@ const ewPosLabel = computed(() => {
         :label="t('learn.ew.title')"
         @update:model-value="stopKey = $event"
       >
-        <div class="sl-axislab__stage sl-axislab__stage--head">
+        <!-- rótulo FUERA del SVG: sobre el cordaje no se leía (E5-2) -->
+        <p class="sl-axislab__label">
+          {{ t(stop.labelKey) }} · <strong class="sl-num">{{ ewPosLabel }}</strong>
+        </p>
+        <div class="sl-exp__stage">
           <svg
             class="sl-axislab__svg"
-            :viewBox="RACQUET.headViewBox"
+            :viewBox="RACQUET.fullViewBox"
             fill="none"
             role="img"
             :aria-label="`${t('learn.ew.title')}: ${t(stop.labelKey)}`"
           >
-            <RacquetArt variant="head" inline :strings="true" />
+            <RacquetArt inline :strings="true" />
 
             <!-- cada punto se pinta UNA vez y se marca según el stop activo -->
             <g
@@ -196,15 +200,6 @@ const ewPosLabel = computed(() => {
             >
               <circle :cx="m.cx" :cy="m.cy" r="9" />
             </g>
-
-            <text
-              :x="RACQUET.headCx"
-              :y="RACQUET.axisY + 5"
-              text-anchor="middle"
-              class="sl-axislab__hint"
-            >
-              {{ t(stop.labelKey) }} · {{ ewPosLabel }}
-            </text>
           </svg>
         </div>
 
@@ -232,12 +227,10 @@ const ewPosLabel = computed(() => {
 </template>
 
 <style scoped>
+/* Raíz sin fondo ni padding: el único recuadro gris es .sl-exp__stage (G-6). */
 .sl-axislab {
   display: grid;
   gap: var(--sl-space-4);
-  padding: var(--sl-space-4);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
 }
 
 .sl-axislab__control {
@@ -285,17 +278,6 @@ const ewPosLabel = computed(() => {
   color: var(--sl-accent-contrast);
 }
 
-.sl-axislab__stage {
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-bg-elv);
-  padding: var(--sl-space-3);
-  color: var(--sl-art);
-}
-.sl-axislab__stage--head {
-  max-width: 340px;
-  justify-self: center;
-  width: 100%;
-}
 .sl-axislab__svg {
   width: 100%;
   height: auto;
@@ -323,12 +305,6 @@ const ewPosLabel = computed(() => {
 }
 .sl-axislab__mark.is-active circle {
   fill: var(--sl-accent);
-}
-
-.sl-axislab__hint {
-  fill: var(--sl-text-subtle);
-  font-family: var(--sl-font-mono);
-  font-size: 15px;
 }
 
 .sl-axislab__readouts {
