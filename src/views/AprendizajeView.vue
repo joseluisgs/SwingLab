@@ -5,6 +5,8 @@ import { faArrowDown, faArrowUp, faWrench } from '@fortawesome/free-solid-svg-ic
 import { useI18n } from 'vue-i18n'
 import TwinRacquets from '@/components/lab/TwinRacquets.vue'
 import AxisSlider from '@/components/lab/AxisSlider.vue'
+import BalanceSlider from '@/components/lab/BalanceSlider.vue'
+import SweetSpotLab from '@/components/lab/SweetSpotLab.vue'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -22,6 +24,38 @@ const ITEMS: readonly LearnId[] = [
   'lead',
   'overgrip',
   'damper',
+]
+
+/**
+ * Laboratorio: 5 experimentos, cada uno = pregunta → respuesta en una línea →
+ * gráfico interactivo → qué observar.
+ *
+ * `sub` y `extra` recuperan los textos que ya tenían los ejes (title/what/feel)
+ * para que nada de lo anterior se pierda al reagruparlos.
+ *
+ * El orden es el argumento: 1 demuestra que el SW manda · 2 enseña a mover
+ * masa · 3 y 5 son los dos ejes · 4 es la consecuencia directa de 3 (la banda
+ * del punto dulce se mueve POR la polarización).
+ */
+const EXPERIMENTS = [
+  { n: 1, component: TwinRacquets, props: {}, extra: ['learn.introLab'] },
+  { n: 2, component: BalanceSlider, props: {}, extra: [] },
+  {
+    n: 3,
+    component: AxisSlider,
+    props: { axis: 'ns' as const },
+    bridge: true,
+    sub: 'learn.axisNS',
+    extra: ['learn.axisNSWhat', 'learn.axisNSFeel'],
+  },
+  { n: 4, component: SweetSpotLab, props: {}, extra: [] },
+  {
+    n: 5,
+    component: AxisSlider,
+    props: { axis: 'ew' as const },
+    sub: 'learn.axisEW',
+    extra: ['learn.axisEWWhat', 'learn.axisEWFeel'],
+  },
 ]
 
 const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
@@ -88,32 +122,37 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
       </div>
     </section>
 
-    <!-- ==================== Laboratorio interactivo ==================== -->
+    <!-- ==================== Laboratorio: 5 experimentos ==================== -->
     <section class="sl-learn__section">
-      <h2 class="sl-learn__h2">{{ t('learn.labLabel') }}</h2>
-      <p class="sl-learn__lead">{{ t('learn.introLab') }}</p>
-      <TwinRacquets />
-    </section>
+      <h2 class="sl-learn__h2">{{ t('learn.expTitle') }}</h2>
+      <p class="sl-learn__lead">{{ t('learn.expLead') }}</p>
 
-    <!-- ==================== Mismo SW, distinto tacto ==================== -->
-    <section class="sl-learn__section">
-      <h2 class="sl-learn__h2">{{ t('learn.tableTitle') }}</h2>
-      <p class="sl-learn__lead">{{ t('learn.tableText') }}</p>
+      <ol class="sl-learn__exps">
+        <li v-for="exp in EXPERIMENTS" :key="exp.n" class="sl-exp">
+          <!-- puente: reagrupa los dos ejes bajo el enunciado de la sección -->
+          <p v-if="exp.bridge" class="sl-exp__bridge">
+            <strong>{{ t('learn.tableTitle') }}</strong> {{ t('learn.tableText') }}
+          </p>
 
-      <div class="sl-learn__axes">
-        <div class="sl-axis">
-          <h3>{{ t('learn.axisNS') }}</h3>
-          <p class="sl-axis__what">{{ t('learn.axisNSWhat') }}</p>
-          <p class="sl-axis__feel">{{ t('learn.axisNSFeel') }}</p>
-          <AxisSlider axis="ns" />
-        </div>
-        <div class="sl-axis">
-          <h3>{{ t('learn.axisEW') }}</h3>
-          <p class="sl-axis__what">{{ t('learn.axisEWWhat') }}</p>
-          <p class="sl-axis__feel">{{ t('learn.axisEWFeel') }}</p>
-          <AxisSlider axis="ew" />
-        </div>
-      </div>
+          <header class="sl-exp__head">
+            <span class="sl-exp__num sl-num">{{ exp.n }}</span>
+            <div class="sl-exp__titles">
+              <h3 class="sl-exp__q">{{ t(`learn.exp.q${exp.n}`) }}</h3>
+              <p class="sl-exp__a">{{ t(`learn.exp.a${exp.n}`) }}</p>
+            </div>
+          </header>
+
+          <!-- subtítulo del bloque (p. ej. «Norte ↔ Sur») -->
+          <p v-if="exp.sub" class="sl-exp__sub">{{ t(exp.sub) }}</p>
+
+          <component :is="exp.component" v-bind="exp.props" />
+
+          <!-- textos de apoyo que ya existían -->
+          <div v-if="exp.extra.length" class="sl-exp__extra">
+            <p v-for="key in exp.extra" :key="key">{{ t(key) }}</p>
+          </div>
+        </li>
+      </ol>
     </section>
 
     <!-- ==================== Las 4 observaciones ==================== -->
@@ -286,38 +325,88 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
   transform: rotate(45deg);
 }
 
-/* ------------------------------ ejes ------------------------------ */
-.sl-learn__axes {
+/* ------------------------- laboratorio (5 experimentos) ------------------------- */
+.sl-learn__exps {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-exp {
+  display: grid;
   gap: var(--sl-space-4);
-}
-
-@media (max-width: 720px) {
-  .sl-learn__axes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sl-axis {
-  display: grid;
-  gap: var(--sl-space-2);
-  padding: var(--sl-space-4) var(--sl-space-5);
+  padding: var(--sl-space-5);
   border-radius: var(--sl-radius-md);
   background: var(--sl-bg-elv);
   box-shadow: var(--sl-elev-1);
 }
-.sl-axis h3 {
+
+/* sin content-visibility: dejaba las cajas en blanco hasta que entraban
+   en pantalla (y en capturas/impreión salían vacías) */
+.sl-exp__bridge {
+  margin: 0;
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border-left: 3px solid var(--sl-accent);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-accent-soft);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+.sl-exp__bridge strong {
+  display: block;
+  color: var(--sl-text);
+  font-size: var(--sl-text-base);
+}
+
+.sl-exp__sub {
   margin: 0;
   font-size: var(--sl-text-base);
+  font-weight: var(--sl-weight-bold);
   color: var(--sl-accent);
 }
-.sl-axis__what {
+
+.sl-exp__extra {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding-top: var(--sl-space-3);
+  border-top: 1px solid var(--sl-divider);
+}
+.sl-exp__extra p {
   margin: 0;
   font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-exp__head {
+  display: flex;
+  gap: var(--sl-space-3);
+  align-items: flex-start;
+}
+.sl-exp__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sl-accent-soft);
+  color: var(--sl-accent);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+}
+.sl-exp__titles {
+  display: grid;
+  gap: var(--sl-space-1);
+  min-width: 0;
+}
+.sl-exp__q {
+  margin: 0;
+  font-size: var(--sl-text-lg);
   color: var(--sl-text);
 }
-.sl-axis__feel {
+.sl-exp__a {
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
