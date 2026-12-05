@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" fill="none" stroke="currentColor" role="img" aria-label="Raqueta SwingLab, línea">
+  <defs>  <clipPath id="d2c">
+    <ellipse cx="505" cy="150" rx="142" ry="115"/>
+  </clipPath></defs>
+  <path d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M216 134C279.6 133 333.65999999999997 106.30977272953965 375 72.46616162119922" fill="none" stroke-width="11" stroke-linecap="round"/>
+  <path d="M216 166C279.6 167 333.65999999999997 193.69022727046035 375 227.5338383788008" fill="none" stroke-width="11" stroke-linecap="round"/>
+  <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="11"/>
+  <g clip-path="url(#d2c)" fill="none" stroke="currentColor" stroke-width="4">
+    <path d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"/>
+    <path d="M363 23V277M385 23V277M407 23V277M429 23V277M451 23V277M473 23V277M495 23V277M517 23V277M539 23V277M561 23V277M583 23V277M605 23V277M627 23V277"/>
+  </g>
+</svg>

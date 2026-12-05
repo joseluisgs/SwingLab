@@ -140,7 +140,7 @@
       },
       "swing": {
         "title": "Swingweight (inercia de giro)",
-        "desc": "El eje está a 10 cm de la base del puño, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31."
+        "desc": "El eje está a 10 cm de la base del puño, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31 kg·cm²."
       },
       "twist": {
         "title": "Twistweight (inercia torsional)",
@@ -172,7 +172,7 @@
       },
       "copCross": {
         "title": "Centro de percusión (Cross)",
-        "desc": "Distancia desde el centro de masas hasta el punto de impacto en el que el golpe no transmite sacudida a la base del puño. Es equivalente por álgebra a la fórmula del MGR/I."
+        "desc": "Distancia desde el centro de masas hasta el punto de impacto en el que la base del puño no recibe el golpe. Es equivalente por álgebra a la fórmula del MGR/I."
       },
       "vibration": {
         "title": "Nodos y frecuencia",
@@ -186,7 +186,7 @@
   },
   "learn": {
     "title": "Aprendizaje",
-    "intro": "Siete conceptos, de lo más básico a lo más fino. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y dónde está su fórmula.",
+    "intro": "Nueve conceptos, de lo más básico a lo más fino. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y dónde está su fórmula.",
     "coreLabel": "La idea central",
     "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
     "routeLabel": "Ruta de aprendizaje",
@@ -216,13 +216,13 @@
         "title": "Swingweight",
         "what": "Inercia de giro respecto al eje que está a 10 cm de la base del puño. Es lo que se percibe como «peso en movimiento».",
         "up": "Más SW → más potencia y estabilidad, pero menos maniobrabilidad.",
-        "down": "Menos SW → más rápido de sacudir y menos perdón en la red.",
+        "down": "Menos SW → más rápido de mover y menos perdón en la red.",
         "changes": "Plomo en la punta (máximo efecto) o en 10 y 2; casi nada en el mango."
       },
       "twist": {
         "title": "Twistweight",
-        "what": "Inercia torsional: resistencia del cabezal a girar cuando el golpe no va al centro del cordaje.",
-        "up": "Más TW → el cabezal no se tuerce: más estabilidad en golpes descentrados.",
+        "what": "Inercia torsional: resistencia de la cabeza a girar cuando el golpe no va al centro del cordaje.",
+        "up": "Más TW → la cabeza no se tuerce: más estabilidad en golpes descentrados.",
         "down": "Menos TW → el marco se retuerce y pierde dirección.",
         "changes": "Plomo en 3 y 9 (máximo efecto); nada en las 12, porque está sobre el eje."
       },
@@ -243,9 +243,23 @@
       "lead": {
         "title": "Plomo",
         "what": "Cinta adhesiva de plomo o tungsteno para ajustar peso, balance y swingweight con precisión, gramo a gramo.",
-        "up": "En la punta sube mucho el SW; en 3 y 9 sube el TW; en la base del puño baja el balance.",
+        "up": "En la punta sube mucho el SW: un gramo a las 12 le suma unos 3 kg·cm². En 3 y 9 sube el twistweight; en la base del puño baja el balance.",
         "down": "La única forma de bajar es quitar masa o contrapesar en el extremo opuesto.",
         "changes": "Su densidad: plomo 11,34 g/cm³ frente a tungsteno 19,25 g/cm³, para el mismo volumen."
+      },
+      "overgrip": {
+        "title": "Overgrip",
+        "what": "Cinta que se envuelve sobre el grip original para dar agarre. Una tira completa pesa 6 g y la efectiva aplicada ronda los 4-5 g.",
+        "up": "Más capas → mango más grueso y balance más bajo: entre −3 y −4 mm por overgrip (más head-light). El swingweight queda intacto.",
+        "down": "Menos capas → mango más fino y el balance sube esos 3-4 mm de nuevo.",
+        "changes": "Su posición: cae justo sobre el eje de swingweight, a unos 10 cm de la base del puño — por eso cambia el balance y no el SW."
+      },
+      "damper": {
+        "title": "Antivibrador",
+        "what": "Pequeña pieza que se engancha en el cordaje. Pesa entre 2,5 y 4,5 g (lo típico, 3 g) y va al fondo del cordaje, a unos 40 cm de la base del puño.",
+        "up": "Más masa en el cordaje sube el balance unos 0,7 mm y el SW unos 2,7 kg·cm².",
+        "down": "Quitarlo devuelve esas décimas: sobre el papel apenas se nota.",
+        "changes": "Qué cambia de verdad: el sonido y la vibración de las cuerdas. NO el punto dulce ni la vibración del marco que llega al brazo."
       }
     },
     "labLabel": "Mismo peso y mismo balance, SW distinto",
@@ -261,22 +275,47 @@
     },
     "same": "idéntico",
     "deltaLabel": "Δ sobre la base",
-    "baseNote": "Base: 300 g · 320 mm · SW 286,2",
     "whyTitle": "¿Por qué ocurre?",
     "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización.",
+    "feelLabel": "¿A qué se traduce en sensaciones?",
+    "feelIntro": "El swingweight es lo que se percibe como «peso en movimiento». A más SW hay más potencia y más estabilidad en el impacto, pero cuesta más acelerar la raqueta y se reacciona peor en la red.",
+    "feelA": "El SW sube {delta} puntos, de {base} a {actual} kg·cm²: apenas se nota en pista. Es el reparto más discreto, casi el de serie.",
+    "feelB": "El SW sube {delta} puntos, de {base} a {actual} kg·cm²: se nota claramente en el swing. La raqueta tiene más cuerpo al acelerar y perdona más los golpes descentrados, pero cuesta más moverla. Como el balance no se mueve, lo único que cambia es la inercia.",
     "tableTitle": "Mismo peso, balance y SW… ¿y el tacto?",
     "tableText": "Cuando hasta el SW coincide, lo que queda por repartir son los dos ejes: norte-sur (polarización) y este-oeste (twistweight).",
     "axisNS": "Norte ↔ Sur (punta ↔ base del puño)",
     "axisNSWhat": "Polarización: MGR/I, RW y la posición de la banda del punto dulce",
-    "axisNSFeel": "Se nota en si «arrastras» o «empujas» la raqueta, y en el esfuerzo del saque",
+    "axisNSFeel": "«Arrastrar» es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. «Empujar» es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
     "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
-    "axisEWWhat": "Twistwidth: si el cabezal se tuerce con un golpe descentrado",
-    "axisEWFeel": "Se nota en la bandeja y en la devolución al bote",
+    "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado",
+    "axisEWFeel": "Se nota más en la devolución, en la volea y en los golpes fuertes o que necesitan estabilidad.",
     "crossLabel": "Cuatro observaciones de Cross (2001)",
     "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
     "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
     "cross3": "El plomo en 3 y 9 no cambia ni la frecuencia ni el nodo: está colocado justo sobre él. Su función es subir el twistweight.",
-    "cross4": "Cuatro excepciones: en el punto de equilibrio no mueve el equilibrio; en el centro de percusión no lo mueve; en un nodo no mueve nodo ni frecuencia; en la base del puño no cambia el SW de ese punto."
+    "cross4": "Cuatro excepciones: en el punto de equilibrio no mueve el equilibrio; en el centro de percusión no lo mueve; en un nodo no mueve nodo ni frecuencia; en la base del puño no cambia el SW de ese punto.",
+    "zone": {
+      "butt": "base del puño",
+      "grip": "mango",
+      "throat": "garganta",
+      "threeNine": "3 y 9",
+      "tenTwo": "10 y 2",
+      "tip": "punta"
+    },
+    "clock": {
+      "twelve": "12",
+      "tenTwo": "10 y 2",
+      "threeNine": "3 y 9"
+    },
+    "ns": {
+      "hint": "Δ por gramo según la posición",
+      "sw": "SW por gramo",
+      "bal": "Balance por gramo"
+    },
+    "ew": {
+      "tw": "TW por gramo",
+      "sw": "SW por gramo"
+    }
   },
   "notice": {
     "title": "Antes de empezar",

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galería SVG · SwingLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #010c18;
+        --bg-elv: #011221;
+        --border: #0a1826;
+        --border-hard: #1c2f42;
+        --text: #e8eef5;
+        --mute: #93a4b5;
+        --subtle: #6b7f92;
+        --accent: #7289da;
+        --accent-contrast: #ffffff;
+        --accent-soft: #1438b824;
+        --success: #30a46c;
+        --light: #f4f6f9;
+        --ink: #16202c;
+        --radius: 14px;
+        --shadow: 0 18px 40px #000000b3;
+        --rot: 0deg;
+        --big: 132px;
+        /* color de demo: lo manda SOLO este botón, nunca inline */
+        --demo: #7289da;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 15% -10%, #1438b829, transparent 60%),
+          radial-gradient(900px 480px at 100% 0%, #7289da1f, transparent 55%),
+          var(--bg);
+        color: var(--text);
+        font-family: Ubuntu, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+
+      /* ------------------------------ cabecera ----------------------------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        backdrop-filter: blur(14px);
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .sub {
+        margin: 2px 0 0;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .knob {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: var(--bg-elv);
+        border: 1px solid var(--border-hard);
+        border-radius: 999px;
+        padding: 7px 14px;
+      }
+      .knob label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--subtle);
+        white-space: nowrap;
+      }
+      .knob output {
+        font: 700 12px ui-monospace, Consolas, monospace;
+        color: var(--accent);
+        min-width: 44px;
+        text-align: right;
+      }
+      input[type='range'] {
+        width: 120px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .swatches {
+        display: flex;
+        gap: 6px;
+      }
+      .sw {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2px solid var(--border-hard);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+      .sw:hover {
+        transform: scale(1.12);
+      }
+      .sw.is-on {
+        border-color: var(--text);
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+
+      /* ------------------------------ secciones ---------------------------- */
+      main {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding: 24px 24px 60px;
+      }
+      .sec {
+        margin-bottom: 42px;
+      }
+      .sec-h {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 0 0 4px;
+      }
+      .sec-h h2 {
+        margin: 0;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+      .sec-h h2 em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .sec-h p {
+        margin: 0;
+        color: var(--subtle);
+        font-size: 13px;
+      }
+      .sec > p.lead {
+        margin: 0 0 18px;
+        color: var(--mute);
+        font-size: 13.5px;
+        max-width: 78ch;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+      }
+      .grid.big {
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      }
+      .card {
+        background: linear-gradient(180deg, var(--bg-elv), #010e1c);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition:
+          transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1),
+          border-color 0.22s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      }
+      .card.hero {
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 190px;
+      }
+      .stage > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 10px;
+      }
+      .stage .lite {
+        background: var(--light);
+        color: var(--ink);
+      }
+      .stage .dark {
+        background:
+          radial-gradient(360px 190px at 70% 0%, #1438b833, transparent 70%),
+          var(--bg);
+        color: var(--accent);
+      }
+      /* el color de demo SOLO por variable: sin estilos inline que lo pisen */
+      body[data-demo] .stage .lite,
+      body[data-demo] .stage .dark,
+      body[data-demo] .tests .cell {
+        color: var(--demo);
+      }
+      /* las raquetas son 2,2:1 → el ancho crece con la altura para que no se encogen */
+      .art {
+        width: min(100%, calc(var(--big) * 2.6));
+        height: var(--big);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: rotate(var(--rot));
+        transition: transform 0.12s linear;
+      }
+      .art svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .tests .cell svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .tag {
+        position: absolute;
+        top: 9px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        border-radius: 999px;
+        pointer-events: none;
+      }
+      .tag.l {
+        left: 9px;
+        background: #ffffffd9;
+        border: 1px solid #0a182614;
+        color: #7b8a99;
+      }
+      .tag.d {
+        right: 9px;
+        background: #0a1826e0;
+        border: 1px solid #ffffff1f;
+        color: #9fb2c4;
+      }
+
+      .tests {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 15px;
+        border-top: 1px solid var(--border);
+        background: #01101f;
+        flex-wrap: wrap;
+      }
+      .tests .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+      }
+      .tests .cell.on-light {
+        background: var(--light);
+        border-radius: 7px;
+        color: var(--ink);
+        padding: 4px;
+      }
+      .tests .lbl {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--subtle);
+        margin-left: auto;
+      }
+
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 15px;
+        border-top: 1px solid var(--border);
+      }
+      .name {
+        font-size: 13.5px;
+        font-weight: 700;
+        margin: 0 0 3px;
+        overflow-wrap: anywhere;
+      }
+      .facts {
+        margin: 0;
+        font-size: 11px;
+        color: var(--subtle);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      }
+      .lic {
+        flex: none;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        white-space: nowrap;
+      }
+      .lic.free {
+        background: #12b76a1f;
+        color: #3ddc97;
+        border-color: #12b76a59;
+      }
+      .lic.ours {
+        background: #7289da29;
+        color: #a5b5f0;
+        border-color: #7289da66;
+      }
+      .links {
+        display: flex;
+        gap: 8px;
+        padding: 0 15px 14px;
+      }
+      .links a,
+      .links button {
+        flex: 1;
+        min-height: 33px;
+        border-radius: 9px;
+        border: 1px solid var(--border-hard);
+        background: var(--bg-elv);
+        color: var(--mute);
+        font: 500 12px Ubuntu, sans-serif;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+      .links a:hover,
+      .links button:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .links button.copied {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-contrast);
+      }
+
+      footer {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding: 0 24px 50px;
+        color: var(--subtle);
+        font-size: 13px;
+      }
+      footer strong {
+        color: var(--text);
+      }
+
+      @media (max-width: 640px) {
+        .stage {
+          height: 150px;
+        }
+        .grid,
+        .grid.big {
+          grid-template-columns: 1fr;
+        }
+        input[type='range'] {
+          width: 92px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div>
+          <h1>Galería <span>SVG de raqueta</span> · SwingLab</h1>
+          <p class="sub">
+            3 candidatas finales · se giran, se recolorean y se ven en claro y oscuro
+          </p>
+        </div>
+        <div class="controls">
+          <div class="knob">
+            <label for="k-rot">Rotación</label>
+            <input id="k-rot" type="range" min="0" max="360" step="1" value="0" />
+            <output id="o-rot">0°</output>
+          </div>
+          <div class="knob">
+            <label for="k-size">Tamaño</label>
+            <input id="k-size" type="range" min="72" max="200" step="4" value="140" />
+            <output id="o-size">140</output>
+          </div>
+          <div class="knob">
+            <label>Color</label>
+            <div class="swatches" id="swatches">
+              <button class="sw is-on" data-c="#7289da" style="background: #7289da" title="Azul SwingLab" type="button"></button>
+              <button class="sw" data-c="#16202c" style="background: #16202c" title="Tinta" type="button"></button>
+              <button class="sw" data-c="#ffffff" style="background: #ffffff" title="Blanco" type="button"></button>
+              <button class="sw" data-c="#30a46c" style="background: #30a46c" title="Verde" type="button"></button>
+              <button class="sw" data-c="#e8eef5" style="background: #e8eef5" title="Texto" type="button"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ====================== NUESTROS DISEÑOS ====================== -->
+      <section class="sec">
+        <div class="sec-h">
+          <h2>Candidatas <em>finales</em></h2>
+          <p>D2 · Línea (principal) · D3 · Línea + overgrip · D4 · Técnica</p>
+        </div>
+        <p class="lead">
+          Cabeza ovalada <strong>1,20:1</strong> (mismo largo, sin llegar a redonda) · tapón y
+          mango en un <strong>único contorno</strong>, así que no se solapan. Las tres usan
+          <code>currentColor</code> y se recolorean solas con los tokens de la app. La
+          <strong>D3</strong> es D2 con las anillas de overgrip de D4.
+        </p>
+        <div class="grid big" id="ours"></div>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>
+        <strong>Cómo validar:</strong> mueve los mandos de arriba (rotación, tamaño y color) y
+        dime los números que te gusten. El elegido pasa a ser la raqueta base de los gráficos
+        <em>Norte ↔ Sur</em> y <em>Este ↔ Oeste</em>: se usará tal cual, girado y recoloreado con
+        los tokens de SwingLab.
+      </p>
+    </footer>
+
+    <script>
+      /* -------------------------- candidatas finales ------------------------ */
+      const OURS = [
+        { file: 'img/svg-designs/d2-linea.svg', n: 'D2', name: 'Línea', note: 'PRINCIPAL · contorno elegante · cordaje fino' },
+        { file: 'img/svg-designs/d2-overgrip.svg', n: 'D3', name: 'Línea + overgrip', note: 'D2 con las anillas de overgrip de D4' },
+        { file: 'img/svg-designs/d4-tecnica.svg', n: 'D4', name: 'Técnica', note: 'marco doble · anillas de grip · trazo de plano' },
+      ]
+
+      const cache = new Map()
+      const loadSvg = async (file) => {
+        if (!cache.has(file)) {
+          const txt = await fetch(file).then((r) => r.text())
+          const uid = file.replace(/[^\w]/g, '_')
+          cache.set(
+            file,
+            txt
+              .replace(/id="([^"]+)"/g, (m, id) => `id="${uid}__${id}"`)
+              .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${uid}__${id})`)
+              .replace(/href="#([^"]+)"/g, (m, id) => `href="#${uid}__${id}"`),
+          )
+        }
+        return cache.get(file)
+      }
+
+      const stage = (file) => `
+        <div class="stage">
+          <span class="tag l">claro</span>
+          <span class="tag d">oscuro</span>
+          <div class="lite"><span class="art" data-art="${file}"></span></div>
+          <div class="dark"><span class="art" data-art="${file}"></span></div>
+        </div>`
+
+      const tests = (file) => `
+        <div class="tests">
+          <span class="cell on-light" data-art="${file}" data-px="24"></span>
+          <span class="cell" data-art="${file}" data-px="24"></span>
+          <span class="cell" data-art="${file}" data-px="44"></span>
+          <span class="cell" data-art="${file}" data-px="72"></span>
+          <span class="lbl">16 · 24 · 44 · 72 px</span>
+        </div>`
+
+      const build = async () => {
+        // --- propios ---
+        document.getElementById('ours').innerHTML = OURS.map((it) => `
+          <article class="card hero">
+            ${stage(it.file)}
+            ${tests(it.file)}
+            <div class="meta">
+              <div>
+                <p class="name">${it.n} · ${it.name}</p>
+                <p class="facts">${it.note}</p>
+              </div>
+              <span class="lic ours">SwingLab</span>
+            </div>
+            <div class="links">
+              <a href="${it.file}" target="_blank" rel="noopener">Abrir SVG ↗</a>
+              <button type="button" data-file="${it.n} ${it.name}">Copiar nombre</button>
+            </div>
+          </article>`).join('')
+
+        // inyecta los SVG y ajusta cada celda a SU proporción real
+        for (const el of document.querySelectorAll('[data-art]')) {
+          const px = Number(el.dataset.px) || 0
+          el.innerHTML = await loadSvg(el.dataset.art)
+          const svg = el.querySelector('svg')
+          const vb = svg?.viewBox?.baseVal
+          const ratio = vb && vb.width ? vb.width / vb.height : 1
+          if (px) {
+            // el área de la prueba es px×px: la raqueta (2,2:1) ocupa el alto completo
+            el.style.height = px + 'px'
+            el.style.width = Math.round(px * Math.min(ratio, 2.6)) + 'px'
+          } else {
+            el.classList.add('art')
+          }
+        }
+
+        document.body.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-file]')
+          if (!btn) return
+          navigator.clipboard?.writeText(btn.dataset.file)
+          btn.classList.add('copied')
+          btn.textContent = '✓ Copiado'
+          setTimeout(() => {
+            btn.classList.remove('copied')
+            btn.textContent = 'Copiar nombre'
+          }, 1400)
+        })
+      }
+
+      /* ------------------------------ mandos ------------------------------ */
+      const root = document.documentElement
+      document.getElementById('k-rot').addEventListener('input', (e) => {
+        root.style.setProperty('--rot', e.target.value + 'deg')
+        document.getElementById('o-rot').textContent = e.target.value + '°'
+      })
+      document.getElementById('k-size').addEventListener('input', (e) => {
+        root.style.setProperty('--big', e.target.value + 'px')
+        document.getElementById('o-size').textContent = e.target.value
+      })
+      document.getElementById('swatches').addEventListener('click', (e) => {
+        const b = e.target.closest('.sw')
+        if (!b) return
+        document.querySelectorAll('.sw').forEach((s) => s.classList.remove('is-on'))
+        b.classList.add('is-on')
+        root.style.setProperty('--demo', b.dataset.c)
+        document.body.toggleAttribute('data-demo', true)
+      })
+
+      build()
+    </script>
+  </body>
+</html>

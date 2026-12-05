@@ -186,7 +186,7 @@
   },
   "learn": {
     "title": "Learn",
-    "intro": "Seven concepts, from the basics to the fine detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and where its formula lives.",
+    "intro": "Nine concepts, from the basics to the fine detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and where its formula lives.",
     "coreLabel": "The core idea",
     "coreText": "Weight, balance and swingweight are the summary, not the description: three mass averages that on their own say nothing about how that mass is distributed along the racquet.",
     "routeLabel": "Learning route",
@@ -243,9 +243,23 @@
       "lead": {
         "title": "Lead",
         "what": "Adhesive lead or tungsten tape to adjust weight, balance and swingweight precisely, gram by gram.",
-        "up": "At the tip it raises SW a lot; at 3 and 9 it raises TW; at the base of the grip it lowers the balance.",
+        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 3 and 9 it raises the twistweight; at the base of the grip it lowers the balance.",
         "down": "The only way down is to remove mass or counterweight at the opposite end.",
         "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
+      },
+      "overgrip": {
+        "title": "Overgrip",
+        "what": "Tape wrapped over the original grip for hold. A full strip weighs 6 g and the effective applied amount is around 4-5 g.",
+        "up": "More layers → thicker handle and lower balance: between −3 and −4 mm per overgrip (more head-light). The swingweight stays untouched.",
+        "down": "Fewer layers → thinner handle and the balance rises those 3-4 mm again.",
+        "changes": "Its position: it falls right on the swingweight axis, about 10 cm from the base of the grip — that is why it changes the balance and not the SW."
+      },
+      "damper": {
+        "title": "Dampener",
+        "what": "Small piece clipped onto the stringbed. It weighs between 2.5 and 4.5 g (typically 3 g) and sits at the bottom of the stringbed, about 40 cm from the base of the grip.",
+        "up": "More mass on the strings raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
+        "down": "Removing it gives those decimals back: on paper you barely notice.",
+        "changes": "What it really changes: the sound and the vibration of the strings. NOT the sweet spot nor the frame vibration that reaches the arm."
       }
     },
     "labLabel": "Same weight and same balance, different swingweight",
@@ -261,22 +275,47 @@
     },
     "same": "identical",
     "deltaLabel": "Δ from the base",
-    "baseNote": "Base: 300 g · 320 mm · SW 286.2",
     "whyTitle": "Why does this happen?",
     "whyText": "Because weight and balance are first-order moments while SW is second-order: two identical first-order values can correspond to a different third number. It is the physical proof of polarization.",
+    "feelLabel": "What does it feel like?",
+    "feelIntro": "Swingweight is what you perceive as \"weight in motion\". More SW means more power and more stability on impact, but the racquet costs more to accelerate and reacts worse at net.",
+    "feelA": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you barely notice it on court. The most discreet distribution, almost the stock one.",
+    "feelB": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you clearly feel it on the swing. The racquet has more body when you accelerate and forgives off-centre hits more, but costs more to move. Since the balance does not move, the only thing changing is the inertia.",
     "tableTitle": "Same weight, balance and SW… and the feel?",
     "tableText": "When even the SW matches, what is left to distribute are the two axes: north-south (polarization) and east-west (twistweight).",
     "axisNS": "North ↔ South (tip ↔ base of the grip)",
     "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
-    "axisNSFeel": "You feel it as \"dragging\" versus \"pushing\" the racquet, and in serve effort",
-    "axisEW": "East ↔ West (3/9 ↔ 12)",
+    "axisNSFeel": "\"Arrastrar\" es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. \"Empujar\" es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
+    "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
     "axisEWWhat": "Twistwidth: whether the head twists on an off-centre hit",
-    "axisEWFeel": "You feel it on the volley and on the return",
+    "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
     "crossLabel": "Four observations from Cross (2001)",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
     "cross3": "Lead at 3 and 9 changes neither the frequency nor the node: it sits right on the node. Its job is to raise the twistweight.",
-    "cross4": "Four exceptions: at the balance point it does not move the balance; at the centre of percussion it does not move it; at a node it moves neither node nor frequency; at the base of the grip it does not change the SW of that point."
+    "cross4": "Four exceptions: at the balance point it does not move the balance; at the centre of percussion it does not move it; at a node it moves neither node nor frequency; at the base of the grip it does not change the SW of that point.",
+    "zone": {
+      "butt": "base of the grip",
+      "grip": "grip",
+      "throat": "throat",
+      "threeNine": "3 and 9",
+      "tenTwo": "10 and 2",
+      "tip": "tip"
+    },
+    "clock": {
+      "twelve": "12",
+      "tenTwo": "10 and 2",
+      "threeNine": "3 and 9"
+    },
+    "ns": {
+      "hint": "Δ per gram by position",
+      "sw": "SW per gram",
+      "bal": "Balance per gram"
+    },
+    "ew": {
+      "tw": "TW per gram",
+      "sw": "SW per gram"
+    }
   },
   "notice": {
     "title": "Before you start",
