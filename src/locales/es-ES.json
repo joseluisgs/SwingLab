@@ -1,7 +1,6 @@
 {
   "app": {
     "name": "SwingLab",
-    "tagline": "La física de tu raqueta, en el bolsillo.",
     "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un consejero que razona por qué."
   },
   "common": {
