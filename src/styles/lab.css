@@ -1,0 +1,127 @@
+/* =========================================================================
+   Laboratorio · clases COMPARTIDAS de los 5 experimentos  (doc 17 · G-3)
+
+   Están aquí y no en cada componente a propósito: si cada uno definiera su
+   propio pie o su propia rejilla de lecturas, volverían a divergir. Una sola
+   fuente → mismo pie, mismas lecturas y mismos tabs en los cinco.
+   ========================================================================= */
+
+/* ------------------------------- Pie ------------------------------- */
+/* Un único separador, siempre el mismo: border-top + h3 + párrafos. */
+.sl-exp__foot {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding-top: var(--sl-space-4);
+  border-top: 1px solid var(--sl-divider);
+}
+.sl-exp__foot h3 {
+  margin: 0;
+  font-size: var(--sl-text-base);
+  font-weight: var(--sl-weight-bold);
+}
+.sl-exp__foot p {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+/* Nota técnica al pie (p. ej. «Base: 300 g · 320 mm · SW 286,2 kg·cm²»). */
+.sl-exp__footNote {
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
+}
+
+/* ----------------------------- Lecturas ----------------------------- */
+/* Rejilla fluida: 4 cajas en escritorio, 2 en móvil, sin fijar columnas
+   (antes había 3 / 3 / 2 / 4 / 2 según el experimento). */
+.sl-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sl-space-3);
+}
+.sl-stat {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: var(--sl-space-3) var(--sl-space-2);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-control);
+  text-align: center;
+  min-width: 0;
+}
+/* Caja resaltada: la magnitud que CAMBIA entre opciones. */
+.sl-stat--hl {
+  background: var(--sl-accent-soft);
+}
+.sl-stat__k {
+  font-size: var(--sl-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sl-text-subtle);
+}
+.sl-stat__v {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text);
+}
+.sl-stat--hl .sl-stat__v {
+  color: var(--sl-accent);
+}
+.sl-stat__d {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
+}
+.sl-stat--hl .sl-stat__d {
+  color: var(--sl-accent);
+}
+/* Unidad bajo el valor (kg·cm², mm…). */
+.sl-stat__u {
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
+}
+
+/* ------------------------------- Tabs ------------------------------ */
+/* Contenedor-píldora centrado + botones. El activo va en acento sólido para
+   que se distinga igual de claro que de oscuro. */
+.sl-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-space-1);
+  padding: var(--sl-space-1);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-control);
+  justify-self: center;
+}
+.sl-tab {
+  min-height: var(--sl-tap);
+  padding-inline: var(--sl-space-4);
+  border: none;
+  border-radius: var(--sl-radius-pill);
+  background: transparent;
+  color: var(--sl-text-mute);
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--sl-dur-fast) var(--sl-ease-out),
+    color var(--sl-dur-fast) var(--sl-ease-out);
+}
+.sl-tab:hover {
+  color: var(--sl-text);
+}
+.sl-tab[aria-selected='true'] {
+  background: var(--sl-accent);
+  color: var(--sl-accent-contrast);
+}
+.sl-tab:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+/* Contenido asociado al tab activo. */
+.sl-tabpanel {
+  display: grid;
+  gap: var(--sl-space-4);
+}

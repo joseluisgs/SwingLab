@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { mgrI, sweetSpotBand } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
+import SlTabs from '@/components/ui/SlTabs.vue'
 import { RACQUET, cmToX } from './racquet'
 
 /**
@@ -52,6 +53,11 @@ const LABEL: Record<PresetId, string> = {
 }
 
 const preset = ref<PresetId>('none')
+
+/** `SlTabs` emite `string`; aquí se estrecha al tipo de los presets. */
+function setPreset(key: string) {
+  preset.value = key as PresetId
+}
 
 const isMetric = computed(() => settings.units === 'metric')
 
@@ -130,136 +136,132 @@ function cmLabel(cm: number): string {
 
 <template>
   <div class="sl-ss">
-    <div class="sl-ss__switch" role="group" :aria-label="t('learn.ss.label')">
-      <button
-        v-for="id in ORDER"
-        :key="id"
-        type="button"
-        class="sl-ss__btn"
-        :class="{ 'is-active': preset === id }"
-        :aria-pressed="preset === id"
-        @click="preset = id"
-      >
-        {{ id === 'none' ? t('learn.ss.none') : t(LABEL[id]) }}
-      </button>
-    </div>
+    <SlTabs
+      :model-value="preset"
+      :items="
+        ORDER.map((id) => ({ key: id, label: id === 'none' ? t('learn.ss.none') : t(LABEL[id]) }))
+      "
+      :label="t('learn.ss.label')"
+      @update:model-value="setPreset"
+    >
+      <!-- ===================== la raqueta con el ÁREA ===================== -->
+      <div class="sl-ss__stage">
+        <svg
+          class="sl-ss__svg"
+          :viewBox="RACQUET.fullViewBox"
+          fill="none"
+          role="img"
+          :aria-label="t('learn.exp.a4')"
+        >
+          <defs>
+            <clipPath id="ss-bed">
+              <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
+            </clipPath>
+          </defs>
 
-    <!-- ===================== la raqueta con el ÁREA ===================== -->
-    <div class="sl-ss__stage">
-      <svg
-        class="sl-ss__svg"
-        :viewBox="RACQUET.fullViewBox"
-        fill="none"
-        role="img"
-        :aria-label="t('learn.exp.a4')"
-      >
-        <defs>
-          <clipPath id="ss-bed">
-            <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
-          </clipPath>
-        </defs>
+          <RacquetArt inline design="linea" :strings="true" />
+          <!-- banda de referencia (sin plomo), en punta de trazo -->
+          <rect
+            :x="baseX1"
+            :y="RACQUET.axisY - 117"
+            :width="baseX2 - baseX1"
+            height="234"
+            class="sl-ss__ghost"
+            clip-path="url(#ss-bed)"
+          />
 
-        <RacquetArt inline design="linea" :strings="true" />
-        <!-- banda de referencia (sin plomo), en punta de trazo -->
-        <rect
-          :x="baseX1"
-          :y="RACQUET.axisY - 117"
-          :width="baseX2 - baseX1"
-          height="234"
-          class="sl-ss__ghost"
-          clip-path="url(#ss-bed)"
-        />
+          <!-- EL ÁREA: banda de comodidad, recortada al cordaje -->
+          <rect
+            :x="bandX1"
+            :y="RACQUET.axisY - 117"
+            :width="Math.max(bandX2 - bandX1, 2)"
+            height="234"
+            class="sl-ss__band"
+            clip-path="url(#ss-bed)"
+          />
+          <line
+            :x1="bandX1"
+            :y1="RACQUET.axisY - 117"
+            :x2="bandX1"
+            :y2="RACQUET.axisY + 117"
+            class="sl-ss__edge"
+            clip-path="url(#ss-bed)"
+          />
+          <line
+            :x1="bandX2"
+            :y1="RACQUET.axisY - 117"
+            :x2="bandX2"
+            :y2="RACQUET.axisY + 117"
+            class="sl-ss__edge"
+            clip-path="url(#ss-bed)"
+          />
 
-        <!-- EL ÁREA: banda de comodidad, recortada al cordaje -->
-        <rect
-          :x="bandX1"
-          :y="RACQUET.axisY - 117"
-          :width="Math.max(bandX2 - bandX1, 2)"
-          height="234"
-          class="sl-ss__band"
-          clip-path="url(#ss-bed)"
-        />
-        <line
-          :x1="bandX1"
-          :y1="RACQUET.axisY - 117"
-          :x2="bandX1"
-          :y2="RACQUET.axisY + 117"
-          class="sl-ss__edge"
-          clip-path="url(#ss-bed)"
-        />
-        <line
-          :x1="bandX2"
-          :y1="RACQUET.axisY - 117"
-          :x2="bandX2"
-          :y2="RACQUET.axisY + 117"
-          class="sl-ss__edge"
-          clip-path="url(#ss-bed)"
-        />
-
-        <!-- rótulos -->
-        <text :x="bandX1" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
-          {{ t('learn.ss.cop') }}
-        </text>
-        <text :x="bandX2" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
-          {{ t('learn.ss.node') }}
-        </text>
-      </svg>
-    </div>
-
-    <!-- ============ regla ampliada: aquí se ve moverse la banda ============ -->
-    <div class="sl-ss__rule">
-      <svg class="sl-ss__ruleSvg" :viewBox="`0 0 ${RULE_W} 96`" fill="none" role="presentation">
-        <!-- fantasma de la posición base -->
-        <rect
-          :x="ruleBase1"
-          y="14"
-          :width="Math.max(ruleBase2 - ruleBase1, 2)"
-          height="40"
-          class="sl-ss__ruleGhost"
-        />
-        <!-- banda actual -->
-        <rect
-          :x="ruleBand1"
-          y="14"
-          :width="Math.max(ruleBand2 - ruleBand1, 2)"
-          height="40"
-          class="sl-ss__ruleBand"
-        />
-        <!-- suelo + marcas -->
-        <line x1="0" y1="54" :x2="RULE_W" y2="54" class="sl-ss__ruleLine" />
-        <g v-for="tick in ruleTicks" :key="tick.x" class="sl-ss__ruleTick">
-          <line :x1="tick.x" y1="54" :x2="tick.x" y2="64" />
-          <text :x="tick.x" y="82" text-anchor="middle">{{ tick.label }}</text>
-        </g>
-        <text :x="RULE_W / 2" y="95" text-anchor="middle" class="sl-ss__ruleUnit">
-          {{ isMetric ? 'cm desde la base del puño' : 'in from the butt end' }}
-        </text>
-      </svg>
-    </div>
-
-    <!-- ========================= lecturas ========================= -->
-    <div class="sl-ss__readouts">
-      <div class="sl-ss__stat">
-        <span class="sl-ss__k">{{ t('learn.ss.cop') }}</span>
-        <span class="sl-ss__v sl-num">{{ cmLabel(band.copCm) }}</span>
+          <!-- rótulos -->
+          <text :x="bandX1" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
+            {{ t('learn.ss.cop') }}
+          </text>
+          <text :x="bandX2" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
+            {{ t('learn.ss.node') }}
+          </text>
+        </svg>
       </div>
-      <div class="sl-ss__stat">
-        <span class="sl-ss__k">{{ t('learn.ss.node') }}</span>
-        <span class="sl-ss__v sl-num">{{ cmLabel(band.nodeCm) }}</span>
-      </div>
-      <div class="sl-ss__stat">
-        <span class="sl-ss__k">{{ t('learn.ss.width') }}</span>
-        <span class="sl-ss__v sl-num">{{ widthLabel }}</span>
-      </div>
-      <div class="sl-ss__stat sl-ss__stat--shift">
-        <span class="sl-ss__k">{{ t('learn.ss.shift') }}</span>
-        <span class="sl-ss__v sl-num">{{ shiftLabel }}</span>
-      </div>
-    </div>
 
-    <p class="sl-ss__note">
-      {{ t('learn.exp.obs4', { ratio: fmt(ratio, 2), cop: cmLabel(band.copCm) }) }}
-    </p>
+      <!-- ============ regla ampliada: aquí se ve moverse la banda ============ -->
+      <div class="sl-ss__rule">
+        <svg class="sl-ss__ruleSvg" :viewBox="`0 0 ${RULE_W} 96`" fill="none" role="presentation">
+          <!-- fantasma de la posición base -->
+          <rect
+            :x="ruleBase1"
+            y="14"
+            :width="Math.max(ruleBase2 - ruleBase1, 2)"
+            height="40"
+            class="sl-ss__ruleGhost"
+          />
+          <!-- banda actual -->
+          <rect
+            :x="ruleBand1"
+            y="14"
+            :width="Math.max(ruleBand2 - ruleBand1, 2)"
+            height="40"
+            class="sl-ss__ruleBand"
+          />
+          <!-- suelo + marcas -->
+          <line x1="0" y1="54" :x2="RULE_W" y2="54" class="sl-ss__ruleLine" />
+          <g v-for="tick in ruleTicks" :key="tick.x" class="sl-ss__ruleTick">
+            <line :x1="tick.x" y1="54" :x2="tick.x" y2="64" />
+            <text :x="tick.x" y="82" text-anchor="middle">{{ tick.label }}</text>
+          </g>
+          <text :x="RULE_W / 2" y="95" text-anchor="middle" class="sl-ss__ruleUnit">
+            {{ isMetric ? 'cm desde la base del puño' : 'in from the butt end' }}
+          </text>
+        </svg>
+      </div>
+
+      <!-- ========================= lecturas ========================= -->
+      <div class="sl-readouts">
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.ss.cop') }}</span>
+          <span class="sl-stat__v sl-num">{{ cmLabel(band.copCm) }}</span>
+        </div>
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.ss.node') }}</span>
+          <span class="sl-stat__v sl-num">{{ cmLabel(band.nodeCm) }}</span>
+        </div>
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.ss.width') }}</span>
+          <span class="sl-stat__v sl-num">{{ widthLabel }}</span>
+        </div>
+        <div class="sl-stat sl-stat--hl">
+          <span class="sl-stat__k">{{ t('learn.ss.shift') }}</span>
+          <span class="sl-stat__v sl-num">{{ shiftLabel }}</span>
+        </div>
+      </div>
+    </SlTabs>
+
+    <footer class="sl-exp__foot">
+      <h3>{{ t('learn.whyTitle') }}</h3>
+      <p>{{ t('learn.exp.obs4', { ratio: fmt(ratio, 2), cop: cmLabel(band.copCm) }) }}</p>
+    </footer>
   </div>
 </template>
 
