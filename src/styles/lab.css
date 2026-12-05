@@ -8,6 +8,17 @@
 
 /* ------------------------------- Pie ------------------------------- */
 /* Un único separador, siempre el mismo: border-top + h3 + párrafos. */
+/* ============ Escena de los 5 experimentos (G-6) ============
+   Un único fondo, un único color de trazo y un único padding: antes el Exp 1
+   iba sin escena sobre la tarjeta, el 2 y el 4 en gris, y el 3 y el 5 en
+   blanco dentro de un bloque gris. */
+.sl-exp__stage {
+  background: var(--sl-control);
+  color: var(--sl-art);
+  padding: var(--sl-space-3);
+  border-radius: var(--sl-radius-sm);
+}
+
 .sl-exp__foot {
   display: grid;
   gap: var(--sl-space-2);
