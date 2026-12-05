@@ -183,36 +183,38 @@ const blobs = computed(() =>
         {{ reparto === 'A' ? t('learn.repartoADesc') : t('learn.repartoBDesc') }}
       </p>
 
-      <svg
-        class="sl-lab__svg"
-        :viewBox="`0 0 ${VB_W} ${VB_H}`"
-        role="img"
-        :aria-label="t('learn.labLabel')"
-      >
-        <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
-          {{ fmtMass(ADDED_G) }}
-        </text>
+      <div class="sl-exp__stage">
+        <svg
+          class="sl-lab__svg"
+          :viewBox="`0 0 ${VB_W} ${VB_H}`"
+          role="img"
+          :aria-label="t('learn.labLabel')"
+        >
+          <text x="300" y="26" text-anchor="middle" class="sl-lab__caption">
+            {{ fmtMass(ADDED_G) }}
+          </text>
 
-        <!-- eje de la raqueta -->
-        <line :x1="PAD_L" :y1="AXIS_Y" :x2="PAD_L + SPAN" :y2="AXIS_Y" class="sl-lab__axis" />
+          <!-- eje de la raqueta -->
+          <line :x1="PAD_L" :y1="AXIS_Y" :x2="PAD_L + SPAN" :y2="AXIS_Y" class="sl-lab__axis" />
 
-        <!-- marcas del eje -->
-        <g v-for="tick in ticks" :key="tick.label" class="sl-lab__tick">
-          <line :x1="tick.x" :y1="AXIS_Y - 9" :x2="tick.x" :y2="AXIS_Y + 9" />
-          <text :x="tick.x" :y="AXIS_Y + 34" text-anchor="middle">{{ tick.label }}</text>
-        </g>
+          <!-- marcas del eje -->
+          <g v-for="tick in ticks" :key="tick.label" class="sl-lab__tick">
+            <line :x1="tick.x" :y1="AXIS_Y - 9" :x2="tick.x" :y2="AXIS_Y + 9" />
+            <text :x="tick.x" :y="AXIS_Y + 34" text-anchor="middle">{{ tick.label }}</text>
+          </g>
 
-        <!-- masas: valor FUERA del círculo, encima -->
-        <g v-for="blob in blobs" :key="blob.key" class="sl-lab__mass">
-          <circle :cx="blob.cx" :cy="blob.cy" :r="blob.r" />
-          <text :x="blob.cx" :y="blob.labelY" text-anchor="middle">{{ blob.grams }}</text>
-        </g>
+          <!-- masas: valor FUERA del círculo, encima -->
+          <g v-for="blob in blobs" :key="blob.key" class="sl-lab__mass">
+            <circle :cx="blob.cx" :cy="blob.cy" :r="blob.r" />
+            <text :x="blob.cx" :y="blob.labelY" text-anchor="middle">{{ blob.grams }}</text>
+          </g>
 
-        <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
-        <g class="sl-lab__racquet">
-          <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
-        </g>
-      </svg>
+          <!-- la raqueta real, alineada bajo la línea: lo de arriba es lo de abajo -->
+          <g class="sl-lab__racquet">
+            <RacquetArt inline :transform="RQ_TRANSFORM" :strings="true" />
+          </g>
+        </svg>
+      </div>
 
       <div class="sl-readouts">
         <div class="sl-stat">
@@ -246,13 +248,11 @@ const blobs = computed(() =>
 </template>
 
 <style scoped>
+/* Raíz sin tarjeta propia: el Exp 1 ya vive dentro de la tarjeta .sl-exp, y
+   aquí había una segunda tarjeta blanca con sombra encima (doble fondo, G-6). */
 .sl-lab {
   display: grid;
   gap: var(--sl-space-4);
-  padding: var(--sl-space-5);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-elv);
-  box-shadow: var(--sl-elev-1);
 }
 
 .sl-lab__switch {
