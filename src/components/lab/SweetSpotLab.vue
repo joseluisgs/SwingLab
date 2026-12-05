@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
+import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, cmToX } from './racquet'
+import { RACQUET, cmToX, lateralToY } from './racquet'
 import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
@@ -32,11 +33,17 @@ const settings = useSettingsStore()
 
 type PresetId = 'none' | 'threeNine' | 'tenTwo' | 'twelve'
 
-/** Posiciones del aro (doc 01 §5): x desde la base del puño, r lateral. */
+/**
+ * Posiciones del aro (doc 01 §5): x desde la base del puño, r lateral.
+ *
+ * E5-6: `7.7` para «10 y 2» **no era una distancia**, era el ΔSW de la tabla
+ * del doc 09 — el mismo error que había en el Exp 5. Aquí se usa el valor de
+ * la elipse, igual que en `AxisSlider`, para que los dos dibujos coincidan.
+ */
 const PRESETS: Record<PresetId, { x: number; r: number }> = {
   none: { x: 0, r: 0 },
   threeNine: { x: 54, r: 13 },
-  tenTwo: { x: 61, r: 7.7 },
+  tenTwo: { x: 61, r: 12.13 },
   twelve: { x: 66, r: 0 },
 }
 
@@ -82,6 +89,17 @@ const ratio = computed(() => mgrI(state.value.sw, state.value.mass, state.value.
 
 /** Banda de la raqueta SIN plomo, para la referencia fantasma. */
 const baseBand = computed(() => sweetSpotState(0, 0).band)
+
+/**
+ * La masa, **pintada en el gráfico** (M-1): el Exp 4 era el único de los
+ * cinco que no la mostraba — el 1 pone «10,0 g» y el 2 y el 3 la llevan en
+ * la bola. Con «sin plomo» no hay bola.
+ */
+const leadDot = computed(() => {
+  if (preset.value === 'none') return null
+  const p = PRESETS[preset.value]
+  return { x: cmToX(p.x), y: lateralToY(p.r), label: `${fmt(SS_LEAD_G, 0)} g` }
+})
 
 /* --------------------------- coordenadas --------------------------- */
 const bandX1 = computed(() => cmToX(band.value.fromCm))
@@ -200,6 +218,9 @@ function cmLabel(cm: number): string {
             class="sl-ss__edge"
             clip-path="url(#ss-bed)"
           />
+
+          <!-- la masa, con la misma bola que el Exp 2 y el 3 (M-1) -->
+          <MassDot v-if="leadDot" :x="leadDot.x" :y="leadDot.y" :label="leadDot.label" />
 
           <!-- rótulos -->
           <text :x="bandX1" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
