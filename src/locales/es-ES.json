@@ -64,11 +64,11 @@
   "sections": {
     "directo": {
       "title": "Flujo directo",
-      "text": "Partes de las especificaciones de la raqueta y añades componentes —plomo, overgrip, encordado—. El motor devuelve el delta exacto de peso, balance, swingweight y twistweight."
+      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. El motor devuelve el delta exacto de peso, balance, swingweight y twistweight."
     },
     "inverso": {
       "title": "Flujo inverso",
-      "text": "Partes del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen ese cambio dentro de tolerancia."
+      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen ese cambio dentro de la tolerancia."
     },
     "consejero": {
       "title": "Consejero",
@@ -84,7 +84,8 @@
     },
     "matching": {
       "title": "Matching de set",
-      "text": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight con tolerancias de ±1 g, ±1-2 mm y ±3-5 SW, con tabla de desviaciones y receta de igualación por marco."
+      "textMetric": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
+      "textImperial": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
     },
     "bitacora": {
       "title": "Bitácora",
@@ -125,12 +126,13 @@
   },
   "physics": {
     "intro": "Todas las fórmulas de SwingLab con sus unidades, sus constantes y los valores de verificación contrastados con datos reales. Ningún número sale de la nada.",
-    "units": "Unidades canónicas: masa en gramos, distancias en centímetros, SW y TW en kg·cm². 1 kg·cm² = 1000 g·cm² y 1 punto de SW = 10 g·cm².",
+    "unitsMetric": "Unidades métricas: masa en gramos, distancias en centímetros, SW y TW en kg·cm² (1 kg·cm² = 1000 g·cm²; 1 punto de SW = 10 g·cm²). Las fórmulas se expresan siempre en estas unidades canónicas.",
+    "unitsImperial": "Unidades imperiales: masa en onzas, distancias en pulgadas (plg). Las fórmulas de abajo se expresan siempre en unidades canónicas (gramos, centímetros, kg·cm²), que son las verificadas con los datos reales.",
     "verified": "Verificado con datos reales",
     "items": {
       "conversion": {
         "title": "Conversiones de unidad",
-        "desc": "Pulgadas a centímetros, onzas a gramos y puntos de balance a milímetros. Un punto son 1/8 de pulgada: 3,175 mm."
+        "desc": "Pulgadas a centímetros, onzas a gramos y puntos de balance a milímetros. Un punto es 1/8 de pulgada: 3,175 mm."
       },
       "balance": {
         "title": "Balance (centro de masas)",
@@ -178,8 +180,133 @@
       },
       "power": {
         "title": "Potencia de saque",
-        "desc": "En el saque la velocidad de la cabeza pesa mucho más que el rebote: +20 % de velocidad de la cabeza dan +20 % de saque, mientras que +20 % de coeficiente de rebote dan solo +5,7 %."
+        "desc": "En el saque la velocidad de la cabeza pesa mucho más que el rebote: un 20 % más de velocidad de la cabeza da un 20 % más de saque, mientras que un 20 % más de coeficiente de rebote da solo un 5,7 %."
       }
+    }
+  },
+  "learn": {
+    "title": "Aprendizaje",
+    "intro": "Siete conceptos, de lo más básico a lo más fino. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y dónde está su fórmula.",
+    "coreLabel": "La idea central",
+    "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
+    "routeLabel": "Ruta de aprendizaje",
+    "fields": {
+      "what": "Qué es",
+      "up": "Si lo subes",
+      "down": "Si lo bajas",
+      "changes": "Qué lo cambia",
+      "formula": "Ver la fórmula"
+    },
+    "items": {
+      "peso": {
+        "title": "Peso",
+        "what": "Masa total de la raqueta medida con la balanza. Es la base de todo lo demás: sin masa no hay inercia que mover.",
+        "up": "Más masa = más inercia: el golpe es más estable, pero cuesta más acelerar la raqueta.",
+        "down": "Menos masa = más maniobrabilidad y menos estabilidad en el impacto.",
+        "changes": "Plomo en cualquier zona, cuerdas más pesadas, grip largo, antivibrador."
+      },
+      "balance": {
+        "title": "Balance",
+        "what": "Punto donde la raqueta queda en equilibrio al apoyarla sobre un borde: es su centro de masas.",
+        "up": "Más balance hacia la cabeza → más potencia gratis y más esfuerzo en el saque.",
+        "down": "Más balance hacia el mango (más head-light) → más maniobrabilidad, mejor en volea.",
+        "changes": "Plomo en la base del puño o en la punta, cuerdas, grip largo."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "what": "Inercia de giro respecto al eje que está a 10 cm de la base del puño. Es lo que se percibe como «peso en movimiento».",
+        "up": "Más SW → más potencia y estabilidad, pero menos maniobrabilidad.",
+        "down": "Menos SW → más rápido de sacudir y menos perdón en la red.",
+        "changes": "Plomo en la punta (máximo efecto) o en 10 y 2; casi nada en el mango."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "what": "Inercia torsional: resistencia del cabezal a girar cuando el golpe no va al centro del cordaje.",
+        "up": "Más TW → el cabezal no se tuerce: más estabilidad en golpes descentrados.",
+        "down": "Menos TW → el marco se retuerce y pierde dirección.",
+        "changes": "Plomo en 3 y 9 (máximo efecto); nada en las 12, porque está sobre el eje."
+      },
+      "sweet": {
+        "title": "Punto dulce",
+        "what": "No es un punto sino una banda: va del centro de percusión al nodo de vibración, separados unos 5,4 cm.",
+        "up": "El plomo en las 12 sube la banda; si golpeas alto, te conviene.",
+        "down": "El plomo en la base del puño la baja.",
+        "changes": "Plomo por zonas, masa del marco y rigidez del mismo."
+      },
+      "stringing": {
+        "title": "Encordado",
+        "what": "La masa de las cuerdas vive en la cabeza: es el mayor cambio que sufre una raqueta al prepararla.",
+        "up": "Tensión más alta → más control y punto dulce más pequeño.",
+        "down": "Tensión más baja → más potencia y comodidad, a costa del control.",
+        "changes": "Tipo de cuerda (poliéster, multifilamento, tripa), calibre y tensión."
+      },
+      "lead": {
+        "title": "Plomo",
+        "what": "Cinta adhesiva de plomo o tungsteno para ajustar peso, balance y swingweight con precisión, gramo a gramo.",
+        "up": "En la punta sube mucho el SW; en 3 y 9 sube el TW; en la base del puño baja el balance.",
+        "down": "La única forma de bajar es quitar masa o contrapesar en el extremo opuesto.",
+        "changes": "Su densidad: plomo 11,34 g/cm³ frente a tungsteno 19,25 g/cm³, para el mismo volumen."
+      }
+    },
+    "labLabel": "Mismo peso y mismo balance, SW distinto",
+    "introLab": "Dos repartos de los mismos 10 g sobre la misma raqueta. Peso y balance salen idénticos… y el swingweight no.",
+    "repartoA": "Masa en el punto de equilibrio",
+    "repartoB": "Masa en punta y base del puño",
+    "repartoADesc": "Todo el peso donde ya estaba el centro de masas: no mueve el balance y apenas toca el SW.",
+    "repartoBDesc": "Mitad en la punta y mitad en la base del puño: el balance sigue igual, pero el SW se dispara.",
+    "metric": {
+      "weight": "Peso",
+      "balance": "Balance",
+      "sw": "Swingweight"
+    },
+    "same": "idéntico",
+    "deltaLabel": "Δ sobre la base",
+    "baseNote": "Base: 300 g · 320 mm · SW 286,2",
+    "whyTitle": "¿Por qué ocurre?",
+    "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización.",
+    "tableTitle": "Mismo peso, balance y SW… ¿y el tacto?",
+    "tableText": "Cuando hasta el SW coincide, lo que queda por repartir son los dos ejes: norte-sur (polarización) y este-oeste (twistweight).",
+    "axisNS": "Norte ↔ Sur (punta ↔ base del puño)",
+    "axisNSWhat": "Polarización: MGR/I, RW y la posición de la banda del punto dulce",
+    "axisNSFeel": "Se nota en si «arrastras» o «empujas» la raqueta, y en el esfuerzo del saque",
+    "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
+    "axisEWWhat": "Twistwidth: si el cabezal se tuerce con un golpe descentrado",
+    "axisEWFeel": "Se nota en la bandeja y en la devolución al bote",
+    "crossLabel": "Cuatro observaciones de Cross (2001)",
+    "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
+    "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
+    "cross3": "El plomo en 3 y 9 no cambia ni la frecuencia ni el nodo: está colocado justo sobre él. Su función es subir el twistweight.",
+    "cross4": "Cuatro excepciones: en el punto de equilibrio no mueve el equilibrio; en el centro de percusión no lo mueve; en un nodo no mueve nodo ni frecuencia; en la base del puño no cambia el SW de ese punto."
+  },
+  "notice": {
+    "title": "Antes de empezar",
+    "body": "Los cálculos de esta aplicación son orientativos y se basan en fórmulas físicas verificadas. No sustituyen a la medición de máquinas profesionales especializadas. Su objetivo es servir de guía de experimentación y conocimiento: entender el efecto de cada modificación antes de aplicarla.",
+    "accept": "Entendido",
+    "more": "Ver advertencias completas"
+  },
+  "disclaimer": {
+    "title": "Advertencias",
+    "lead": "SwingLab es una herramienta de cálculo y aprendizaje. Úsala para entender, y guiarte en tus necesidades, no para sustituir instrumentos de medida profesionales y el consejo de tu técnico de confianza.",
+    "d1": {
+      "t": "Las medidas son orientativas",
+      "b": "Los valores de peso, balance, swingweight, twistweight y punto dulce se obtienen de fórmulas físicas (masa, brazos de palanca, momento de inercia). Son cálculos teóricos: la raqueta real tiene tolerancias de fábrica, variaciones de encordado, desgaste y materiales que estas fórmulas no capturan al completo."
+    },
+    "d2": {
+      "t": "No sustituyen a equipos profesionales",
+      "b": "Para una medida fiable de tu raqueta usa una balanza calibrada, una báscula de balance y un péndulo o máquina de swingweight. Si vas a competir o a encargar una personalización seria, mide antes y después con instrumentos especializados."
+    },
+    "d3": {
+      "t": "Objetivo: experimentar y aprender",
+      "b": "Esta app existe para que puedas predecir el impacto y el efecto de cada modificación —plomo, cuerdas, tensión, overgrip— antes de tocar la raqueta. Es una guía de conocimiento, no un certificado de especificaciones."
+    },
+    "d4": {
+      "t": "Seguridad y responsabilidad",
+      "bMetric": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 7,6 cm desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional.",
+      "bImperial": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3 pulgadas desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional."
+    },
+    "d5": {
+      "t": "Sin datos, sin garantías",
+      "b": "La aplicación funciona sin servidores: nada sale de tu dispositivo. Se ofrece «tal cual», sin garantías de exactitud; los responsables del proyecto no se hacen cargo de decisiones tomadas únicamente con estos datos. Ante cualquier duda, consulta con tu profesional de confianza."
     }
   },
   "footer": {

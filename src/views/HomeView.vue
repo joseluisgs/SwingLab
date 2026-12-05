@@ -100,41 +100,6 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
   margin-top: var(--sl-space-5);
 }
 
-.sl-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--sl-tap);
-  padding: 0 var(--sl-space-5);
-  border-radius: var(--sl-radius-pill);
-  font-weight: var(--sl-weight-medium);
-  text-decoration: none;
-  transition:
-    transform var(--sl-dur-fast) var(--sl-ease-spring),
-    box-shadow var(--sl-dur-fast) var(--sl-ease-out),
-    background-color var(--sl-dur-fast) var(--sl-ease-out);
-}
-.sl-btn:active {
-  transform: scale(0.97);
-}
-
-.sl-btn--primary {
-  background: var(--sl-accent-bg);
-  color: var(--sl-accent-contrast);
-  box-shadow: var(--sl-elev-2);
-}
-.sl-btn--primary:hover {
-  background: var(--sl-accent-hover);
-  box-shadow: var(--sl-elev-3);
-}
-
-.sl-btn--ghost {
-  background: var(--sl-control);
-  color: var(--sl-text);
-}
-.sl-btn--ghost:hover {
-  background: var(--sl-control-hover);
-}
-
 .sl-hero__stats {
   display: flex;
   flex-wrap: wrap;
