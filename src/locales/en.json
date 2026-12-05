@@ -285,6 +285,7 @@
     "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
     "axisNSFeel": "\"Arrastrar\" es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. \"Empujar\" es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
     "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
+    "massNote": "Mass raised to 10 g so the difference is visible.",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
     "crossLabel": "Four observations from Cross (2001)",
