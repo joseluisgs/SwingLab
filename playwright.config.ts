@@ -22,6 +22,9 @@ export default defineConfig({
     trace: 'on-first-retry',
     locale: 'es-ES',
     colorScheme: 'light',
+    // Por defecto el aviso de primera visita (D21) ya está aceptado, para no
+    // tapar la cabecera en el resto de tests. `notice.spec.ts` lo limpia.
+    storageState: './tests/e2e/storage-state.json',
   },
   webServer: {
     command: 'npm run preview',

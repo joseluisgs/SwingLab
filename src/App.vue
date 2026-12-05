@@ -7,6 +7,7 @@ import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons
 import BrandMark from '@/components/ui/BrandMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
+import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
 import { NAV_ITEMS } from '@/constants/nav'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
@@ -97,6 +98,7 @@ watch(
   </header>
 
   <NavDrawer :open="drawerOpen" @close="drawerOpen = false" />
+  <FirstVisitNotice />
 
   <main id="main" class="sl-main">
     <RouterView v-slot="{ Component }">
