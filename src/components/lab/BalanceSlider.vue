@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import { deltaSw } from '@/services/physics/swingweight'
 import RacquetArt from './RacquetArt.vue'
-import { RACQUET, cmToX } from './racquet'
+import { RACQUET, cmToX, zoneAt } from './racquet'
 
 /**
  * Experimento 2 — «¿qué pasa si muevo el plomo por la raqueta?»
@@ -31,7 +31,8 @@ const BASE_BAL_CM = 32.0 // cm
 const BASE_SW = 286.2 // kg·cm²
 const MASS_G = 1 // g — el gramo que recorre la raqueta
 
-const xCm = ref(54)
+/** Posición inicial: punto de equilibrio de fábrica (N-1). */
+const xCm = ref(32)
 
 const isMetric = computed(() => settings.units === 'metric')
 
@@ -89,14 +90,8 @@ const xLabel = computed(() =>
   isMetric.value ? `${fmt(xCm.value, 1)} cm` : `${fmt(cmToInches(xCm.value), 2)} in`,
 )
 
-/** Etiqueta de zona para el marcador. */
-const zoneKey = computed(() => {
-  const x = xCm.value
-  if (x < 12) return 'learn.zone.grip'
-  if (x < 44) return 'learn.zone.throat'
-  if (x < 60) return 'learn.zone.threeNine'
-  return 'learn.zone.tip'
-})
+/** Zona real derivada de la geometría (E3-3), no de umbrales escritos a mano. */
+const zoneKey = computed(() => `learn.zone.${zoneAt(xCm.value)}`)
 
 const massX = computed(() => cmToX(xCm.value))
 

@@ -21,13 +21,13 @@
 | E1-3 | Exp 1 | Quitar «· idéntico» de la leyenda y la marca «punta» del eje | 🟢 baja | ✅ |
 | E1-4 | Exp 1 | Eliminar el «puente» `tableTitle`/`tableText` del Exp 3 (sobraba) | 🟢 baja | ✅ |
 | E1-5 | Exp 1 | El texto del reparto B decía «mitad y mitad» pero muestra **4,6 / 5,4** — corregida la prosa (el cálculo era el correcto: único que da 320,0 mm **y** 301,7 kg·cm²) | 🟡 media | ✅ |
-| E2-1 | Exp 2 | Zonas del slider derivadas de la geometría real | 🔴 alta | ⬜ |
+| E2-1 | Exp 2 | Zonas del slider derivadas de la geometría real | 🔴 alta | ✅ |
 | E2-2 | Exp 2 | Bola más grande (r 14 → 19) | 🟡 media | ⬜ |
 | E2-3 | Exp 2 | Número **sincronizado** con la bola (mismo `<g>` con `transform`) | 🔴 alta | ⬜ |
 | E2-4 | Exp 2 | Masa 1 g → 5 g + recalibrar `TILT_GAIN` | 🟡 media | ⬜ |
 | E3-1 | Exp 3 | **BUG: ΔBalance ×100** (`*1000` → `*10`) | 🔴 alta | ⬜ |
 | E3-2 | Exp 3 | Misma tipografía que Exp 2 (bola 14 px, r 19) | 🟡 media | ⬜ |
-| E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ⬜ |
+| E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ✅ |
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
 | E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm | 🔴 alta | ⬜ |
 | E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"` | 🔴 alta | ⬜ |
@@ -49,7 +49,7 @@
 | G-3b | Global | **Un solo h3 de conclusión** en los 5 («¿Por qué ocurre?»). El Exp 1 tenía 3 h3 → sus bloques fundidos en párrafos | 🔴 alta | ✅ |
 | G-3c | Global | **Lecturas unificadas**: antes 3 / 3 / 2 / 4 / 2 columnas → `repeat(auto-fit, minmax(140px, 1fr))` con `.sl-readouts` / `.sl-stat` compartidas | 🔴 alta | ✅ |
 | G-3d | Global | **Los 3 grupos de botones → tabs ARIA** (`SlTabs.vue`: tablist/tab/panel + flechas) | 🟡 media | ✅ |
-| N-1 | Global | **Posiciones iniciales neutras**: hoy Exp 2 y 3 arrancan en **54,0 cm (3 y 9)** y Exp 5 en **3 y 9** — deben arrancar en el punto de equilibrio (**32,0 cm**) y, en E-O, en **12** (r = 0, TW intacto). Exp 1 y 4 ya arrancan neutros | 🔴 alta | ⬜ |
+| N-1 | Global | **Posiciones iniciales neutras**: Exp 2 y 3 arrancan en **32,0 cm (punto de equilibrio · garganta)** y Exp 5 en **12** (r = 0, TW intacto). Exp 1 y 4 ya arrancaban neutros. *Verificado con Playwright: etiquetas `32,0 cm · garganta` / `garganta · 32,0 cm` / pestaña `12`, y ninguna dice «3 y 9»* | 🔴 alta | ✅ |
 
 ---
 
