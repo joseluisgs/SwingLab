@@ -1,42 +1,47 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 /**
- * Bola de masa compartida por el Experimento 2 y el Experimento 3 (G-4).
+ * Bola de masa compartida por el Exp 2, 3, 4 y 5 (G-4 / M-1).
  *
- * Antes cada experimento la dibujaba a mano y salían distintas:
+ * Antes cada experimento la dibujaba a mano y salían distintas (r 14 vs 15,
+ * letra 13 px vs 14 px, animación 0,52 s vs 0,26 s y el número sin animar).
+ * Aquí bola y número viajan en el **mismo `<g>`** con una sola transformación
+ * por CSS: es imposible que se despeguen y se anima en todos los navegadores.
  *
- * | | Exp 2 | Exp 3 |
- * |---|---|---|
- * | radio | 14 | 15 |
- * | letra | Mono 13 px | Mono 14 px |
- * | animación | `cx` 0,52 s | `cx` 0,26 s |
- * | número | **sin animar** | **sin animar** |
- *
- * El número iba en un `<text>` con su propia `x`, así que aparecía de golpe en
- * el destino mientras la bola tardaba medio segundo en llegar: se despegaban.
- *
- * Aquí **bola y número viajan en el mismo `<g>`** con una sola transformación
- * por CSS (`translate`), que sí se anima en todos los navegadores — el atributo
- * `cx` no en todos. Es imposible que se despeguen.
+ * **El texto tiene que caber** (lo pidió el autor): «0,5 g» mide 44 unidades
+ * a 15 px y la bola tiene 38, así que la letra se salía y los extremos se
+ * quedaban blanco sobre gris — invisible. Por eso el cuerpo baja solo lo
+ * necesario; **la bola (r) y la familia (Ubuntu Mono) no cambian nunca**.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Posición X en unidades SVG (eje largo). */
     x: number
     /** Posición Y en unidades SVG (eje largo). */
     y: number
-    /** Rótulo de masa, p. ej. «1 g». */
+    /** Rótulo de masa, p. ej. «1 g» u «0,5 g». */
     label?: string
     /** Radio en unidades SVG. */
     r?: number
   }>(),
   { label: '1 g', r: 19 },
 )
+
+/** Ancho aproximado de un carácter de Ubuntu Mono a 15 px (medido: 8,8). */
+const CHAR_W = 15 * 0.59
+
+const fontSize = computed(() => {
+  const anchoA15 = props.label.length * CHAR_W
+  const util = props.r * 2 - 8 // Ø menos el aro de 3 px por lado
+  return Math.min(15, Math.max(9, Math.round((util / anchoA15) * 15)))
+})
 </script>
 
 <template>
   <g class="sl-massdot" :style="{ transform: `translate(${x}px, ${y}px)` }">
     <circle :r="r" />
-    <text y="5" text-anchor="middle">{{ label }}</text>
+    <text y="5" text-anchor="middle" :style="{ fontSize: `${fontSize}px` }">{{ label }}</text>
   </g>
 </template>
 
