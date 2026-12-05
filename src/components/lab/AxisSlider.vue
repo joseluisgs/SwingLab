@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, cmToX } from './racquet'
+import { RACQUET, cmToX, zoneAt } from './racquet'
 
 /**
  * Laboratorio por eje (doc 01 §3.1 y §5), sobre la raqueta real D4.
@@ -37,22 +37,11 @@ function fmt(value: number, decimals: number): string {
 }
 
 /* --------------------------- eje N-S --------------------------- */
-/** Posiciones de referencia (doc 01 §3.1), en cm desde la base del puño. */
-const ZONES = [
-  { x: 5, key: 'learn.zone.grip' },
-  { x: 10, key: 'learn.zone.grip' },
-  { x: 40, key: 'learn.zone.throat' },
-  { x: 54, key: 'learn.zone.threeNine' },
-  { x: 62, key: 'learn.zone.tenTwo' },
-  { x: 67.5, key: 'learn.zone.tip' },
-] as const
+/** Posición inicial: punto de equilibrio de fábrica (N-1). */
+const xCm = ref(32)
 
-const xCm = ref(54)
-
-const zoneKey = computed(() => {
-  const zone = [...ZONES].reverse().find((z) => z.x <= xCm.value + 0.01)
-  return zone?.key ?? 'learn.zone.tip'
-})
+/** Zona real derivada de la geometría (E3-3), no de umbrales escritos a mano. */
+const zoneKey = computed(() => `learn.zone.${zoneAt(xCm.value)}`)
 
 /** ΔSW por gramo en esa posición: (x − 10)² / 1000 */
 const swPerGram = computed(() => (xCm.value - AXIS_CM) ** 2 / 1000)
@@ -96,7 +85,7 @@ const MARKS = [
 ] as const
 
 /** Pestaña activa del aro (clave, no índice: así encaja con `SlTabs`). */
-const stopKey = ref('threeNine')
+const stopKey = ref('twelve')
 const stopIndex = computed(() =>
   Math.max(
     0,
