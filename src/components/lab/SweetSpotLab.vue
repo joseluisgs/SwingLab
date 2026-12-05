@@ -93,9 +93,14 @@ const baseX2 = computed(() => cmToX(baseBand.value.toCm))
 const RULE_FROM = 44 // cm
 const RULE_TO = 56 // cm
 const RULE_W = 640 // unidades del viewBox
+/** Altura del viewBox: antes era 96 y la unidad pisaba los números (−4 px). */
+const RULE_H = 140
+/** Respiro lateral: sin él «44» empezaba en x = −9 y «56» acababa en 649. */
+const RULE_PAD = 26
 
 function ruleX(cm: number): number {
-  return ((cm - RULE_FROM) / (RULE_TO - RULE_FROM)) * RULE_W
+  const usable = RULE_W - RULE_PAD * 2
+  return RULE_PAD + ((cm - RULE_FROM) / (RULE_TO - RULE_FROM)) * usable
 }
 
 const ruleBand1 = computed(() => ruleX(band.value.fromCm))
@@ -208,7 +213,12 @@ function cmLabel(cm: number): string {
 
       <!-- ============ regla ampliada: aquí se ve moverse la banda ============ -->
       <div class="sl-ss__rule">
-        <svg class="sl-ss__ruleSvg" :viewBox="`0 0 ${RULE_W} 96`" fill="none" role="presentation">
+        <svg
+          class="sl-ss__ruleSvg"
+          :viewBox="`0 0 ${RULE_W} ${RULE_H}`"
+          fill="none"
+          role="presentation"
+        >
           <!-- fantasma de la posición base -->
           <rect
             :x="ruleBase1"
@@ -229,9 +239,9 @@ function cmLabel(cm: number): string {
           <line x1="0" y1="54" :x2="RULE_W" y2="54" class="sl-ss__ruleLine" />
           <g v-for="tick in ruleTicks" :key="tick.x" class="sl-ss__ruleTick">
             <line :x1="tick.x" y1="54" :x2="tick.x" y2="64" />
-            <text :x="tick.x" y="82" text-anchor="middle">{{ tick.label }}</text>
+            <text :x="tick.x" y="84" text-anchor="middle">{{ tick.label }}</text>
           </g>
-          <text :x="RULE_W / 2" y="95" text-anchor="middle" class="sl-ss__ruleUnit">
+          <text :x="RULE_W / 2" y="122" text-anchor="middle" class="sl-ss__ruleUnit">
             {{ isMetric ? 'cm desde la base del puño' : 'in from the butt end' }}
           </text>
         </svg>
