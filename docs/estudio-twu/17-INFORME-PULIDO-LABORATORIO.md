@@ -37,7 +37,7 @@
 | E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"` | 🔴 alta | ⬜ |
 | E4-3 | Exp 4 | Representación del punto dulce: banda pálida + 2 marcadores (§6) | 🔴 alta | ⬜ |
 | E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape | 🔴 alta | ⬜ |
-| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas | 🔴 alta | ⬜ |
+| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas. *Parcial hecho: la **tipografía respiraba** −4 px (la unidad pisaba los números) y los extremos se salían del viewBox → `RULE_H` 96 → **140** y `RULE_PAD` 26. Sigue pendiente el rango, el fantasma y las distancias* | 🔴 alta | ⬜ |
 | E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza (§6.3) | 🟡 media | ⬜ |
 | E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5 (4 y 5 deben ser idénticos) | 🟡 media | ⬜ |
 | E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza). *Hecho: `viewBox` completo + `variant="full"`; escena de **768 px**, la misma que el Exp 3* | 🔴 alta | ✅ |
