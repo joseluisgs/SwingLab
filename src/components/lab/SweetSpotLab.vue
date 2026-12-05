@@ -371,7 +371,7 @@ function cmLabel(cm: number): string {
 .sl-ss__ruleUnit {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ---------------------- lecturas ---------------------- */
