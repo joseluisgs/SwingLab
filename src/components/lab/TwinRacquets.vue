@@ -243,9 +243,6 @@ const blobs = computed(() =>
         {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swLabel }) }}
       </p>
       <p class="sl-exp__footNote">{{ baseNote }}</p>
-      <!-- Párrafo normal, no .sl-exp__footNote: esa clase va en monoespaciada
-           y una frase entera en mono queda muy llamativa. -->
-      <p>{{ t('learn.massNote') }}</p>
     </footer>
   </div>
 </template>
