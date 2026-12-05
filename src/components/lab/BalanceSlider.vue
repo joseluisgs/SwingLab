@@ -212,6 +212,7 @@ const SCENE = '0 -46 680 396'
   stroke-linejoin: round;
   fill: var(--sl-bg-elv);
 }
+/* Excepción declarada de G-7: es la única cifra grande de los 5 SVG. */
 .sl-tilt__angle {
   fill: var(--sl-accent);
   font-family: var(--sl-font-mono);
