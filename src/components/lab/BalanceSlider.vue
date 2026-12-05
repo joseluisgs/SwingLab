@@ -117,7 +117,7 @@ const SCENE = '0 -46 680 396'
       />
     </div>
 
-    <div class="sl-tilt__stage">
+    <div class="sl-exp__stage sl-tilt__stage">
       <svg
         class="sl-tilt__svg"
         :viewBox="SCENE"
@@ -195,10 +195,9 @@ const SCENE = '0 -46 680 396'
   cursor: pointer;
 }
 
+/* overflow va aquí y no en la escena compartida: solo el Exp 2 se inclina y
+   su raqueta no debe salirse del recuadro (G-6). */
 .sl-tilt__stage {
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  padding: var(--sl-space-3);
   overflow: hidden;
 }
 .sl-tilt__svg {
