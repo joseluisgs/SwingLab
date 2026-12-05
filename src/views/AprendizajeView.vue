@@ -4,11 +4,13 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowDown, faArrowUp, faWrench } from '@fortawesome/free-solid-svg-icons'
 import { useI18n } from 'vue-i18n'
 import TwinRacquets from '@/components/lab/TwinRacquets.vue'
+import AxisSlider from '@/components/lab/AxisSlider.vue'
 
 const { t } = useI18n({ useScope: 'global' })
 
 /** Fichas de la ruta de aprendizaje (doc 14 §2) → claves `learn.items.*`. */
-type LearnId = 'peso' | 'balance' | 'swing' | 'twist' | 'sweet' | 'stringing' | 'lead'
+type LearnId =
+  'peso' | 'balance' | 'swing' | 'twist' | 'sweet' | 'stringing' | 'lead' | 'overgrip' | 'damper'
 
 const ITEMS: readonly LearnId[] = [
   'peso',
@@ -18,6 +20,8 @@ const ITEMS: readonly LearnId[] = [
   'sweet',
   'stringing',
   'lead',
+  'overgrip',
+  'damper',
 ]
 
 const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
@@ -101,11 +105,13 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
           <h3>{{ t('learn.axisNS') }}</h3>
           <p class="sl-axis__what">{{ t('learn.axisNSWhat') }}</p>
           <p class="sl-axis__feel">{{ t('learn.axisNSFeel') }}</p>
+          <AxisSlider axis="ns" />
         </div>
         <div class="sl-axis">
           <h3>{{ t('learn.axisEW') }}</h3>
           <p class="sl-axis__what">{{ t('learn.axisEWWhat') }}</p>
           <p class="sl-axis__feel">{{ t('learn.axisEWFeel') }}</p>
+          <AxisSlider axis="ew" />
         </div>
       </div>
     </section>
