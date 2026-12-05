@@ -35,3 +35,10 @@ Thumbs.db
 
 # Netlify
 .netlify/
+
+# Material temporal de búsqueda de SVG (descartado: la galería pública usa
+# solo img/svg-designs/). Se queda en disco, no entra al repo.
+public/img/svg-candidates/
+public/img/svg-icons/
+public/img/racquet-fs.svg
+public/img/racquet-wm.svg
