@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, cmToX, zoneAt } from './racquet'
+import { RACQUET, balanceDeltaMm, cmToX, swingDeltaPerGram, zoneAt } from './racquet'
 
 /**
  * Laboratorio por eje (doc 01 §3.1 y §5), sobre la raqueta real D4.
@@ -24,9 +24,6 @@ const props = withDefaults(defineProps<{ axis?: 'ns' | 'ew' }>(), { axis: 'ns' }
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
-const H_CM = 32 // balance de la base de fábrica, en cm
-const AXIS_CM = 10 // eje de SW: 10 cm de la base del puño
-
 const isMetric = computed(() => settings.units === 'metric')
 
 function fmt(value: number, decimals: number): string {
@@ -44,10 +41,14 @@ const xCm = ref(32)
 const zoneKey = computed(() => `learn.zone.${zoneAt(xCm.value)}`)
 
 /** ΔSW por gramo en esa posición: (x − 10)² / 1000 */
-const swPerGram = computed(() => (xCm.value - AXIS_CM) ** 2 / 1000)
+const swPerGram = computed(() => swingDeltaPerGram(xCm.value))
 
-/** ΔBalance por gramo en esa posición, en mm: (x − h) · 1000 / (M + 1) */
-const balPerGram = computed(() => ((xCm.value - H_CM) * 1000) / (300 + 1))
+/**
+ * ΔBalance por gramo en esa posición, en mm (E3-1).
+ * Antes iba `×1000` y decía `+73,09 mm`; el factor correcto es `×10`
+ * (cm → mm) → `+0,73 mm`.
+ */
+const balPerGram = computed(() => balanceDeltaMm(xCm.value))
 
 const massX = computed(() => cmToX(xCm.value))
 
@@ -95,7 +96,7 @@ const stopIndex = computed(() =>
 const stop = computed(() => STOPS[stopIndex.value] ?? STOPS[0]!)
 
 /** ΔSW por gramo en esa posición del aro. */
-const ewSwPerGram = computed(() => (stop.value.x - AXIS_CM) ** 2 / 1000)
+const ewSwPerGram = computed(() => swingDeltaPerGram(stop.value.x))
 /** ΔTW por gramo en esa posición del aro: r² / 1000. */
 const ewTwPerGram = computed(() => stop.value.r ** 2 / 1000)
 
