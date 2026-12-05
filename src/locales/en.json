@@ -271,7 +271,8 @@
     "metric": {
       "weight": "Weight",
       "balance": "Balance",
-      "sw": "Swingweight"
+      "sw": "Swingweight",
+      "tw": "Twistweight"
     },
     "same": "identical",
     "deltaLabel": "Δ from the base",
@@ -314,7 +315,34 @@
     },
     "ew": {
       "tw": "TW per gram",
-      "sw": "SW per gram"
+      "sw": "SW per gram",
+      "title": "East ↔ West"
+    },
+    "expTitle": "Laboratory · 5 experiments",
+    "expLead": "Each block is a question with its chart: move the control and check the answer. The figures come from the verified formulas in the Physics section.",
+    "exp": {
+      "q1": "Same weight and balance, why do they not feel the same?",
+      "q2": "What happens if I move the lead along the racquet?",
+      "q3": "What changes from north to south?",
+      "q4": "Does the sweet spot move if I put lead at 12, 2 or 3?",
+      "q5": "And from east to west?",
+      "a1": "Because swingweight is not a first-order moment: it depends on HOW the mass is spread, not on how much there is.",
+      "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis. TW does not notice: the mass travels along the long axis.",
+      "a3": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
+      "a4": "Yes. The band depends on the longitudinal spread: more lead at the tip pushes the centre of percussion and the node towards the tip.",
+      "a5": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis.",
+      "posLabel": "Mass position",
+      "twNoMove": "unchanged · r = 0",
+      "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast. Notice that TW stays at zero as long as the mass rides the axis.",
+      "obs4": "Move the lead between 12, 10 and 2, and 3 and 9: the band changes place, but its WIDTH stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}."
+    },
+    "ss": {
+      "label": "Where to place the lead",
+      "none": "no lead",
+      "cop": "Centre of percussion",
+      "node": "Node",
+      "width": "Width",
+      "shift": "Moves by"
     }
   },
   "notice": {
