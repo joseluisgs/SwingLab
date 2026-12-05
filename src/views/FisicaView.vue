@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FormulaBlock from '@/components/ui/FormulaBlock.vue'
+import { useSettingsStore } from '@/stores/settings'
 
 const { t } = useI18n({ useScope: 'global' })
+const settings = useSettingsStore()
+/** El banner de unidades cambia con el sistema elegido en Ajustes. */
+const isMetric = computed(() => settings.units === 'metric')
 
 /** Identificadores de fórmula → claves `physics.items.*` tipadas en compilación. */
 type PhysicsId =
@@ -121,7 +126,7 @@ n &\approx 0{,}314
       <p class="sl-physics__intro">{{ t('physics.intro') }}</p>
       <p class="sl-physics__units">
         <span class="sl-physics__label">{{ t('physics.verified') }}</span>
-        {{ t('physics.units') }}
+        {{ isMetric ? t('physics.unitsMetric') : t('physics.unitsImperial') }}
       </p>
     </header>
 

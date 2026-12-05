@@ -108,6 +108,47 @@ a {
   letter-spacing: -0.01em;
 }
 
+/* ---------------------------------------------------------------------------
+   Botones compartidos (Home, aviso de primera visita, etc.)
+   --------------------------------------------------------------------------- */
+.sl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sl-tap);
+  padding: 0 var(--sl-space-5);
+  border-radius: var(--sl-radius-pill);
+  font-weight: var(--sl-weight-medium);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition:
+    transform var(--sl-dur-fast) var(--sl-ease-spring),
+    background-color var(--sl-dur-fast) var(--sl-ease-out),
+    box-shadow var(--sl-dur-fast) var(--sl-ease-out);
+}
+.sl-btn:active {
+  transform: scale(0.97);
+}
+
+.sl-btn--primary {
+  background: var(--sl-accent-bg);
+  color: var(--sl-accent-contrast);
+  box-shadow: var(--sl-elev-2);
+}
+.sl-btn--primary:hover {
+  background: var(--sl-accent-hover);
+  box-shadow: var(--sl-elev-3);
+}
+
+.sl-btn--ghost {
+  background: var(--sl-control);
+  color: var(--sl-text);
+}
+.sl-btn--ghost:hover {
+  background: var(--sl-control-hover);
+}
+
 /* Contenedor de página */
 .sl-container {
   width: min(100% - 2 * var(--sl-space-4), var(--sl-container));
