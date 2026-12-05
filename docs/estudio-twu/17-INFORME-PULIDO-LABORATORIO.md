@@ -25,7 +25,7 @@
 | E2-2 | Exp 2 | Bola más grande (r 14 → 19) | 🟡 media | ⬜ |
 | E2-3 | Exp 2 | Número **sincronizado** con la bola (mismo `<g>` con `transform`) | 🔴 alta | ⬜ |
 | E2-4 | Exp 2 | Masa 1 g → 5 g + recalibrar `TILT_GAIN` | 🟡 media | ⬜ |
-| E3-1 | Exp 3 | **BUG: ΔBalance ×100** (`*1000` → `*10`) | 🔴 alta | ⬜ |
+| E3-1 | Exp 3 | **BUG: ΔBalance ×100** (`*1000` → `*10`). *Resuelto: `balanceDeltaMm()` en `racquet.ts` + 5 tests. Verificado con Playwright: `0,00` a 32 cm, `+0,73` a 54, `-0,73` a 10* | 🔴 alta | ✅ |
 | E3-2 | Exp 3 | Misma tipografía que Exp 2 (bola 14 px, r 19) | 🟡 media | ⬜ |
 | E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ✅ |
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
@@ -270,8 +270,11 @@ h' = (300·32 + 1·54) / 301 = 9654 / 301 = 32,0731 cm
 - **Es un error mío, introducido en este cambio.** Ninguna prueba lo cubre
   (el E2E solo comprueba que el SW del Exp 1 varía > 8).
 
-**Corrección:** `((xCm − H_CM) * 10) / (300 + 1)` → `+0,73 mm`.
-Y **añadir test** que fije este número para que no vuelva a romperse.
+**✅ RESUELTO (E3-1):** la fórmula vive ahora en `racquet.ts → balanceDeltaMm()`
+(`10·m·(x − h)/(M + m)`), usada por `AxisSlider`. **5 tests** en
+`racquet.spec.ts` fijan el número (0 en el equilibrio, `+0,73` a 54 cm,
+`-0,73` a 10 cm, < 2 mm en la punta) para que no vuelva a romperse.
+Verificado en pantalla: `0,00` / `+0,73` / `-0,73`.
 
 ### 4.3 Tipografía Exp 2 vs Exp 3
 
@@ -535,7 +538,7 @@ cambiar el estilo cambia en los 5 experimentos a la vez.
 
 | ID | Qué | Gravedad |
 |---|---|---|
-| **E3-1** | `balPerGram` usa `*1000` en vez de `*10` → **+73,09 mm en vez de +0,73 mm** (error mío) | 🔴 |
+| **E3-1** | ~~`balPerGram` usa `*1000` en vez de `*10`~~ → **✅ resuelto** (`balanceDeltaMm()` + 5 tests) | ✅ |
 | **E4-1** | Masa 306 g con «sin plomo» → COP mal y «Se mueve −0,6» sin mover nada | 🔴 |
 | **E4-2** | Exp 4 usa `design="linea"` (D2) en vez de D3 | 🔴 |
 | **E2-3** | Número sin transición → se desincroniza de la bola 0,52 s | 🔴 |

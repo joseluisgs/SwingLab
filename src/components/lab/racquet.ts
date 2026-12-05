@@ -85,3 +85,42 @@ export function zoneAt(cm: number): ZoneId {
   if (cm < ZONE.tipStart) return 'head'
   return 'tip'
 }
+
+/* --------------------- física de las lecturas (E3-1) --------------------- */
+
+/** Raqueta de referencia del laboratorio: masa y balance de fábrica. */
+export const SPEC = { massG: 300, balanceCm: 32, axisCm: 10 } as const
+
+/**
+ * ΔBalance que produce **1 gramo** puesto en `xCm`, en **milímetros**.
+ *
+ * Al añadir `m` gramos en `x`, el nuevo balance es
+ * `h' = (M·h + m·x) / (M + m)`, así que
+ *
+ * ```
+ * Δh = m·(x − h) / (M + m)   [cm]   →   Δh = 10·m·(x − h) / (M + m)   [mm]
+ * ```
+ *
+ * **Era ×1000 y tenía que ser ×10**: de ahí el `+73,09 mm` del Exp 3, cuando
+ * en realidad 1 g a 54 cm solo mueve el balance **0,73 mm** (y 5 g, 3,61 mm).
+ * El factor 10 es la conversión cm → mm; el 1000 solo aparece en ΔSW, que va
+ * en kg·cm².
+ *
+ * Con `m = 1 g` en `x = 32 cm` (el equilibrio) da exactamente 0.
+ */
+export function balanceDeltaMm(
+  xCm: number,
+  massG = 1,
+  hCm = SPEC.balanceCm,
+  baseMassG = SPEC.massG,
+): number {
+  return (10 * massG * (xCm - hCm)) / (baseMassG + massG)
+}
+
+/**
+ * ΔSwingweight que produce `massG` gramos en `xCm`, en kg·cm².
+ * `ΔSW = (m/1000)·(x − a)²` con `a` = eje de SW (10 cm de la base del puño).
+ */
+export function swingDeltaPerGram(xCm: number, massG = 1, axisCm = SPEC.axisCm): number {
+  return (massG / 1000) * (xCm - axisCm) ** 2
+}
