@@ -5,6 +5,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { cmToInches } from '@/services/physics/units'
 import { deltaSw } from '@/services/physics/swingweight'
 import RacquetArt from './RacquetArt.vue'
+import MassDot from './MassDot.vue'
 import { RACQUET, cmToX, zoneAt } from './racquet'
 
 /**
@@ -133,10 +134,7 @@ const SCENE = '0 -46 680 396'
 
         <!-- la raqueta gira sobre el fulcro; la masa viaja con ella -->
         <RacquetArt inline :rotate="tiltDeg" :strings="true">
-          <g class="sl-tilt__mass">
-            <circle :cx="massX" :cy="RACQUET.axisY" r="14" />
-            <text :x="massX" :y="RACQUET.axisY + 5" text-anchor="middle">1 g</text>
-          </g>
+          <MassDot :x="massX" :y="RACQUET.axisY" />
         </RacquetArt>
 
         <!-- ángulo, fijo abajo -->
@@ -218,19 +216,6 @@ const SCENE = '0 -46 680 396'
   fill: var(--sl-accent);
   font-family: var(--sl-font-mono);
   font-size: 22px;
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-tilt__mass circle {
-  fill: var(--sl-accent);
-  stroke: var(--sl-bg-elv);
-  stroke-width: 3;
-  transition: cx var(--sl-dur-slow) var(--sl-ease-out);
-}
-.sl-tilt__mass text {
-  fill: var(--sl-accent-contrast);
-  font-family: var(--sl-font-mono);
-  font-size: 13px;
   font-weight: var(--sl-weight-bold);
 }
 

@@ -285,7 +285,7 @@
     "axisNSWhat": "Polarización: MGR/I, RW y la posición de la banda del punto dulce",
     "axisNSFeel": "«Arrastrar» es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. «Empujar» es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
     "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
-    "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado",
+    "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje)",
     "axisEWFeel": "Se nota más en la devolución, en la volea y en los golpes fuertes o que necesitan estabilidad.",
     "crossLabel": "Cuatro observaciones de Cross (2001)",
     "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
@@ -303,8 +303,9 @@
     },
     "clock": {
       "twelve": "12",
+      "elevenOne": "11 y 1",
       "tenTwo": "10 y 2",
-      "threeNine": "3 y 9"
+      "threeNine": "9 y 3"
     },
     "ns": {
       "hint": "Δ por gramo según la posición",
@@ -328,7 +329,7 @@
       "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano. El TW no se entera: la masa viaja sobre el eje largo.",
       "a3": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
       "a4": "Sí. La banda depende del reparto longitudinal: más plomo en la punta empuja el centro de percusión y el nodo hacia la punta.",
-      "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo.",
+      "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
       "posLabel": "Posición de la masa",
       "twNoMove": "no cambia · r = 0",
       "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido. Fíjate en que el TW se queda en cero mientras la masa vaya por el eje.",
