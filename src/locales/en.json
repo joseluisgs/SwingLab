@@ -1,7 +1,6 @@
 {
   "app": {
     "name": "SwingLab",
-    "tagline": "The physics of your racquet, in your pocket.",
     "description": "Customize your tennis racquet with real calculations, interactive visuals and an advisor that explains why."
   },
   "common": {
