@@ -40,3 +40,48 @@ export function cmToX(xCm: number): number {
 export function lateralToY(rCm: number, side: 1 | -1 = 1): number {
   return RACQUET.axisY + side * rCm * SVG_PER_CM
 }
+
+/* --------------------- zonas longitudinales (E3-3) --------------------- */
+
+/**
+ * Geometría del mango/tope en unidades SVG. **Debe coincidir** con el dibujo
+ * de `RacquetArt.vue` (el `clipPath` del overgrip usa estas mismas cifras).
+ */
+export const GRIP = { x: 44, y: 124, w: 172, h: 52, rx: 10 } as const
+
+/**
+ * Límites de las zonas, en cm desde la base del puño. Salen todos de la
+ * geometría, no de números escritos a mano en cada componente:
+ *
+ *  · `gripEnd`   → fin del mango: `GRIP.x + GRIP.w` = 216 → 21,3 cm
+ *  · `headStart` → borde izquierdo de la cabeza: `headCx − headRx` = 345 → 34,9 cm
+ *  · `tipStart`  → donde la cabeza se estrecha hasta la mitad de su ancho
+ *                  máximo → 66,3 cm ( coincide con la estación 12 del doc 01 §5)
+ */
+export const ZONE = {
+  buttEnd: (GRIP.x - RACQUET.buttX) / SVG_PER_CM,
+  gripEnd: (GRIP.x + GRIP.w - RACQUET.buttX) / SVG_PER_CM,
+  headStart: (RACQUET.headCx - RACQUET.headRx - RACQUET.buttX) / SVG_PER_CM,
+  tipStart:
+    (RACQUET.headCx + RACQUET.headRx * Math.sqrt(1 - 0.5 ** 2) - RACQUET.buttX) / SVG_PER_CM,
+} as const
+
+export type ZoneId = 'butt' | 'grip' | 'throat' | 'head' | 'tip'
+
+/**
+ * Zona longitudinal en la que está una posición (cm desde la base del puño).
+ *
+ * Sustituye a las listas de umbrales que había escritas a mano en
+ * `BalanceSlider` y `AxisSlider`: esas decían «garganta» a 15 cm, que sigue
+ * siendo mango, y «garganta» a 40 cm, que ya es cabeza.
+ *
+ * Nota: `threeNine` y `tenTwo` eran posiciones **laterales** (reloj del aro),
+ * no zonas longitudinales — en un slider que recorre la largura no caben.
+ */
+export function zoneAt(cm: number): ZoneId {
+  if (cm < ZONE.buttEnd) return 'butt'
+  if (cm < ZONE.gripEnd) return 'grip'
+  if (cm < ZONE.headStart) return 'throat'
+  if (cm < ZONE.tipStart) return 'head'
+  return 'tip'
+}
