@@ -29,13 +29,12 @@ function cycleLocale(): void {
   if (next !== undefined) settings.setLocale(next)
 }
 
-// Título del documento = nombre de la sección actual.
+// Título del documento: solo el nombre de la app (decisión del autor: nada de
+// sección ni subtítulo en la barra de título).
 watch(
   () => route.name,
-  (name) => {
-    const key = route.meta.titleKey as string | undefined
-    document.title = key ? `${t(key)} · ${t('app.name')}` : t('app.name')
-    void name
+  () => {
+    document.title = t('app.name')
   },
   { immediate: true },
 )
@@ -50,7 +49,6 @@ watch(
         <BrandMark :size="34" detail="full" class="sl-brand__mark" />
         <span class="sl-brand__text">
           <strong class="sl-brand__name">SwingLab</strong>
-          <span class="sl-brand__tag">{{ t('app.tagline') }}</span>
         </span>
       </RouterLink>
 
@@ -171,11 +169,6 @@ watch(
   font-size: var(--sl-text-lg);
   font-weight: var(--sl-weight-bold);
   letter-spacing: -0.02em;
-}
-
-.sl-brand__tag {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
 }
 
 /* Navegación en su propia fila: nunca se corta ningún elemento.
@@ -333,12 +326,6 @@ watch(
 
 .sl-footer__social {
   justify-content: center;
-}
-
-@media (max-width: 760px) {
-  .sl-brand__tag {
-    display: none;
-  }
 }
 
 /* Por debajo de 1024 px la navegación en línea no cabe → burger + cajón */
