@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RACQUET, SVG_PER_CM, ZONE, zoneAt } from './racquet'
+import { RACQUET, SVG_PER_CM, ZONE, balanceDeltaMm, swingDeltaPerGram, zoneAt } from './racquet'
 
 /**
  * Zonas longitudinales del slider (N-1 + E3-3).
@@ -44,5 +44,42 @@ describe('zonas longitudinales', () => {
     // y no en el mango ni en la cabeza
     expect(ZONE.gripEnd).toBeLessThan(32)
     expect(32).toBeLessThan(ZONE.headStart)
+  })
+})
+
+/**
+ * E3-1 · ΔBalance del Exp 3.
+ *
+ * Estaba multiplicado por 1000 en vez de por 10 y mostraba `+73,09 mm` donde
+ * lo correcto es `+0,73 mm`.
+ */
+describe('ΔBalance por gramo (E3-1)', () => {
+  it('en el equilibrio no cambia nada', () => {
+    expect(balanceDeltaMm(32)).toBe(0)
+  })
+
+  it('5 g a 54 cm mueven el balance 3,61 mm, y 1 g solo 0,73', () => {
+    // h' = (300·32 + 5·54)/305 = 9870/305 = 32,3607 cm → Δ = 0,3607 cm
+    expect(balanceDeltaMm(54, 5)).toBeCloseTo(3.6066, 3)
+    // por gramo (lo que lee el Exp 3): 10·(54−32)/(300+1) = 0,7309 mm
+    expect(balanceDeltaMm(54)).toBeCloseTo(0.7309, 3)
+    // el bug decía +73,09: era ×1000 en vez de ×10
+    expect(balanceDeltaMm(54)).toBeCloseTo(73.09 / 100, 3)
+  })
+
+  it('el orden de magnitud es mm, no decenas de mm', () => {
+    // el peor caso de todo el slider: 1 g en la punta (68,58 cm)
+    const punta = balanceDeltaMm(RACQUET.lengthCm)
+    expect(Math.abs(punta)).toBeLessThan(2) // mm
+    expect(Math.abs(punta)).toBeGreaterThan(1)
+  })
+
+  it('es simétrico respecto al equilibrio', () => {
+    expect(balanceDeltaMm(10)).toBeCloseTo(-balanceDeltaMm(54), 10)
+  })
+
+  it('ΔSW sigue yendo en kg·cm² con /1000', () => {
+    expect(swingDeltaPerGram(32)).toBeCloseTo(0.484, 3) // (32−10)²/1000
+    expect(swingDeltaPerGram(10)).toBe(0) // en el eje: el SW no cambia
   })
 })
