@@ -117,9 +117,9 @@
     "authorLabel": "Author",
     "authorBio": "José Luis González Sánchez, PhD. Computer Scientist and Software Development lecturer (IES Luis Vives and Universidad Carlos III de Madrid). JetBrains Certified Kotlin Trainer and GitHub Campus Advisor. Passionate about tennis and about understanding how things work.",
     "thanksLabel": "Acknowledgements",
-    "thanksXaviName": "Xavi Colomina",
+    "thanksXaviName": "Xavi Colomina (Barcelona Tennis Lab)",
     "thanksXaviText": "An absolute reference in this field and a true master. The best companion on my professional path and an even better friend. Simply the best. Do you remember that idea? Much of what I know today is thanks to you, and I thank you for always treating me like a pro when I was not one. I owe you so much. Don't change.",
-    "thanksAlbertoName": "Alberto Pérez",
+    "thanksAlbertoName": "Alberto Pérez (EncuerdaTusRaquetas)",
     "thanksAlbertoText": "For your wisdom, your exquisite technique and your dedication as one of the most complete technicians I have come across. Thank you for our paths crossing, for imagining together projects that help us day to day, and for joining forces to keep growing on the technical side of tennis.",
     "repo": "Source code",
     "license": "MIT License",
@@ -168,7 +168,7 @@
       },
       "pendulum": {
         "title": "Swingweight by pendulum",
-        "desc": "Measurement method using the time of ten oscillations and the suspension distance; it reproduces TWU's result with 318 g."
+        "desc": "Measurement method using the time of ten oscillations and the suspension distance; verified with 318 g and 31.7 cm of balance."
       },
       "segments": {
         "title": "Mass split (two-segment model)",
@@ -179,7 +179,7 @@
         "desc": "Deduces how much the head weighs relative to the handle from the measured balance point, without having to open the racquet."
       },
       "copCross": {
-        "title": "Centre of percussion (Cross)",
+        "title": "Centre of percussion by segments",
         "desc": "Distance from the centre of mass to the impact point at which the blow is not transmitted to the base of the grip. It is algebraically equivalent to the MGR/I formula."
       },
       "vibration": {
@@ -271,7 +271,7 @@
       },
       "headsize": {
         "title": "Head size and shape",
-        "what": "Stringbed area (in in²) and its shape. The bigger the head, the bigger the sweet spot; Yonex also makes it bigger with its isometric shape on the same surface.",
+        "what": "Stringbed area (in in²) and its shape. The bigger the head, the bigger the sweet spot; a squarer head makes it bigger on the same surface.",
         "up": "Big head → big sweet spot, more margin and more power, but more twisting.",
         "down": "Small head → smaller and higher sweet spot, more control and less margin.",
         "changes": "You cannot change it when you pick a racquet. Lowering the string tension does widen it."
@@ -363,7 +363,8 @@
       "twNoMove": "unchanged · r = 0",
       "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
       "obs4": "Move the lead: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
-      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot."
+      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot.",
+      "feel2": "You feel it in the hand weight: with the lead at the tip the racquet is harder to start, and with it at the base it responds sooner."
     },
     "ss": {
       "label": "Where to place the lead",
