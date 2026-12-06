@@ -6,7 +6,8 @@ import { RACQUET } from './racquet'
  * Raqueta SwingLab — 3 candidatas, misma geometría (D4 · Técnica base):
  *
  *  · `overgrip` (D3, por defecto) → **la definitiva**: contorno de D2 con las
- *    anillas de overgrip de D4. Cabeza 11 px, brazos 11, mango 9, cuerda 4.
+ *    anillas de overgrip de D4. Cabeza 11 px, brazos 11, mango 9,
+ *    cuerda 2,4 px al 50 % de opacidad (más fina y clara, como el icono).
  *  · `linea`    (D2)             → igual pero SIN anillas.
  *  · `tecnica`  (D4)             → marco DOBLE fino (3 px) y trazos de 6-7 px
  *    que dejan más hueco a los marcadores de masa.
@@ -70,7 +71,12 @@ const tapeStroke = computed(() => (props.design === 'overgrip' ? 3.2 : 3))
 const headStroke = computed(() => (isTec.value ? 3 : 11))
 const armStroke = computed(() => (isTec.value ? 7 : 11))
 const gripStroke = computed(() => (isTec.value ? 6 : 9))
-const stringStroke = computed(() => (isTec.value ? 2.6 : 4))
+/**
+ * Cuerdas finas y claras — la misma dinámica que el icono (2,4 al 50 %):
+ * el marco manda y el cordaje no estorba la lectura de los marcadores de
+ * masa en los experimentos. D4 sigue yendo un punto más fino.
+ */
+const stringStroke = computed(() => (isTec.value ? 2 : 2.4))
 const innerRx = computed(() => (isTec.value ? 145 : 142))
 const innerRy = computed(() => (isTec.value ? 117 : 115))
 
@@ -157,8 +163,13 @@ const rootAttrs = computed(() =>
         stroke-width="3"
       />
 
-      <!-- cordaje -->
-      <g v-if="strings" :clip-path="`url(#${stringsId})`" :stroke-width="stringStroke">
+      <!-- cordaje: fino y al 50 % (mismo criterio que las tiras del overgrip) -->
+      <g
+        v-if="strings"
+        :clip-path="`url(#${stringsId})`"
+        :stroke-width="stringStroke"
+        stroke-opacity=".5"
+      >
         <path
           d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
         />
