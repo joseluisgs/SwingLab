@@ -55,7 +55,7 @@
       "ctaSecondary": "See what you can do"
     },
     "stats": {
-      "formulas": "Formulas verified with real data",
+      "formulas": "Analyse any modification to your racquet and its real impact",
       "deltas": "Weight, balance, SW and TW delta on every change",
       "offline": "Works offline"
     }
@@ -83,6 +83,7 @@
     },
     "matching": {
       "title": "Set matching",
+      "text": "Match a set the way the pros do: take the heaviest racquet as the reference and only add mass until weight, balance and swingweight fall within tolerance.",
       "textMetric": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame matching recipe.",
       "textImperial": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame matching recipe."
     },
