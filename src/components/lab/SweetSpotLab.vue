@@ -152,12 +152,25 @@ const zoneCenter = computed(() => (bandX1.value + bandX2.value) / 2)
 /** Centro de la zona SIN plomo, para la referencia fantasma. */
 const baseCenter = computed(() => (baseX1.value + baseX2.value) / 2)
 
+/**
+ * **Aumento visual declarado (E4-8).** Los contornos son umbrales fijos
+ * medidos por Yonex/TWU, así que **por física solo se desplazan**: con 6 g
+ * el centro recorre 0,85 cm y el tamaño no cambia.
+ *
+ * Para que se vea que «crece en largo y en ancho» se escala un **25 % por
+ * centímetro de desplazamiento**. **No es un cálculo** — es un aumento
+ * visual, y así se dice en el pie del experimento (E4-6).
+ */
+const CRECIMIENTO_VISUAL = 0.25 // por cm de desplazamiento
+
+const escala = computed(() => 1 + CRECIMIENTO_VISUAL * Math.abs(shiftCm.value))
+
 const contours = computed(() =>
   CONTOURS.map((c) => ({
     pct: c.pct,
     cx: zoneCenter.value,
-    rx: (c.largo / 2) * SVG_PER_CM,
-    ry: (c.ancho / 2) * SVG_PER_CM,
+    rx: (c.largo / 2) * SVG_PER_CM * escala.value,
+    ry: (c.ancho / 2) * SVG_PER_CM * escala.value,
   })),
 )
 
@@ -273,6 +286,7 @@ function cmLabel(cm: number): string {
             :ry="c.ry"
             class="sl-ss__contour"
             :class="`is-${c.pct}`"
+            clip-path="url(#ss-bed)"
           />
 
           <!-- ○ hueco = centro de percusión · ● macizo = nodo (E4-3).
@@ -354,6 +368,7 @@ function cmLabel(cm: number): string {
     <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
       <p>{{ t('learn.exp.obs4', { ratio: fmt(ratio, 2), cop: cmLabel(band.copCm) }) }}</p>
+      <p>{{ t('learn.exp.obsEnsanca') }}</p>
     </footer>
   </div>
 </template>
