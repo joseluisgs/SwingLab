@@ -35,12 +35,12 @@
 | E3-3 | Exp 3 | Zonas del slider (mismo arreglo que E2-1) | 🔴 alta | ✅ |
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
 | E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm. *Resuelto: lógica extraída a `sweetspot.ts → sweetSpotState()` con las helpers ya testeadas + 5 tests. Verificado: CoP `46,7` · Nodo `52,1` · **`±0,0 cm`*** | 🔴 alta | ✅ |
-| E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"` | 🔴 alta | ⬜ |
-| E4-3 | Exp 4 | Representación del punto dulce: banda pálida + 2 marcadores (§6) | 🔴 alta | ⬜ |
-| E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape | 🔴 alta | ⬜ |
-| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas. *Parcial hecho: la **tipografía respiraba** −4 px (la unidad pisaba los números) y los extremos se salían del viewBox → `RULE_H` 96 → **140** y `RULE_PAD` 26. Sigue pendiente el rango, el fantasma y las distancias* | 🔴 alta | ⬜ |
-| E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza (§6.3) | 🟡 media | ⬜ |
-| E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5 (4 y 5 deben ser idénticos) | 🟡 media | ⬜ |
+| E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"`. *Hecho: el Exp 4 era el único que forzaba D2 — ahora las 5 raquetas son D3* | 🔴 alta | ✅ |
+| E4-3 | Exp 4 | Representación del punto dulce: **óvalo** (no rectángulo) + 2 marcadores ○ CoP / ● nodo, ancho fijo 5,4 cm (Opción A). *Fuentes en doc 19 §1-§3; pendiente de dibujar* | 🔴 alta | ⬜ |
+| E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape (hoy chocan con el marco). *Pendiente* | 🔴 alta | ⬜ |
+| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas. *Parcial hecho: la **tipografía respiraba** −4 px (la unidad pisaba los números) y los extremos se salían del viewBox → `RULE_H` 96 → **140** y `RULE_PAD` 26. Sigue pendiente **alinearla con la raqueta y la franja azul** (misma escala y mismo origen que el dibujo)* | 🔴 alta | ⬜ |
+| E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza. *Ya investigado: doc 19 §4-§5 — lateral **no** ensancha (Sports Engineering 2026), en la punta **sí** un poco (Cross), y lo que de verdad ensancha es **bajar la tensión** y **cabeza grande** (TennisHack) · falta redactarlo en el pie* | 🟡 media | ⬜ |
+| E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5. *Hecho: `sin plomo · 12 · 11 y 1 · 10 y 2 · 9 y 3`, `misma_orden: true` con el Exp 5* | 🟡 media | ✅ |
 | E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza). *Hecho: `viewBox` completo + `variant="full"`; escena de **768 px**, la misma que el Exp 3* | 🔴 alta | ✅ |
 | E5-2 | Exp 5 | Texto legible (estaba al 37,6 % sobre el cordaje). *Hecho: el rótulo sale del SVG a una línea HTML* | 🔴 alta | ✅ |
 | E5-3 | Exp 5 | **Botones → tabs de verdad** (`role="tablist"` / `role="tab"` / `aria-selected`). *Hecho con `SlTabs` en G-3d* | 🔴 alta | ✅ |
