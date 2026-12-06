@@ -14,11 +14,13 @@
    blanco dentro de un bloque gris. */
 /* ============ Tipografía de los SVG (G-7) ============
    Regla: TODO texto dentro de los SVG de los 5 experimentos va en
-   Ubuntu Mono a 15 px. Dos excepciones, ambas declaradas:
+   Ubuntu Mono a 15 px. Tres excepciones, todas declaradas:
      · `.sl-tilt__angle` — la cifra grande del Exp 2, 22 px.
      · `MassDot` — el cuerpo baja (9-15 px) SOLO si el rótulo no cabe en la
        bola: «0,5 g» mide 44 unidades y la bola tiene 38, y sin esto la
        letra se salía y los extremos quedaban blanco sobre gris (invisible).
+     · `.sl-ss__tag` — rótulos CoP/Nodo del Exp 4, 12 px, porque van
+       debajo del marco y ahí hay poco sitio (E4-4).
    Antes de G-7 convivían 13 / 14 / 15 / 22 px con dos familias. */
 .sl-exp__stage {
   background: var(--sl-control);

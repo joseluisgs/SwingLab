@@ -333,7 +333,7 @@
       "posLabel": "Posición de la masa",
       "twNoMove": "no cambia · r = 0",
       "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido. Fíjate en que el TW se queda en cero mientras la masa vaya por el eje.",
-      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su ANCHURA se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}."
+      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}."
     },
     "ss": {
       "label": "Dónde colocar el plomo",

@@ -58,6 +58,11 @@
 | **L-1** | Laboratorio | **Gráfico de contornos tipo TWU** (Sweet Zone / Power Potential): rejilla 5×5 de puntos, valores medidos y **curvas de nivel 20/30/40/50 %** anidadas, que crecen y suben con el plomo. Receta y datos en **doc 19 §10** | 🔴 alta | ⬜ |
 | **A-10** | Aprendizaje | **Nuevo punto 10: tamaño y forma de la cabeza y el punto dulce** — cabeza grande → punto dulce grande; **Yonex** lo agranda **con la forma** (isométrica) en la misma superficie; y **bajar la tensión lo ensancha** (TennisHack) | 🔴 alta | ⬜ |
 | **F-1** | Física | **Auditoría de fórmulas**: repasar `src/services/physics/*` contra el doc 01, 19 y **20**. El doc 20 §7 lista **5 familias que no tenemos** (power potential, shot speed, racquet contribution, **hittingweight**, plow-through); la única barata y útil ahora es el **hittingweight** ≈ 1/3 punta · 1/2 centro · 1 equilibrio | 🔴 alta | ⬜ |
+| **E5-7** | Exp 5 | **Pestaña «sin plomo»**, igual que el Exp 4: hoy el Exp 5 siempre tiene plomo y no se puede volver al estado neutro | 🔴 alta | ⬜ |
+| **T-1** | Textos | **Quitar las posiciones** de los textos y decir solo «**Mueve el plomo entre 12, 10 y 2, y 3 y 9**» | 🟡 media | ⬜ |
+| **P-1** | Aprendizaje · Propiedades | **Número de tarjetas = múltiplo de las columnas** (de 2 si hay 2 columnas, de 3 si hay 3). Faltan **Plow Through**, **tamaño de la cabeza** y **Shot Speed** | 🔴 alta | ⬜ |
+| **F-2** | Física | **La misma regla de columnas** en el apartado de Física: múltiplo de 2 con 2 columnas, múltiplo de 3 con 3 | 🔴 alta | ⬜ |
+| **E4-8** | Exp 4 | **Que se VEA que crece**: ahora los tres contornos solo **se desplazan** (0,85 cm con 6 g) y sus tamaños son fijos, así que «crece en largo y ancho» no se percibe. Opciones: **factor de crecimiento declarado** (hack visual, con nota) o modelarlo. *El autor lo marcó al verlo: «no crece a lo ancho ni a lo largo, es fijo o no es evidente»* | 🔴 alta | ⬜ |
 
 ---
 
