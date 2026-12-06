@@ -1,0 +1,429 @@
+{
+  "app": {
+    "name": "SwingLab",
+    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un consejero que razona por qué."
+  },
+  "common": {
+    "loading": "Cargando…",
+    "close": "Cerrar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "accept": "Aceptar",
+    "cancel": "Cancelar",
+    "reset": "Restablecer",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "soon": "En construcción",
+    "skipContent": "Saltar al contenido"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "home": "Inicio",
+    "directo": "Flujo directo",
+    "inverso": "Flujo inverso",
+    "consejero": "Consejero",
+    "fisica": "Física",
+    "aprendizaje": "Aprendizaje",
+    "matching": "Matching",
+    "bitacora": "Bitácora",
+    "acerca": "Acerca de",
+    "advertencias": "Advertencias",
+    "ajustes": "Ajustes"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "toggle": "Cambiar entre tema claro y oscuro"
+  },
+  "lang": {
+    "label": "Idioma",
+    "es-ES": "Español",
+    "en": "English"
+  },
+  "units": {
+    "label": "Unidades",
+    "metric": "Métrico",
+    "imperial": "Imperial"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Laboratorio de personalización",
+      "title": "La física de tu raqueta, en el bolsillo",
+      "subtitle": "Motor de cálculo sobre las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
+      "ctaPrimary": "Empezar el cálculo",
+      "ctaSecondary": "Ver las fórmulas"
+    },
+    "stats": {
+      "formulas": "Fórmulas verificadas con datos reales",
+      "deltas": "Δ de peso, balance, SW y TW en cada cambio",
+      "offline": "Funciona sin conexión"
+    }
+  },
+  "sections": {
+    "directo": {
+      "title": "Flujo directo",
+      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. El motor devuelve el delta exacto de peso, balance, swingweight y twistweight."
+    },
+    "inverso": {
+      "title": "Flujo inverso",
+      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen ese cambio dentro de la tolerancia."
+    },
+    "consejero": {
+      "title": "Consejero",
+      "text": "No se limita a indicar cuánto: explica por qué, con la fórmula empleada, sus límites de validez y los pros y contras de cada opción."
+    },
+    "fisica": {
+      "title": "Física",
+      "text": "Fórmulas completas con sus unidades, sus constantes y los valores de verificación contrastados con datos reales."
+    },
+    "aprendizaje": {
+      "title": "Aprendizaje",
+      "text": "Qué mide cada magnitud, qué hace el plomo según su posición y cómo se traduce un cambio en sensación sobre la pista."
+    },
+    "matching": {
+      "title": "Matching de set",
+      "textMetric": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
+      "textImperial": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
+    },
+    "bitacora": {
+      "title": "Bitácora",
+      "text": "Registro de cada modificación con fecha, deltas y deshacer, para revertir cualquier cambio sin perder el historial de la raqueta."
+    },
+    "acerca": {
+      "title": "Acerca de SwingLab",
+      "text": "Autoría, método de cálculo, fuentes verificadas y límites de validez de las medidas."
+    },
+    "advertencias": {
+      "title": "Advertencias",
+      "text": "Los valores son estimaciones de cálculo: no sustituyen la medición en máquinas o herramientas especializadas."
+    },
+    "ajustes": {
+      "title": "Ajustes",
+      "text": "Tema, idioma, sistema de unidades y datos almacenados localmente en el navegador."
+    },
+    "notFound": {
+      "title": "Esta página no existe",
+      "text": "La dirección solicitada no corresponde a ninguna vista. Vuelve al inicio."
+    }
+  },
+  "about": {
+    "title": "Acerca de",
+    "subtitle": "SwingLab — la física de tu raqueta, en el bolsillo",
+    "whatIsLabel": "Qué es",
+    "whatIs": "Aplicación de bolsillo para entender y predecir cómo cambia una raqueta de tenis al personalizarla: peso, balance, swingweight, twistweight, punto dulce y más. Cálculos 100 % en tu dispositivo, sin servidores ni cuentas.",
+    "forWhoLabel": "Para quién",
+    "forWho": "Pensada para técnicos, jugadores exigentes y curiosos que quieren saber el porqué de cada cambio antes de tocar la raqueta.",
+    "authorLabel": "Autor",
+    "authorBio": "José Luis González Sánchez, PhD. Doctor en Informática y profesor de Desarrollo de Software (IES Luis Vives y Universidad Carlos III de Madrid). Kotlin Trainer Certified by JetBrains y GitHub Campus Advisor. Apasionado por el tenis y por comprender cómo funcionan las cosas.",
+    "thanksLabel": "Agradecimientos",
+    "thanksXaviName": "Xavi Colomina (Barcelona Tennis Lab)",
+    "thanksXaviText": "Referente absoluto en este campo y un verdadero maestro. Mejor compañero de camino profesional y mejor amigo todavía. Simplemente el mejor. ¿Recuerdas aquella idea? Buena parte de lo que hoy sé es gracias a ti, y te agradezco haberme tratado siempre como un pro sin serlo. Te debo tanto. No cambies.",
+    "thanksAlbertoName": "Alberto Pérez (EncuerdaTusRaquetas)",
+    "thanksAlbertoText": "Por tu sabiduría, tu exquisita técnica y tu entrega como uno de los técnicos más completos con los que me he cruzado. Gracias por haber coincidido, por imaginar juntos proyectos que nos ayudan en el día a día y por sumar fuerzas para seguir creciendo en la parte técnica del tenis.",
+    "repo": "Código fuente",
+    "license": "Licencia MIT",
+    "creditsLabel": "Créditos y fuentes",
+    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero.",
+    "avatarAlt": "Retrato de José Luis González Sánchez",
+    "web": "Web personal"
+  },
+  "physics": {
+    "intro": "Todas las fórmulas de SwingLab con sus unidades, sus constantes y los valores de verificación contrastados con datos reales. Ningún número sale de la nada.",
+    "unitsMetric": "Unidades métricas: masa en gramos, distancias en centímetros, SW y TW en kg·cm² (1 kg·cm² = 1000 g·cm²; 1 punto de SW = 10 g·cm²). Las fórmulas se expresan siempre en estas unidades canónicas.",
+    "unitsImperial": "Unidades imperiales: masa en onzas, distancias en pulgadas (plg). Las fórmulas de abajo se expresan siempre en unidades canónicas (gramos, centímetros, kg·cm²), que son las verificadas con los datos reales.",
+    "verified": "Verificado con datos reales",
+    "items": {
+      "conversion": {
+        "title": "Conversiones de unidad",
+        "desc": "Pulgadas a centímetros, onzas a gramos y puntos de balance a milímetros. Un punto es 1/8 de pulgada: 3,175 mm."
+      },
+      "balance": {
+        "title": "Balance (centro de masas)",
+        "desc": "Masa base por su balance más cada componente por su posición, entre la masa total. Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm."
+      },
+      "deltaBalance": {
+        "title": "Cambio de balance por gramo",
+        "desc": "Cuánto se mueve el balance al poner m gramos en x. En el equilibrio no cambia nada y en la punta sube. Verificado: 1 g en 54 cm sobre 300 g a 32 cm dan +0,73 mm."
+      },
+      "swing": {
+        "title": "Swingweight (inercia de giro)",
+        "desc": "El eje está a 10 cm de la base del puño, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31 kg·cm²."
+      },
+      "twist": {
+        "title": "Twistweight (inercia torsional)",
+        "desc": "Rigidez torsional: depende solo de la distancia lateral de la masa al eje central. A las 12 esa distancia es cero y el aporte es nulo."
+      },
+      "mgr": {
+        "title": "Polarización MGR/I",
+        "desc": "Dice si la raqueta se arrastra o se empuja. Por debajo de 20,5 es polarizada; por encima de 21,5, despolarizada."
+      },
+      "rw": {
+        "title": "Recoil Weight (inercia de retroceso)",
+        "desc": "Estabilidad ante el impacto: a más masa y más balance hacia el mango (cabeza más ligera) hay más RW y menos retroceso con bolas pesadas."
+      },
+      "cop": {
+        "title": "Centro de percusión y punto dulce",
+        "desc": "El punto dulce no es un punto sino una banda: del centro de percusión al nodo de vibración, separados unos 5,4 cm."
+      },
+      "pendulum": {
+        "title": "Swingweight por péndulo (método del péndulo)",
+        "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de suspensión; verificado con 318 g y 31,7 cm de balance."
+      },
+      "segments": {
+        "title": "Reparto de masa (dos segmentos)",
+        "desc": "Modela la raqueta como asa y cabeza. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
+      },
+      "ratio": {
+        "title": "Reparto desde el balance",
+        "desc": "Deduce cuánto pesa la cabeza respecto al asa a partir del balance medido, sin tener que abrir la raqueta."
+      },
+      "copCross": {
+        "title": "Centro de percusión por segmentos",
+        "desc": "Distancia desde el centro de masas hasta el punto de impacto en el que la base del puño no recibe el golpe. Es equivalente por álgebra a la fórmula del MGR/I."
+      },
+      "vibration": {
+        "title": "Nodos y frecuencia",
+        "desc": "La raqueta se modela como una viga uniforme libre en ambos extremos: así los nodos quedan a 0,224 de su longitud desde cada extremo. Medido: 148 Hz el marco desnudo, 141 Hz con grommets y 129 Hz encordado — la tensión reduce la rigidez transversal."
+      },
+      "power": {
+        "title": "Potencia de saque",
+        "desc": "En el saque la velocidad de la cabeza pesa mucho más que el rebote: un 20 % más de velocidad de la cabeza da un 20 % más de saque, mientras que un 20 % más de coeficiente de rebote da solo un 5,7 %."
+      }
+    }
+  },
+  "learn": {
+    "title": "Aprendizaje",
+    "intro": "Nueve conceptos, de lo más básico a lo más fino. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y dónde está su fórmula.",
+    "coreLabel": "La idea central",
+    "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
+    "routeLabel": "Ruta de aprendizaje",
+    "fields": {
+      "what": "Qué es",
+      "up": "Si lo subes",
+      "down": "Si lo bajas",
+      "changes": "Qué lo cambia",
+      "formula": "Ver la fórmula"
+    },
+    "items": {
+      "peso": {
+        "title": "Peso",
+        "what": "Masa total de la raqueta medida con la balanza. Es la base de todo lo demás: sin masa no hay inercia que mover.",
+        "up": "Más masa = más inercia: el golpe es más estable, pero cuesta más acelerar la raqueta.",
+        "down": "Menos masa = más maniobrabilidad y menos estabilidad en el impacto.",
+        "changes": "Plomo en cualquier zona, cuerdas más pesadas, grip largo, antivibrador."
+      },
+      "balance": {
+        "title": "Balance",
+        "what": "Punto donde la raqueta queda en equilibrio al apoyarla sobre un borde: es su centro de masas.",
+        "up": "Más balance hacia la cabeza → más potencia gratis y más esfuerzo en el saque.",
+        "down": "Más balance hacia el mango (cabeza más ligera) → más maniobrabilidad, mejor en volea.",
+        "changes": "Plomo en la base del puño o en la punta, cuerdas, grip largo."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "what": "Inercia de giro respecto al eje que está a 10 cm de la base del puño. Es lo que se percibe como «peso en movimiento».",
+        "up": "Más SW → más potencia y estabilidad, pero menos maniobrabilidad.",
+        "down": "Menos SW → más rápido de mover y menos perdón en la red.",
+        "changes": "Plomo en la punta (máximo efecto) o en 10 y 2; casi nada en el mango."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "what": "Inercia torsional: resistencia de la cabeza a girar cuando el golpe no va al centro del cordaje.",
+        "up": "Más TW → la cabeza no se tuerce: más estabilidad en golpes descentrados.",
+        "down": "Menos TW → el marco se retuerce y pierde dirección.",
+        "changes": "Plomo en 3 y 9 (máximo efecto); nada en las 12, porque está sobre el eje."
+      },
+      "sweet": {
+        "title": "Punto dulce",
+        "what": "No es un punto sino una banda: va del centro de percusión al nodo de vibración, separados unos 5,4 cm.",
+        "up": "El plomo en las 12 sube la banda; si golpeas alto, te conviene.",
+        "down": "El plomo en la base del puño la baja.",
+        "changes": "Plomo por zonas, masa del marco y rigidez del mismo."
+      },
+      "stringing": {
+        "title": "Encordado",
+        "what": "La masa de las cuerdas vive en la cabeza: es el mayor cambio que sufre una raqueta al prepararla.",
+        "up": "Tensión más alta → más control y punto dulce más pequeño.",
+        "down": "Tensión más baja → más potencia y comodidad, a costa del control.",
+        "changes": "Tipo de cuerda (poliéster, multifilamento, tripa), calibre y tensión."
+      },
+      "lead": {
+        "title": "Plomo",
+        "what": "Cinta adhesiva de plomo o tungsteno para ajustar peso, balance y swingweight con precisión, gramo a gramo.",
+        "up": "En la punta sube mucho el SW: un gramo a las 12 le suma unos 3 kg·cm². En 3 y 9 sube el twistweight; en la base del puño baja el balance.",
+        "down": "La única forma de bajar es quitar masa o contrapesar en el extremo opuesto.",
+        "changes": "Su densidad: plomo 11,34 g/cm³ frente a tungsteno 19,25 g/cm³, para el mismo volumen."
+      },
+      "overgrip": {
+        "title": "Overgrip",
+        "what": "Cinta que se envuelve sobre el grip original para dar agarre. Una tira completa pesa 6 g y la efectiva aplicada ronda los 4-5 g.",
+        "up": "Más capas → mango más grueso y balance más bajo: entre −3 y −4 mm por overgrip (cabeza más ligera). El swingweight queda intacto.",
+        "down": "Menos capas → mango más fino y el balance sube esos 3-4 mm de nuevo.",
+        "changes": "Su posición: cae justo sobre el eje de swingweight, a unos 10 cm de la base del puño — por eso cambia el balance y no el SW."
+      },
+      "damper": {
+        "title": "Antivibrador",
+        "what": "Pequeña pieza que se engancha en el cordaje. Pesa entre 2,5 y 4,5 g (lo típico, 3 g) y va al fondo del cordaje, a unos 40 cm de la base del puño.",
+        "up": "Más masa en el cordaje sube el balance unos 0,7 mm y el SW unos 2,7 kg·cm².",
+        "down": "Quitarlo devuelve esas décimas: sobre el papel apenas se nota.",
+        "changes": "Qué cambia de verdad: el sonido y la vibración de las cuerdas, no el punto dulce ni la vibración del marco que llega al brazo."
+      },
+      "headsize": {
+        "title": "Tamaño y forma de la cabeza",
+        "what": "Superficie del cordaje (en in²) y su forma. A mayor cabeza, más grande es el punto dulce; una cabeza más cuadrada lo agranda en la misma superficie.",
+        "up": "Cabeza grande → punto dulce grande, más perdón y más potencia, pero más torsión.",
+        "down": "Cabeza pequeña → punto dulce más pequeño y más arriba, más control y menos perdón.",
+        "changes": "No se puede cambiar al elegir la raqueta. Sí lo ensancha bajar la tensión de las cuerdas."
+      },
+      "shotspeed": {
+        "title": "Velocidad de salida",
+        "what": "Velocidad con la que sale la bola: la potencia del punto de impacto más la velocidad de la raqueta en ese punto.",
+        "up": "Más velocidad de swing → más velocidad de salida, y el punto óptimo se va hacia la punta.",
+        "down": "Menos velocidad de swing → el punto óptimo baja hacia la garganta: en la volea está abajo y en el saque arriba ({zona}).",
+        "changes": "Técnica del jugador, peso, rigidez y tensión de las cuerdas."
+      },
+      "plow": {
+        "title": "Plow through",
+        "what": "Porcentaje de la velocidad de la raqueta que le queda en el punto de impacto justo después del choque. Es lo que nota el brazo.",
+        "up": "Más peso → más plow through y menos velocidad perdida: menos sacudida.",
+        "down": "Más velocidad de swing → más plow through, pero también más velocidad perdida: más sacudida. Un valor negativo significa que ese punto acaba yendo hacia atrás.",
+        "changes": "Peso y distribución de la masa, y velocidad del swing."
+      }
+    },
+    "labLabel": "Mismo peso y mismo balance, SW distinto",
+    "introLab": "Dos repartos de los mismos 10 g sobre la misma raqueta. Peso y balance salen idénticos… y el swingweight no.",
+    "repartoA": "Masa en el punto de equilibrio",
+    "repartoB": "Masa en punta y base del puño",
+    "repartoADesc": "Todo el peso donde ya estaba el centro de masas: no mueve el balance y apenas toca el SW.",
+    "repartoBDesc": "Repartido entre punta y base: el brazo de la punta es más largo que el de la base, así que hace falta menos masa allí. El balance no se mueve, pero el SW se dispara.",
+    "metric": {
+      "weight": "Peso",
+      "balance": "Balance",
+      "sw": "Swingweight",
+      "tw": "Twistweight"
+    },
+    "same": "idéntico",
+    "deltaLabel": "Δ sobre la base",
+    "whyTitle": "¿Por qué ocurre?",
+    "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización.",
+    "feelLabel": "¿A qué se traduce en sensaciones?",
+    "feelIntro": "El swingweight es lo que se percibe como «peso en movimiento». A más SW hay más potencia y más estabilidad en el impacto, pero cuesta más acelerar la raqueta y se reacciona peor en la red.",
+    "feelA": "El SW sube {delta} puntos, de {base} a {actual} kg·cm²: apenas se nota en pista. Es el reparto más discreto, casi el de serie.",
+    "feelB": "El SW sube {delta} puntos, de {base} a {actual} kg·cm²: se nota claramente en el swing. La raqueta tiene más cuerpo al acelerar y perdona más los golpes descentrados, pero cuesta más moverla. Como el balance no se mueve, lo único que cambia es la inercia.",
+    "axisNS": "Norte ↔ Sur (punta ↔ base del puño)",
+    "axisNSWhat": "Polarización: MGR/I, RW y la posición de la banda del punto dulce",
+    "axisNSFeel": "«Arrastrar» es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. «Empujar» es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
+    "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
+    "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje)",
+    "axisEWFeel": "Se nota más en la devolución, en la volea y en los golpes fuertes o que necesitan estabilidad.",
+    "crossLabel": "Tres observaciones clave",
+    "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
+    "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
+    "cross3": "El plomo en 3 y 9 no cambia ni la frecuencia ni el nodo: está colocado justo sobre él. Su función es subir el twistweight.",
+    "zone": {
+      "butt": "base del puño",
+      "grip": "mango",
+      "throat": "garganta",
+      "head": "cabeza",
+      "threeNine": "3 y 9",
+      "tenTwo": "10 y 2",
+      "tip": "punta"
+    },
+    "clock": {
+      "twelve": "12",
+      "elevenOne": "11 y 1",
+      "tenTwo": "10 y 2",
+      "threeNine": "9 y 3"
+    },
+    "ns": {
+      "hint": "Δ por gramo según la posición",
+      "sw": "SW por gramo",
+      "bal": "Balance por gramo"
+    },
+    "ew": {
+      "tw": "TW por gramo",
+      "sw": "SW por gramo",
+      "title": "Este ↔ Oeste"
+    },
+    "expTitle": "Laboratorio · 5 experimentos",
+    "expLead": "Cada bloque es una pregunta con su gráfico: mueve el control y comprueba la respuesta. Las cifras salen de las fórmulas verificadas del apartado de Física.",
+    "exp": {
+      "q1": "Mismo peso y mismo balance, ¿por qué no se sienten igual?",
+      "q2": "¿Qué pasa si muevo el plomo por la raqueta?",
+      "q3": "¿Qué cambia al subir de norte a sur?",
+      "q4": "¿Se mueve el punto dulce si muevo el plomo?",
+      "q5": "¿Y de este a oeste?",
+      "a1": "Porque el swingweight no es un momento de primer orden: depende de cómo se reparte la masa, no de cuánta hay.",
+      "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano.",
+      "a3": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
+      "a4": "Sí. La banda depende del reparto longitudinal: más plomo en la punta empuja el centro de percusión y el nodo hacia la punta.",
+      "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
+      "posLabel": "Posición de la masa",
+      "twNoMove": "no cambia · r = 0",
+      "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
+      "obs4": "Mueve el plomo: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
+      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe.",
+      "feel2": "Se nota en el peso en mano: con el plomo en la punta cuesta más arrancar la raqueta y con él en la base responde antes."
+    },
+    "ss": {
+      "label": "Dónde colocar el plomo",
+      "none": "sin plomo",
+      "cop": "Centro de percusión",
+      "node": "Nodo",
+      "width": "Anchura",
+      "shift": "Se mueve"
+    }
+  },
+  "notice": {
+    "title": "Antes de empezar",
+    "body": "Los cálculos de esta aplicación son orientativos y se basan en fórmulas físicas verificadas. No sustituyen a la medición de máquinas profesionales especializadas. Su objetivo es servir de guía de experimentación y conocimiento: entender el efecto de cada modificación antes de aplicarla.",
+    "accept": "Entendido",
+    "more": "Ver advertencias completas"
+  },
+  "disclaimer": {
+    "title": "Advertencias",
+    "lead": "SwingLab es una herramienta de cálculo y aprendizaje. Úsala para entender, y guiarte en tus necesidades, no para sustituir instrumentos de medida profesionales y el consejo de tu técnico de confianza.",
+    "d1": {
+      "t": "Las medidas son orientativas",
+      "b": "Los valores de peso, balance, swingweight, twistweight y punto dulce se obtienen de fórmulas físicas (masa, brazos de palanca, momento de inercia). Son cálculos teóricos: la raqueta real tiene tolerancias de fábrica, variaciones de encordado, desgaste y materiales que estas fórmulas no capturan al completo."
+    },
+    "d2": {
+      "t": "No sustituyen a equipos profesionales",
+      "b": "Para una medida fiable de tu raqueta usa una balanza calibrada, una báscula de balance y un péndulo o máquina de swingweight. Si vas a competir o a encargar una personalización seria, mide antes y después con instrumentos especializados."
+    },
+    "d3": {
+      "t": "Objetivo: experimentar y aprender",
+      "b": "Esta app existe para que puedas predecir el impacto y el efecto de cada modificación —plomo, cuerdas, tensión, overgrip— antes de tocar la raqueta. Es una guía de conocimiento, no un certificado de especificaciones."
+    },
+    "d4": {
+      "t": "Seguridad y responsabilidad",
+      "bMetric": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 7,6 cm desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional.",
+      "bImperial": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3 pulgadas desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional."
+    },
+    "d5": {
+      "t": "Sin datos, sin garantías",
+      "b": "La aplicación funciona sin servidores: nada sale de tu dispositivo. Se ofrece «tal cual», sin garantías de exactitud; los responsables del proyecto no se hacen cargo de decisiones tomadas únicamente con estos datos. Ante cualquier duda, consulta con tu profesional de confianza."
+    }
+  },
+  "footer": {
+    "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
+    "warnings": "Leer advertencias",
+    "madeBy": "Hecho por José Luis González Sánchez"
+  },
+  "author": {
+    "name": "José Luis González Sánchez",
+    "short": "José Luis González",
+    "credentials": "PhD · Profesor de Desarrollo de Software",
+    "site": "joseluisgs.dev",
+    "visitSite": "Visitar joseluisgs.dev"
+  },
+  "social": {
+    "label": "Redes sociales de José Luis González Sánchez",
+    "github": "GitHub",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "instagram": "Instagram",
+    "youtube": "YouTube"
+  }
+}

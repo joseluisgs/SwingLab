@@ -1,0 +1,174 @@
+/* =========================================================================
+   SwingLab · design tokens  (doc 03 §2 · D29 — CSS moderno, SIN Tailwind)
+   Paleta exacta de joseluisgs.dev, verificada en vivo.
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* --- Superficies --- */
+  --sl-bg: #fff;
+  --sl-bg-alt: #f6f6f7;
+  --sl-bg-elv: #fff;
+  --sl-bg-soft: #ffffffe6;
+
+  /* --- Texto --- */
+  --sl-text: #3c3c43;
+  --sl-text-mute: #3c3c43c7;
+  --sl-text-subtle: #3c3c438f;
+
+  /* Dibujo técnico (raqueta, ejes, fulcro). OPACO a propósito: los trazos se
+     solapan en garganta↔puño y garganta↔cabeza, y con alfa la transparencia
+     se compone (0,376 → 0,611) y deja una costura más clara en la unión. */
+  --sl-art: #6d6f7a;
+
+  /* --- Bordes --- */
+  --sl-border: #c2c2c4;
+  --sl-border-hard: #b8b8ba;
+  --sl-divider: #e2e2e3;
+
+  /* --- Sombra / controles --- */
+  --sl-shadow: #00000026;
+  --sl-control: #8e96aa1a;
+  --sl-control-hover: #8e96aa29;
+
+  /* --- Acento (marca) — paleta exacta de joseluisgs.dev --- */
+  --sl-accent: #253c8d;
+  --sl-accent-bg: #304db6;
+  --sl-accent-hover: #3556ca;
+  --sl-accent-soft: #1438b824; /* chips y elementos activos (accent-soft) */
+  --sl-accent-contrast: #ffffff;
+  --sl-theme-color: #5c92d1;
+
+  /* --- Estados semánticos --- */
+  --sl-success: #2f7d4f;
+  --sl-success-bg: #2f7d4f1f;
+  --sl-warning: #9a6700;
+  --sl-warning-bg: #9a67001f;
+  --sl-danger: #b3261e;
+  --sl-danger-bg: #b3261e1f;
+  --sl-info: #253c8d;
+  --sl-info-bg: #253c8d14;
+
+  /* --- Delta (flechas de resultados) --- */
+  --sl-delta-up: #b3261e;
+  --sl-delta-down: #2f7d4f;
+  --sl-delta-flat: #3c3c438f;
+
+  /* --- Radios (tu web: 3px badges · 6-8px tarjetas y botones · 50% círculos) --- */
+  --sl-radius-xs: 3px;
+  --sl-radius-sm: 6px;
+  --sl-radius-md: 8px;
+  --sl-radius-lg: 12px;
+  --sl-radius-xl: 20px;
+  --sl-radius-pill: 999px;
+
+  /* --- Espaciado (escala 4 px) --- */
+  --sl-space-1: 4px;
+  --sl-space-2: 8px;
+  --sl-space-3: 12px;
+  --sl-space-4: 16px;
+  --sl-space-5: 24px;
+  --sl-space-6: 32px;
+  --sl-space-7: 48px;
+  --sl-space-8: 64px;
+
+  /* --- Tipografía --- */
+  --sl-font-sans: 'Ubuntu', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'Ubuntu Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --sl-text-xs: 0.75rem;
+  --sl-text-sm: 0.875rem;
+  --sl-text-base: 1rem;
+  --sl-text-lg: 1.125rem;
+  --sl-text-xl: 1.375rem;
+  --sl-text-2xl: 1.75rem;
+  --sl-text-3xl: 2.25rem;
+  --sl-text-4xl: 3rem;
+
+  --sl-leading-tight: 1.15;
+  --sl-leading-normal: 1.55;
+  --sl-weight-regular: 400;
+  --sl-weight-medium: 500;
+  --sl-weight-bold: 700;
+
+  /* --- Elevación: mismas formas que joseluisgs.dev --- */
+  --sl-elev-1: 0 1px 3px 1px var(--sl-shadow); /* tarjeta en reposo */
+  --sl-elev-2: 0 2px 6px 2px var(--sl-shadow); /* tarjeta al pasar el ratón */
+  --sl-elev-3: 2px 2px 10px 0 var(--sl-shadow); /* superficie elevada / .vp-card */
+  --sl-elev-pop: 0 4px 12px #0000000f; /* --shadow-pop */
+
+  /* --- Movimiento (doc 15 §3: capas) --- */
+  --sl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sl-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sl-dur-fast: 140ms;
+  --sl-dur-base: 260ms;
+  --sl-dur-slow: 520ms;
+
+  /* --- Z-index --- */
+  --sl-z-header: 100;
+  --sl-z-drawer: 200;
+  --sl-z-modal: 300;
+  --sl-z-tutorial: 400;
+  --sl-z-toast: 500;
+
+  /* --- Layout --- */
+  --sl-header-h: 60px;
+  --sl-container: 1180px;
+  --sl-tap: 44px; /* objetivo táctil mínimo (doc 03 §5) */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* --- Superficies --- */
+  --sl-bg: #010c18;
+  /* Navy en lugar del gris neutro de la web (#161618): con el fondo navy
+     (#010c18) y las tarjetas (#011221), un gris cálido destonaba. */
+  --sl-bg-alt: #010f1a;
+  --sl-bg-elv: #011221;
+  --sl-bg-soft: #011221;
+
+  /* --- Texto --- */
+  --sl-text: #ebebf5db;
+  --sl-text-mute: #ebebf59a;
+  --sl-text-subtle: #ebebf560;
+
+  /* Dibujo técnico: OPACO (ver nota en :root). Sólido y legible sobre navy. */
+  --sl-art: #949aab;
+
+  /* --- Bordes --- */
+  --sl-border: #0a1826;
+  --sl-border-hard: #45484e;
+  --sl-divider: #2e2e32;
+
+  /* --- Sombra / controles --- */
+  --sl-shadow: #000000b3;
+  --sl-control: #6575851f;
+  --sl-control-hover: #6575852e;
+
+  /* En oscuro la web usa el blurple de Discord con !important (#7289da) */
+  --sl-accent: #7289da;
+  --sl-accent-bg: #3252c0;
+  --sl-accent-hover: #304db6;
+  --sl-accent-soft: #1438b829;
+  --sl-accent-contrast: #ffffff;
+
+  --sl-success: #6fcf97;
+  --sl-success-bg: #6fcf971f;
+  --sl-warning: #e0b458;
+  --sl-warning-bg: #e0b4581f;
+  --sl-danger: #f2b8b5;
+  --sl-danger-bg: #f2b8b51f;
+  --sl-info: #8ea8f0;
+  --sl-info-bg: #8ea8f014;
+
+  --sl-delta-up: #f2b8b5;
+  --sl-delta-down: #6fcf97;
+  --sl-delta-subtle: #ebebf560;
+  --sl-delta-flat: #ebebf560;
+
+  /* Las elevaciones NO se redefinen aquí: --sl-elev-* ya referencian
+     var(--sl-shadow), que en oscuro vale #000000b3. */
+}

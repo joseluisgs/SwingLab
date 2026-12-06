@@ -1,0 +1,340 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
+import BrandMark from '@/components/ui/BrandMark.vue'
+import SocialLinks from '@/components/ui/SocialLinks.vue'
+import NavDrawer from '@/components/layout/NavDrawer.vue'
+import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
+import { NAV_ITEMS } from '@/constants/nav'
+import { useSettingsStore } from '@/stores/settings'
+import { SUPPORTED_LOCALES } from '@/i18n'
+
+const { t } = useI18n({ useScope: 'global' })
+const route = useRoute()
+const settings = useSettingsStore()
+
+const drawerOpen = ref(false)
+
+const year = new Date().getFullYear()
+
+const transitionName = computed(() => (route.meta.transition as string | undefined) ?? 'sl-fade-up')
+
+/** Cambia es-ES ↔ en y actualiza el idioma del documento. */
+function cycleLocale(): void {
+  const index = SUPPORTED_LOCALES.indexOf(settings.locale)
+  const next = SUPPORTED_LOCALES[(index + 1) % SUPPORTED_LOCALES.length] ?? SUPPORTED_LOCALES[0]
+  if (next !== undefined) settings.setLocale(next)
+}
+
+// Título del documento: solo el nombre de la app (decisión del autor: nada de
+// sección ni subtítulo en la barra de título).
+watch(
+  () => route.name,
+  () => {
+    document.title = t('app.name')
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <a class="sl-skip-link" href="#main">{{ t('common.skipContent') }}</a>
+
+  <header class="sl-header">
+    <div class="sl-header__inner sl-container">
+      <RouterLink :to="{ name: 'home' }" class="sl-brand" :aria-label="t('app.name')">
+        <BrandMark :size="34" detail="full" class="sl-brand__mark" />
+        <span class="sl-brand__text">
+          <strong class="sl-brand__name">SwingLab</strong>
+        </span>
+      </RouterLink>
+
+      <div class="sl-actions">
+        <button
+          type="button"
+          class="sl-iconbtn"
+          :aria-label="t('theme.toggle')"
+          :title="t('theme.toggle')"
+          @click="settings.toggleTheme()"
+        >
+          <FontAwesomeIcon :icon="settings.theme === 'dark' ? faSun : faMoon" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="sl-iconbtn sl-iconbtn--lang"
+          :aria-label="t('lang.label')"
+          :title="t('lang.label')"
+          @click="cycleLocale"
+        >
+          {{ settings.locale === 'en' ? 'EN' : 'ES' }}
+        </button>
+        <button
+          type="button"
+          class="sl-burger"
+          :aria-label="t('nav.label')"
+          :aria-expanded="drawerOpen"
+          aria-controls="sl-drawer"
+          @click="drawerOpen = true"
+        >
+          <FontAwesomeIcon :icon="faBars" :size="'lg'" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav class="sl-nav" :aria-label="t('nav.label')">
+        <ul class="sl-nav__list">
+          <li v-for="item in NAV_ITEMS" :key="item.name">
+            <RouterLink :to="{ name: item.name }" class="sl-nav__link">
+              {{ t(item.labelKey) }}
+            </RouterLink>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <NavDrawer :open="drawerOpen" @close="drawerOpen = false" />
+  <FirstVisitNotice />
+
+  <main id="main" class="sl-main">
+    <RouterView v-slot="{ Component }">
+      <Transition :name="transitionName" mode="out-in">
+        <component :is="Component" />
+      </Transition>
+    </RouterView>
+  </main>
+
+  <footer class="sl-footer">
+    <div class="sl-container sl-footer__inner">
+      <p class="sl-footer__credits">
+        <span class="sl-footer__name">
+          <FontAwesomeIcon :icon="faCode" aria-hidden="true" />
+          {{ t('author.name') }}.
+        </span>
+        <span>© {{ year }}</span>
+        <a href="https://joseluisgs.dev" target="_blank" rel="noopener noreferrer">
+          {{ t('author.site') }}
+        </a>
+      </p>
+
+      <SocialLinks :size="15" class="sl-footer__social" />
+    </div>
+  </footer>
+</template>
+
+<style scoped>
+.sl-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--sl-z-header);
+  background: var(--sl-bg-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sl-divider);
+}
+
+.sl-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2) var(--sl-space-4);
+  min-height: var(--sl-header-h);
+  padding-block: var(--sl-space-2);
+}
+
+.sl-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-3);
+  text-decoration: none;
+  color: inherit;
+  flex: none;
+  /* Target táctil ≥44 px (doc 03 §5) — el icono solo mide 34 px */
+  min-height: var(--sl-tap);
+}
+
+.sl-brand__mark {
+  color: var(--sl-accent);
+}
+
+.sl-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.sl-brand__name {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+/* Navegación en su propia fila: nunca se corta ningún elemento.
+   Desplazable horizontalmente cuando no cabe (móvil/tablet). */
+.sl-nav {
+  order: 3;
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--sl-space-4));
+  padding-inline: var(--sl-space-4);
+}
+.sl-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.sl-nav__list {
+  display: flex;
+  gap: var(--sl-space-1);
+  width: max-content;
+  min-width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.sl-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sl-tap);
+  padding: 0 var(--sl-space-3);
+  border-radius: var(--sl-radius-pill);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-medium);
+  color: var(--sl-text-mute);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--sl-dur-fast) var(--sl-ease-out),
+    color var(--sl-dur-fast) var(--sl-ease-out),
+    transform var(--sl-dur-fast) var(--sl-ease-spring);
+}
+
+.sl-nav__link:hover {
+  background: var(--sl-control-hover);
+  color: var(--sl-text);
+}
+
+.sl-nav__link.router-link-active {
+  background: var(--sl-accent-soft);
+  color: var(--sl-accent);
+}
+
+.sl-actions {
+  display: flex;
+  gap: var(--sl-space-2);
+  flex: none;
+  /* Empuja los controles al extremo derecho de la fila (la marca ocupa la izquierda) */
+  margin-left: auto;
+}
+
+.sl-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sl-tap);
+  min-height: var(--sl-tap);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-control);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-medium);
+  transition:
+    background-color var(--sl-dur-fast) var(--sl-ease-out),
+    transform var(--sl-dur-fast) var(--sl-ease-spring);
+}
+.sl-iconbtn:hover {
+  background: var(--sl-control-hover);
+}
+.sl-iconbtn:active {
+  transform: scale(0.94);
+}
+.sl-iconbtn--lang {
+  font-family: var(--sl-font-mono);
+}
+
+/* Burger: solo cuando la navegación en línea no cabe (< 1024 px) */
+.sl-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sl-tap);
+  min-height: var(--sl-tap);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-control);
+  color: var(--sl-text);
+  transition:
+    background-color var(--sl-dur-fast) var(--sl-ease-out),
+    transform var(--sl-dur-fast) var(--sl-ease-spring);
+}
+.sl-burger:hover {
+  background: var(--sl-control-hover);
+}
+.sl-burger:active {
+  transform: scale(0.94);
+}
+
+.sl-main {
+  min-height: calc(100dvh - var(--sl-header-h) - 120px);
+  padding-block: var(--sl-space-6) var(--sl-space-7);
+}
+
+.sl-footer {
+  border-top: 1px solid var(--sl-divider);
+  background: var(--sl-bg-alt);
+  padding-block: var(--sl-space-4);
+}
+
+.sl-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sl-space-1);
+}
+
+.sl-footer__credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--sl-space-2);
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--sl-text-subtle);
+}
+
+.sl-footer__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sl-footer__credits a {
+  color: var(--sl-text-subtle);
+  text-decoration: none;
+}
+.sl-footer__credits a:hover {
+  color: var(--sl-accent);
+  text-decoration: underline;
+}
+
+.sl-footer__social {
+  justify-content: center;
+}
+
+/* Por debajo de 1024 px la navegación en línea no cabe → burger + cajón */
+@media (max-width: 1023px) {
+  .sl-nav {
+    display: none;
+  }
+  .sl-burger {
+    display: inline-flex;
+  }
+}
+</style>
