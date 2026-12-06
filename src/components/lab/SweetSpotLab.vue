@@ -6,7 +6,7 @@ import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, cmToX, lateralToY } from './racquet'
+import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from './racquet'
 import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
@@ -123,30 +123,80 @@ const bandX2 = computed(() => cmToX(band.value.toCm))
 const baseX1 = computed(() => cmToX(baseBand.value.fromCm))
 const baseX2 = computed(() => cmToX(baseBand.value.toCm))
 
-/* -------- regla ampliada: aquí se ve el desplazamiento de ~1 cm -------- */
-const RULE_FROM = 44 // cm
-const RULE_TO = 56 // cm
-const RULE_W = 640 // unidades del viewBox
-/** Altura del viewBox: antes era 96 y la unidad pisaba los números (−4 px). */
+/* ---------------- contornos anidados 20 / 30 / 40 % (E4-3, opción C) --------------- */
+/**
+ * Tres óvalos **anidados**, como el mapa de potencia de Yonex Ezone 100 y la
+ * Sweet Zone Tool de TWU (doc 19 §3 y §8). Es lo que pedía el autor: **un
+ * óvalo que se ensancha en largo y en ancho** — cada contorno es MAYOR que el
+ * anterior **en las dos direcciones**.
+ *
+ * | contorno | largo (eje raqueta) | ancho (lateral) |
+ * |---|---|---|
+ * | > 40 % | 5,0 cm | 7,6 cm |
+ * | > 30 % | 8,9 cm | 11,2 cm |
+ * | > 20 % | 24,0 cm | 18,3 cm |
+ *
+ * **Esos tamaños son DATOS MEDIDOS por Yonex/TWU, no un cálculo nuestro.**
+ * Lo único nuestro es que **el centro se desplaza con el plomo**: es el punto
+ * medio entre el CoP y el nodo, así que al poner plomo el óvalo entero se
+ * mueve hacia la punta.
+ */
+const CONTOURS = [
+  { pct: 20, largo: 24.0, ancho: 18.3 },
+  { pct: 30, largo: 8.9, ancho: 11.2 },
+  { pct: 40, largo: 5.0, ancho: 7.6 },
+] as const
+
+/** Centro de la zona con plomo: punto medio CoP → nodo. */
+const zoneCenter = computed(() => (bandX1.value + bandX2.value) / 2)
+/** Centro de la zona SIN plomo, para la referencia fantasma. */
+const baseCenter = computed(() => (baseX1.value + baseX2.value) / 2)
+
+const contours = computed(() =>
+  CONTOURS.map((c) => ({
+    pct: c.pct,
+    cx: zoneCenter.value,
+    rx: (c.largo / 2) * SVG_PER_CM,
+    ry: (c.ancho / 2) * SVG_PER_CM,
+  })),
+)
+
+/** El contorno del 40 % en su posición base: la referencia de trazo. */
+const ghostContour = computed(() => ({
+  cx: baseCenter.value,
+  rx: (CONTOURS[2].largo / 2) * SVG_PER_CM,
+  ry: (CONTOURS[2].ancho / 2) * SVG_PER_CM,
+}))
+
+/* -------- regla: MISMA escala y mismo origen que la raqueta (E4-5) -------- */
+/**
+ * Ancho del viewBox: **tiene que ser el mismo que el del dibujo de arriba**
+ * (680) y el contenedor el mismo padding, para que un cm de la regla caiga
+ * exactamente debajo de ese mismo cm de la raqueta y la franja azul de la
+ * regla quede bajo la franja azul del cordaje.
+ *
+ * Antes la regla tenía escala propia —49 unidades/cm frente a las 9,5 del
+ * dibujo— y no estaba alineada con nada.
+ */
+const RULE_W = 680
+/** Altura del viewBox: suelo, marcas, números y pie sin pisarse (E4-5). */
 const RULE_H = 140
-/** Respiro lateral: sin él «44» empezaba en x = −9 y «56» acababa en 649. */
-const RULE_PAD = 26
 
-function ruleX(cm: number): number {
-  const usable = RULE_W - RULE_PAD * 2
-  return RULE_PAD + ((cm - RULE_FROM) / (RULE_TO - RULE_FROM)) * usable
-}
+const ruleBand1 = computed(() => cmToX(band.value.fromCm))
+const ruleBand2 = computed(() => cmToX(band.value.toCm))
+const ruleBase1 = computed(() => cmToX(baseBand.value.fromCm))
+const ruleBase2 = computed(() => cmToX(baseBand.value.toCm))
 
-const ruleBand1 = computed(() => ruleX(band.value.fromCm))
-const ruleBand2 = computed(() => ruleX(band.value.toCm))
-const ruleBase1 = computed(() => ruleX(baseBand.value.fromCm))
-const ruleBase2 = computed(() => ruleX(baseBand.value.toCm))
-
-/** Marcas de la regla: cada 2 cm. */
+/**
+ * Marcas de la regla: **la misma escala que el dibujo**. 5 cm en métrico y
+ * 2 pulgadas en imperial, para que las etiquetas sean redondas en los dos
+ * sistemas — antes la regla marcaba cm incluso en imperial.
+ */
 const ruleTicks = computed(() => {
+  const pasoCm = isMetric.value ? 5 : 5.08 // 5 cm ≈ 2 in
   const out: { x: number; label: string }[] = []
-  for (let cm = RULE_FROM; cm <= RULE_TO; cm += 2) {
-    out.push({ x: ruleX(cm), label: fmt(cm, 0) })
+  for (let cm = 0; cm <= 68; cm += pasoCm) {
+    out.push({ x: cmToX(cm), label: isMetric.value ? fmt(cm, 0) : fmt(cm / 2.54, 0) })
   }
   return out
 })
@@ -185,9 +235,11 @@ function cmLabel(cm: number): string {
     >
       <!-- ===================== la raqueta con el ÁREA ===================== -->
       <div class="sl-exp__stage">
+        <!-- 340 en vez de los 300 de RACQUET.fullViewBox: la cabeza acaba en
+             y = 283 y los rótulos van debajo del marco (E4-4) -->
         <svg
           class="sl-ss__svg"
-          :viewBox="RACQUET.fullViewBox"
+          :viewBox="'0 0 680 340'"
           fill="none"
           role="img"
           :aria-label="t('learn.exp.a4')"
@@ -199,50 +251,44 @@ function cmLabel(cm: number): string {
           </defs>
 
           <RacquetArt inline :strings="true" />
-          <!-- banda de referencia (sin plomo), en punta de trazo -->
-          <rect
-            :x="baseX1"
-            :y="RACQUET.axisY - 117"
-            :width="baseX2 - baseX1"
-            height="234"
+
+          <!-- Referencia: el contorno del 40 % SIN plomo, de trazo -->
+          <ellipse
+            :cx="ghostContour.cx"
+            :cy="RACQUET.axisY"
+            :rx="ghostContour.rx"
+            :ry="ghostContour.ry"
             class="sl-ss__ghost"
-            clip-path="url(#ss-bed)"
           />
 
-          <!-- EL ÁREA: banda de comodidad, recortada al cordaje -->
-          <rect
-            :x="bandX1"
-            :y="RACQUET.axisY - 117"
-            :width="Math.max(bandX2 - bandX1, 2)"
-            height="234"
-            class="sl-ss__band"
-            clip-path="url(#ss-bed)"
+          <!-- Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C):
+               cada uno MAYOR que el anterior en largo Y en ancho, y todo el
+               conjunto se desplaza con el plomo. -->
+          <ellipse
+            v-for="c in contours"
+            :key="c.pct"
+            :cx="c.cx"
+            :cy="RACQUET.axisY"
+            :rx="c.rx"
+            :ry="c.ry"
+            class="sl-ss__contour"
+            :class="`is-${c.pct}`"
           />
-          <line
-            :x1="bandX1"
-            :y1="RACQUET.axisY - 117"
-            :x2="bandX1"
-            :y2="RACQUET.axisY + 117"
-            class="sl-ss__edge"
-            clip-path="url(#ss-bed)"
-          />
-          <line
-            :x1="bandX2"
-            :y1="RACQUET.axisY - 117"
-            :x2="bandX2"
-            :y2="RACQUET.axisY + 117"
-            class="sl-ss__edge"
-            clip-path="url(#ss-bed)"
-          />
+
+          <!-- ○ hueco = centro de percusión · ● macizo = nodo (E4-3).
+               Sustituyen a las dos líneas verticales, que no decían cuál era cuál. -->
+          <circle :cx="bandX1" :cy="RACQUET.axisY" r="9" class="sl-ss__markRing" />
+          <circle :cx="bandX2" :cy="RACQUET.axisY" r="9" class="sl-ss__markDot" />
 
           <!-- la masa, con la misma bola que el Exp 2 y el 3 (M-1) -->
           <MassDot v-for="(d, i) in leadDots" :key="i" :x="d.x" :y="d.y" :label="d.label" />
 
-          <!-- rótulos -->
-          <text :x="bandX1" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
+          <!-- rótulos FUERA del marco y escalonados (E4-4): antes estaban en
+               y = axisY − 128, justo encima del aro, y se solapaban con él -->
+          <text :x="bandX1 - 10" :y="RACQUET.axisY + 150" text-anchor="end" class="sl-ss__tag">
             {{ t('learn.ss.cop') }}
           </text>
-          <text :x="bandX2" :y="RACQUET.axisY - 128" text-anchor="middle" class="sl-ss__tag">
+          <text :x="bandX2 + 10" :y="RACQUET.axisY + 172" text-anchor="start" class="sl-ss__tag">
             {{ t('learn.ss.node') }}
           </text>
         </svg>
@@ -353,16 +399,37 @@ function cmLabel(cm: number): string {
   overflow: visible;
 }
 
-.sl-ss__band {
-  fill: var(--sl-accent);
-  fill-opacity: 0.42;
-  transition:
-    x var(--sl-dur-slow) var(--sl-ease-out),
-    width var(--sl-dur-slow) var(--sl-ease-out);
+/* Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C).
+   Los tamaños son DATOS MEDIDOS por Yonex/TWU (doc 19 §3 y §8); lo nuestro
+   es que el centro se desplaza con el plomo. Cada contorno es MAYOR que el
+   anterior en largo Y en ancho — eso es lo que pedía el autor. */
+.sl-ss__contour {
+  fill: none;
+  stroke-width: 3;
+  transition: cx var(--sl-dur-slow) var(--sl-ease-out);
 }
-.sl-ss__edge {
+/* Externos: umbral más bajo, trazo discontinuo para que se lean los tres. */
+.sl-ss__contour.is-20 {
+  stroke: var(--sl-text-subtle);
+  stroke-dasharray: 9 7;
+}
+.sl-ss__contour.is-30 {
+  stroke: var(--sl-art);
+}
+/* Interno: el umbral más exigente (40 %), en acento y más grueso. */
+.sl-ss__contour.is-40 {
+  stroke: var(--sl-accent);
+  stroke-width: 4;
+}
+/* Los dos extremos de la banda: ○ hueco en el CoP, ● macizo en el nodo.
+   Sustituyen a las dos líneas verticales, que no decían cuál era cuál. */
+.sl-ss__markRing {
+  fill: none;
   stroke: var(--sl-accent);
   stroke-width: 3;
+}
+.sl-ss__markDot {
+  fill: var(--sl-accent);
 }
 .sl-ss__ghost {
   fill: none;
@@ -370,18 +437,22 @@ function cmLabel(cm: number): string {
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
+/* Rótulos FUERA del marco, azules y pequeños (E4-4). Los 12 px son la
+   tercera excepción declarada de G-7 (junto al ángulo y a las bolas). */
 .sl-ss__tag {
   fill: var(--sl-accent);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: var(--sl-weight-bold);
 }
 
-/* ---------------------- regla ampliada ---------------------- */
+/* ---------------------- regla (misma escala que el dibujo) ---------------- */
 .sl-ss__rule {
   border-radius: var(--sl-radius-sm);
   background: var(--sl-control);
-  padding: var(--sl-space-3) var(--sl-space-4) var(--sl-space-2);
+  /* Mismo padding que .sl-exp__stage: sin esto los dos SVG se renderizan con
+     distinto ancho y la regla deja de estar alineada con la raqueta (E4-5). */
+  padding: var(--sl-space-3);
 }
 .sl-ss__ruleSvg {
   width: 100%;
