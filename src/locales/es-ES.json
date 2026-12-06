@@ -117,9 +117,9 @@
     "authorLabel": "Autor",
     "authorBio": "José Luis González Sánchez, PhD. Doctor en Informática y profesor de Desarrollo de Software (IES Luis Vives y Universidad Carlos III de Madrid). Kotlin Trainer Certified by JetBrains y GitHub Campus Advisor. Apasionado por el tenis y por comprender cómo funcionan las cosas.",
     "thanksLabel": "Agradecimientos",
-    "thanksXaviName": "Xavi Colomina",
+    "thanksXaviName": "Xavi Colomina (Barcelona Tennis Lab)",
     "thanksXaviText": "Referente absoluto en este campo y un verdadero maestro. Mejor compañero de camino profesional y mejor amigo todavía. Simplemente el mejor. ¿Recuerdas aquella idea? Buena parte de lo que hoy sé es gracias a ti, y te agradezco haberme tratado siempre como un pro sin serlo. Te debo tanto. No cambies.",
-    "thanksAlbertoName": "Alberto Pérez",
+    "thanksAlbertoName": "Alberto Pérez (EncuerdaTusRaquetas)",
     "thanksAlbertoText": "Por tu sabiduría, tu exquisita técnica y tu entrega como uno de los técnicos más completos con los que me he cruzado. Gracias por haber coincidido, por imaginar juntos proyectos que nos ayudan en el día a día y por sumar fuerzas para seguir creciendo en la parte técnica del tenis.",
     "repo": "Código fuente",
     "license": "Licencia MIT",
@@ -160,7 +160,7 @@
       },
       "rw": {
         "title": "Recoil Weight (inercia de retroceso)",
-        "desc": "Estabilidad ante el impacto: a más masa y balance más head-light hay más RW y menos retroceso con bolas pesadas."
+        "desc": "Estabilidad ante el impacto: a más masa y más balance hacia el mango (cabeza más ligera) hay más RW y menos retroceso con bolas pesadas."
       },
       "cop": {
         "title": "Centro de percusión y punto dulce",
@@ -168,7 +168,7 @@
       },
       "pendulum": {
         "title": "Swingweight por péndulo (método del péndulo)",
-        "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de suspensión; reproduce el resultado de TWU con 318 g."
+        "desc": "Método de medición con el tiempo de diez oscilaciones y la distancia de suspensión; verificado con 318 g y 31,7 cm de balance."
       },
       "segments": {
         "title": "Reparto de masa (dos segmentos)",
@@ -179,7 +179,7 @@
         "desc": "Deduce cuánto pesa la cabeza respecto al asa a partir del balance medido, sin tener que abrir la raqueta."
       },
       "copCross": {
-        "title": "Centro de percusión (Cross)",
+        "title": "Centro de percusión por segmentos",
         "desc": "Distancia desde el centro de masas hasta el punto de impacto en el que la base del puño no recibe el golpe. Es equivalente por álgebra a la fórmula del MGR/I."
       },
       "vibration": {
@@ -217,7 +217,7 @@
         "title": "Balance",
         "what": "Punto donde la raqueta queda en equilibrio al apoyarla sobre un borde: es su centro de masas.",
         "up": "Más balance hacia la cabeza → más potencia gratis y más esfuerzo en el saque.",
-        "down": "Más balance hacia el mango (más head-light) → más maniobrabilidad, mejor en volea.",
+        "down": "Más balance hacia el mango (cabeza más ligera) → más maniobrabilidad, mejor en volea.",
         "changes": "Plomo en la base del puño o en la punta, cuerdas, grip largo."
       },
       "swing": {
@@ -258,7 +258,7 @@
       "overgrip": {
         "title": "Overgrip",
         "what": "Cinta que se envuelve sobre el grip original para dar agarre. Una tira completa pesa 6 g y la efectiva aplicada ronda los 4-5 g.",
-        "up": "Más capas → mango más grueso y balance más bajo: entre −3 y −4 mm por overgrip (más head-light). El swingweight queda intacto.",
+        "up": "Más capas → mango más grueso y balance más bajo: entre −3 y −4 mm por overgrip (cabeza más ligera). El swingweight queda intacto.",
         "down": "Menos capas → mango más fino y el balance sube esos 3-4 mm de nuevo.",
         "changes": "Su posición: cae justo sobre el eje de swingweight, a unos 10 cm de la base del puño — por eso cambia el balance y no el SW."
       },
@@ -271,7 +271,7 @@
       },
       "headsize": {
         "title": "Tamaño y forma de la cabeza",
-        "what": "Superficie del cordaje (en in²) y su forma. A mayor cabeza, más grande es el punto dulce; Yonex lo agranda además con la forma isométrica en la misma superficie.",
+        "what": "Superficie del cordaje (en in²) y su forma. A mayor cabeza, más grande es el punto dulce; una cabeza más cuadrada lo agranda en la misma superficie.",
         "up": "Cabeza grande → punto dulce grande, más perdón y más potencia, pero más torsión.",
         "down": "Cabeza pequeña → punto dulce más pequeño y más arriba, más control y menos perdón.",
         "changes": "No se puede cambiar al elegir la raqueta. Sí lo ensancha bajar la tensión de las cuerdas."
@@ -363,7 +363,8 @@
       "twNoMove": "no cambia · r = 0",
       "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
       "obs4": "Mueve el plomo: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
-      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe."
+      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe.",
+      "feel2": "Se nota en el peso en mano: con el plomo en la punta cuesta más arrancar la raqueta y con él en la base responde antes."
     },
     "ss": {
       "label": "Dónde colocar el plomo",

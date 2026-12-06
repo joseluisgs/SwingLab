@@ -161,7 +161,7 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
       </ol>
     </section>
 
-    <!-- ==================== Las 4 observaciones ==================== -->
+    <!-- ==================== Las 3 observaciones ==================== -->
     <section class="sl-learn__section">
       <h2 class="sl-learn__h2">{{ t('learn.crossLabel') }}</h2>
       <ol class="sl-learn__cross">
