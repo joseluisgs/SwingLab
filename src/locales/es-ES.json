@@ -338,7 +338,8 @@
       "posLabel": "Posición de la masa",
       "twNoMove": "no cambia · r = 0",
       "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido. Fíjate en que el TW se queda en cero mientras la masa vaya por el eje.",
-      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}."
+      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
+      "obsEnsanca": "¿Ensancha o solo se desplaza? Con plomo lateral el nodo ni se mueve (Sports Engineering, 2026) y en la punta apenas un poco (Cross). Lo que de verdad ensancha la zona es bajar la tensión de las cuerdas y elegir una cabeza grande. Los tres contornos son umbrales de potencia medidos por Yonex y TWU, y llevan un aumento visual para que se aprecie el cambio."
     },
     "ss": {
       "label": "Dónde colocar el plomo",
