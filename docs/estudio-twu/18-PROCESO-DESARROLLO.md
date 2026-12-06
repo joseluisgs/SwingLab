@@ -49,7 +49,8 @@ abiertos, que es exactamente el fallo nº 2.
 6. T1           npm run check                ← 10 s
 7. CAPTURA      DOM primero, 1 captura       ← R-4
 8. T2           npm run ci
-9. COMMIT       convencional, en la rama feature
+9. COMMIT       **solo si el autor lo autoriza** (R-0) — hasta entonces los
+                cambios se quedan en el working tree
 ```
 
 **Un bloque lógico = un componente o una vista.** Si el cambio toca 5
@@ -69,6 +70,9 @@ Si el previo está en rojo, **se arregla antes de empezar**, no al final.
 
 ## 4 · Reglas duras
 
+- **R-0 · NADA de commit sin permiso explícito del autor.** Se verifica, se
+  enseña el resultado y **se espera a que diga «commit»**. Si duda, se pregunta.
+  *(Regla añadida por el autor el 06/12/2026 tras varios commits no pedidos.)*
 - **R-1 · Mensajes i18n**: cualquier clave nueva o modificada pasa por
   `src/locales/messages.spec.ts`. Un `{{}}` donde debe ir `{}` deja la app
   entera en blanco.
