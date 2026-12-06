@@ -109,8 +109,10 @@ const MARKS = computed(() =>
   ),
 )
 
-/** Pestaña activa del aro (clave, no índice: así encaja con `SlTabs`). */
-const stopKey = ref('twelve')
+/** Pestaña activa del aro (clave, no índice: así encaja con `SlTabs`).
+ *  Por defecto **«sin plomo»**, igual que en el Exp 4: se arranca en el
+ *  estado neutro para poder comparar desde cero. */
+const stopKey = ref('none')
 const stopIndex = computed(() =>
   Math.max(
     0,
