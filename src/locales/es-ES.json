@@ -142,6 +142,10 @@
         "title": "Balance (centro de masas)",
         "desc": "Masa base por su balance más cada componente por su posición, entre la masa total. Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm."
       },
+      "deltaBalance": {
+        "title": "Cambio de balance por gramo",
+        "desc": "Cuánto se mueve el balance al poner m gramos en x. En el equilibrio no cambia nada y en la punta sube. Verificado: 1 g en 54 cm sobre 300 g a 32 cm dan +0,73 mm."
+      },
       "swing": {
         "title": "Swingweight (inercia de giro)",
         "desc": "El eje está a 10 cm de la base del puño, donde va la mano: por eso el overgrip, que cae justo sobre el eje, no cambia el SW. Verificado: 10 g en la punta suman 34,31 kg·cm²."
@@ -263,7 +267,28 @@
         "what": "Pequeña pieza que se engancha en el cordaje. Pesa entre 2,5 y 4,5 g (lo típico, 3 g) y va al fondo del cordaje, a unos 40 cm de la base del puño.",
         "up": "Más masa en el cordaje sube el balance unos 0,7 mm y el SW unos 2,7 kg·cm².",
         "down": "Quitarlo devuelve esas décimas: sobre el papel apenas se nota.",
-        "changes": "Qué cambia de verdad: el sonido y la vibración de las cuerdas. NO el punto dulce ni la vibración del marco que llega al brazo."
+        "changes": "Qué cambia de verdad: el sonido y la vibración de las cuerdas, no el punto dulce ni la vibración del marco que llega al brazo."
+      },
+      "headsize": {
+        "title": "Tamaño y forma de la cabeza",
+        "what": "Superficie del cordaje (en in²) y su forma. A mayor cabeza, más grande es el punto dulce; Yonex lo agranda además con la forma isométrica en la misma superficie.",
+        "up": "Cabeza grande → punto dulce grande, más perdón y más potencia, pero más torsión.",
+        "down": "Cabeza pequeña → punto dulce más pequeño y más arriba, más control y menos perdón.",
+        "changes": "No se puede cambiar al elegir la raqueta. Sí lo ensancha bajar la tensión de las cuerdas."
+      },
+      "shotspeed": {
+        "title": "Velocidad de salida",
+        "what": "Velocidad con la que sale la bola: la potencia del punto de impacto más la velocidad de la raqueta en ese punto.",
+        "up": "Más velocidad de swing → más velocidad de salida, y el punto óptimo se va hacia la punta.",
+        "down": "Menos velocidad de swing → el punto óptimo baja hacia la garganta: en la volea está abajo y en el saque arriba ({zona}).",
+        "changes": "Técnica del jugador, peso, rigidez y tensión de las cuerdas."
+      },
+      "plow": {
+        "title": "Plow through",
+        "what": "Porcentaje de la velocidad de la raqueta que le queda en el punto de impacto justo después del choque. Es lo que nota el brazo.",
+        "up": "Más peso → más plow through y menos velocidad perdida: menos sacudida.",
+        "down": "Más velocidad de swing → más plow through, pero también más velocidad perdida: más sacudida. Un valor negativo significa que ese punto acaba yendo hacia atrás.",
+        "changes": "Peso y distribución de la masa, y velocidad del swing."
       }
     },
     "labLabel": "Mismo peso y mismo balance, SW distinto",
@@ -292,11 +317,10 @@
     "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
     "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje)",
     "axisEWFeel": "Se nota más en la devolución, en la volea y en los golpes fuertes o que necesitan estabilidad.",
-    "crossLabel": "Cuatro observaciones de Cross (2001)",
+    "crossLabel": "Tres observaciones clave",
     "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
     "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
     "cross3": "El plomo en 3 y 9 no cambia ni la frecuencia ni el nodo: está colocado justo sobre él. Su función es subir el twistweight.",
-    "cross4": "Cuatro excepciones: en el punto de equilibrio no mueve el equilibrio; en el centro de percusión no lo mueve; en un nodo no mueve nodo ni frecuencia; en la base del puño no cambia el SW de ese punto.",
     "zone": {
       "butt": "base del puño",
       "grip": "mango",
@@ -331,15 +355,15 @@
       "q4": "¿Se mueve el punto dulce si muevo el plomo?",
       "q5": "¿Y de este a oeste?",
       "a1": "Porque el swingweight no es un momento de primer orden: depende de cómo se reparte la masa, no de cuánta hay.",
-      "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano. El TW no se entera: la masa viaja sobre el eje largo.",
+      "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano.",
       "a3": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
       "a4": "Sí. La banda depende del reparto longitudinal: más plomo en la punta empuja el centro de percusión y el nodo hacia la punta.",
       "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
       "posLabel": "Posición de la masa",
       "twNoMove": "no cambia · r = 0",
-      "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido. Fíjate en que el TW se queda en cero mientras la masa vaya por el eje.",
-      "obs4": "Mueve el plomo entre 12, 10 y 2, y 3 y 9: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
-      "obsEnsanca": "¿Ensancha o solo se desplaza? Con plomo lateral el nodo ni se mueve (Sports Engineering, 2026) y en la punta apenas un poco (Cross). Lo que de verdad ensancha la zona es bajar la tensión de las cuerdas y elegir una cabeza grande. Los tres contornos son umbrales de potencia medidos por Yonex y TWU, y llevan un aumento visual para que se aprecie el cambio."
+      "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
+      "obs4": "Mueve el plomo: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
+      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe."
     },
     "ss": {
       "label": "Dónde colocar el plomo",
