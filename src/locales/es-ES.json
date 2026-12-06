@@ -373,7 +373,9 @@
       "cop": "Centro de percusión",
       "node": "Nodo",
       "width": "Anchura",
-      "shift": "Se mueve"
+      "shift": "Se mueve",
+      "center": "centro del cordaje",
+      "headStart": "boca de la cabeza"
     }
   },
   "notice": {

@@ -373,7 +373,9 @@
       "cop": "Centre of percussion",
       "node": "Node",
       "width": "Width",
-      "shift": "Moves by"
+      "shift": "Moves by",
+      "center": "string bed centre",
+      "headStart": "start of the head"
     }
   },
   "notice": {
