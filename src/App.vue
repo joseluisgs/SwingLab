@@ -4,7 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
-import BrandMark from '@/components/ui/BrandMark.vue'
+import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
@@ -46,7 +46,7 @@ watch(
   <header class="sl-header">
     <div class="sl-header__inner sl-container">
       <RouterLink :to="{ name: 'home' }" class="sl-brand" :aria-label="t('app.name')">
-        <BrandMark :size="34" detail="full" class="sl-brand__mark" />
+        <SwingMark :size="34" class="sl-brand__mark" />
         <span class="sl-brand__text">
           <strong class="sl-brand__name">SwingLab</strong>
         </span>
