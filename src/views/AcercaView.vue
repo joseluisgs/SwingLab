@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faInstagram } from '@fortawesome/free-brands-svg-icons'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 
@@ -18,6 +20,27 @@ const LINKS = [
   {
     href: 'https://github.com/joseluisgs/SwingLab/blob/main/LICENSE',
     labelKey: 'about.license' as const,
+  },
+]
+
+/**
+ * Agradecimientos. El Instagram va como **enlace**, nunca en el texto:
+ * vue-i18n interpreta `@` como sintaxis de enlace y una clave que contiene
+ * `@` deja **toda la aplicación sin montar** (pantalla en blanco). Por eso el
+ * `@` vive aquí, en el componente, y no en `es-ES.json`.
+ */
+const THANKS = [
+  {
+    nameKey: 'about.thanksXaviName' as const,
+    textKey: 'about.thanksXaviText' as const,
+    handle: '@bcntennislab',
+    href: 'https://www.instagram.com/bcntennislab/',
+  },
+  {
+    nameKey: 'about.thanksAlbertoName' as const,
+    textKey: 'about.thanksAlbertoText' as const,
+    handle: '@encuerda_tus_raquetas',
+    href: 'https://www.instagram.com/encuerda_tus_raquetas/',
   },
 ]
 </script>
@@ -71,6 +94,27 @@ const LINKS = [
       </div>
     </section>
 
+    <section class="sl-about__block">
+      <h2>{{ t('about.thanksLabel') }}</h2>
+      <div v-for="p in THANKS" :key="p.nameKey" class="sl-about__thanks">
+        <p class="sl-about__thanksName">
+          {{ t(p.nameKey) }}
+          <!-- Solo el icono: el nombre de la cuenta va en aria-label/title -->
+          <a
+            class="sl-about__thanksIg"
+            :href="p.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="p.handle"
+            :title="p.handle"
+          >
+            <FontAwesomeIcon :icon="faInstagram" aria-hidden="true" />
+          </a>
+        </p>
+        <p>{{ t(p.textKey) }}</p>
+      </div>
+    </section>
+
     <section class="sl-about__block sl-about__block--muted">
       <h2>{{ t('about.creditsLabel') }}</h2>
       <p>{{ t('about.credits') }}</p>
@@ -116,6 +160,34 @@ const LINKS = [
   font-weight: var(--sl-weight-bold);
   line-height: 1.3;
   color: var(--sl-text);
+}
+
+/* Agradecimientos: nombre en negrita, Instagram como enlace, texto debajo. */
+.sl-about__thanks + .sl-about__thanks {
+  margin-top: var(--sl-space-4);
+}
+.sl-about__thanksName {
+  margin: 0;
+  font-size: var(--sl-text-base);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text);
+}
+/* Icono de Instagram: solo el icono, con target táctil y color del tema. */
+.sl-about__thanksIg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sl-tap);
+  min-height: var(--sl-tap);
+  margin-left: var(--sl-space-1);
+  vertical-align: middle;
+  border-radius: var(--sl-radius-pill);
+  color: var(--sl-text-mute);
+  text-decoration: none;
+  transition: color var(--sl-dur-fast) var(--sl-ease-out);
+}
+.sl-about__thanksIg:hover {
+  color: var(--sl-accent);
 }
 
 .sl-about__avatar {
