@@ -13,6 +13,7 @@ const isMetric = computed(() => settings.units === 'metric')
 type PhysicsId =
   | 'conversion'
   | 'balance'
+  | 'deltaBalance'
   | 'swing'
   | 'twist'
   | 'mgr'
@@ -46,6 +47,13 @@ const ITEMS: readonly FormulaItem[] = [
   {
     id: 'balance',
     tex: String.raw`h = \frac{M \cdot h_{0} + \sum_{i} m_{i}\, x_{i}}{M + \sum_{i} m_{i}}`,
+  },
+  {
+    id: 'deltaBalance',
+    tex: String.raw`\begin{aligned}
+\Delta h &= \frac{m\,(x - h)}{M + m} \\
+\Delta h\,[\mathrm{mm}] &= 10 \cdot \Delta h\,[\mathrm{cm}]
+\end{aligned}`,
   },
   {
     id: 'swing',

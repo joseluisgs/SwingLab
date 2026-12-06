@@ -7,13 +7,33 @@ import TwinRacquets from '@/components/lab/TwinRacquets.vue'
 import AxisSlider from '@/components/lab/AxisSlider.vue'
 import BalanceSlider from '@/components/lab/BalanceSlider.vue'
 import SweetSpotLab from '@/components/lab/SweetSpotLab.vue'
+import { useSettingsStore } from '@/stores/settings'
 
 const { t } = useI18n({ useScope: 'global' })
+const settings = useSettingsStore()
 
 /** Fichas de la ruta de aprendizaje (doc 14 §2) → claves `learn.items.*`. */
 type LearnId =
-  'peso' | 'balance' | 'swing' | 'twist' | 'sweet' | 'stringing' | 'lead' | 'overgrip' | 'damper'
+  | 'peso'
+  | 'balance'
+  | 'swing'
+  | 'twist'
+  | 'sweet'
+  | 'stringing'
+  | 'lead'
+  | 'overgrip'
+  | 'damper'
+  | 'headsize'
+  | 'shotspeed'
+  | 'plow'
 
+/**
+ * 12 tarjetas = **múltiplo de 2**, que es el número de columnas de la rejilla
+ * (P-1): con 9 quedaba un hueco suelto en la última fila.
+ *
+ * El orden es el argumento: `headsize` va la 10.ª (A-10) porque enlaza cabeza
+ * y punto dulce; `shotspeed` y `plow` cierran con lo que nota el jugador.
+ */
 const ITEMS: readonly LearnId[] = [
   'peso',
   'balance',
@@ -24,7 +44,19 @@ const ITEMS: readonly LearnId[] = [
   'lead',
   'overgrip',
   'damper',
+  'headsize',
+  'shotspeed',
+  'plow',
 ]
+
+/**
+ * Parámetros de los textos con **medidas**: van en el sistema activo
+ * (23-24 in ≈ 58-61 cm). Las demás fichas no llevan y devuelven `{}`.
+ */
+function params(id: LearnId): Record<string, string> {
+  if (id !== 'shotspeed') return {}
+  return settings.units === 'metric' ? { zona: '58-61 cm' } : { zona: '23-24 in' }
+}
 
 /**
  * Laboratorio: 5 experimentos, cada uno = pregunta → respuesta en una línea →
@@ -45,12 +77,7 @@ const EXPERIMENTS = [
   { n: 5, component: AxisSlider, props: { axis: 'ew' as const }, sub: 'learn.axisEW' },
 ]
 
-const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
-  'cross1',
-  'cross2',
-  'cross3',
-  'cross4',
-]
+const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 'cross3']
 </script>
 
 <template>
@@ -90,7 +117,7 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3' | 'cross4')[] = [
                 <FontAwesomeIcon :icon="faArrowDown" aria-hidden="true" />
                 {{ t('learn.fields.down') }}
               </dt>
-              <dd>{{ t(`learn.items.${id}.down`) }}</dd>
+              <dd>{{ t(`learn.items.${id}.down`, params(id)) }}</dd>
             </div>
             <div class="sl-ficha__row">
               <dt>
