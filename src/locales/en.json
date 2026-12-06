@@ -142,6 +142,10 @@
         "title": "Balance (centre of mass)",
         "desc": "Base mass times its balance plus each component times its position, over the total mass. Verified: 300 g at 32.00 cm with a 6 g overgrip at 12.7 cm gives 31.62 cm."
       },
+      "deltaBalance": {
+        "title": "Balance change per gram",
+        "desc": "How far the balance moves when m grams are put at x. At the balance point nothing changes and at the tip it goes up. Verified: 1 g at 54 cm on a 300 g racquet at 32 cm gives +0.73 mm."
+      },
       "swing": {
         "title": "Swingweight",
         "desc": "The axis sits 10 cm from the butt, where the hand goes: that is why an overgrip, falling right on the axis, does not change SW. Verified: 10 g at the tip add 34.31."
@@ -263,7 +267,28 @@
         "what": "Small piece clipped onto the stringbed. It weighs between 2.5 and 4.5 g (typically 3 g) and sits at the bottom of the stringbed, about 40 cm from the base of the grip.",
         "up": "More mass on the strings raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
         "down": "Removing it gives those decimals back: on paper you barely notice.",
-        "changes": "What it really changes: the sound and the vibration of the strings. NOT the sweet spot nor the frame vibration that reaches the arm."
+        "changes": "What it really changes: the sound and the vibration of the strings, not the sweet spot nor the frame vibration that reaches the arm."
+      },
+      "headsize": {
+        "title": "Head size and shape",
+        "what": "Stringbed area (in in²) and its shape. The bigger the head, the bigger the sweet spot; Yonex also makes it bigger with its isometric shape on the same surface.",
+        "up": "Big head → big sweet spot, more margin and more power, but more twisting.",
+        "down": "Small head → smaller and higher sweet spot, more control and less margin.",
+        "changes": "You cannot change it when you pick a racquet. Lowering the string tension does widen it."
+      },
+      "shotspeed": {
+        "title": "Shot speed",
+        "what": "How fast the ball leaves: the power of the impact point plus the racquet speed at that point.",
+        "up": "More swing speed → more shot speed, and the optimal point moves towards the tip.",
+        "down": "Less swing speed → the optimal point drops towards the throat: it sits low on the volley and high on the serve ({zone}).",
+        "changes": "Technique, weight, frame stiffness and string tension."
+      },
+      "plow": {
+        "title": "Plow through",
+        "what": "Percentage of the racquet speed left at the impact point right after the collision. It is what your arm feels.",
+        "up": "More mass → more plow through and less speed lost: less shock.",
+        "down": "More swing speed → more plow through, but also more speed lost: more shock. A negative value means that point ends up going backwards.",
+        "changes": "Mass and mass distribution, and swing speed."
       }
     },
     "labLabel": "Same weight and same balance, different swingweight",
@@ -292,11 +317,10 @@
     "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
-    "crossLabel": "Four observations from Cross (2001)",
+    "crossLabel": "Three key observations",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
     "cross3": "Lead at 3 and 9 changes neither the frequency nor the node: it sits right on the node. Its job is to raise the twistweight.",
-    "cross4": "Four exceptions: at the balance point it does not move the balance; at the centre of percussion it does not move it; at a node it moves neither node nor frequency; at the base of the grip it does not change the SW of that point.",
     "zone": {
       "butt": "base of the grip",
       "grip": "grip",
@@ -331,15 +355,15 @@
       "q4": "Does the sweet spot move if I move the lead?",
       "q5": "And from east to west?",
       "a1": "Because swingweight is not a first-order moment: it depends on how the mass is spread, not on how much there is.",
-      "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis. TW does not notice: the mass travels along the long axis.",
+      "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis.",
       "a3": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
       "a4": "Yes. The band depends on the longitudinal spread: more lead at the tip pushes the centre of percussion and the node towards the tip.",
       "a5": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis).",
       "posLabel": "Mass position",
       "twNoMove": "unchanged · r = 0",
-      "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast. Notice that TW stays at zero as long as the mass rides the axis.",
-      "obs4": "Move the lead between 12, 10 and 2, and 3 and 9: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
-      "obsEnsanca": "Does it widen or only move? With lateral lead the node does not even move (Sports Engineering, 2026) and at the tip only a little (Cross). What really widens the zone is lowering the string tension and choosing a big head. The three contours are power thresholds measured by Yonex and TWU, and they carry a visual exaggeration so the change can be seen."
+      "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
+      "obs4": "Move the lead: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
+      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot."
     },
     "ss": {
       "label": "Where to place the lead",
