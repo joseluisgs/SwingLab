@@ -4,7 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowRight, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useI18n } from 'vue-i18n'
-import BrandMark from '@/components/ui/BrandMark.vue'
+import SwingMark from '@/components/ui/SwingMark.vue'
 import { NAV_ITEMS } from '@/constants/nav'
 
 /**
@@ -77,7 +77,7 @@ document.addEventListener('keydown', onKeydown)
         <div ref="panel" class="sl-drawer__panel">
           <div class="sl-drawer__head">
             <RouterLink :to="{ name: 'home' }" class="sl-drawer__brand" @click="emit('close')">
-              <BrandMark :size="28" detail="full" class="sl-drawer__mark" />
+              <SwingMark :size="28" class="sl-drawer__mark" />
               <strong class="sl-drawer__name">{{ t('app.name') }}</strong>
             </RouterLink>
             <button
