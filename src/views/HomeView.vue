@@ -6,7 +6,7 @@ import type { SectionId } from '@/types/sections'
 
 const { t } = useI18n({ useScope: 'global' })
 
-const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
+const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'matching', 'fisica', 'aprendizaje']
 </script>
 
 <template>
@@ -34,7 +34,7 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
       </div>
 
       <div class="sl-hero__art" aria-hidden="true">
-        <SwingMark :size="320" class="sl-hero__mark" />
+        <SwingMark :size="360" class="sl-hero__mark" />
       </div>
     </section>
 
@@ -136,7 +136,8 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
 
 .sl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* Seis tarjetas → dos filas de 3 en escritorio (2 en tablet, 1 en móvil) */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sl-space-4);
 }
 
@@ -190,8 +191,17 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'fisica']
     order: -1;
   }
   .sl-hero__mark {
-    width: min(70vw, 260px);
+    width: min(70vw, 300px);
     height: auto;
+  }
+  .sl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sl-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
