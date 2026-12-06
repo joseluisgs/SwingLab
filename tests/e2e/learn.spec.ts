@@ -1,26 +1,26 @@
 import { expect, test } from '@playwright/test'
 
-test('Aprendizaje: 9 fichas, cada una enlaza a Física', async ({ page }) => {
+test('Aprendizaje: 12 fichas, cada una enlaza a Física', async ({ page }) => {
   await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprendizaje')
-  await expect(page.locator('.sl-ficha')).toHaveCount(9)
-  await expect(page.locator('.sl-ficha__link')).toHaveCount(9)
+  await expect(page.locator('.sl-ficha')).toHaveCount(12)
+  await expect(page.locator('.sl-ficha__link')).toHaveCount(12)
 
   const hrefs = await page
     .locator('.sl-ficha__link')
     .evaluateAll((els) => els.map((e) => e.getAttribute('href')))
-  expect(hrefs).toEqual(Array(9).fill('/fisica'))
+  expect(hrefs).toEqual(Array(12).fill('/fisica'))
 
-  await expect(page.locator('.sl-learn__cross li')).toHaveCount(4)
+  // Tres observaciones: la cuarta se quitó (el autor no la entendía)
+  await expect(page.locator('.sl-learn__cross li')).toHaveCount(3)
 
   // Laboratorio: 5 experimentos, cada uno con su pregunta y su gráfico
   await expect(page.locator('.sl-exp')).toHaveCount(5)
   await expect(page.locator('.sl-exp__q')).toHaveCount(5)
   await expect(page.locator('.sl-exp__a')).toHaveCount(5)
-  // los ejes conservan su subtítulo y sus textos de apoyo
+  // los ejes conservan su subtítulo
   await expect(page.locator('.sl-exp__sub')).toHaveCount(2)
-  await expect(page.locator('.sl-exp__extra p')).toHaveCount(5)
 })
 
 /**
@@ -37,11 +37,14 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
     return m ? Number(m[0].replace(',', '.')) : Number.NaN
   }
 
+  /** Las lecturas viven en `.sl-readouts` desde G-3 (antes `.sl-lab__stat`) y
+   *  están dentro del experimento, no en toda la página. */
+  const exp1 = page.locator('.sl-exp').first()
   const readouts = async () =>
-    page.locator('.sl-lab__stat').evaluateAll((els) =>
+    exp1.locator('.sl-stat').evaluateAll((els) =>
       els.map((e) => ({
-        k: e.querySelector('.sl-lab__k')?.textContent?.trim(),
-        v: e.querySelector('.sl-lab__v')?.textContent?.trim(),
+        k: e.querySelector('.sl-stat__k')?.textContent?.trim(),
+        v: e.querySelector('.sl-stat__v')?.textContent?.trim(),
       })),
     )
 
@@ -51,7 +54,8 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
   const balanceA = a[1]?.v
   const swA = num(a[2]?.v)
 
-  await page.locator('.sl-lab__btn').nth(1).click()
+  // Los botones son tabs desde G-3d (SlTabs)
+  await exp1.locator('[role=tab]').nth(1).click()
   await expect
     .poll(async () => num((await readouts())[2]?.v), { timeout: 3000 })
     .toBeGreaterThan(swA)
