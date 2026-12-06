@@ -44,7 +44,14 @@ const boxSize = (typeof props.size === 'number' ? `${props.size}px` : props.size
       <clipPath :id="dovId"><ellipse cx="505" cy="150" rx="142" ry="115" /></clipPath>
       <clipPath :id="gpcId"><rect x="44" y="124" width="172" height="52" rx="10" /></clipPath>
       <clipPath :id="ballId"><circle cx="514" cy="138" r="32" /></clipPath>
-      <linearGradient :id="gradId" gradientUnits="userSpaceOnUse" x1="706" y1="212" x2="476" y2="344">
+      <linearGradient
+        :id="gradId"
+        gradientUnits="userSpaceOnUse"
+        x1="706"
+        y1="212"
+        x2="476"
+        y2="344"
+      >
         <stop offset="0" stop-color="#a3b4fc" stop-opacity=".95" />
         <stop offset="1" stop-color="#a3b4fc" stop-opacity="0" />
       </linearGradient>
@@ -66,8 +73,16 @@ const boxSize = (typeof props.size === 'number' ? `${props.size}px` : props.size
         <g :clip-path="`url(#${gpcId})`" stroke-width="2.4" stroke-opacity=".5">
           <path d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176" />
         </g>
-        <path d="M216 134C279.6 133 333.66 106.31 375 72.47" stroke-width="11" stroke-linecap="round" />
-        <path d="M216 166C279.6 167 333.66 193.69 375 227.53" stroke-width="11" stroke-linecap="round" />
+        <path
+          d="M216 134C279.6 133 333.66 106.31 375 72.47"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+        <path
+          d="M216 166C279.6 167 333.66 193.69 375 227.53"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
         <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="11" />
         <g :clip-path="`url(#${dovId})`" stroke-width="2.4" stroke-opacity=".45">
           <path
@@ -82,7 +97,13 @@ const boxSize = (typeof props.size === 'number' ? `${props.size}px` : props.size
       <!-- punto dulce = pelota de tenis (sin halo) -->
       <g>
         <circle cx="514" cy="138" r="32" fill="#e6f03b" />
-        <g :clip-path="`url(#${ballId})`" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+        <g
+          :clip-path="`url(#${ballId})`"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="6"
+          stroke-linecap="round"
+        >
           <path d="M492.7 114.2A32 32 0 0 1 492.7 161.8" />
           <path d="M535.3 114.2A32 32 0 0 0 535.3 161.8" />
         </g>
