@@ -328,7 +328,7 @@
       "q1": "Mismo peso y mismo balance, ¿por qué no se sienten igual?",
       "q2": "¿Qué pasa si muevo el plomo por la raqueta?",
       "q3": "¿Qué cambia al subir de norte a sur?",
-      "q4": "¿Se mueve el punto dulce si muevo el plomo a 12, a 2 o a 3?",
+      "q4": "¿Se mueve el punto dulce si muevo el plomo?",
       "q5": "¿Y de este a oeste?",
       "a1": "Porque el swingweight no es un momento de primer orden: depende de cómo se reparte la masa, no de cuánta hay.",
       "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano. El TW no se entera: la masa viaja sobre el eje largo.",
