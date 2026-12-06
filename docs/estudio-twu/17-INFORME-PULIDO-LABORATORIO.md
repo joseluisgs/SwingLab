@@ -36,9 +36,9 @@
 | E3-4 | Exp 3 | Decidir «por gramo» vs «5 gramos» (§7) | 🟡 media | ⬜ |
 | E4-1 | Exp 4 | **BUG: masa 306 g con «sin plomo»** → COP desplazado 0,6 cm. *Resuelto: lógica extraída a `sweetspot.ts → sweetSpotState()` con las helpers ya testeadas + 5 tests. Verificado: CoP `46,7` · Nodo `52,1` · **`±0,0 cm`*** | 🔴 alta | ✅ |
 | E4-2 | Exp 4 | Usar D3 (overgrip), no `design="linea"`. *Hecho: el Exp 4 era el único que forzaba D2 — ahora las 5 raquetas son D3* | 🔴 alta | ✅ |
-| E4-3 | Exp 4 | Representación del punto dulce: **óvalo** (no rectángulo) + 2 marcadores ○ CoP / ● nodo, ancho fijo 5,4 cm (Opción A). *Fuentes en doc 19 §1-§3; pendiente de dibujar* | 🔴 alta | ⬜ |
-| E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape (hoy chocan con el marco). *Pendiente* | 🔴 alta | ⬜ |
-| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas. *Parcial hecho: la **tipografía respiraba** −4 px (la unidad pisaba los números) y los extremos se salían del viewBox → `RULE_H` 96 → **140** y `RULE_PAD` 26. Sigue pendiente **alinearla con la raqueta y la franja azul** (misma escala y mismo origen que el dibujo)* | 🔴 alta | ⬜ |
+| E4-3 | Exp 4 | Representación del punto dulce: **contornos anidados 20/30/40 %** tipo Yonex/TWU (opción C), con ○ CoP y ● nodo. *Hecho: `CONTOURS` en `SweetSpotLab` — 24×18,3 · 8,9×11,2 · 5×7,6 cm, tamaños medidos de Yonex/TWU (doc 19 §3, §8); el centro se desplaza con el plomo (`cx 483 → 491`). Verificado: `enOrdenDeTamano: true`* | 🔴 alta | ✅ |
+| E4-4 | Exp 4 | Etiquetas fuera de la raqueta, escalonadas, sin solape. *Hecho: viewBox 300 → 340 (la cabeza acaba en y=283); CoP a la izquierda con `anchor=end` y Nodo a la derecha con `anchor=start`, a distinta altura; 12 px en azul. Verificado: y 289 y 311, ambas > 283* | 🔴 alta | ✅ |
+| E4-5 | Exp 4 | Regla inferior: rango, fantasma visible y distancias correctas. *Hecho: **misma escala que el dibujo** (`RULE_W` 640 → 680 y marcas con `cmToX`) + mismo padding de contenedor → los dos SVG se renderizan a 744 px y la banda cae en la misma x; ticks cada 5 cm (métrico) y 2 in (imperial). Antes iba a 49 unidades/cm y el dibujo a 9,5* | 🔴 alta | ✅ |
 | E4-6 | Exp 4 | Informe sobre si el plomo **ensancha** o solo desplaza. *Ya investigado: doc 19 §4-§5 — lateral **no** ensancha (Sports Engineering 2026), en la punta **sí** un poco (Cross), y lo que de verdad ensancha es **bajar la tensión** y **cabeza grande** (TennisHack) · falta redactarlo en el pie* | 🟡 media | ⬜ |
 | E4-7 | Exp 4 | Mismo tratamiento de tabs y misma posición «11 y 1» que el Exp 5. *Hecho: `sin plomo · 12 · 11 y 1 · 10 y 2 · 9 y 3`, `misma_orden: true` con el Exp 5* | 🟡 media | ✅ |
 | E5-1 | Exp 5 | Raqueta completa en horizontal (hoy solo la cabeza). *Hecho: `viewBox` completo + `variant="full"`; escena de **768 px**, la misma que el Exp 3* | 🔴 alta | ✅ |
@@ -63,6 +63,7 @@
 | **P-1** | Aprendizaje · Propiedades | **Número de tarjetas = múltiplo de las columnas** (de 2 si hay 2 columnas, de 3 si hay 3). Faltan **Plow Through**, **tamaño de la cabeza** y **Shot Speed** | 🔴 alta | ⬜ |
 | **F-2** | Física | **La misma regla de columnas** en el apartado de Física: múltiplo de 2 con 2 columnas, múltiplo de 3 con 3 | 🔴 alta | ⬜ |
 | **E4-8** | Exp 4 | **Que se VEA que crece**: ahora los tres contornos solo **se desplazan** (0,85 cm con 6 g) y sus tamaños son fijos, así que «crece en largo y ancho» no se percibe. Opciones: **factor de crecimiento declarado** (hack visual, con nota) o modelarlo. *El autor lo marcó al verlo: «no crece a lo ancho ni a lo largo, es fijo o no es evidente»* | 🔴 alta | ⬜ |
+| **E4-9** | Exp 4 | **Punto de máxima potencia**: está **casi al final del óvalo**, por debajo del centro de percusión (TennisHack, doc 19 §2) y **no tenemos fórmula** → **no se calcula y no se dice que la haya**. O se dibuja como marca **solo visual** (declarándolo) o se busca la fórmula primero | 🟡 media | ⬜ |
 
 ---
 
