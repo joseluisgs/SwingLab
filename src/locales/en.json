@@ -338,7 +338,8 @@
       "posLabel": "Mass position",
       "twNoMove": "unchanged · r = 0",
       "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast. Notice that TW stays at zero as long as the mass rides the axis.",
-      "obs4": "Move the lead between 12, 10 and 2, and 3 and 9: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}."
+      "obs4": "Move the lead between 12, 10 and 2, and 3 and 9: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
+      "obsEnsanca": "Does it widen or only move? With lateral lead the node does not even move (Sports Engineering, 2026) and at the tip only a little (Cross). What really widens the zone is lowering the string tension and choosing a big head. The three contours are power thresholds measured by Yonex and TWU, and they carry a visual exaggeration so the change can be seen."
     },
     "ss": {
       "label": "Where to place the lead",

@@ -327,3 +327,32 @@ contornos (§8.1).
 | Método | **medido** en laboratorio | **calculado** (MGR/I) |
 | Rejilla | 25 puntos | 2 puntos (CoP, nodo) |
 | Gráfico | contornos anidados | banda |
+
+---
+
+## 11 · Punto de máxima potencia (E4-9)
+
+**Lo que decía el autor:** «estaría casi al final del óvalo, no hay que decir
+que hay fórmula para eso, si no intenta buscarla».
+
+**Búsqueda hecha.** TennisHack (§2) sitúa un *tercer* punto «debajo del nodo
+de percusión» pero **no da fórmula**. En su lugar, **TWU sí lo mide**: en la
+Power Potential Tool la columna central baja desde el máximo de abajo arriba:
+
+| in desde la base | cm | potencia |
+|---:|---:|---:|
+| **16** | **40,6** | **54,1 %** ← máximo |
+| 19 | 48,3 | 47,0 % |
+| 21 | 53,3 | 40,7 % |
+| 23 | 58,4 | 30,4 % |
+| 25 | 63,5 | 17,5 % |
+
+**Comprobación con lo que se intuía:** nuestro contorno del **20 %** va de
+**39,4 a 63,5 cm**, y el máximo medido está en **40,6 cm** → **justo casi al
+final del óvalo**, por el lado de la garganta. La intuición del autor cuadra
+con los datos de TWU.
+
+**Decisión (cerrada):** **no se dibuja.** No tenemos fórmula — solo una
+medida de TWU en un punto concreto —, así que no se calcula y **no se dice
+que exista una fórmula**. Si algún día se dibuja, va en **40,6 cm** con la
+nota «dato medido por TWU», no «calculado por SwingLab».
