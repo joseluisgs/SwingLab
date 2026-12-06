@@ -123,26 +123,27 @@ const bandX2 = computed(() => cmToX(band.value.toCm))
 const baseX1 = computed(() => cmToX(baseBand.value.fromCm))
 const baseX2 = computed(() => cmToX(baseBand.value.toCm))
 
-/* ---------------- contornos anidados 20 / 30 / 40 % (E4-3, opción C) --------------- */
+/* ---------------- contornos anidados 30 / 40 % (E4-3, opción C) --------------- */
 /**
- * Tres óvalos **anidados**, como el mapa de potencia de Yonex Ezone 100 y la
- * Sweet Zone Tool de TWU (doc 19 §3 y §8). Es lo que pedía el autor: **un
- * óvalo que se ensancha en largo y en ancho** — cada contorno es MAYOR que el
- * anterior **en las dos direcciones**.
+ * Dos óvalos **anidados**, como el mapa de potencia de Yonex Ezone 100 y la
+ * Sweet Zone Tool de TWU (doc 19 §3 y §8): **un óvalo que se ensancha en
+ * largo y en ancho** — el mayor envuelve al menor en las dos direcciones.
  *
  * | contorno | largo (eje raqueta) | ancho (lateral) |
  * |---|---|---|
  * | > 40 % | 5,0 cm | 7,6 cm |
  * | > 30 % | 8,9 cm | 11,2 cm |
- * | > 20 % | 24,0 cm | 18,3 cm |
  *
  * **Esos tamaños son DATOS MEDIDOS por Yonex/TWU, no un cálculo nuestro.**
  * Lo único nuestro es que **el centro se desplaza con el plomo**: es el punto
  * medio entre el CoP y el nodo, así que al poner plomo el óvalo entero se
  * mueve hacia la punta.
+ *
+ * El contorno del **20 %** (24 × 18,3 cm) quedó fuera: era tan grande que
+ * apenas cabía en el cordaje, no llevaba rótulo que dijera qué era y solo
+ * sumaba una línea más de ruido (lo pidió el autor).
  */
 const CONTOURS = [
-  { pct: 20, largo: 24.0, ancho: 18.3 },
   { pct: 30, largo: 8.9, ancho: 11.2 },
   { pct: 40, largo: 5.0, ancho: 7.6 },
 ] as const
@@ -177,8 +178,8 @@ const contours = computed(() =>
 /** El contorno del 40 % en su posición base: la referencia de trazo. */
 const ghostContour = computed(() => ({
   cx: baseCenter.value,
-  rx: (CONTOURS[2].largo / 2) * SVG_PER_CM,
-  ry: (CONTOURS[2].ancho / 2) * SVG_PER_CM,
+  rx: (CONTOURS[1].largo / 2) * SVG_PER_CM,
+  ry: (CONTOURS[1].ancho / 2) * SVG_PER_CM,
 }))
 
 /* ---------------- halo suave de la zona (A) ---------------- */
@@ -327,9 +328,10 @@ function cmLabel(cm: number): string {
             class="sl-ss__ghost"
           />
 
-          <!-- Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C):
+          <!-- Contornos anidados 30/40 % tipo Yonex/TWU (E4-3, opción C):
                cada uno MAYOR que el anterior en largo Y en ancho, y todo el
-               conjunto se desplaza con el plomo. -->
+               conjunto se desplaza con el plomo. El del 20 % estaba fuera:
+               sin rótulo era ruido. -->
           <ellipse
             v-for="c in contours"
             :key="c.pct"
@@ -482,7 +484,7 @@ function cmLabel(cm: number): string {
   overflow: visible;
 }
 
-/* Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C).
+/* Contornos anidados 30/40 % tipo Yonex/TWU (E4-3, opción C).
    Los tamaños son DATOS MEDIDOS por Yonex/TWU (doc 19 §3 y §8); lo nuestro
    es que el centro se desplaza con el plomo. Cada contorno es MAYOR que el
    anterior en largo Y en ancho — eso es lo que pedía el autor. */
@@ -491,11 +493,7 @@ function cmLabel(cm: number): string {
   stroke-width: 3;
   transition: cx var(--sl-dur-slow) var(--sl-ease-out);
 }
-/* Externos: umbral más bajo, trazo discontinuo para que se lean los tres. */
-.sl-ss__contour.is-20 {
-  stroke: var(--sl-text-subtle);
-  stroke-dasharray: 9 7;
-}
+/* Externo: umbral más bajo. */
 .sl-ss__contour.is-30 {
   stroke: var(--sl-art);
 }
