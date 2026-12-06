@@ -58,7 +58,7 @@ const xLabel = computed(() =>
 )
 
 /* --------------------------- eje E-W --------------------------- */
-type StopKey = 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
+type StopKey = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
 
 interface Stop {
   readonly key: StopKey
@@ -73,11 +73,15 @@ interface Stop {
  * Posiciones del aro, **de la punta hacia los lados**: E5-4 (faltaba
  * `11 y 1`) y E5-5 (orden `12 · 11 y 1 · 10 y 2 · 9 y 3`).
  *
+ * E5-7: se antepone **«sin plomo»**, igual que en el Exp 4, para poder volver
+ * al estado neutro y comparar.
+ *
  * E5-6: el `7,7` que había en `tenTwo` **no era una distancia**: era el
  * ΔSW de la tabla del doc 09 §5 (columna `+7,7`), usado como si fuera `r`.
  * Aquí `r` sale de la elipse.
  */
 const STOPS: readonly Stop[] = [
+  { key: 'none', labelKey: 'learn.ss.none', x: 0, r: 0 },
   { key: 'twelve', labelKey: 'learn.clock.twelve', x: 66, r: 0 },
   { key: 'elevenOne', labelKey: 'learn.clock.elevenOne', x: 63.5, r: 8 },
   { key: 'tenTwo', labelKey: 'learn.clock.tenTwo', x: 61, r: 12.13 },
@@ -88,11 +92,13 @@ const STOPS: readonly Stop[] = [
  * Puntos del aro en el SVG, **derivados de (x, r)**: así el marcador y el
  * número que se lee nunca pueden discordar (E5-6).
  *
+ * «Sin plomo» no dibuja nada (E5-7).
+ *
  * El racquet va horizontal con la punta a la derecha, así que el 12 queda en
  * la punta, el 3 abajo y el 9 arriba (raqueta vertical → 90° horario).
  */
 const MARKS = computed(() =>
-  STOPS.flatMap((s): { key: StopKey; cx: number; cy: number }[] =>
+  STOPS.filter((s) => s.key !== 'none').flatMap((s): { key: StopKey; cx: number; cy: number }[] =>
     s.r === 0
       ? [{ key: s.key, cx: cmToX(s.x), cy: RACQUET.axisY }]
       : ([1, -1] as const).map((side) => ({
@@ -113,10 +119,12 @@ const stopIndex = computed(() =>
 )
 const stop = computed(() => STOPS[stopIndex.value] ?? STOPS[0]!)
 
-/** ΔSW por gramo en esa posición del aro. */
-const ewSwPerGram = computed(() => swingDeltaPerGram(stop.value.x))
+/** ΔSW por gramo en esa posición del aro. Con «sin plomo» no hay Δ (E5-7). */
+const ewSwPerGram = computed(() =>
+  stop.value.key === 'none' ? 0 : swingDeltaPerGram(stop.value.x),
+)
 /** ΔTW por gramo en esa posición del aro: r² / 1000. */
-const ewTwPerGram = computed(() => stop.value.r ** 2 / 1000)
+const ewTwPerGram = computed(() => (stop.value.key === 'none' ? 0 : stop.value.r ** 2 / 1000))
 
 const isNs = computed(() => props.axis === 'ns')
 
@@ -136,6 +144,7 @@ const ewPosLabel = computed(() => {
  */
 const leadDots = computed(() => {
   const s = stop.value
+  if (s.key === 'none') return [] // sin plomo no hay bola (E5-7)
   const total = 1 // g — los readouts son «por gramo»
   /** «1 g» y «0,5 g»: sin decimal si es entero, con uno si no. */
   const g = (v: number) => `${fmt(v, Number.isInteger(v) ? 0 : 1)} g`

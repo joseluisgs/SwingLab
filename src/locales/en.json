@@ -328,7 +328,7 @@
       "q1": "Same weight and balance, why do they not feel the same?",
       "q2": "What happens if I move the lead along the racquet?",
       "q3": "What changes from north to south?",
-      "q4": "Does the sweet spot move if I put lead at 12, 2 or 3?",
+      "q4": "Does the sweet spot move if I move the lead?",
       "q5": "And from east to west?",
       "a1": "Because swingweight is not a first-order moment: it depends on how the mass is spread, not on how much there is.",
       "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis. TW does not notice: the mass travels along the long axis.",
