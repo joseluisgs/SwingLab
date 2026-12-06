@@ -25,7 +25,7 @@
 | **10 y 2** (2+2 g) | +3,7 mm | +10,8 (+3,4%) | +0,32 | 2,7 SW/g |
 | **3 y 9** (2+2 g) | +2,2 mm | +6,4 (+2,0%) | **+0,58 (+4,1%)** | **BARATO**: 1,6 SW/g |
 | **Garganta** | +0,4 mm | +2,5 (+0,8%) | 0 | 0,6 SW/g (muy barato) |
-| **Bajo el culatín** | −3,7 mm | +0,3 (+0,1%) | 0 | ≈ gratis, pero **no aporta al golpe** |
+| **Bajo la base del puño** | −3,7 mm | +0,3 (+0,1%) | 0 | ≈ gratis, pero **no aporta al golpe** |
 
 ### 1.2 ¿Qué compra cada dólar de swingweight? (masa efectiva en el golpe)
 
@@ -37,7 +37,7 @@
 | **12** | **204,0 g** | 105,6 g | **144,2 g** | 0,16 g por punto SW |
 | 10 y 2 | 202,9 g | 106,4 g | 143,3 g | intermedia |
 | **3 y 9** | 200,6 g | **106,6 g** | 141,2 g | **0,48 g por punto SW** (3× más eficiente) |
-| Culatín | 196,6 g | 103,5 g | 138,7 g | 0 |
+| Base del puño | 196,6 g | 103,5 g | 138,7 g | 0 |
 
 **Conclusión:** 3 y 9 es **3 veces más eficiente** que 12 para estabilidad
 lateral, pero 12 gana de palo en **centro y golpes altos**.
@@ -68,7 +68,7 @@ pero solo ~1 g de masa efectiva más que la punta en lateral.
 ### 2.1 La trampa del «punto dulce más grande»
 - 12 → CoP +4 mm arriba; 10/2 → +2 mm; 3/9 → **no mueve el CoP, lo ensancha**.
 - El «sweet spot percibido» depende también del **nodo de vibración** (Rod
-  Cross: el eje de rotación está en la mano, no en el culatín) → el punto que
+  Cross: el eje de rotación está en la mano, no en la base del puño) → el punto que
   *se siente* mejor es el nodo, no el CoP. **La app debe decir «ensancha la
   zona útil», no «agrandó el punto dulce»** (honestidad).
 
@@ -76,7 +76,7 @@ pero solo ~1 g de masa efectiva más que la punta en lateral.
 
 ## 3. Comparativa 2 — Polarizado vs. Depolarizado (distribución de masa)
 
-**Polarizado** = masa en los **polos** (punta 12/0 + contrapeso en culatín),
+**Polarizado** = masa en los **polos** (punta 12/0 + contrapeso en base del puño),
 con la mitad del mango relativamente «vacía».
 **Depolarizado/uniforme** = masa repartida hacia garganta y laterales, más
 cerca del centro de masas.
@@ -84,7 +84,7 @@ cerca del centro de masas.
 | | **Polarizado** (Federer, Nadal, Davydenko) | **Depolarizado/uniforme** |
 |---|---|---|
 | ✅ Pro | **Más SW a igual peso estático** (más masa lejos del eje) → más potencia y spin (el marco vibra/mueve más en el golpe) | **Más maniobrable**, llegas antes, swing más lineal |
-| ✅ Pro | **Más recoil weight** (inercia en el retroceso) → más estable al impacto | Más fácil de acelerar, «perdona» timing |
+| ✅ Pro | **Más inercia de retroceso (RW)** (inercia en el retroceso) → más estable al impacto | Más fácil de acelerar, «perdona» timing |
 | ✅ Pro | Mejor relación «potencia por gramo» | Menos carga en el brazo/hombro |
 | ❌ Contra | **Exige timing**: menos margen si llegas tarde; menos forgiving en el brazo si el marco es rígido | Menos plow-through, la bola empuja menos |
 | ❌ Contra | Más difícil de mover en el swing (velocidad de swing ↓ ~1% por cada 4 g en punta) | Menos spin «gratis» |
@@ -94,7 +94,7 @@ cerca del centro de masas.
 **Métrica para la app:** `polo = (SW − RW relacionado)` — usamos **MGR/I y RW**
 ya calculados en `01-FORMULAS`:
 - MGR/I **alto** → más polarizado (masa hacia la punta).
-- RW **alto** → más masa en el mango/culatín (anti-recoil).
+- RW **alto** → más masa en el mango/base del puño (anti-retroceso).
 - El consejero puede mostrar **«grado de polarización»** como barra
   (0% uniforme ↔ 100% polarizado) comparando recetas.
 
@@ -114,7 +114,7 @@ mostrarlos como **métricas explicativas**, nunca como puntuación única de
 | **3 y 9** | **TW máx.**, punto dulce ancho, eficiente en SW, casi no toca balance | Menos potencia que 12; si excedes → carga el brazo (Rogowski) | «Me tuerce la cara» |
 | **Garganta** | Masa «gratis» con balance casi intacto, endereza el feel | Casi no aporta SW ni TW | Comparar dos raquetas, añadir solidez |
 | **Mango** | Más HL, swing más rápido, contrapeso de cabeza | Sin efecto en el golpe; si excedes → pierdes potencia | Equilibrar tras plomo de cabeza |
-| **Culatín** | Recupera balance HH tras plomo de punta (**~4,7 g recuadran 4 g en 12**) | **Los +13 SW de la punta NO se van** (trampa); SW ≈ 0 | «Ahora me pesa la cabeza» |
+| **Base del puño** | Recupera balance HH tras plomo de punta (**~4,7 g recuadran 4 g en 12**) | **Los +13 SW de la punta NO se van** (trampa); SW ≈ 0 | «Ahora me pesa la cabeza» |
 | **Overgrip** | −3,8 mm balance, **0 SW**, barato, reversible | Sube el tamaño del mango (≤2 mm) | Ajuste fino de balance |
 | **Antivibrador** | Solo sonido (Li 2004) | Peso muerto, engaña si esperas menos dolor | Gusto personal |
 | **Bajar tensión** | Punto dulce ↑, potencia ↑, brazo ↑, menos carga al marco | Pierdes control si abusas | Dolor de codo, «necesito potencia» |
@@ -131,7 +131,7 @@ pros/contras** (regla de UX):
 |---|---|---|---|
 | Más potencia | 4 g a **12** (+13 SW) | 4 g en **garganta** (+2,5 SW) + subir tensión −1 kg | A si aguantas el swing; B si no quieres cargar la cabeza |
 | Menos torsión | 4 g en **3/9** (+0,58 TW) | 4 g en **10/2** (+0,32 TW, +10,8 SW) | A si quieres eficiencia; B si también golpeas alto |
-| Recuperar balance | Contrapeso **4,7 g culatín** | **Quitar** 4 g de punta | B es más limpia si aún no te gusta el SW de A |
+| Recuperar balance | Contrapeso **4,7 g en la base del puño** | **Quitar** 4 g de punta | B es más limpia si aún no te gusta el SW de A |
 | Punto dulce ancho | 3/9 (ancha) | **Bajar 1-2 kg de tensión** (crece CoP) | B si no quieres más peso; A si ya estás en 24 kg |
 | Estable + rápido | 3/9 + quitar peso de 12 | Solo 3/9 | Itera en pasos de 2 g (regla TWU) |
 

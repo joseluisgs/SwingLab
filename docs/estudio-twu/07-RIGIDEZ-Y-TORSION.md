@@ -75,7 +75,7 @@ desplazan con el peso:
 
 | Zona del plomo | Efecto en la rigidez dinámica percibida | Mecanismo |
 |---|---|---|
-| **Culatín (butt)** | **Más flexible** (se siente más blando) | Acerca el nodo del mango → aumenta la distancia entre nodos → el marco se flexiona más. *Efecto notable: BAJA la potencia percibida aunque suba la masa efectiva* |
+| **Base del puño (butt)** | **Más flexible** (se siente más blando) | Acerca el nodo del mango → aumenta la distancia entre nodos → el marco se flexiona más. *Efecto notable: BAJA la potencia percibida aunque suba la masa efectiva* |
 | **Mitad del mango** | Más rígido | Contrario al anterior |
 | **Garganta** | **Más rígido** | Nodo del aro baja → acorta distancia entre nodos |
 | **Aro inferior / 3-9** | **Más rígido** | Nodo del aro baja + sube el hitting weight |
@@ -87,7 +87,7 @@ desplazan con el peso:
 > elbow friendly. Rather, it will decrease shock to your arm because it will cause
 > the ball and stringbed to absorb more of the shock."*
 > → El plomo en la cabeza **no hace el marco menos amable por rigidez**: reduce el
-> golpe al brazo porque **más masa gana la colisión**. Y el plomo en el culatín
+> golpe al brazo porque **más masa gana la colisión**. Y el plomo en la base del puño
 > **sí** ablanda la sensación (y baja potencia).
 
 **Debate sin resolver (mostrar con honestidad en la app):**
@@ -142,7 +142,7 @@ behavior by 10-15%"* (Tennis Unified Library):
 | **Plomo 3/9** | NO | ↑ | **↑↑ (máximo)** | El rey de la anti-torsión |
 | **Plomo garganta** | NO | ↑ (nodo baja) | ↑ ligero | Peso casi "neutro" |
 | **Plomo mango** | NO | ↑ ligeramente | ≈ 0 | |
-| **Plomo culatín** | NO | **↓ (más blando)** | ≈ 0 | ⚠️ única zona que **ablanda** y **resta potencia** |
+| **Plomo en la base del puño** | NO | **↓ (más blando)** | ≈ 0 | ⚠️ única zona que **ablanda** y **resta potencia** |
 | **Encordar (cualquiera)** | NO | ↑ (más masa total+SW, CM hacia la cabeza) | ↑ (cuerdas cruzadas dan ancho) | +15-18 g, SW +25 |
 | **Subir tensión** | NO | **↑ del lecho de cuerdas** (SBS), pero le carga MÁS el marco | ↑ del sistema lecho | Punto dulce ↓, potencia ↓ |
 | **Bajar tensión** | NO | ↓ del lecho, el marco flexiona **menos** (las cuerdas absorben) | sistema más blando | Punto dulce ↑, potencia ↑ |
@@ -229,7 +229,7 @@ no cambia"*).
   cambiar cuánto se flexiona EN el impacto y cuánto se retuerce."*
 - *"Plomo a 3/9: es la forma más barata del mundo de ganar estabilidad torsional.
   No toca la rigidez del marco; añade inercia transversal."*
-- *"Ojo con el plomo en el culatín: es la ÚNICA zona que ablanda la sensación y
+- *"Ojo con el plomo en la base del puño: es la ÚNICA zona que ablanda la sensación y
   resta potencia (mueve el nodo de vibración y aleja el CM del punto dulce)."*
 - *"Si pones poliéster a 26 kg en un marco de RA 70, le estás exigiendo todo el
   trabajo al marco: considera bajar 1-2 kg o una cuerda más blanda."*

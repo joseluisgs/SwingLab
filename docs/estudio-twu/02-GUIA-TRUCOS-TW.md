@@ -122,7 +122,7 @@ Basadas en las recetas TW + nuestro análisis, como objetos configurables:
 | 🏋️ **SW sin engordar** | 1.4-2 g punta | SW +5-7, balance casi igual | Mejorar control de profundidad |
 | 🪶 **Más maniobrable** | grip cuero o +5-10 g en mango | −1 a −2.5 puntos HL, SW ≈ igual | Revers devueltas, slice |
 | ⚖️ **Masa neutra** | 3 g en garganta | +3 g, balance igual, SW +2.7 | Pesar sin cambiar balance |
-| 🔁 **Contrapeso polarizado** | 2 g punta + 2 g culatín | SW +6, balance casi igual, **MGR/I baja** (más polarizada) | Látigo, spin |
+| 🔁 **Contrapeso polarizado** | 2 g punta + 2 g en la base del puño | SW +6, balance casi igual, **MGR/I baja** (más polarizada) | Látigo, spin |
 | 🎾 **Sensación** | antivibrador 3 g | SW +2.7, "más suave" (percibido) | Comodidad sonora |
 
 ### 4.2 Asistente tipo "¿qué quiero?" (mapeo objetivo → acción)
@@ -146,7 +146,7 @@ Basadas en las recetas TW + nuestro análisis, como objetos configurables:
 6. **Grips como componente**: cuero vs sintético, manga termoretráctil (+17 g, −3 pts).
 7. **Zona de aplicación**: interior del aro vs debajo del bumper (recomendación).
 8. **Plantillas SVG de zonas** con las posiciones de reloj TW: 12, 10/2, 3/9, garganta,
-   mango, culatín (el diagrama de reloj de TW: 12 = punta, 6 = puente).
+   mango, base del puño (el diagrama de reloj de TW: 12 = punta, 6 = puente).
 
 ---
 
@@ -177,7 +177,7 @@ de tolerancia de redondeo/posición exacta de la cinta. **El PhysicsEngine es v�
 | **Punto dulce** | La zona del cordaje donde el golpe se siente limpio y la bola sale con más velocidad. NO es un punto: es una banda. |
 | **HL / HH** | Head-Light / Head-Heavy: más ligero o más pesado hacia la cabeza. |
 | **MGR/I** | Índice de polarización: <20.5 = raqueta "de látigo" (polarizada), >21.5 = "de bloque" (despolarizada). |
-| **Polarización** | Repartir la masa en los extremos (punta + culatín) para ganar velocidad de cabezal sin engordar. |
+| **Polarización** | Repartir la masa en los extremos (punta + base del puño) para ganar velocidad de la cabeza sin engordar. |
 | **Tiras / tungsteno** | 1 tira = 2.8 g. Se pega en el interior del aro. Se puede quitar (reversible). |
 
 ---

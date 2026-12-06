@@ -1,0 +1,429 @@
+{
+  "app": {
+    "name": "SwingLab",
+    "description": "Customize your tennis racquet with real calculations, interactive visuals and an advisor that explains why."
+  },
+  "common": {
+    "loading": "Loading…",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "accept": "Accept",
+    "cancel": "Cancel",
+    "reset": "Reset",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "soon": "Under construction",
+    "skipContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "directo": "Direct flow",
+    "inverso": "Inverse flow",
+    "consejero": "Advisor",
+    "fisica": "Physics",
+    "aprendizaje": "Learn",
+    "matching": "Matching",
+    "bitacora": "Journal",
+    "acerca": "About",
+    "advertencias": "Warnings",
+    "ajustes": "Settings"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Switch between light and dark theme"
+  },
+  "lang": {
+    "label": "Language",
+    "es-ES": "Español",
+    "en": "English"
+  },
+  "units": {
+    "label": "Units",
+    "metric": "Metric",
+    "imperial": "Imperial"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Customization lab",
+      "title": "The physics of your racquet, in your pocket",
+      "subtitle": "Calculation engine over your racquet's specifications: weight, balance, swingweight, twistweight, centre of percussion and sweet spot. Every modification is quantified before a single strip of lead is applied.",
+      "ctaPrimary": "Start calculating",
+      "ctaSecondary": "See the formulas"
+    },
+    "stats": {
+      "formulas": "Formulas verified with real data",
+      "deltas": "Weight, balance, SW and TW delta on every change",
+      "offline": "Works offline"
+    }
+  },
+  "sections": {
+    "directo": {
+      "title": "Direct flow",
+      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. The engine returns the exact delta for weight, balance, swingweight and twistweight."
+    },
+    "inverso": {
+      "title": "Inverse flow",
+      "text": "Start from the result you want —more stability, more power, more manoeuvrability— and the engine solves which masses, at which positions, produce that change within tolerance."
+    },
+    "consejero": {
+      "title": "Advisor",
+      "text": "It does not just state how much: it explains why, with the formula used, its validity limits and the pros and cons of each option."
+    },
+    "fisica": {
+      "title": "Physics",
+      "text": "Full formulas with their units, their constants and the verification values cross-checked against real data."
+    },
+    "aprendizaje": {
+      "title": "Learn",
+      "text": "What each quantity measures, what lead does depending on its position and how a change translates into feel on court."
+    },
+    "matching": {
+      "title": "Set matching",
+      "textMetric": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame matching recipe.",
+      "textImperial": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame matching recipe."
+    },
+    "bitacora": {
+      "title": "Journal",
+      "text": "A log of every modification with date, deltas and undo, so any change can be reverted without losing the racquet's history."
+    },
+    "acerca": {
+      "title": "About SwingLab",
+      "text": "Authorship, calculation method, verified sources and the validity limits of the measurements."
+    },
+    "advertencias": {
+      "title": "Warnings",
+      "text": "The values are calculated estimates: they do not replace measurement on specialised machines or tools."
+    },
+    "ajustes": {
+      "title": "Settings",
+      "text": "Theme, language, unit system and data stored locally in the browser."
+    },
+    "notFound": {
+      "title": "This page does not exist",
+      "text": "The address requested does not match any view. Go back to the start."
+    }
+  },
+  "about": {
+    "title": "About",
+    "subtitle": "SwingLab — your racquet's physics, in your pocket",
+    "whatIsLabel": "What it is",
+    "whatIs": "A pocket-sized app to understand and predict how a tennis racquet changes when customized: weight, balance, swingweight, twistweight, sweet spot and more. 100 % on-device calculations, no servers, no accounts.",
+    "forWhoLabel": "Who it is for",
+    "forWho": "Built for stringers, demanding players and geeks who want to know the why behind every change before touching the racquet.",
+    "authorLabel": "Author",
+    "authorBio": "José Luis González Sánchez, PhD. Computer Scientist and Software Development lecturer (IES Luis Vives and Universidad Carlos III de Madrid). JetBrains Certified Kotlin Trainer and GitHub Campus Advisor. Passionate about tennis and about understanding how things work.",
+    "thanksLabel": "Acknowledgements",
+    "thanksXaviName": "Xavi Colomina (Barcelona Tennis Lab)",
+    "thanksXaviText": "An absolute reference in this field and a true master. The best companion on my professional path and an even better friend. Simply the best. Do you remember that idea? Much of what I know today is thanks to you, and I thank you for always treating me like a pro when I was not one. I owe you so much. Don't change.",
+    "thanksAlbertoName": "Alberto Pérez (EncuerdaTusRaquetas)",
+    "thanksAlbertoText": "For your wisdom, your exquisite technique and your dedication as one of the most complete technicians I have come across. Thank you for our paths crossing, for imagining together projects that help us day to day, and for joining forces to keep growing on the technical side of tennis.",
+    "repo": "Source code",
+    "license": "MIT License",
+    "creditsLabel": "Credits and sources",
+    "credits": "Formulas and figures cross-checked against Tennis Warehouse (TWU), Rod Cross's research «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), the work of Brody, Hennig, Li and Choppin on vibration and the sweet spot, and the tools from Matcheur, TennCom and Tier Zero.",
+    "avatarAlt": "Portrait of José Luis González Sánchez",
+    "web": "Personal website"
+  },
+  "physics": {
+    "intro": "All of SwingLab's formulas with their units, constants and verification values cross-checked against real data. No number comes out of nowhere.",
+    "unitsMetric": "Metric units: mass in grams, distances in centimetres, SW and TW in kg·cm² (1 kg·cm² = 1000 g·cm²; 1 SW point = 10 g·cm²). The formulas are always expressed in these canonical units.",
+    "unitsImperial": "Imperial units: mass in ounces, distances in inches (in). The formulas below are always expressed in canonical units (grams, centimetres, kg·cm²), the ones verified against real data.",
+    "verified": "Verified against real data",
+    "items": {
+      "conversion": {
+        "title": "Unit conversion",
+        "desc": "Inches to centimetres, ounces to grams and balance points to millimetres. One point is 1/8 inch: 3.175 mm."
+      },
+      "balance": {
+        "title": "Balance (centre of mass)",
+        "desc": "Base mass times its balance plus each component times its position, over the total mass. Verified: 300 g at 32.00 cm with a 6 g overgrip at 12.7 cm gives 31.62 cm."
+      },
+      "deltaBalance": {
+        "title": "Balance change per gram",
+        "desc": "How far the balance moves when m grams are put at x. At the balance point nothing changes and at the tip it goes up. Verified: 1 g at 54 cm on a 300 g racquet at 32 cm gives +0.73 mm."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "desc": "The axis sits 10 cm from the butt, where the hand goes: that is why an overgrip, falling right on the axis, does not change SW. Verified: 10 g at the tip add 34.31."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "desc": "Torsional stiffness: it depends only on the lateral distance from the mass to the central axis. At 12 o'clock that distance is zero and the contribution is nil."
+      },
+      "mgr": {
+        "title": "Polarization MGR/I",
+        "desc": "Tells whether the racquet is dragged or pushed. Below 20.5 it is polarized; above 21.5, depolarized."
+      },
+      "rw": {
+        "title": "Recoil Weight",
+        "desc": "Impact stability: more mass and a more head-light balance means more RW and less kick-back on heavy balls."
+      },
+      "cop": {
+        "title": "Centre of percussion and sweet spot",
+        "desc": "The sweet spot is not a point but a band: from the centre of percussion to the vibration node, about 5.4 cm apart."
+      },
+      "pendulum": {
+        "title": "Swingweight by pendulum",
+        "desc": "Measurement method using the time of ten oscillations and the suspension distance; verified with 318 g and 31.7 cm of balance."
+      },
+      "segments": {
+        "title": "Mass split (two-segment model)",
+        "desc": "Models the racquet as handle and head. The head mass is seven times more significant than the handle mass for the swingweight: that is why lead in the head is felt and lead at the base of the grip is not."
+      },
+      "ratio": {
+        "title": "Split from the balance point",
+        "desc": "Deduces how much the head weighs relative to the handle from the measured balance point, without having to open the racquet."
+      },
+      "copCross": {
+        "title": "Centre of percussion by segments",
+        "desc": "Distance from the centre of mass to the impact point at which the blow is not transmitted to the base of the grip. It is algebraically equivalent to the MGR/I formula."
+      },
+      "vibration": {
+        "title": "Nodes and frequency",
+        "desc": "On a uniform free beam the nodes sit 0.224 of the length from each end. Measured: 148 Hz for the bare frame, 141 Hz with grommets and 129 Hz strung — string tension reduces the transverse stiffness."
+      },
+      "power": {
+        "title": "Serve power",
+        "desc": "On a serve the head speed matters far more than the rebound: +20 % of head speed gives +20 % of serve speed, while +20 % of coefficient of restitution gives only +5,7 %."
+      }
+    }
+  },
+  "learn": {
+    "title": "Learn",
+    "intro": "Nine concepts, from the basics to the fine detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and where its formula lives.",
+    "coreLabel": "The core idea",
+    "coreText": "Weight, balance and swingweight are the summary, not the description: three mass averages that on their own say nothing about how that mass is distributed along the racquet.",
+    "routeLabel": "Learning route",
+    "fields": {
+      "what": "What it is",
+      "up": "If you raise it",
+      "down": "If you lower it",
+      "changes": "What changes it",
+      "formula": "See the formula"
+    },
+    "items": {
+      "peso": {
+        "title": "Weight",
+        "what": "Total mass of the racquet, measured on a scale. It is the base of everything else: no mass, no inertia to move.",
+        "up": "More mass = more inertia: the shot is steadier, but the racquet costs more to accelerate.",
+        "down": "Less mass = more manoeuvrability and less stability on impact.",
+        "changes": "Lead anywhere, heavier strings, a longer grip, a dampener."
+      },
+      "balance": {
+        "title": "Balance",
+        "what": "Point where the racquet rests level on an edge: its centre of mass.",
+        "up": "More balance towards the head → more free power and more effort on serve.",
+        "down": "More balance towards the handle (more head-light) → more manoeuvrability, better at net.",
+        "changes": "Lead at the base of the grip or at the tip, strings, a longer grip."
+      },
+      "swing": {
+        "title": "Swingweight",
+        "what": "Rotational inertia about the axis 10 cm from the base of the grip. It is what you feel as \"weight in motion\".",
+        "up": "More SW → more power and stability, but less manoeuvrability.",
+        "down": "Less SW → quicker to swing and less forgiveness at net.",
+        "changes": "Lead at the tip (biggest effect) or at 10 and 2; almost nothing in the handle."
+      },
+      "twist": {
+        "title": "Twistweight",
+        "what": "Torsional inertia: the head's resistance to twisting when the ball does not hit the centre of the stringbed.",
+        "up": "More TW → the head does not twist: more stability on off-centre hits.",
+        "down": "Less TW → the frame twists and loses direction.",
+        "changes": "Lead at 3 and 9 (biggest effect); nothing at 12, because it sits on the axis."
+      },
+      "sweet": {
+        "title": "Sweet spot",
+        "what": "Not a point but a band: from the centre of percussion to the vibration node, about 5.4 cm apart.",
+        "up": "Lead at 12 raises the band; if you hit high, that suits you.",
+        "down": "Lead at the base of the grip lowers it.",
+        "changes": "Lead by zone, frame mass and frame stiffness."
+      },
+      "stringing": {
+        "title": "Stringing",
+        "what": "The mass of the strings lives in the head: it is the biggest change a racquet undergoes when it is prepared.",
+        "up": "Higher tension → more control and a smaller sweet spot.",
+        "down": "Lower tension → more power and comfort, at the cost of control.",
+        "changes": "String type (polyester, multifilament, gut), gauge and tension."
+      },
+      "lead": {
+        "title": "Lead",
+        "what": "Adhesive lead or tungsten tape to adjust weight, balance and swingweight precisely, gram by gram.",
+        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 3 and 9 it raises the twistweight; at the base of the grip it lowers the balance.",
+        "down": "The only way down is to remove mass or counterweight at the opposite end.",
+        "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
+      },
+      "overgrip": {
+        "title": "Overgrip",
+        "what": "Tape wrapped over the original grip for hold. A full strip weighs 6 g and the effective applied amount is around 4-5 g.",
+        "up": "More layers → thicker handle and lower balance: between −3 and −4 mm per overgrip (more head-light). The swingweight stays untouched.",
+        "down": "Fewer layers → thinner handle and the balance rises those 3-4 mm again.",
+        "changes": "Its position: it falls right on the swingweight axis, about 10 cm from the base of the grip — that is why it changes the balance and not the SW."
+      },
+      "damper": {
+        "title": "Dampener",
+        "what": "Small piece clipped onto the stringbed. It weighs between 2.5 and 4.5 g (typically 3 g) and sits at the bottom of the stringbed, about 40 cm from the base of the grip.",
+        "up": "More mass on the strings raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
+        "down": "Removing it gives those decimals back: on paper you barely notice.",
+        "changes": "What it really changes: the sound and the vibration of the strings, not the sweet spot nor the frame vibration that reaches the arm."
+      },
+      "headsize": {
+        "title": "Head size and shape",
+        "what": "Stringbed area (in in²) and its shape. The bigger the head, the bigger the sweet spot; a squarer head makes it bigger on the same surface.",
+        "up": "Big head → big sweet spot, more margin and more power, but more twisting.",
+        "down": "Small head → smaller and higher sweet spot, more control and less margin.",
+        "changes": "You cannot change it when you pick a racquet. Lowering the string tension does widen it."
+      },
+      "shotspeed": {
+        "title": "Shot speed",
+        "what": "How fast the ball leaves: the power of the impact point plus the racquet speed at that point.",
+        "up": "More swing speed → more shot speed, and the optimal point moves towards the tip.",
+        "down": "Less swing speed → the optimal point drops towards the throat: it sits low on the volley and high on the serve ({zone}).",
+        "changes": "Technique, weight, frame stiffness and string tension."
+      },
+      "plow": {
+        "title": "Plow through",
+        "what": "Percentage of the racquet speed left at the impact point right after the collision. It is what your arm feels.",
+        "up": "More mass → more plow through and less speed lost: less shock.",
+        "down": "More swing speed → more plow through, but also more speed lost: more shock. A negative value means that point ends up going backwards.",
+        "changes": "Mass and mass distribution, and swing speed."
+      }
+    },
+    "labLabel": "Same weight and same balance, different swingweight",
+    "introLab": "Two distributions of the same 10 g on the same racquet. Weight and balance come out identical… and the swingweight does not.",
+    "repartoA": "Mass at the balance point",
+    "repartoB": "Mass at tip and base of the grip",
+    "repartoADesc": "All the weight where the centre of mass already was: it does not move the balance and barely touches the SW.",
+    "repartoBDesc": "Split between tip and butt: the tip lever arm is longer than the butt one, so it takes less mass there. The balance does not move, but the SW shoots up.",
+    "metric": {
+      "weight": "Weight",
+      "balance": "Balance",
+      "sw": "Swingweight",
+      "tw": "Twistweight"
+    },
+    "same": "identical",
+    "deltaLabel": "Δ from the base",
+    "whyTitle": "Why does this happen?",
+    "whyText": "Because weight and balance are first-order moments while SW is second-order: two identical first-order values can correspond to a different third number. It is the physical proof of polarization.",
+    "feelLabel": "What does it feel like?",
+    "feelIntro": "Swingweight is what you perceive as \"weight in motion\". More SW means more power and more stability on impact, but the racquet costs more to accelerate and reacts worse at net.",
+    "feelA": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you barely notice it on court. The most discreet distribution, almost the stock one.",
+    "feelB": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you clearly feel it on the swing. The racquet has more body when you accelerate and forgives off-centre hits more, but costs more to move. Since the balance does not move, the only thing changing is the inertia.",
+    "axisNS": "North ↔ South (tip ↔ base of the grip)",
+    "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
+    "axisNSFeel": "\"Arrastrar\" es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. \"Empujar\" es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
+    "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
+    "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
+    "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
+    "crossLabel": "Three key observations",
+    "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
+    "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
+    "cross3": "Lead at 3 and 9 changes neither the frequency nor the node: it sits right on the node. Its job is to raise the twistweight.",
+    "zone": {
+      "butt": "base of the grip",
+      "grip": "grip",
+      "throat": "throat",
+      "head": "head",
+      "threeNine": "3 and 9",
+      "tenTwo": "10 and 2",
+      "tip": "tip"
+    },
+    "clock": {
+      "twelve": "12",
+      "elevenOne": "11 and 1",
+      "tenTwo": "10 and 2",
+      "threeNine": "9 and 3"
+    },
+    "ns": {
+      "hint": "Δ per gram by position",
+      "sw": "SW per gram",
+      "bal": "Balance per gram"
+    },
+    "ew": {
+      "tw": "TW per gram",
+      "sw": "SW per gram",
+      "title": "East ↔ West"
+    },
+    "expTitle": "Laboratory · 5 experiments",
+    "expLead": "Each block is a question with its chart: move the control and check the answer. The figures come from the verified formulas in the Physics section.",
+    "exp": {
+      "q1": "Same weight and balance, why do they not feel the same?",
+      "q2": "What happens if I move the lead along the racquet?",
+      "q3": "What changes from north to south?",
+      "q4": "Does the sweet spot move if I move the lead?",
+      "q5": "And from east to west?",
+      "a1": "Because swingweight is not a first-order moment: it depends on how the mass is spread, not on how much there is.",
+      "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis.",
+      "a3": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
+      "a4": "Yes. The band depends on the longitudinal spread: more lead at the tip pushes the centre of percussion and the node towards the tip.",
+      "a5": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis).",
+      "posLabel": "Mass position",
+      "twNoMove": "unchanged · r = 0",
+      "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
+      "obs4": "Move the lead: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
+      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot.",
+      "feel2": "You feel it in the hand weight: with the lead at the tip the racquet is harder to start, and with it at the base it responds sooner."
+    },
+    "ss": {
+      "label": "Where to place the lead",
+      "none": "no lead",
+      "cop": "Centre of percussion",
+      "node": "Node",
+      "width": "Width",
+      "shift": "Moves by"
+    }
+  },
+  "notice": {
+    "title": "Before you start",
+    "body": "This app's calculations are indicative and based on verified physical formulas. They do not replace measurements from specialised professional machines. Their purpose is to be an experimentation and knowledge guide: understand the effect of every modification before applying it.",
+    "accept": "Got it",
+    "more": "Read full disclaimer"
+  },
+  "disclaimer": {
+    "title": "Disclaimer",
+    "lead": "SwingLab is a calculation and learning tool. Use it to understand and to guide your decisions, not to replace professional measuring instruments and the advice of your trusted technician.",
+    "d1": {
+      "t": "Measurements are indicative",
+      "b": "Weight, balance, swingweight, twistweight and sweet spot values come from physical formulas (mass, lever arms, moment of inertia). They are theoretical: a real racquet has factory tolerances, stringing variations, wear and materials these formulas cannot fully capture."
+    },
+    "d2": {
+      "t": "They do not replace professional equipment",
+      "b": "For a reliable measurement use a calibrated scale, a balance board and a swingweight pendulum or machine. If you compete or order a serious customisation, measure before and after with specialised instruments."
+    },
+    "d3": {
+      "t": "Purpose: experiment and learn",
+      "b": "This app exists so you can predict the impact and effect of every modification —lead, strings, tension, overgrip— before touching the racquet. It is a knowledge guide, not a specification certificate."
+    },
+    "d4": {
+      "t": "Safety and responsibility",
+      "bMetric": "Modify your racquet at your own risk. Do not apply weight in unrecommended areas (more than 7.6 cm from the tip), do not overload the butt without a counterweight and respect the manufacturer's tension limits. When in doubt, ask a professional.",
+      "bImperial": "Modify your racquet at your own risk. Do not apply weight in unrecommended areas (more than 3 inches from the tip), do not overload the butt without a counterweight and respect the manufacturer's tension limits. When in doubt, ask a professional."
+    },
+    "d5": {
+      "t": "No data, no warranties",
+      "b": "The app runs without servers: nothing leaves your device. It is provided «as is», without accuracy guarantees; the project's authors are not responsible for decisions taken solely with this data. If in doubt, consult the professional you trust."
+    }
+  },
+  "footer": {
+    "note": "Measurements are approximate and do not replace a professional measurement.",
+    "warnings": "Read warnings",
+    "madeBy": "Made by José Luis González Sánchez"
+  },
+  "author": {
+    "name": "José Luis González Sánchez",
+    "short": "José Luis González",
+    "credentials": "PhD · Software Development Lecturer",
+    "site": "joseluisgs.dev",
+    "visitSite": "Visit joseluisgs.dev"
+  },
+  "social": {
+    "label": "Social media of José Luis González Sánchez",
+    "github": "GitHub",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "instagram": "Instagram",
+    "youtube": "YouTube"
+  }
+}

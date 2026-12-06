@@ -9,38 +9,105 @@
 
 ## 1. Estado base — canónico
 
-| Estado | Peso | Balance | SW | TW | Origen |
+### 1.0 🎯 PLANTILLA: Yonex Ezone 100 (2025) — base de FÁBRICA
+
+**Esta es la plantilla oficial de la app.** Base de **fábrica** (sin tocar), nunca
+una raqueta personalizada. Verificada el 04/12/2026 contra la ficha de Yonex y la
+de Tennis Warehouse. El SW se **deriva**: Yonex no lo publica.
+
+| Estado | Peso | Balance | Pts HL | SW | Origen |
 |---|---|---|---|---|---|
-| **A — Sin encordar (fábrica)** | **300 g** | **320 mm** (centro) | **294** (est.) | ≈6,2 (est.) | Ficha Yonex (peso/balance); SW = SW encordado publicado − Δcuerdas |
-| **B — Encordado, poliéster 1,25 @24 kg** | **315 g** | **329 mm** (≈4,4 pts HL) | **318** | **≈7,0** | 300 + 15 g; verificación: fichas ~315-318 g / 330 mm / SW ~318 |
+| **1 · Fábrica, sin encordar** | **300,0 g** | **320,0 mm** | **7,2 HL** | **286,2** | Yonex (peso/balance); SW = 315 − 28,8 |
+| **2 · + cuerdas** (18 g @ 50 cm) | **318,0 g** | **330,2 mm** | **4,0 HL** | **315,0** | TW Europe / TW USA |
+| **3 · + cuerdas + over** (6 g @ 12,7 cm) | **324,0 g** | **326,4 mm** | **5,2 HL** | **315,0** | calculado |
+| **4 · + cuerdas + over + dumper** (3 g @ 40 cm) | **327,0 g** | **327,1 mm** | **5,0 HL** | **317,7** | calculado |
 
-> **Honestidad:** la ficha publicada da balance encordado **330 mm (4 pts HL)**;
-> nuestro cálculo con cuerda centrada a 50 cm da 329 mm (tolerancia de fábrica).
-> Usamos 329 mm (calculado) para coherencia. **El TW absoluto tiene ambigüedad de
-> convención** (aviso en 01 §4): usamos 7,0 y confiamos solo en los **Δ**.
+#### Desglose de componentes
 
-### 1.1 Métricas derivadas del estado B (para comparar después)
+| Componente | Masa | Posición `x` | Fuente |
+|---|---|---|---|
+| Marco de fábrica | 300,0 g | — | Yonex oficial (yonex.com/ez100) |
+| Cuerdas (set completo) | **18,0 g** | **50,0 cm** | `318 − 300` (ficha TW) |
+| Overgrip | **6,0 g** | **12,7 cm** (5") | Yonex Super Grap (01 §10) |
+| Dumper / antivibrador | **3,0 g** | **40,0 cm** | fondo del cordaje (01 §10) |
+
+#### Verificación del estado 2 — reproduce la ficha de TW EXACTO
 
 ```
-I_butto = 318 + 0,001·315·(20·32,86 − 100) = 493,5
-MGR/I   = (0,001·315·980,5·32,86)/493,5    = 20,57   (zona normal)
-RW      = 318 − 0,001·315·(32,86 − 10)²    = 153,4
-CoP     = 980,5 / 20,57                    = 47,7 cm del culatín  (nodo ≈ 53,1 cm)
+peso    = 300 + 18                                   = 318,0 g   TW: 318   ✓
+balance = (300·32 + 18·50) / 318 = 10500/318         = 33,019 cm
+                                                          = 330,2 mm   TW: 330,2 ✓
+pts HL  = (342,9 − 330,2) / 3,175                    = 4,0       TW: 4 pts HL ✓
+SW      = 286,2 + 0,018·(50−10)² = 286,2 + 28,8      = 315,0     TW: 315   ✓
+```
+
+#### SW de fábrica: **286,2** (derivado, confirmado por el autor)
+
+Yonex **no publica** swingweight. Se deriva de `315 (TW, encordado) − 28,8 (Δcuerdas)`.
+
+> ⚠️ **El SW es aproximado.** Confiamos siempre en los **Δ**, nunca en el absoluto.
+
+#### Calibración con medida propia (NO es la plantilla)
+
+La Ezone de José Luis está **plomada en el mango** (~2,5 g en la base del puño),
+por eso sirve para calibrar el modelo y nada más:
+
+| | Fábrica | Medido | Δ | Explicación |
+|---|---|---|---|---|
+| Peso | 300,0 g | 302,6 g | **+2,6** | ≈2,5 g de plomo en la base del puño |
+| Balance | 320,0 mm | 318,0 mm | **−2,0 mm** | `2,5 g a x=2` → −2,1 mm ✓ |
+| SW | 286,2 | 284,5 | **−1,7** | tolerancia de máquina (±2) |
+| Rigidez | 68 (TW) | 67 | 1 | diferencia de muestra |
+
+### 1.0.1 Ficha publicada de referencia (Yonex + Tennis Warehouse)
+
+| | Sin encordar (Yonex) | Encordado (TW) |
+|---|---|---|
+| Peso | 300 g / 10,6 oz | 318 g / 11,2 oz |
+| Balance | 320 mm (7,2 pts HL) | 330,2 mm (4,0 pts HL) |
+| Swingweight | **no publicado** (≈286 derivado) | **315** |
+| Rigidez | — | 68 |
+| Cabeza · Longitud · Perfil | 100 in² · 27 in · 24,5-26,5-23 mm | igual |
+| Patrón · Tensión | 16×19 (skip 7T,9T,8H) · 45-60 lb | TW recomienda 24 kg |
+
+> ⚠️ **Yonex NO publica SW ni twistweight.** El «SW 315» es medición de Tennis
+> Warehouse (coinciden TW Europe, TW USA y Tennisnerd). Cualquier web que lo
+> atribuya a Yonex lo está atribuyendo mal.
+> **Fuentes:** yonex.com/ez100 · catálogo Yonex 2025 (PDF) · Tennis Warehouse
+> Europe · Tennis Warehouse USA · Tennisnerd · tenncom · Racquetfinder.
+
+### 1.1 Métricas derivadas del estado B′ (plantilla)
+
+```
+I_butto = 320,5 + 0,001·329,6·(20·32,521 − 100) = 501,9
+MGR/I   = (0,001·329,6·980,5·32,521)/501,9      = 20,94   (zona normal)
+RW      = 320,5 − 0,001·329,6·(32,521 − 10)²    = 153,3
+CoP     = 980,5 / 20,94                         = 46,8 cm de la base del puño  (nodo ≈ 52,2 cm)
 ```
 
 ---
 
-## 2. Matriz 1 — Encordar vs no encordar (A → B)
+## 2. Matriz 1 — Encordar vs no encordar (A′ → B′)
 
-| Parámetro | A (sin cuerdas) | B (poly 1,25) | Δ | Causa |
+### 2.1 Solo las cuerdas (comparable con la ficha de TW)
+
+| Parámetro | A′ (sin cuerdas) | + cuerdas (18 g @ 50) | Δ | Causa |
 |---|---|---|---|---|
-| Peso | 300 g | 315 g | **+15 g** | masa del set |
-| Balance | 320 mm | 329 mm | **+9 mm HH** (−2,8 pts) | la cuerda vive en la cabeza (x=50 cm) |
-| Swingweight | 294 | 318 | **+24** | `15 g × (50−10)²/1000 = 24` |
-| Twistweight | ≈6,2 | ≈7,0 | **+0,8 (est.)** | masa cruzada en el aro |
-| MGR/I | — | 20,57 | — | — |
-| Punto dulce (CoP) | — | 47,7 cm | sube vs A | más masa en la cabeza |
-| Sensación | Ligera, blanda | Estable, potente | — | — |
+| Peso | 302,6 g | 320,6 g | **+18 g** | masa del set |
+| Balance | 318,0 mm | 328,2 mm | **+10,2 mm HH** (−3,2 pts) | la cuerda vive en la cabeza (x = 50 cm) |
+| Swingweight | 284,5 | 313,3 | **+28,8** | `18 g × (50−10)²/1000 = 28,8` |
+| Twistweight | no medido | — | **+0,8 (est.)** | masa cruzada en el aro |
+
+### 2.2 Montaje completo (lo que se juega en el taller)
+
+| Parámetro | A′ | B′ (cuerdas + overgrip + damper) | Δ |
+|---|---|---|---|
+| Peso | 302,6 g | 329,6 g | **+27 g** |
+| Balance | 318,0 mm / 7,8 HL | 325,2 mm / 5,6 HL | **+7,2 mm HH** (−2,2 pts) |
+| Swingweight | 284,5 | 316,0 (calc.) · 320,5 (medido) | **+31,5 calc. / +36 medido** |
+| MGR/I | — | 20,94 | — |
+| Punto dulce (CoP) | — | 46,8 cm | más masa en la cabeza |
+| Sensación | Ligera, blanda | Estable, potente | — |
 
 **Conclusión:** encordar es EL mayor cambio que sufre la raqueta: +24 SW de golpe,
 el balance salta casi 3 puntos HL. **Toda comparación de fábrica debe decir si es
@@ -90,11 +157,11 @@ r ≈ 10,5 cm (radio efectivo del aro), d = x − 10.
 | Zona (reloj) | x (cm) | m (g) | ΔPeso | ΔBalance | **ΔSW** | **ΔTW** | Efecto principal |
 |---|---|---|---|---|---|---|---|
 | **12 (punta)** | 67,5 | 2,5 | +2,5 | +3,5 mm | **+9,1** | ≈ 0 | SW↑↑, CoP sube |
-| **10 y 2** (5" + 5") | 63 | 2,5 | +2,5 | +3,1 mm | **+7,7** | +0,4 | SW↑, cabezal más estable |
+| **10 y 2** (5" + 5") | 63 | 2,5 | +2,5 | +3,1 mm | **+7,7** | +0,4 | SW↑, cabeza más estable |
 | **3 y 9** (5" + 5") | 54 | 2,5 | +2,5 | +1,9 mm | **+4,6** | **+2,7** | **TW↑↑ rey anti-torsión** |
 | **Garganta (6)** | 30 | 2,5 | +2,5 | −0,1 mm | +0,6 | ≈ 0 | casi neutro, suaviza |
 | **Mitad mango** | 15 | 2,5 | +2,5 | −1,2 mm | **−0,1** | ≈ 0 | SW ≈ 0, más HL |
-| **Culatín (butt)** | 2 | 2,5 | +2,5 | −2,1 mm | **−0,4** | ≈ 0 | ⚠️ **blanda + SW↓** |
+| **Base del puño (butt)** | 2 | 2,5 | +2,5 | −2,1 mm | **−0,4** | ≈ 0 | ⚠️ **blanda + SW↓** |
 
 > Con **tungsteno 1 g/pulg** (10" = 10 g): multiplicar ΔSW por 4 → 12 o'clock
 > **+36 SW**. Por eso el tungsteno es para ajustes finos de alta densidad.
@@ -107,13 +174,13 @@ r ≈ 10,5 cm (radio efectivo del aro), d = x − 10.
 10 y 2         █████  +7,7   ▒ +0,4     ██ +3,1 mm HH
 3 y 9          ███    +4,6   █████ +2,7 ██ +1,9 mm HH
 garganta       ▏+0,6         ░ 0        ░ 0
-culatín        ▍−0,4 (baja!) ░ 0        ██ −2,1 mm HL
+base del puño        ▍−0,4 (baja!) ░ 0        ██ −2,1 mm HL
 ```
 
 - ¿Quieres **potencia/swingweight**? → **12 o'clock**.
 - ¿Quieres **anti-torsión sin subir SW**? → **3 y 9** (la zona más infravalorada).
 - **10 y 2** = punto medio: sube SW manteniendo más estabilidad que 12.
-- **Nunca** plomo en culatín salvo para bajar balance drásticamente (y aceptas −SW).
+- **Nunca** plomo en base del puño salvo para bajar balance drásticamente (y aceptas −SW).
 
 ---
 

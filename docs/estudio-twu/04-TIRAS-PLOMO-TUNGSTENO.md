@@ -63,8 +63,8 @@ WTSTR = { material: tungsteno, ancho: ~6mm,  gPorCm: 0.138, gPorIn: 0.35, unidad
 | Equilibrio potencia+estabilidad ⭐ | **10 y 2** | SW + algo de TW | — (lo que más recomienda TWU) |
 | Anti-torsión / bola pesada | **3 y 9** | TW máximo, punto dulce se **ancha** | Menos "látigo" |
 | Peso sin cambiar balance | **Garganta** | Masa, SW ligero | — |
-| Más maniobrable (HL) | **Mango / culatín** | −balance, más fácil de mover | Menos estabilidad |
-| Polarizar (látigo, spin) | **Punta + culatín** | MGR/I baja | Sensación extrema si exagera |
+| Más maniobrable (HL) | **Mango / base del puño** | −balance, más fácil de mover | Menos estabilidad |
+| Polarizar (látigo, spin) | **Punta + base del puño** | MGR/I baja | Sensación extrema si exagera |
 
 ### 3.2 Paso 2 — Conversión objetivo → gramos → longitud de cinta
 

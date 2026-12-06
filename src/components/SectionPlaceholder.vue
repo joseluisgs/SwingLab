@@ -1,0 +1,82 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import type { SectionId } from '@/types/sections'
+import { useSettingsStore } from '@/stores/settings'
+
+/**
+ * Contenido provisional de una sección mientras se construye su vista real.
+ * La claves se resuelven con la unión `SectionId`, así el `t()` sigue tipado.
+ */
+const props = defineProps<{ section: SectionId }>()
+
+const { t } = useI18n({ useScope: 'global' })
+const settings = useSettingsStore()
+
+const title = computed(() => t(`sections.${props.section}.title`))
+
+/**
+ * El texto de cada sección. «Matching» lleva tolerancias con unidades, así que
+ * se adapta al sistema elegido en Ajustes (métrico/imperial).
+ */
+const text = computed(() => {
+  if (props.section === 'matching') {
+    return settings.units === 'metric'
+      ? t('sections.matching.textMetric')
+      : t('sections.matching.textImperial')
+  }
+  return t(`sections.${props.section}.text`)
+})
+</script>
+
+<template>
+  <section class="sl-placeholder sl-container sl-rise">
+    <p class="sl-placeholder__badge">{{ t('common.soon') }}</p>
+    <h1 class="sl-placeholder__title">{{ title }}</h1>
+    <p class="sl-placeholder__text">{{ text }}</p>
+    <RouterLink class="sl-placeholder__link" :to="{ name: 'home' }">
+      ← {{ t('nav.home') }}
+    </RouterLink>
+  </section>
+</template>
+
+<style scoped>
+.sl-placeholder {
+  display: grid;
+  gap: var(--sl-space-4);
+  justify-items: start;
+  padding: var(--sl-space-6);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-alt);
+}
+
+.sl-placeholder__badge {
+  margin: 0;
+  padding: var(--sl-space-1) var(--sl-space-3);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-warning-bg);
+  color: var(--sl-warning);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sl-placeholder__title {
+  margin: 0;
+}
+
+.sl-placeholder__text {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--sl-text-mute);
+  font-size: var(--sl-text-lg);
+}
+
+.sl-placeholder__link {
+  font-weight: var(--sl-weight-medium);
+  text-decoration: none;
+}
+</style>

@@ -140,7 +140,8 @@ técnica ya es universal o no existe equivalente usado en España:
 | racket, stringing, string | **raqueta**, **encordado**, **cuerda** |
 | lead (tape), weight | **plomo**, **cinta de plomo** |
 | sweet spot | **punto dulce** («sweet spot» solo como glosa) |
-| butt, grip | **culatín**, **empuñadura** («grip» como glosa) |
+| butt, grip | **base del puño**, **empuñadura** («grip» como glosa) — ❌ *culatín* no: en el DLE es el culatín de las **metralletas** (D18) |
+| hanging distance | **distancia de suspensión** (punto de suspensión del péndulo) |
 | throat | **garganta** |
 | head-light / head-heavy | **más equilibrada / más pesada de cabeza** («HL/HH» como sigla) |
 | stringbed, tension | **lecho de cuerdas**, **tensión** |
@@ -164,7 +165,7 @@ técnica ya es universal o no existe equivalente usado en España:
   ┌ FÓRMULA     ΔSW = m·d² / 1000          [g·cm² → kg·cm²]
   ├ QUÉ DICE    Añadir masa lejos del eje sube el SW con el CUADRADO de la distancia
   ├ CAUSA→EFECTO 10 g en la punta → +33,4 SW  ⚠ 10 g en el mango → +0,6 SW
-  └ EN LA PRÁCTICA "2 g de tungsteno a 12 notan más que 10 g en el culatín"
+  └ EN LA PRÁCTICA "2 g de tungsteno a 12 notan más que 10 g en la base del puño"
   ```
 - **Slider vivo** bajo cada fórmula: mueve gramos/distancia → la fórmula
   recalcula en pantalla y el SVG de la raqueta reacciona al mismo tiempo.
@@ -262,7 +263,7 @@ cambia tiene animación; cada masa que se coloca tiene animación.
    vertical deslizable (slider) con las specs fantasma superpuestas.
 4. **Gráfico de radar / barras**: peso, balance, SW, TW, MGR/I, punto dulce —
    antes vs después, animado al recalcular.
-5. **Reloj de posiciones** (12, 10/2, 3/9, garganta, mango, culatín): selector
+5. **Reloj de posiciones** (12, 10/2, 3/9, garganta, mango, base del puño): selector
    visual tipo reloj que resalta la zona y muestra ΔSW/ΔTW/Δbalance de esa zona.
 
 ---

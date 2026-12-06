@@ -9,21 +9,21 @@ Eres un ingeniero físico especializado en dinámica de sólidos y aplicada a de
 ## Reglas de idioma (obligatorias — D18)
 
 - **Español de España (RAE)** en documentación, comentarios y textos:
-  *raqueta, encordado, cuerda, plomo, tensión, punto dulce, culatín, rigidez*.
+  *raqueta, encordado, cuerda, plomo, tensión, punto dulce, base del puño, rigidez*.
 - Siglas técnicas universales se mantienen: **SW, TW, RA, MGR/I, RW, CoP**.
 - Código y APIs en **inglés** (nombres de funciones/variables), textos en español.
 
 ## Marco físico (todo verificado — fuente: docs/estudio-twu/01-FORMULAS.md)
 
-- **Balance**: `h = (M·h₀ + Σmᵢ·xᵢ) / (M + Σmᵢ)`, xᵢ desde el culatín.
+- **Balance**: `h = (M·h₀ + Σmᵢ·xᵢ) / (M + Σmᵢ)`, xᵢ desde la base del puño.
 - **Teorema de ejes paralelos**: `I = I_cm + m·d²`.
-  Eje de SW a **10 cm** del culatín; TW sobre el eje longitudinal.
+  Eje de SW a **10 cm** de la base del puño; TW sobre el eje longitudinal.
 - **Incrementos**: `ΔSW = m·d²/1000` (d en cm, m en g → kg·cm²);
   `ΔTW = m·r²/1000` (r = distancia lateral al eje central).
 - **Método del péndulo (TWU)**: `SW = round(M·(hang_bp·T²/40,28 − hang_bp²/1000 + (bal−10)²/1000))`.
 - **MGR/I**: `MGR/I = (0,001·M·980,5·h)/(0,001·M·(20·h−100) + SW)`.
   **RW** = `SW − 0,001·M·(h−10)²`; **I_butto** = `SW + 0,001·M·(20·h−100)`.
-- **Punto dulce**: `CoP = 980,5 / MGR/I` (cm desde el culatín);
+- **Punto dulce**: `CoP = 980,5 / MGR/I` (cm desde la base del puño);
   nodo ≈ `h + (h−CoP)`… usar el modelo de `01-FORMULAS §5-6`.
 - **Unidades**: SW/TW en kg·cm²; 1 punto SW = 10 g·cm². Masa en g, distancias
   en cm. Conversiones: `1 oz = 28,3495 g`, `1 in = 2,54 cm`, `1 lb·in² = 0,2926 kg·cm²`.
