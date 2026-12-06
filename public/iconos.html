@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logotipos · SwingLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #010c18;
+        --bg-elv: #011221;
+        --border: #0a1826;
+        --text: #e8eef5;
+        --mute: #93a4b5;
+        --subtle: #6b7f92;
+        --accent: #7289da;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 15% -10%, #1438b829, transparent 60%),
+          radial-gradient(900px 480px at 100% 0%, #7289da1f, transparent 55%),
+          var(--bg);
+        color: var(--text);
+        font-family: Ubuntu, system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .lead {
+        color: var(--mute);
+        max-width: 66ch;
+        margin: 0 0 10px;
+      }
+      .warn {
+        display: inline-block;
+        background: #b4530926;
+        border: 1px solid #b4530966;
+        color: #f0b35a;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 13px;
+        margin-bottom: 26px;
+      }
+      section {
+        background: var(--bg-elv);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin-bottom: 22px;
+      }
+      .head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .tag {
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 12px;
+        color: var(--subtle);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+      .note {
+        color: var(--mute);
+        font-size: 14px;
+        margin: 4px 0 18px;
+      }
+      .row {
+        display: flex;
+        align-items: flex-end;
+        gap: 26px;
+        flex-wrap: wrap;
+      }
+      .cell {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+      }
+      .cell span {
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 11px;
+        color: var(--subtle);
+      }
+      .chip {
+        background: #ffffff0d;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        display: grid;
+        justify-items: center;
+      }
+      .chip.light {
+        background: #f4f6f9;
+      }
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff14;
+        border: 1px solid var(--border);
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        padding: 8px 14px;
+        min-width: 210px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .tab img {
+        width: 16px;
+        height: 16px;
+      }
+      .alt {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-bottom: 30px;
+      }
+      @media (min-width: 760px) {
+        .alt {
+          grid-template-columns: 250px 1fr;
+          align-items: start;
+        }
+      }
+      .preview {
+        background: #ffffff0a;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+      .why {
+        font-size: 14px;
+        color: var(--mute);
+        margin: 0;
+      }
+      .why b {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .sizes {
+        display: flex;
+        align-items: flex-end;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      footer {
+        color: var(--subtle);
+        font-size: 13px;
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+        margin-top: 30px;
+      }
+      code {
+        font-family: "Ubuntu Mono", monospace;
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Logotipos de SwingLab</h1>
+      <p class="lead">
+        De las cinco alternativas se quedan <b>dos: la 4 y la 5, ya sin regla, sin halo y más
+        grandes</b>. El punto dulce es <b>una pelota de tenis</b> — círculo con sus dos costuras —
+        y los arcos de movimiento llevan <b>degradado en otra tonalidad del azul de la raqueta</b>.
+      </p>
+      <div class="warn">
+        <b>Ya aplicado.</b> El anterior parecía una antena: el triángulo del fulcro y la línea de
+        la regla formaban un mástil. Este (la 5) lo quita y deja la raqueta como protagonista.
+      </div>
+
+      <!-- ============================ ACTUAL ============================ -->
+      <section>
+        <div class="head">
+          <h2>Ya es el favicon</h2>
+          <span class="tag">/favicon.svg</span>
+        </div>
+        <p class="note">
+          <b>Aplicado: la 5</b> — azulejo azul redondeado, raqueta real en diagonal, arcos con
+          degradado en otra tonalidad del azul y el punto dulce como pelota de tenis. Sin regla,
+          sin fulcro, sin halo. El de la cabecera de la web (el hero) es <b>la 4</b>, la misma
+          composición sin fondo.
+        </p>
+        <div class="row">
+          <div class="cell">
+            <div class="chip light"><img src="/favicon.svg" width="180" height="180" alt="Actual a 180 px" /></div>
+            <span>180 px</span>
+          </div>
+          <div class="cell">
+            <div class="chip"><img src="/favicon.svg" width="48" height="48" alt="Actual a 48 px" /></div>
+            <span>48 px</span>
+          </div>
+          <div class="cell">
+            <div class="chip"><img src="/favicon.svg" width="32" height="32" alt="Actual a 32 px" /></div>
+            <span>32 px</span>
+          </div>
+          <div class="cell">
+            <div class="chip"><img src="/favicon.svg" width="16" height="16" alt="Actual a 16 px" /></div>
+            <span>16 px</span>
+          </div>
+          <div class="cell">
+            <div class="tab"><img src="/favicon.svg" alt="" /><span>SwingLab — La física de tu…</span></div>
+            <span>pestaña</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== LAS DOS QUE SE QUEDAN ====================== -->
+      <section>
+        <div class="head">
+          <h2>Las dos que se quedan · sin regla y más grandes</h2>
+          <span class="tag">4 y 5</span>
+        </div>
+        <p class="note">
+          Sin regla y con la escala subida: <b>la 4 pasa de 0,58 a 0,67</b> y <b>la 5 de 0,54 a
+          0,655</b>, así la raqueta llena casi toda la plantilla y en el fondo azul deja de sobrar
+          espacio. Las dos llevan el mismo punto — <b>pelota de tenis sin halo</b> — y los arcos de
+          movimiento con <b>degradado en la misma familia azul que la raqueta</b> pero en otra
+          tonalidad (#a3b4fc sobre la 4, #9fb2ff sobre el azul de la 5), que se desvanece hacia el
+          final del recorrido: el estilo del original, sin el verde.
+        </p>
+
+        <!-- ---------- 4 · diagonal ---------- -->
+        <div class="alt">
+          <div class="preview">
+            <svg width="180" height="180" viewBox="0 0 512 512" role="img" aria-label="Alternativa 4 sin regla">
+              <use href="#alt-4" />
+            </svg>
+          </div>
+          <div>
+            <h2>4 · Diagonal</h2>
+            <p class="why">
+              <b>La raqueta en diagonal con los dos arcos concéntricos</b> recorriendo el cuadrante
+              del swing. Sin regla, la silueta es limpia, la diagonal da sensación de golpe y ahora
+              la raqueta ocupa lo que debe.
+            </p>
+            <div class="sizes">
+              <div class="cell"><svg width="48" height="48" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>48</span></div>
+              <div class="cell"><svg width="32" height="32" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>32</span></div>
+              <div class="cell"><svg width="16" height="16" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>16</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- 5 · azul ---------- -->
+        <div class="alt">
+          <div class="preview">
+            <svg width="180" height="180" viewBox="0 0 512 512" role="img" aria-label="Alternativa 5 sin regla">
+              <use href="#alt-5" />
+            </svg>
+          </div>
+          <div>
+            <h2>5 · Sobre azul</h2>
+            <p class="why">
+              <b>La 4 con el fondo redondeado de la app</b> y la raqueta en blanco. Lleva su propio
+              contraste y, con la escala nueva, <b>la raqueta casi toca los bordes del azulejo</b>:
+              ya no sobra por todos lados.
+            </p>
+            <div class="sizes">
+              <div class="cell"><svg width="48" height="48" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>48</span></div>
+              <div class="cell"><svg width="32" height="32" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>32</span></div>
+              <div class="cell"><svg width="16" height="16" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>16</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== LA PELOTA Y LOS ARCOS ===================== -->
+      <section>
+        <div class="head">
+          <h2>El punto dulce y los arcos · sin halo</h2>
+          <span class="tag">pelota + degradado</span>
+        </div>
+        <p class="note">
+          El halo verde <b>no convence: fuera</b>. Lo que queda es <b>la pelota de tenis</b> — un
+          círculo radio 32 en <code>(514, 138)</code>, ligeramente por encima del centro de la
+          cabeza, con sus dos costuras blancas recortadas al borde. Los arcos de movimiento ahora
+          llevan <b>un degradado como la marca original</b>: el color se desvanece hacia el final
+          del recorrido, el arco exterior va más tenue que el interior, y <b>el tono es otra
+          tonalidad del azul de la raqueta</b> — no verde. Las cuerdas, además, <b>más finas y
+          más claras</b> (trazo 2,4 al 45 % de opacidad).
+        </p>
+
+        <!-- ---------- resumen ---------- -->
+        <div class="head" style="margin-top: 6px">
+          <h2>De un vistazo</h2>
+          <span class="tag">48 · 32 · 16 px</span>
+        </div>
+        <p class="note">La 4 y la 5 en fila, primero a 32 y luego a 16, para ver cuál aguanta mejor.</p>
+        <div class="row">
+          <div class="cell"><svg width="48" height="48" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>4 · 48</span></div>
+          <div class="cell"><svg width="48" height="48" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>5 · 48</span></div>
+          <div class="cell"><svg width="32" height="32" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>4 · 32</span></div>
+          <div class="cell"><svg width="32" height="32" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>5 · 32</span></div>
+          <div class="cell"><svg width="16" height="16" viewBox="0 0 512 512"><use href="#alt-4" /></svg><span>4 · 16</span></div>
+          <div class="cell"><svg width="16" height="16" viewBox="0 0 512 512"><use href="#alt-5" /></svg><span>5 · 16</span></div>
+        </div>
+      </section>
+
+      <footer>
+        Los SVG viven en <code>public/</code> · el favicon real es
+        <code>public/favicon.svg</code> (la 5) referenciado por el
+        <code>&lt;link rel="icon"&gt;</code> de <code>index.html</code>, y el icono del hero es
+        <code>src/components/ui/SwingMark.vue</code> (la 4).
+      </footer>
+    </div>
+
+    <!-- ===================== SÍMBOLOS (una sola vez) ===================== -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <!-- LA RAQUETA REAL: paths idénticos a d2-overgrip.svg (680 × 300) -->
+        <clipPath id="dov"><ellipse cx="505" cy="150" rx="142" ry="115" /></clipPath>
+        <clipPath id="gpc"><rect x="44" y="124" width="172" height="52" rx="10" /></clipPath>
+        <!-- recorte de las costuras al borde de la pelota -->
+        <clipPath id="ballclip"><circle cx="514" cy="138" r="32" /></clipPath>
+        <!-- Degradado de los arcos de movimiento: estela que se desvanece
+             hacia el final del recorrido (userSpaceOnUse en el lienzo
+             680×300 de la raqueta para que los dos arcos compartan degradado).
+             Misma familia azul que la raqueta, en otra tonalidad (más clara):
+             el trazo plano es el mismo tono, el degradado no. -->
+        <linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="706" y1="212" x2="476" y2="344">
+          <stop offset="0" stop-color="#a3b4fc" stop-opacity=".95" />
+          <stop offset="1" stop-color="#a3b4fc" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="g5" gradientUnits="userSpaceOnUse" x1="706" y1="212" x2="476" y2="344">
+          <stop offset="0" stop-color="#9fb2ff" stop-opacity=".95" />
+          <stop offset="1" stop-color="#9fb2ff" stop-opacity="0" />
+        </linearGradient>
+        <g id="rq" fill="none" stroke="currentColor" stroke-linejoin="round">
+          <path
+            d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+            stroke-width="9"
+          />
+          <g clip-path="url(#gpc)" stroke-width="2.4" stroke-opacity=".5">
+            <path
+              d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176"
+            />
+          </g>
+          <path
+            d="M216 134C279.6 133 333.66 106.31 375 72.47"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <path
+            d="M216 166C279.6 167 333.66 193.69 375 227.53"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="11" />
+          <g clip-path="url(#dov)" stroke-width="2.4" stroke-opacity=".45">
+            <path
+              d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
+            />
+            <path
+              d="M363 23V277M385 23V277M407 23V277M429 23V277M451 23V277M473 23V277M495 23V277M517 23V277M539 23V277M561 23V277M583 23V277M605 23V277M627 23V277"
+            />
+          </g>
+        </g>
+
+        <!-- ARCOS DE MOVIMIENTO: concéntricos con la elipse de la cabeza
+             (mismo centro 505,150 · mismos ejes + 26 y + 56) → paralelos al
+             arco de la raqueta, no curvas inventadas. Recorren el cuadrante
+             inferior-derecho, que es por donde «pasa» el swing. -->
+        <g id="arcs" fill="none" stroke-linecap="round" stroke-width="20">
+          <path d="M674 217 A186 159 0 0 1 489 308" stroke-opacity="1" />
+          <path d="M701 230 A216 189 0 0 1 486 338" stroke-opacity=".6" />
+        </g>
+
+        <!-- LA PELOTA: círculo r=32 en (514,138) con las dos costuras
+             clásicas (dos arcos de r=32 que abultan hacia el centro),
+             recortadas al borde con clip-path para que no desborden. -->
+        <g id="pelota">
+          <circle cx="514" cy="138" r="32" fill="#e6f03b" />
+          <g clip-path="url(#ballclip)" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+            <path d="M492.7 114.2A32 32 0 0 1 492.7 161.8" />
+            <path d="M535.3 114.2A32 32 0 0 0 535.3 161.8" />
+          </g>
+        </g>
+
+        <!-- 4 · diagonal (sin regla, sin halo) -->
+        <symbol id="alt-4" viewBox="0 0 512 512">
+          <g transform="translate(262 263.2) rotate(-40) scale(0.67) translate(-357 -193)" color="#7289da">
+            <use href="#arcs" stroke="url(#g4)" />
+            <use href="#rq" />
+            <use href="#pelota" />
+          </g>
+        </symbol>
+
+        <!-- 5 · azul (sin regla, sin halo) -->
+        <symbol id="alt-5" viewBox="0 0 512 512">
+          <rect x="4" y="4" width="504" height="504" rx="116" fill="#253c8d" />
+          <g transform="translate(262 263.1) rotate(-40) scale(0.655) translate(-357 -193)" color="#ffffff">
+            <use href="#arcs" stroke="url(#g5)" />
+            <use href="#rq" />
+            <use href="#pelota" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+  </body>
+</html>
