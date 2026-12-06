@@ -181,6 +181,22 @@ const ghostContour = computed(() => ({
   ry: (CONTOURS[2].ancho / 2) * SVG_PER_CM,
 }))
 
+/* ---------------- halo suave de la zona (A) ---------------- */
+/**
+ * Halo: degradado radial de acento a transparente que remarca la banda
+ * CoP → nodo **sin tocar ninguna línea** — ni el marco, ni las cuerdas, ni
+ * los contornos, ni la referencia fantasma. Va por detrás de todo eso y se
+ * mueve con la banda. Tamaño: la banda + 2 cm de margen en largo y 6 cm en
+ * ancho; sin filtros (un `filter: blur` sale caro y el degradado ya suaviza).
+ */
+const haloRx = computed(() => ((band.value.toCm - band.value.fromCm) / 2 + 2) * SVG_PER_CM)
+const haloRy = computed(() => 6 * SVG_PER_CM)
+
+/* ---------------- anclas de contexto (B) ---------------- */
+/** Boca de la cabeza y centro del cordaje, en unidades del SVG. */
+const headStartX = RACQUET.headCx - RACQUET.headRx
+const bedCenterX = RACQUET.headCx
+
 /* -------- regla: MISMA escala y mismo origen que la raqueta (E4-5) -------- */
 /**
  * Ancho del viewBox: **tiene que ser el mismo que el del dibujo de arriba**
@@ -261,9 +277,46 @@ function cmLabel(cm: number): string {
             <clipPath id="ss-bed">
               <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
             </clipPath>
+            <!-- halo (A): degradado radial de acento a transparente. El
+                 `stop-color` va por `style` porque `var()` no se puede usar
+                 en atributos de presentación. -->
+            <radialGradient id="ss-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0" style="stop-color: var(--sl-accent); stop-opacity: 0.3" />
+              <stop offset="0.6" style="stop-color: var(--sl-accent); stop-opacity: 0.13" />
+              <stop offset="1" style="stop-color: var(--sl-accent); stop-opacity: 0" />
+            </radialGradient>
           </defs>
 
           <RacquetArt inline :strings="true" />
+
+          <!-- halo suave de la zona (A): por detrás de todo, sin tocar líneas -->
+          <ellipse
+            :cx="zoneCenter"
+            :cy="RACQUET.axisY"
+            :rx="haloRx"
+            :ry="haloRy"
+            class="sl-ss__halo"
+            clip-path="url(#ss-bed)"
+          />
+
+          <!-- centro del cordaje (C): la referencia para juzgar dónde cae la
+               banda. Línea tenue punteada + rótulo fuera del marco, arriba. -->
+          <line
+            :x1="bedCenterX"
+            :y1="RACQUET.axisY - 112"
+            :x2="bedCenterX"
+            :y2="RACQUET.axisY + 112"
+            class="sl-ss__center"
+            clip-path="url(#ss-bed)"
+          />
+          <text
+            :x="bedCenterX"
+            :y="RACQUET.axisY - 142"
+            text-anchor="middle"
+            class="sl-ss__tag sl-ss__tag--mute"
+          >
+            {{ t('learn.ss.center') }}
+          </text>
 
           <!-- Referencia: el contorno del 40 % SIN plomo, de trazo -->
           <ellipse
@@ -316,6 +369,11 @@ function cmLabel(cm: number): string {
           fill="none"
           role="presentation"
         >
+          <!-- anclas de contexto (B): boca de la cabeza y centro del cordaje,
+               a la MISMA escala que el dibujo de arriba. Van primero para que
+               la banda las tape a medias en vez de al revés. -->
+          <line :x1="headStartX" y1="6" :x2="headStartX" y2="54" class="sl-ss__anchor" />
+          <line :x1="bedCenterX" y1="6" :x2="bedCenterX" y2="54" class="sl-ss__anchor" />
           <!-- fantasma de la posición base -->
           <rect
             :x="ruleBase1"
@@ -332,13 +390,23 @@ function cmLabel(cm: number): string {
             height="40"
             class="sl-ss__ruleBand"
           />
+          <!-- los mismos símbolos que en la raqueta: ○ CoP · ● nodo -->
+          <circle :cx="ruleBand1" cy="54" r="5.5" class="sl-ss__markRing" />
+          <circle :cx="ruleBand2" cy="54" r="5.5" class="sl-ss__markDot" />
           <!-- suelo + marcas -->
           <line x1="0" y1="54" :x2="RULE_W" y2="54" class="sl-ss__ruleLine" />
           <g v-for="tick in ruleTicks" :key="tick.x" class="sl-ss__ruleTick">
             <line :x1="tick.x" y1="54" :x2="tick.x" y2="64" />
             <text :x="tick.x" y="84" text-anchor="middle">{{ tick.label }}</text>
           </g>
-          <text :x="RULE_W / 2" y="122" text-anchor="middle" class="sl-ss__ruleUnit">
+          <!-- rótulos de las anclas, escalonados para no pisarse -->
+          <text :x="headStartX" y="104" text-anchor="middle" class="sl-ss__anchorTag">
+            {{ t('learn.ss.headStart') }}
+          </text>
+          <text :x="bedCenterX" y="104" text-anchor="middle" class="sl-ss__anchorTag">
+            {{ t('learn.ss.center') }}
+          </text>
+          <text :x="RULE_W / 2" y="126" text-anchor="middle" class="sl-ss__ruleUnit">
             {{ isMetric ? 'cm desde la base del puño' : 'in from the butt end' }}
           </text>
         </svg>
@@ -452,6 +520,18 @@ function cmLabel(cm: number): string {
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
+/* Halo suave de la zona (A): degradado radial de acento. Por detrás de los
+   contornos y de la referencia; no toca el marco ni las cuerdas. */
+.sl-ss__halo {
+  fill: url(#ss-halo);
+  transition: cx var(--sl-dur-slow) var(--sl-ease-out);
+}
+/* Centro del cordaje (C): referencia tenue para juzgar dónde cae la banda. */
+.sl-ss__center {
+  stroke: var(--sl-text-subtle);
+  stroke-width: 2;
+  stroke-dasharray: 7 7;
+}
 /* Rótulos FUERA del marco, azules y pequeños (E4-4). Los 12 px son la
    tercera excepción declarada de G-7 (junto al ángulo y a las bolas). */
 .sl-ss__tag {
@@ -459,6 +539,12 @@ function cmLabel(cm: number): string {
   font-family: var(--sl-font-mono);
   font-size: 12px;
   font-weight: var(--sl-weight-bold);
+}
+/* El rótulo del centro va tenue: es referencia, no lectura. Misma excepción
+   de 12 px que los demás rótulos de este dibujo (G-7). */
+.sl-ss__tag--mute {
+  fill: var(--sl-text-subtle);
+  font-weight: var(--sl-weight-medium);
 }
 
 /* ---------------------- regla (misma escala que el dibujo) ---------------- */
@@ -505,6 +591,20 @@ function cmLabel(cm: number): string {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
   font-size: 15px;
+}
+
+/* ------------- anclas de contexto de la regla (B) ------------- */
+/* Línea punteada de ancla: boca de la cabeza y centro del cordaje. */
+.sl-ss__anchor {
+  stroke: var(--sl-text-subtle);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+}
+/* Rótulos de ancla: 12 px, misma excepción G-7 que los rótulos CoP/Nodo. */
+.sl-ss__anchorTag {
+  fill: var(--sl-text-subtle);
+  font-family: var(--sl-font-mono);
+  font-size: 12px;
 }
 
 /* ---------------------- lecturas ---------------------- */
