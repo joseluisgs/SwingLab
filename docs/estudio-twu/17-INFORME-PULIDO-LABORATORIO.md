@@ -55,6 +55,9 @@
 | G-3c | Global | **Lecturas unificadas**: antes 3 / 3 / 2 / 4 / 2 columnas → `repeat(auto-fit, minmax(140px, 1fr))` con `.sl-readouts` / `.sl-stat` compartidas | 🔴 alta | ✅ |
 | G-3d | Global | **Los 3 grupos de botones → tabs ARIA** (`SlTabs.vue`: tablist/tab/panel + flechas) | 🟡 media | ✅ |
 | N-1 | Global | **Posiciones iniciales neutras**: Exp 2 y 3 arrancan en **32,0 cm (punto de equilibrio · garganta)** y Exp 5 en **12** (r = 0, TW intacto). Exp 1 y 4 ya arrancaban neutros. *Verificado con Playwright: etiquetas `32,0 cm · garganta` / `garganta · 32,0 cm` / pestaña `12`, y ninguna dice «3 y 9»* | 🔴 alta | ✅ |
+| **L-1** | Laboratorio | **Gráfico de contornos tipo TWU** (Sweet Zone / Power Potential): rejilla 5×5 de puntos, valores medidos y **curvas de nivel 20/30/40/50 %** anidadas, que crecen y suben con el plomo. Receta y datos en **doc 19 §10** | 🔴 alta | ⬜ |
+| **A-10** | Aprendizaje | **Nuevo punto 10: tamaño y forma de la cabeza y el punto dulce** — cabeza grande → punto dulce grande; **Yonex** lo agranda **con la forma** (isométrica) en la misma superficie; y **bajar la tensión lo ensancha** (TennisHack) | 🔴 alta | ⬜ |
+| **F-1** | Física | **Auditoría de fórmulas**: repasar `src/services/physics/*` contra el doc 01, 19 y **20**. El doc 20 §7 lista **5 familias que no tenemos** (power potential, shot speed, racquet contribution, **hittingweight**, plow-through); la única barata y útil ahora es el **hittingweight** ≈ 1/3 punta · 1/2 centro · 1 equilibrio | 🔴 alta | ⬜ |
 
 ---
 
