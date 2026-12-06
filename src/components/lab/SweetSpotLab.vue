@@ -368,7 +368,7 @@ function cmLabel(cm: number): string {
     <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
       <p>{{ t('learn.exp.obs4', { ratio: fmt(ratio, 2), cop: cmLabel(band.copCm) }) }}</p>
-      <p>{{ t('learn.exp.obsEnsanca') }}</p>
+      <p>{{ t('learn.exp.feel4') }}</p>
     </footer>
   </div>
 </template>
