@@ -51,11 +51,11 @@
       "eyebrow": "Laboratorio de personalización",
       "title": "La física de tu raqueta, en el bolsillo",
       "subtitle": "Motor de cálculo sobre las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
-      "ctaPrimary": "Empezar el cálculo",
-      "ctaSecondary": "Ver las fórmulas"
+      "ctaPrimary": "Empezar a personalizar",
+      "ctaSecondary": "Conoce qué puedes hacer"
     },
     "stats": {
-      "formulas": "Fórmulas verificadas con datos reales",
+      "formulas": "Analiza cualquier modificación a tu raqueta y su impacto real",
       "deltas": "Δ de peso, balance, SW y TW en cada cambio",
       "offline": "Funciona sin conexión"
     }
@@ -83,6 +83,7 @@
     },
     "matching": {
       "title": "Matching de set",
+      "text": "Iguala un set como el de los profesionales: toma la raqueta más pesada como referencia y solo añade masa hasta igualar peso, balance y swingweight dentro de tolerancia.",
       "textMetric": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
       "textImperial": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
     },
