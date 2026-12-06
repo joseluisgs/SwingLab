@@ -73,6 +73,9 @@ Si el previo está en rojo, **se arregla antes de empezar**, no al final.
 - **R-0 · NADA de commit sin permiso explícito del autor.** Se verifica, se
   enseña el resultado y **se espera a que diga «commit»**. Si duda, se pregunta.
   *(Regla añadida por el autor el 06/12/2026 tras varios commits no pedidos.)*
+- **R-11 · Sin mayúsculas de énfasis en los textos.** Nada de «su ANCHURA» ni
+  «its WIDTH»: si algo hay que remarcar, se remarca con la frase, no
+  escribiéndolo en mayúsculas. *(Regla añadida por el autor el 06/12/2026.)*
 - **R-1 · Mensajes i18n**: cualquier clave nueva o modificada pasa por
   `src/locales/messages.spec.ts`. Un `{{}}` donde debe ir `{}` deja la app
   entera en blanco.
