@@ -124,7 +124,7 @@ const SCENE = '0 -46 680 396'
         :viewBox="SCENE"
         fill="none"
         role="img"
-        :aria-label="t('learn.exp.a2')"
+        :aria-label="t('learn.exp.a3')"
       >
         <!-- fulcro + suelo: NO giran -->
         <g class="sl-tilt__ground">
@@ -166,8 +166,8 @@ const SCENE = '0 -46 680 396'
 
     <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
-      <p>{{ t('learn.exp.obs2') }}</p>
-      <p>{{ t('learn.exp.feel2') }}</p>
+      <p>{{ t('learn.exp.obs3') }}</p>
+      <p>{{ t('learn.exp.feel3') }}</p>
     </footer>
   </div>
 </template>
