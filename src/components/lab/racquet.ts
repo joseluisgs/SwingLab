@@ -6,12 +6,16 @@
  *
  * Todas las capas (D2, D3, D4) comparten esta misma geometría, así que un
  * laboratorio puede cambiar de variante sin rehacer cálculos.
+ *
+ * Lienzo SVG compartido: **la raqueta, la regla del E4 y cualquier escena
+ * usan el mismo ancho**. Si no, un cm de la regla no cae exactamente debajo
+ * de ese mismo cm del dibujo (E4-5).
  */
+export const VIEW = { w: 680, h: 300 } as const
+
 export const RACQUET = {
   /** viewBox completo. */
-  fullViewBox: '0 0 680 300',
-  /** Recorte a la cabeza (para el eje este-oeste). */
-  headViewBox: '340 12 330 276',
+  fullViewBox: `0 0 ${VIEW.w} ${VIEW.h}`,
   /** Extremos horizontales: base del puño → punta. */
   buttX: 14,
   tipX: 665,
@@ -19,11 +23,67 @@ export const RACQUET = {
   axisY: 150,
   /** Longitud total de la raqueta, en cm. */
   lengthCm: 68.58,
-  /** Cabeza ovalada. */
-  headCx: 505,
-  headRx: 160,
-  headRy: 133,
+  /**
+   * Cabeza ovalada (proporción real ≈ 1,34, medida en fotos de raquetas
+   * comerciales; la anterior era 1,20 y salía demasiado redonda).
+   *
+   *  · exterior 2·headRx × 2·headRy = 35,6 × 26,6 cm
+   *  · acaba EXACTAMENTE en la punta: headCx + headRx = 665 = tipX
+   */
+  headCx: 496,
+  headRx: 169,
+  headRy: 126,
 } as const
+
+/**
+ * Recorte a la cabeza (para el eje este-oeste), con 5 unidades de aire
+ * alrededor del aro. **Sale de la geometría**, no de números escritos a
+ * mano: antes era `'340 12 330 276'` y quedaba desfasado en cuanto se
+ * movía `headRx`/`headRy`.
+ */
+export const HEAD_VIEW_BOX = `${RACQUET.headCx - RACQUET.headRx - 5} ${
+  RACQUET.axisY - RACQUET.headRy - 5
+} ${2 * RACQUET.headRx + 10} ${2 * RACQUET.headRy + 10}`
+
+/**
+ * Lecho de cuerdas: la elipse **interior** del marco, en unidades SVG.
+ *
+ * La usan por duplicado —`RacquetArt` para recortar las cuerdas y `SweetSpotLab`
+ * para recortar el halo y los contornos del E4—, así que **tiene que ser la
+ * misma en los dos sitios**. Antes el E4 clavaba `145/117`, que son los valores
+ * de la candidata técnica, y no coincidía con las `142/115` de las cuerdas: el
+ * halo y los contornos se salían del cordaje.
+ *
+ * **Prototipo 100 in²**: `headRx − base.rx = 10` unidades = **1,0 cm de marco**
+ * (antes 18 = 1,9 cm). El lecho mide 33,5 × 24,4 cm → **99,7 in²**.
+ */
+export const BED = {
+  /** D2 línea y D3 overgrip (la definitiva): marco de 1 cm. */
+  base: { rx: RACQUET.headRx - 10, ry: RACQUET.headRy - 10 },
+  /**
+   * D4 técnica: marco doble. El anillo interior va en `headRx − 13` con trazo
+   * de 3, así que el lecho se queda 2 por dentro en X y 3 en Y — el mismo
+   * holgura que tenía con la geometría anterior.
+   */
+  tecnica: { rx: RACQUET.headRx - 15, ry: RACQUET.headRy - 16 },
+} as const
+
+/**
+ * Candidatas de `RacquetArt` (los valores del prop `design`), definidas aquí
+ * para que `racquet.ts` no dependa del componente.
+ */
+export type DesignId = 'overgrip' | 'linea' | 'tecnica'
+
+/**
+ * Lecho que recorta las cuerdas de una candidata. **Único sitio** donde se
+ * decide el tamaño del cordaje: `RacquetArt` lo usa para las cuerdas y
+ * `SweetSpotLab` para el halo y los contornos del E4.
+ *
+ * D2 y D3 comparten la base; solo D4 (marco doble) abre un poco más.
+ */
+export function bedOf(design: DesignId): { rx: number; ry: number } {
+  return design === 'tecnica' ? BED.tecnica : BED.base
+}
 
 /** Unidades SVG por centímetro: 651 unidades / 68,58 cm. */
 export const SVG_PER_CM = (RACQUET.tipX - RACQUET.buttX) / RACQUET.lengthCm
@@ -41,22 +101,84 @@ export function lateralToY(rCm: number, side: 1 | -1 = 1): number {
   return RACQUET.axisY + side * rCm * SVG_PER_CM
 }
 
+/* --------------------- posiciones del aro (reloj) --------------------- */
+
+/**
+ * Distancia desde el eje largo hasta el **aro** (el centro del marco) en la
+ * posición `xCm`. Es el `r` de las posiciones de reloj: el plomo va pegado al
+ * marco, así que sale de la elipse y no de una tabla.
+ *
+ * E5-6 / E4-7: los tres `r` laterales estaban escritos a mano en dos sitios.
+ * Al pasar la cabeza a 100 in² (más larga y estrecha) «10 y 2» quedó
+ * **1,3 cm fuera del aro** —el plomo flotaba en el aire— y «11 y 1»,
+ * **1,3 cm dentro**, sobre las cuerdas.
+ */
+export function hoopRAt(xCm: number): number {
+  const dx = cmToX(xCm) - RACQUET.headCx
+  const k = 1 - (dx / RACQUET.headRx) ** 2
+  return k <= 0 ? 0 : (RACQUET.headRy * Math.sqrt(k)) / SVG_PER_CM
+}
+
+/** Claves de las posiciones del reloj del aro. */
+export type ClockId = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
+
+/**
+ * Posiciones del aro (doc 01 §5), **compartidas por el Exp 5 (eje E-O) y los
+ * presets del Exp 4** (E4-7): mismas `x` y mismo `r` en los dos dibujos, y no
+ * pueden volver a divergir.
+ *
+ *  · `x` → cm desde la base del puño (manda en el ΔSW)
+ *  · `r` → cm de lateral desde el eje largo (manda en el ΔTW); sale de `hoopRAt`
+ *  · `none` y `twelve` van con `r = 0`: están sobre el eje
+ */
+/**
+ * cm desde la base del puño hasta el **centro del marco en la punta** de la
+ * cabeza: ahí es donde va el plomo de las 12.
+ *
+ * Sale de la geometría, no de un número escrito a mano: `headCx + headRx` es
+ * el borde exterior de la cabeza (665) y el marco mide 10 unidades, así que
+ * el centro del marco en la punta queda en 660. Antes valía `66` y la bola
+ * caía a 640,5 — **2,6 cm antes de la punta**, flotando sobre las cuerdas en
+ * vez de en el aro.
+ */
+const TIP_CM = (RACQUET.headCx + RACQUET.headRx - 5 - RACQUET.buttX) / SVG_PER_CM
+
+export const CLOCK: Record<
+  ClockId,
+  { readonly x: number; readonly r: number; readonly labelKey: string }
+> = {
+  none: { x: 0, r: 0, labelKey: 'learn.ss.none' },
+  twelve: { x: TIP_CM, r: 0, labelKey: 'learn.clock.twelve' },
+  elevenOne: { x: 63.5, r: hoopRAt(63.5), labelKey: 'learn.clock.elevenOne' },
+  tenTwo: { x: 61, r: hoopRAt(61), labelKey: 'learn.clock.tenTwo' },
+  threeNine: { x: 54, r: hoopRAt(54), labelKey: 'learn.clock.threeNine' },
+}
+
+/** Orden de las pestañas: de la punta hacia los lados (E5-5). */
+export const CLOCK_ORDER: readonly ClockId[] = [
+  'none',
+  'twelve',
+  'elevenOne',
+  'tenTwo',
+  'threeNine',
+]
+
 /* --------------------- zonas longitudinales (E3-3) --------------------- */
 
 /**
  * Geometría del mango/tope en unidades SVG. **Debe coincidir** con el dibujo
  * de `RacquetArt.vue` (el `clipPath` del overgrip usa estas mismas cifras).
  */
-export const GRIP = { x: 44, y: 124, w: 172, h: 52, rx: 10 } as const
+export const GRIP = { x: 44, y: 124, w: 150, h: 52, rx: 10 } as const
 
 /**
  * Límites de las zonas, en cm desde la base del puño. Salen todos de la
  * geometría, no de números escritos a mano en cada componente:
  *
- *  · `gripEnd`   → fin del mango: `GRIP.x + GRIP.w` = 216 → 21,3 cm
- *  · `headStart` → borde izquierdo de la cabeza: `headCx − headRx` = 345 → 34,9 cm
+ *  · `gripEnd`   → fin del mango: `GRIP.x + GRIP.w` = 194 → 19,0 cm
+ *  · `headStart` → borde izquierdo de la cabeza: `headCx − headRx` = 327 → 33,0 cm
  *  · `tipStart`  → donde la cabeza se estrecha hasta la mitad de su ancho
- *                  máximo → 66,3 cm ( coincide con la estación 12 del doc 01 §5)
+ *                  máximo → 66,2 cm ( coincide con la estación 12 del doc 01 §5)
  */
 export const ZONE = {
   buttEnd: (GRIP.x - RACQUET.buttX) / SVG_PER_CM,

@@ -15,12 +15,102 @@ test('Aprendizaje: 12 fichas, cada una enlaza a Física', async ({ page }) => {
   // Tres observaciones: la cuarta se quitó (el autor no la entendía)
   await expect(page.locator('.sl-learn__cross li')).toHaveCount(3)
 
-  // Laboratorio: 5 experimentos, cada uno con su pregunta y su gráfico
-  await expect(page.locator('.sl-exp')).toHaveCount(5)
-  await expect(page.locator('.sl-exp__q')).toHaveCount(5)
-  await expect(page.locator('.sl-exp__a')).toHaveCount(5)
+  // Laboratorio: 6 experimentos, cada uno con su pregunta y su gráfico
+  await expect(page.locator('.sl-exp')).toHaveCount(6)
+  await expect(page.locator('.sl-exp__q')).toHaveCount(6)
+  await expect(page.locator('.sl-exp__a')).toHaveCount(6)
   // los ejes conservan su subtítulo
   await expect(page.locator('.sl-exp__sub')).toHaveCount(2)
+
+  // el título cuenta los experimentos desde el array, nunca un número fijo
+  await expect(page.getByRole('heading', { level: 2 }).nth(1)).toHaveText(
+    'Laboratorio · 6 experimentos',
+  )
+
+  // pestañas de sección: la misma píldora que los tabs del laboratorio
+  const tabs = page.locator('.sl-learn__nav .sl-tab')
+  await expect(tabs).toHaveCount(2)
+  await expect(tabs.nth(0)).toHaveText('Conceptos')
+  await expect(tabs.nth(1)).toHaveText('Laboratorios')
+  await tabs.nth(1).click()
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+    .toBeGreaterThan(200)
+  await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'true')
+  // la cabecera de la sección aterriza POR DEBAJO de las barras pegajosas
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const h = document.getElementById('laboratorios')!.querySelector('h2')!
+          const nav = document.querySelector('.sl-learn__nav')!
+          return h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom
+        }),
+      { timeout: 3000 },
+    )
+    .toBeGreaterThanOrEqual(0)
+
+  // VUELTA a «conceptos»: la pestaña tiene que seguir el scroll. Regresión:
+  // con el IntersectionObserver no lo hacía en móvil, porque la sección de
+  // conceptos es tan alta que no salía de la banda de observación.
+  const yLabs = await page.evaluate(() => window.scrollY)
+  await tabs.nth(0).click()
+  await expect(tabs.nth(0)).toHaveAttribute('aria-current', 'true', { timeout: 3000 })
+  await expect(tabs.nth(1)).not.toHaveAttribute('aria-current')
+  // sube, y su cabecera queda visible por debajo de las barras pegajosas
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+    .toBeLessThan(yLabs)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const h = document.getElementById('conceptos')!.querySelector('h2')!
+          const nav = document.querySelector('.sl-learn__nav')!
+          return h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom
+        }),
+      { timeout: 3000 },
+    )
+    .toBeGreaterThanOrEqual(0)
+})
+
+/**
+ * El experimento 1 es el montaje: la ficha de fábrica no es lo que se lleva
+ * a la pista, y el antivibrador no puede ir sin cuerdas.
+ */
+test('Aprendizaje: BuildLab monta la raqueta y el antivibrador cae sin cuerdas', async ({
+  page,
+}) => {
+  await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
+
+  const exp1 = page.locator('.sl-exp').first()
+  const readout = (k: string) =>
+    exp1.locator('.sl-stat', { hasText: k }).locator('.sl-stat__v').innerText()
+
+  // arranca en fábrica, sin nada montado
+  expect(await readout('Peso')).toContain('300')
+
+  const boxes = exp1.locator('input[type=checkbox]')
+  await expect(boxes).toHaveCount(3)
+  // sin cuerdas, el antivibrador va bloqueado
+  await expect(boxes.nth(2)).toBeDisabled()
+
+  await boxes.nth(0).check() // cuerdas
+  await expect(boxes.nth(2)).toBeEnabled()
+  await boxes.nth(1).check() // overgrip
+  await boxes.nth(2).check() // antivibrador
+  await expect(boxes.nth(0)).toBeChecked()
+
+  // montaje completo: 327 g (doc 09 §1)
+  await expect.poll(() => readout('Peso'), { timeout: 3000 }).toContain('327')
+
+  // desmarcar las cuerdas se lleva por delante al antivibrador,
+  // pero el overgrip se queda: 306 g = 300 + 6 (sin las 18 ni las 3)
+  await boxes.nth(0).uncheck()
+  await expect(boxes.nth(2)).not.toBeChecked()
+  await expect(boxes.nth(2)).toBeDisabled()
+  await expect(boxes.nth(1)).toBeChecked()
+  await expect.poll(() => readout('Peso'), { timeout: 3000 }).toContain('306')
 })
 
 /**
@@ -38,8 +128,9 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
   }
 
   /** Las lecturas viven en `.sl-readouts` desde G-3 (antes `.sl-lab__stat`) y
-   *  están dentro del experimento, no en toda la página. */
-  const exp1 = page.locator('.sl-exp').first()
+   *  están dentro del experimento, no en toda la página.
+   *  El Exp 1 es ahora el BuildLab: la demostración del SW es la 2.ª. */
+  const exp1 = page.locator('.sl-exp').nth(1)
   const readouts = async () =>
     exp1.locator('.sl-stat').evaluateAll((els) =>
       els.map((e) => ({

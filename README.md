@@ -1,8 +1,8 @@
-# 🎾 SwingLab
+# 🎾 SwingLab Tennis
 
 > **La física de tu raqueta, en el bolsillo.**
 > Herramienta de personalización de raquetas de tenis con cálculos reales,
-> visualización interactiva y un consejero que razona _por qué_ — no solo _cuánto_.
+> visualización interactiva y un análisis que razona _por qué_ — no solo _cuánto_.
 
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -13,9 +13,9 @@
 
 ---
 
-## ¿Qué es SwingLab?
+## ¿Qué es SwingLab Tennis?
 
-SwingLab es una **SPA (aplicación de una sola página) en español e inglés** para
+SwingLab Tennis es una **SPA (aplicación de una sola página) en español e inglés** para
 **personalizar raquetas de tenis** con criterio de laboratorio: introdues las
 especificaciones de tu raqueta (o eliges una de plantilla, como la
 **Yonex Ezone 2025 300 g**), añades modificaciones —plomo, cuerdas, tensión,
@@ -31,14 +31,11 @@ cambian:
 | **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje          |
 | **Rigidez y torsión**   | Qué cambia de verdad (y qué **nunca** cambia: el RA)         |
 
-### Flujos
+### Secciones
 
-1. **Directo** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
-2. **Inverso** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
-3. **Consejero 🧭** — _«La bola se me tuerce»_ → árbol de reglas deterministas
-   que propone recetas **con pros, contras y alternativas** (nunca «la mejor
-   receta», sino _la receta para tu queja_).
-4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
+1. **Efectos** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
+2. **Receta** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
+3. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
    slider vivo y enlace al test que la valida.
 
 ## Principios (no negociables)
@@ -49,7 +46,7 @@ cambian:
   especializada de ingeniería del tenis (Cross, 2001; Cross & Lindsey, 2019…).
   **Si un número es estimado, se marca como tal.**
 - ⚠️ **Honestidad**: las medidas son **orientativas** — no sustituyen a una
-  máquina profesional. SwingLab es una **guía de experimentación y conocimiento**
+  máquina profesional. SwingLab Tennis es una **guía de experimentación y conocimiento**
   antes de tocar la raqueta.
 - 🚫 **Sin servidores, sin cuentas, sin cookies de terceros**: todo el cálculo
   ocurre en tu dispositivo (PWA, funciona sin conexión).
@@ -100,7 +97,7 @@ Scaffold completo y en verde:
 
 1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
    es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
-2. **Flujo directo**: specs base de la Ezone 2025 300 g, alta de componentes con
+2. **Efectos**: specs base de la Ezone 2025 300 g, alta de componentes con
    Δ en vivo y el SVG interactivo de la raqueta.
 3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
 
@@ -135,7 +132,7 @@ Advisor. Tenista de fin de semana obsesionado con los números.
 
 ## Aviso legal
 
-Los cálculos de SwingLab son **orientativos** y se basan en fórmulas físicas
+Los cálculos de SwingLab Tennis son **orientativos** y se basan en fórmulas físicas
 verificadas. **No sustituyen** a la medición con equipos profesionales
 especializados. Úsala como guía de experimentación y conocimiento; modifica tu
 raqueta bajo tu responsabilidad. Consulta la sección «Advertencias» de la app.

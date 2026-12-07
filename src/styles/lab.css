@@ -133,7 +133,8 @@
 .sl-tab:hover {
   color: var(--sl-text);
 }
-.sl-tab[aria-selected='true'] {
+.sl-tab[aria-selected='true'],
+.sl-tab.is-active {
   background: var(--sl-accent);
   color: var(--sl-accent-contrast);
 }
@@ -145,4 +146,16 @@
 .sl-tabpanel {
   display: grid;
   gap: var(--sl-space-4);
+}
+
+/* --------------------------- pantallas estrechas ---------------------------
+   Con los rótulos largos («Masa en el punto de equilibrio») o los cinco del
+   reloj, la píldora se partía en dos filas y el último botón quedaba SOLO,
+   con un hueco al lado: se veía descuadrada. Se estrecha el padding lateral
+   para que quepan en una sola línea desde 360 px; por debajo se parte en
+   3 + 2, que reparte parejo en vez de dejar uno huerfano. */
+@media (max-width: 480px) {
+  .sl-tab {
+    padding-inline: var(--sl-space-2);
+  }
 }
