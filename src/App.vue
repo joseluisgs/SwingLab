@@ -230,14 +230,10 @@ watch(
   color: var(--sl-accent);
 }
 
-/* Con los nombres largos nuevos («Personalización directa»…) la fila de 9
-   enlaces desborda 28 px a 1024 px: se aprieta el relleno para que quepa
-   sin scroll. Por encima de 1199 px no hace falta. */
-@media (max-width: 1199px) {
-  .sl-nav__link {
-    padding-inline: var(--sl-space-2);
-  }
-}
+/* Con los nombres largos la fila de 9 enlaces desbordaba a 1024 px y hacía
+   falta apretar el relleno. Con «Efectos» / «Receta» (antes «Personalización
+   directa/inversa») sobran 180 px a ese ancho, así que la excepción se quitó:
+   todos los enlaces llevan el mismo relleno. */
 
 .sl-actions {
   display: flex;

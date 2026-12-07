@@ -12,7 +12,7 @@ export interface NavItem {
 /**
  * Orden lógico del menú (9 secciones):
  * 1) los dos flujos de personalización → 2) igualación y análisis →
- * 3) conocimiento (Física, Aprendizaje) → 4) seguridad →
+ * 3) conocimiento (Aprendizaje, Física) → 4) seguridad →
  * 5) configuración → 6) «Acerca de» cierra la lista.
  */
 export const NAV_ITEMS = [
@@ -20,8 +20,8 @@ export const NAV_ITEMS = [
   { name: 'inversa', labelKey: 'nav.inversa' },
   { name: 'igualacion', labelKey: 'nav.igualacion' },
   { name: 'analisis', labelKey: 'nav.analisis' },
-  { name: 'fisica', labelKey: 'nav.fisica' },
   { name: 'aprendizaje', labelKey: 'nav.aprendizaje' },
+  { name: 'fisica', labelKey: 'nav.fisica' },
   { name: 'advertencias', labelKey: 'nav.advertencias' },
   { name: 'configuracion', labelKey: 'nav.configuracion' },
   { name: 'acerca', labelKey: 'nav.acerca' },

@@ -20,8 +20,8 @@
   "nav": {
     "label": "Navegación principal",
     "home": "Inicio",
-    "personalizacion": "Personalización directa",
-    "inversa": "Personalización inversa",
+    "personalizacion": "Efectos",
+    "inversa": "Receta",
     "igualacion": "Igualación",
     "analisis": "Análisis",
     "fisica": "Física",
@@ -62,30 +62,30 @@
   },
   "sections": {
     "personalizacion": {
-      "title": "Personalización directa",
-      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. Te dice exactamente cuánto cambian el peso, el balance, el swingweight y el twistweight."
+      "title": "Efectos",
+      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. Observa cuánto cambian el peso, el balance, el swingweight y el twistweight."
     },
     "inversa": {
-      "title": "Personalización inversa",
-      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen el resultado deseado."
+      "title": "Receta",
+      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y obtén qué masas, en qué posiciones, producen el resultado deseado."
     },
     "igualacion": {
       "title": "Igualación",
-      "text": "Iguala tus raquetas: la más pesada marca la referencia y solo se añade masa hasta igualar peso, balance y swingweight dentro de tolerancia.",
+      "text": "Iguala tus raquetas: distintas configuraciones, obtén el factor común que iguala peso, balance y swingweight.",
       "textMetric": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
       "textImperial": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
     },
     "analisis": {
       "title": "Análisis",
-      "text": "Introduce los parámetros de tu raqueta y mira su configuración en gráficos. Dile qué quieres cambiar y te dice cómo conseguirlo."
+      "text": "Introduce los parámetros de tu raqueta y observa cómo está configurada y sus características."
     },
     "fisica": {
       "title": "Física",
-      "text": "Fórmulas completas con sus unidades, sus constantes y los valores de verificación contrastados con datos reales."
+      "text": "Fórmulas que modelan el comportamiento y características de una raqueta. Es ciencia."
     },
     "aprendizaje": {
       "title": "Aprendizaje",
-      "text": "Qué mide cada magnitud, qué hace el plomo según su posición y cómo se traduce un cambio en sensación sobre la pista."
+      "text": "Conoce qué mide cada magnitud, qué hace el plomo según su posición y cómo se traduce un cambio en sensación sobre la pista."
     },
     "acerca": {
       "title": "Acerca de SwingLab Tennis",
