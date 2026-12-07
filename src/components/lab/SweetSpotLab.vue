@@ -6,7 +6,8 @@ import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from './racquet'
+import { CLOCK, CLOCK_ORDER, RACQUET, VIEW, SVG_PER_CM, bedOf, cmToX, lateralToY } from './racquet'
+import type { ClockId } from './racquet'
 import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
@@ -31,33 +32,18 @@ import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
-type PresetId = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
-
 /**
- * Posiciones del aro (doc 01 §5): x desde la base del puño, r lateral.
+ * Posiciones del aro (doc 01 §5), **las mismas que el Exp 5** (E4-7): la
+ * tabla vive en `racquet.ts` (`CLOCK`), así que los dos dibujos no pueden
+ * divergir y el `r` se recalcula solo si cambia la elipse de la cabeza.
  *
- * E5-6: `7.7` para «10 y 2» **no era una distancia**, era el ΔSW de la tabla
- * del doc 09 — el mismo error que había en el Exp 5. Aquí se usa el valor de
- * la elipse, igual que en `AxisSlider`, para que los dos dibujos coincidan.
- *
- * E4-7: mismas posiciones y **mismo orden** que el Exp 5 — faltaba `11 y 1`.
+ * E5-6: el `7.7` que había para «10 y 2» **no era una distancia**, era el ΔSW
+ * de la tabla del doc 09 — el mismo error que había en el Exp 5.
  */
-const PRESETS: Record<PresetId, { x: number; r: number }> = {
-  none: { x: 0, r: 0 },
-  twelve: { x: 66, r: 0 },
-  elevenOne: { x: 63.5, r: 8 },
-  tenTwo: { x: 61, r: 12.13 },
-  threeNine: { x: 54, r: 13 },
-}
+type PresetId = ClockId
 
-const ORDER: readonly PresetId[] = ['none', 'twelve', 'elevenOne', 'tenTwo', 'threeNine']
-const LABEL: Record<PresetId, string> = {
-  none: 'learn.ss.none',
-  twelve: 'learn.clock.twelve',
-  elevenOne: 'learn.clock.elevenOne',
-  tenTwo: 'learn.clock.tenTwo',
-  threeNine: 'learn.clock.threeNine',
-}
+const PRESETS: Record<PresetId, { x: number; r: number }> = CLOCK
+const ORDER: readonly PresetId[] = CLOCK_ORDER
 
 const preset = ref<PresetId>('none')
 
@@ -123,26 +109,27 @@ const bandX2 = computed(() => cmToX(band.value.toCm))
 const baseX1 = computed(() => cmToX(baseBand.value.fromCm))
 const baseX2 = computed(() => cmToX(baseBand.value.toCm))
 
-/* ---------------- contornos anidados 20 / 30 / 40 % (E4-3, opción C) --------------- */
+/* ---------------- contornos anidados 30 / 40 % (E4-3, opción C) --------------- */
 /**
- * Tres óvalos **anidados**, como el mapa de potencia de Yonex Ezone 100 y la
- * Sweet Zone Tool de TWU (doc 19 §3 y §8). Es lo que pedía el autor: **un
- * óvalo que se ensancha en largo y en ancho** — cada contorno es MAYOR que el
- * anterior **en las dos direcciones**.
+ * Dos óvalos **anidados**, como el mapa de potencia de Yonex Ezone 100 y la
+ * Sweet Zone Tool de TWU (doc 19 §3 y §8): **un óvalo que se ensancha en
+ * largo y en ancho** — el mayor envuelve al menor en las dos direcciones.
  *
  * | contorno | largo (eje raqueta) | ancho (lateral) |
  * |---|---|---|
  * | > 40 % | 5,0 cm | 7,6 cm |
  * | > 30 % | 8,9 cm | 11,2 cm |
- * | > 20 % | 24,0 cm | 18,3 cm |
  *
  * **Esos tamaños son DATOS MEDIDOS por Yonex/TWU, no un cálculo nuestro.**
  * Lo único nuestro es que **el centro se desplaza con el plomo**: es el punto
  * medio entre el CoP y el nodo, así que al poner plomo el óvalo entero se
  * mueve hacia la punta.
+ *
+ * El contorno del **20 %** (24 × 18,3 cm) quedó fuera: era tan grande que
+ * apenas cabía en el cordaje, no llevaba rótulo que dijera qué era y solo
+ * sumaba una línea más de ruido (lo pidió el autor).
  */
 const CONTOURS = [
-  { pct: 20, largo: 24.0, ancho: 18.3 },
   { pct: 30, largo: 8.9, ancho: 11.2 },
   { pct: 40, largo: 5.0, ancho: 7.6 },
 ] as const
@@ -177,8 +164,8 @@ const contours = computed(() =>
 /** El contorno del 40 % en su posición base: la referencia de trazo. */
 const ghostContour = computed(() => ({
   cx: baseCenter.value,
-  rx: (CONTOURS[2].largo / 2) * SVG_PER_CM,
-  ry: (CONTOURS[2].ancho / 2) * SVG_PER_CM,
+  rx: (CONTOURS[1].largo / 2) * SVG_PER_CM,
+  ry: (CONTOURS[1].ancho / 2) * SVG_PER_CM,
 }))
 
 /* ---------------- halo suave de la zona (A) ---------------- */
@@ -197,17 +184,51 @@ const haloRy = computed(() => 6 * SVG_PER_CM)
 const headStartX = RACQUET.headCx - RACQUET.headRx
 const bedCenterX = RACQUET.headCx
 
+/* ---------------------- geometría dibujada (D5) ---------------------- */
+/**
+ * Lecho que recortan el halo y los contornos del E4. **Tiene que ser el
+ * mismo que el de las cuerdas de arriba** —`RacquetArt` va con la candidata
+ * overgrip, que es la que define `bedOf`—: antes aquí se clavaba `145/117`,
+ * que son los valores de la técnica, y el halo se salía del cordaje.
+ */
+const bed = bedOf('overgrip')
+
+/**
+ * Extensión de la línea de centro: el lecho menos un pelo, para que la
+ * punta no asome por el extremo de la elipse. El `clip-path` se encarga
+ * igualmente, así que el margen es solo estético — pero **sale del lecho**,
+ * no de un `112` escrito a mano.
+ */
+const centerHalf = bed.ry - 3
+
+/** Borde superior y borde inferior de la cabeza (el aro, por su eje). */
+const headTopY = RACQUET.axisY - RACQUET.headRy
+const headBottomY = RACQUET.axisY + RACQUET.headRy
+
+/** Rótulo del centro: FUERA del marco, un poco por encima del aro (E4-4). */
+const centerTagY = headTopY - 9
+/** Rótulos CoP y nodo: FUERA del marco y escalonados (E4-4). */
+const copTagY = headBottomY + 17
+const nodeTagY = headBottomY + 39
+
+/**
+ * viewBox del escenario: la cabeza + los rótulos de debajo + aire.
+ * Antes era el literal `'0 0 680 340'`; el 680 es `VIEW.w` y el 340 salía
+ * de contar a mano hasta dónde llegaba el rótulo más bajo.
+ */
+const stageViewBox = `0 0 ${VIEW.w} ${nodeTagY + 18}`
+
 /* -------- regla: MISMA escala y mismo origen que la raqueta (E4-5) -------- */
 /**
  * Ancho del viewBox: **tiene que ser el mismo que el del dibujo de arriba**
- * (680) y el contenedor el mismo padding, para que un cm de la regla caiga
+ * (`VIEW.w`) y el contenedor el mismo padding, para que un cm de la regla caiga
  * exactamente debajo de ese mismo cm de la raqueta y la franja azul de la
  * regla quede bajo la franja azul del cordaje.
  *
  * Antes la regla tenía escala propia —49 unidades/cm frente a las 9,5 del
  * dibujo— y no estaba alineada con nada.
  */
-const RULE_W = 680
+const RULE_W = VIEW.w
 /** Altura del viewBox: suelo, marcas, números y pie sin pisarse (E4-5). */
 const RULE_H = 140
 
@@ -256,26 +277,23 @@ function cmLabel(cm: number): string {
   <div class="sl-ss">
     <SlTabs
       :model-value="preset"
-      :items="
-        ORDER.map((id) => ({ key: id, label: id === 'none' ? t('learn.ss.none') : t(LABEL[id]) }))
-      "
+      :items="ORDER.map((id) => ({ key: id, label: t(CLOCK[id].labelKey) }))"
       :label="t('learn.ss.label')"
       @update:model-value="setPreset"
     >
       <!-- ===================== la raqueta con el ÁREA ===================== -->
       <div class="sl-exp__stage">
-        <!-- 340 en vez de los 300 de RACQUET.fullViewBox: la cabeza acaba en
-             y = 283 y los rótulos van debajo del marco (E4-4) -->
+        <!-- la altura sale de los rótulos de abajo, no de un 340 contado a mano -->
         <svg
           class="sl-ss__svg"
-          :viewBox="'0 0 680 340'"
+          :viewBox="stageViewBox"
           fill="none"
           role="img"
           :aria-label="t('learn.exp.a4')"
         >
           <defs>
             <clipPath id="ss-bed">
-              <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
+              <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="bed.rx" :ry="bed.ry" />
             </clipPath>
             <!-- halo (A): degradado radial de acento a transparente. El
                  `stop-color` va por `style` porque `var()` no se puede usar
@@ -303,15 +321,15 @@ function cmLabel(cm: number): string {
                banda. Línea tenue punteada + rótulo fuera del marco, arriba. -->
           <line
             :x1="bedCenterX"
-            :y1="RACQUET.axisY - 112"
+            :y1="RACQUET.axisY - centerHalf"
             :x2="bedCenterX"
-            :y2="RACQUET.axisY + 112"
+            :y2="RACQUET.axisY + centerHalf"
             class="sl-ss__center"
             clip-path="url(#ss-bed)"
           />
           <text
             :x="bedCenterX"
-            :y="RACQUET.axisY - 142"
+            :y="centerTagY"
             text-anchor="middle"
             class="sl-ss__tag sl-ss__tag--mute"
           >
@@ -327,9 +345,10 @@ function cmLabel(cm: number): string {
             class="sl-ss__ghost"
           />
 
-          <!-- Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C):
+          <!-- Contornos anidados 30/40 % tipo Yonex/TWU (E4-3, opción C):
                cada uno MAYOR que el anterior en largo Y en ancho, y todo el
-               conjunto se desplaza con el plomo. -->
+               conjunto se desplaza con el plomo. El del 20 % estaba fuera:
+               sin rótulo era ruido. -->
           <ellipse
             v-for="c in contours"
             :key="c.pct"
@@ -352,10 +371,10 @@ function cmLabel(cm: number): string {
 
           <!-- rótulos FUERA del marco y escalonados (E4-4): antes estaban en
                y = axisY − 128, justo encima del aro, y se solapaban con él -->
-          <text :x="bandX1 - 10" :y="RACQUET.axisY + 150" text-anchor="end" class="sl-ss__tag">
+          <text :x="bandX1 - 10" :y="copTagY" text-anchor="end" class="sl-ss__tag">
             {{ t('learn.ss.cop') }}
           </text>
-          <text :x="bandX2 + 10" :y="RACQUET.axisY + 172" text-anchor="start" class="sl-ss__tag">
+          <text :x="bandX2 + 10" :y="nodeTagY" text-anchor="start" class="sl-ss__tag">
             {{ t('learn.ss.node') }}
           </text>
         </svg>
@@ -482,7 +501,7 @@ function cmLabel(cm: number): string {
   overflow: visible;
 }
 
-/* Contornos anidados 20/30/40 % tipo Yonex/TWU (E4-3, opción C).
+/* Contornos anidados 30/40 % tipo Yonex/TWU (E4-3, opción C).
    Los tamaños son DATOS MEDIDOS por Yonex/TWU (doc 19 §3 y §8); lo nuestro
    es que el centro se desplaza con el plomo. Cada contorno es MAYOR que el
    anterior en largo Y en ancho — eso es lo que pedía el autor. */
@@ -491,11 +510,7 @@ function cmLabel(cm: number): string {
   stroke-width: 3;
   transition: cx var(--sl-dur-slow) var(--sl-ease-out);
 }
-/* Externos: umbral más bajo, trazo discontinuo para que se lean los tres. */
-.sl-ss__contour.is-20 {
-  stroke: var(--sl-text-subtle);
-  stroke-dasharray: 9 7;
-}
+/* Externo: umbral más bajo. */
 .sl-ss__contour.is-30 {
   stroke: var(--sl-art);
 }

@@ -7,9 +7,9 @@
     azul (#9fb2ff) y punto dulce = pelota de tenis. Sin regla, sin halo.
   -->
   <defs>
-    <clipPath id="sl-dov-fv"><ellipse cx="505" cy="150" rx="142" ry="115" /></clipPath>
-    <clipPath id="sl-gpc-fv"><rect x="44" y="124" width="172" height="52" rx="10" /></clipPath>
-    <clipPath id="sl-ball-fv"><circle cx="514" cy="138" r="32" /></clipPath>
+    <clipPath id="sl-dov-fv"><ellipse cx="496" cy="150" rx="159" ry="116" /></clipPath>
+    <clipPath id="sl-gpc-fv"><rect x="44" y="124" width="150" height="52" rx="10" /></clipPath>
+    <clipPath id="sl-ball-fv"><circle cx="483" cy="150" r="32" /></clipPath>
     <linearGradient id="sl-g5-fv" gradientUnits="userSpaceOnUse" x1="706" y1="212" x2="476" y2="344">
       <stop offset="0" stop-color="#9fb2ff" stop-opacity=".95" />
       <stop offset="1" stop-color="#9fb2ff" stop-opacity="0" />
@@ -28,31 +28,31 @@
     <!-- LA RAQUETA REAL: paths idénticos a d2-overgrip.svg (680 × 300) -->
     <g fill="none" stroke="currentColor" stroke-linejoin="round">
       <path
-        d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+        d="M30 115H44V124H184A10 10 0 0 1 194 134V166A10 10 0 0 1 184 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
         stroke-width="9"
       />
       <g clip-path="url(#sl-gpc-fv)" stroke-width="2.4" stroke-opacity=".5">
-        <path d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176" />
+        <path d="M72 124L51 176M96 124L75 176M121 124L100 176M145 124L124 176M170 124L149 176" />
       </g>
-      <path d="M216 134C279.6 133 333.66 106.31 375 72.47" stroke-width="11" stroke-linecap="round" />
-      <path d="M216 166C279.6 167 333.66 193.69 375 227.53" stroke-width="11" stroke-linecap="round" />
-      <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="11" />
+      <path d="M194 134C260 133 316.1 108.1 359 76.5" stroke-width="11" stroke-linecap="round" />
+      <path d="M194 166C260 167 316.1 191.9 359 223.5" stroke-width="11" stroke-linecap="round" />
+      <ellipse cx="496" cy="150" rx="169" ry="126" stroke-width="11" />
       <g clip-path="url(#sl-dov-fv)" stroke-width="2.4" stroke-opacity=".45">
         <path
-          d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
+          d="M330 50H662M330 63.3H662M330 76.7H662M330 90H662M330 103.3H662M330 116.7H662M330 130H662M330 143.3H662M330 156.7H662M330 170H662M330 183.3H662M330 196.7H662M330 210H662M330 223.3H662M330 236.7H662M330 250H662"
         />
         <path
-          d="M363 23V277M385 23V277M407 23V277M429 23V277M451 23V277M473 23V277M495 23V277M517 23V277M539 23V277M561 23V277M583 23V277M605 23V277M627 23V277"
+          d="M352 24V276M368 24V276M384 24V276M400 24V276M416 24V276M432 24V276M448 24V276M464 24V276M480 24V276M496 24V276M512 24V276M528 24V276M544 24V276M560 24V276M576 24V276M592 24V276M608 24V276M624 24V276M640 24V276"
         />
       </g>
     </g>
 
     <!-- punto dulce = pelota de tenis (sin halo) -->
     <g>
-      <circle cx="514" cy="138" r="32" fill="#e6f03b" />
+      <circle cx="483" cy="150" r="32" fill="#e6f03b" />
       <g clip-path="url(#sl-ball-fv)" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
-        <path d="M492.7 114.2A32 32 0 0 1 492.7 161.8" />
-        <path d="M535.3 114.2A32 32 0 0 0 535.3 161.8" />
+        <path d="M461.7 126.2A32 32 0 0 1 461.7 173.8" />
+        <path d="M504.3 126.2A32 32 0 0 0 504.3 173.8" />
       </g>
     </g>
   </g>

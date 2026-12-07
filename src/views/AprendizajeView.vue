@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowDown, faArrowUp, faWrench } from '@fortawesome/free-solid-svg-icons'
 import { useI18n } from 'vue-i18n'
+import BuildLab from '@/components/lab/BuildLab.vue'
 import TwinRacquets from '@/components/lab/TwinRacquets.vue'
 import AxisSlider from '@/components/lab/AxisSlider.vue'
 import BalanceSlider from '@/components/lab/BalanceSlider.vue'
@@ -59,25 +61,104 @@ function params(id: LearnId): Record<string, string> {
 }
 
 /**
- * Laboratorio: 5 experimentos, cada uno = pregunta → respuesta en una línea →
- * gráfico interactivo → qué observar.
+ * Laboratorio: **6 experimentos**, de lo más fácil a lo más difícil, para que
+ * cada bloque construya sobre el anterior:
  *
- * `sub` y `extra` recuperan los textos que ya tenían los ejes (title/what/feel)
- * para que nada de lo anterior se pierda al reagruparlos.
+ *  1. **BuildLab** — la ficha de fábrica y el montaje: qué cambia al
+ *     encordar, poner overgrip y antivibrador. Punto de partida.
+ *  2. **TwinRacquets** — mismo peso y balance, SW distinto: por qué la ficha
+ *     no basta para describir una raqueta.
+ *  3. **BalanceSlider** — el fulcro: dónde se apoya y qué pasa al mover masa.
+ *  4. **SweetSpotLab** — dónde golpeas: la banda CoP → nodo.
+ *  5. **AxisSlider ns** — plomo longitudinal (N-S): SW y balance por gramo.
+ *  6. **AxisSlider ew** — plomo lateral (E-O): twistweight y el aro.
  *
- * El orden es el argumento: 1 demuestra que el SW manda · 2 enseña a mover
- * masa · 3 y 5 son los dos ejes · 4 es la consecuencia directa de 3 (la banda
- * del punto dulce se mueve POR la polarización).
+ * `q`/`a` son las claves de la pregunta y la respuesta; van explícitas (y no
+ * derivadas de `n`) porque el número de orden cambia sin que cambie el texto
+ * de cada experimento.
  */
-const EXPERIMENTS = [
-  { n: 1, component: TwinRacquets, props: {} },
-  { n: 2, component: BalanceSlider, props: {} },
-  { n: 3, component: AxisSlider, props: { axis: 'ns' as const }, sub: 'learn.axisNS' },
-  { n: 4, component: SweetSpotLab, props: {} },
-  { n: 5, component: AxisSlider, props: { axis: 'ew' as const }, sub: 'learn.axisEW' },
+const EXPERIMENTS: readonly {
+  n: number
+  component: typeof BuildLab
+  props: Record<string, unknown>
+  q: string
+  a: string
+  sub?: string
+}[] = [
+  { n: 1, component: BuildLab, props: {}, q: 'learn.exp.q1', a: 'learn.exp.a1' },
+  { n: 2, component: TwinRacquets, props: {}, q: 'learn.exp.q2', a: 'learn.exp.a2' },
+  { n: 3, component: BalanceSlider, props: {}, q: 'learn.exp.q3', a: 'learn.exp.a3' },
+  { n: 4, component: SweetSpotLab, props: {}, q: 'learn.exp.q4', a: 'learn.exp.a4' },
+  {
+    n: 5,
+    component: AxisSlider,
+    props: { axis: 'ns' as const },
+    q: 'learn.exp.q5',
+    a: 'learn.exp.a5',
+    sub: 'learn.axisNS',
+  },
+  {
+    n: 6,
+    component: AxisSlider,
+    props: { axis: 'ew' as const },
+    q: 'learn.exp.q6',
+    a: 'learn.exp.a6',
+    sub: 'learn.axisEW',
+  },
 ]
 
 const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 'cross3']
+
+/* --------------------- pestañas conceptos / laboratorios --------------------- */
+/**
+ * Barra pegajosa con las dos secciones de la página. Sin ella había que
+ * hacer mucho scroll a ciegas hasta encontrar el laboratorio (lo pidió el
+ * autor): un clic lleva directo y la pestaña activa sigue el scroll.
+ */
+type SectionKey = 'concepts' | 'labs'
+
+const activeSection = ref<SectionKey>('concepts')
+
+const SECTION_IDS: Record<SectionKey, string> = {
+  concepts: 'conceptos',
+  labs: 'laboratorios',
+}
+
+function scrollToSection(key: SectionKey) {
+  const el = document.getElementById(SECTION_IDS[key])
+  if (!el) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
+
+/**
+ * Pestaña activa = la sección cuya cabecera ya cruzó por debajo de las barras
+ * pegajosas (cabecera 60 px + pestañas ≈ 61 px → 140 de holgura).
+ *
+ * Antes iba con `IntersectionObserver` sobre las dos secciones y **no
+ * funcionaba al volver**: en móvil la sección de conceptos es tan alta que su
+ * borde inferior seguía dentro de la banda de observación mientras estabas en
+ * el laboratorio, así que nunca «salía», no había cambio de estado y la
+ * pestaña se quedaba en «Laboratorios». Con el cálculo directo el estado es
+ * una función pura de la posición de scroll: siempre cuadra, en cualquier
+ * altura de sección y en cualquier ancho.
+ */
+function updateActiveSection() {
+  const labs = document.getElementById(SECTION_IDS.labs)
+  if (!labs) return
+  activeSection.value = labs.getBoundingClientRect().top <= 140 ? 'labs' : 'concepts'
+}
+
+onMounted(() => {
+  updateActiveSection()
+  window.addEventListener('scroll', updateActiveSection, { passive: true })
+  window.addEventListener('resize', updateActiveSection)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateActiveSection)
+  window.removeEventListener('resize', updateActiveSection)
+})
 </script>
 
 <template>
@@ -92,8 +173,35 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
       </aside>
     </header>
 
-    <!-- ===================== Ruta de 7 fichas ===================== -->
-    <section class="sl-learn__section" :aria-label="t('learn.routeLabel')">
+    <!-- ================== Pestañas: conceptos / laboratorios ================== -->
+    <nav class="sl-learn__nav" :aria-label="t('learn.navLabel')">
+      <!-- misma píldora que los tabs del laboratorio: .sl-tablist / .sl-tab
+           de lab.css. Se conserva `aria-current` (es navegación por secciones,
+           no un tabpanel que se conmuta). -->
+      <div class="sl-tablist">
+        <button
+          type="button"
+          class="sl-tab"
+          :class="{ 'is-active': activeSection === 'concepts' }"
+          :aria-current="activeSection === 'concepts' ? 'true' : undefined"
+          @click="scrollToSection('concepts')"
+        >
+          {{ t('learn.tabs.concepts') }}
+        </button>
+        <button
+          type="button"
+          class="sl-tab"
+          :class="{ 'is-active': activeSection === 'labs' }"
+          :aria-current="activeSection === 'labs' ? 'true' : undefined"
+          @click="scrollToSection('labs')"
+        >
+          {{ t('learn.tabs.labs') }}
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== Conceptos (12 fichas) ===================== -->
+    <section id="conceptos" class="sl-learn__section" :aria-label="t('learn.routeLabel')">
       <h2 class="sl-learn__h2">{{ t('learn.routeLabel') }}</h2>
       <div class="sl-learn__grid">
         <article v-for="(id, i) in ITEMS" :key="id" class="sl-ficha">
@@ -136,9 +244,9 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
       </div>
     </section>
 
-    <!-- ==================== Laboratorio: 5 experimentos ==================== -->
-    <section class="sl-learn__section">
-      <h2 class="sl-learn__h2">{{ t('learn.expTitle') }}</h2>
+    <!-- ==================== Laboratorio: 6 experimentos ==================== -->
+    <section id="laboratorios" class="sl-learn__section">
+      <h2 class="sl-learn__h2">{{ t('learn.expTitle', { n: EXPERIMENTS.length }) }}</h2>
       <p class="sl-learn__lead">{{ t('learn.expLead') }}</p>
 
       <ol class="sl-learn__exps">
@@ -146,8 +254,8 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
           <header class="sl-exp__head">
             <span class="sl-exp__num sl-num">{{ exp.n }}</span>
             <div class="sl-exp__titles">
-              <h3 class="sl-exp__q">{{ t(`learn.exp.q${exp.n}`) }}</h3>
-              <p class="sl-exp__a">{{ t(`learn.exp.a${exp.n}`) }}</p>
+              <h3 class="sl-exp__q">{{ t(exp.q) }}</h3>
+              <p class="sl-exp__a">{{ t(exp.a) }}</p>
             </div>
           </header>
 
@@ -215,7 +323,30 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
 .sl-learn__section {
   display: grid;
   gap: var(--sl-space-4);
+  /* La barra de pestañas es sticky: sin este margen, el scroll suave deja
+     el título de la sección debajo de la barra y no se ve. */
+  scroll-margin-top: calc(var(--sl-header-h) + 76px);
 }
+
+/* --------------------- pestañas conceptos / laboratorios --------------------- */
+.sl-learn__nav {
+  position: sticky;
+  top: var(--sl-header-h);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  /* la píldora de pestañas, centrada (lo pidió el autor) */
+  justify-content: center;
+  gap: var(--sl-space-2);
+  padding-block: var(--sl-space-2);
+  background: var(--sl-bg-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sl-divider);
+}
+/* El aspecto lo manda `.sl-tablist` / `.sl-tab` de lab.css: aquí solo se
+   define el estado activo, que en este caso va por `aria-current` (navegación
+   por secciones) y no por `aria-selected` (que es de un tabpanel real). */
 
 .sl-learn__h2 {
   margin: 0;
@@ -331,13 +462,24 @@ const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 
   transform: rotate(45deg);
 }
 
-/* ------------------------- laboratorio (5 experimentos) ------------------------- */
+/* ------------------------- laboratorio (6 experimentos) ------------------------- */
+/* De fácil a difícil, y **2 por fila solo en escritorio**: en pantallas
+   grandes un experimento a ancho completo quedaba inmenso; desde iPad
+   (≤1024 px) hacia abajo va uno por fila, que es donde el SVG a ancho
+   completo se lee mejor. */
 .sl-learn__exps {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sl-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 1024px) {
+  .sl-learn__exps {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .sl-exp {

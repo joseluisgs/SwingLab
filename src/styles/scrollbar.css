@@ -1,0 +1,72 @@
+/* =========================================================================
+   SwingLab · barra de scroll
+   Clon literal de la de joseluisgs.dev (sus overrides por tema, medidos en
+   vivo con Chromium: thumb de 10 px, «thin», colores de su paleta).
+
+     claro → thumb #304db6 · track #f3f4f6 · hover/active #253aa3
+     oscuro → thumb #7289da · track #010c18 · hover/active #5b6eae
+
+   `scrollbar-width/scrollbar-color` heredan de <html>; la regla sobre `*`
+   (igual que allí) las fuerza en cada scrollable interno con !important.
+   ========================================================================= */
+
+html[data-theme='dark'],
+html[data-theme='dark'] body,
+html[data-theme='dark'] * {
+  scrollbar-width: thin !important;
+  scrollbar-color: #7289da #010c18 !important;
+}
+
+html[data-theme='light'],
+html[data-theme='light'] body,
+html[data-theme='light'] * {
+  scrollbar-width: thin !important;
+  scrollbar-color: #304db6 #f3f4f6 !important;
+}
+
+/* --- Chromium (::-webkit-scrollbar) --- */
+html[data-theme='dark'] ::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #010c18 !important;
+  border-radius: 0 !important;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-track-piece {
+  background: #010c18 !important;
+  border-radius: 0 !important;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #7289da !important;
+  border-radius: 5px !important;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: #5b6eae !important;
+}
+html[data-theme='dark'] ::-webkit-scrollbar-thumb:active {
+  background: #5b6eae !important;
+}
+
+html[data-theme='light'] ::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+}
+html[data-theme='light'] ::-webkit-scrollbar-track {
+  background: #f3f4f6 !important;
+  border-radius: 0 !important;
+}
+html[data-theme='light'] ::-webkit-scrollbar-track-piece {
+  background: #f3f4f6 !important;
+  border-radius: 0 !important;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #304db6 !important;
+  border-radius: 5px !important;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background: #253aa3 !important;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb:active {
+  background: #253aa3 !important;
+}
