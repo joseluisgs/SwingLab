@@ -48,7 +48,7 @@ watch(
       <RouterLink :to="{ name: 'home' }" class="sl-brand" :aria-label="t('app.name')">
         <SwingMark :size="34" class="sl-brand__mark" />
         <span class="sl-brand__text">
-          <strong class="sl-brand__name">SwingLab</strong>
+          <strong class="sl-brand__name">SwingLab Tennis</strong>
         </span>
       </RouterLink>
 

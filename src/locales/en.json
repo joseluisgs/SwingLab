@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "SwingLab",
+    "name": "SwingLab Tennis",
     "description": "Customize your tennis racquet with real calculations, interactive visuals and an advisor that explains why."
   },
   "common": {
@@ -52,7 +52,7 @@
       "title": "The physics of your racquet, in your pocket",
       "subtitle": "Calculation engine over your racquet's specifications: weight, balance, swingweight, twistweight, centre of percussion and sweet spot. Every modification is quantified before a single strip of lead is applied.",
       "ctaPrimary": "Start personalizing",
-      "ctaSecondary": "See what you can do"
+      "ctaSecondary": "Meet your racquet"
     },
     "stats": {
       "formulas": "Analyse any modification to your racquet and its real impact",
@@ -92,7 +92,7 @@
       "text": "A log of every modification with date, deltas and undo, so any change can be reverted without losing the racquet's history."
     },
     "acerca": {
-      "title": "About SwingLab",
+      "title": "About SwingLab Tennis",
       "text": "Authorship, calculation method, verified sources and the validity limits of the measurements."
     },
     "advertencias": {
@@ -110,9 +110,9 @@
   },
   "about": {
     "title": "About",
-    "subtitle": "SwingLab — your racquet's physics, in your pocket",
+    "subtitle": "SwingLab Tennis — your racquet's physics, in your pocket",
     "whatIsLabel": "What it is",
-    "whatIs": "A pocket-sized app to understand and predict how a tennis racquet changes when customized: weight, balance, swingweight, twistweight, sweet spot and more. 100 % on-device calculations, no servers, no accounts.",
+    "whatIs": "A pocket-sized app to understand and predict how a tennis racquet changes when customized: weight, balance, swingweight, twistweight, sweet spot and more. Learn how your racquet works.",
     "forWhoLabel": "Who it is for",
     "forWho": "Built for stringers, demanding players and geeks who want to know the why behind every change before touching the racquet.",
     "authorLabel": "Author",
@@ -130,10 +130,10 @@
     "web": "Personal website"
   },
   "physics": {
-    "intro": "All of SwingLab's formulas with their units, constants and verification values cross-checked against real data. No number comes out of nowhere.",
+    "intro": "All of SwingLab Tennis's formulas to learn how your racquet works.",
     "unitsMetric": "Metric units: mass in grams, distances in centimetres, SW and TW in kg·cm² (1 kg·cm² = 1000 g·cm²; 1 SW point = 10 g·cm²). The formulas are always expressed in these canonical units.",
     "unitsImperial": "Imperial units: mass in ounces, distances in inches (in). The formulas below are always expressed in canonical units (grams, centimetres, kg·cm²), the ones verified against real data.",
-    "verified": "Verified against real data",
+    "verified": "Verified",
     "items": {
       "conversion": {
         "title": "Unit conversion",
@@ -195,7 +195,7 @@
   },
   "learn": {
     "title": "Learn",
-    "intro": "Nine concepts, from the basics to the fine detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and where its formula lives.",
+    "intro": "Twelve concepts, from the essentials to the technical detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and how it is calculated.",
     "coreLabel": "The core idea",
     "coreText": "Weight, balance and swingweight are the summary, not the description: three mass averages that on their own say nothing about how that mass is distributed along the racquet.",
     "routeLabel": "Learning route",
@@ -386,7 +386,7 @@
   },
   "disclaimer": {
     "title": "Disclaimer",
-    "lead": "SwingLab is a calculation and learning tool. Use it to understand and to guide your decisions, not to replace professional measuring instruments and the advice of your trusted technician.",
+    "lead": "SwingLab Tennis is a calculation and learning tool. Use it to understand and to guide your decisions, not to replace professional measuring instruments and the advice of your trusted technician.",
     "d1": {
       "t": "Measurements are indicative",
       "b": "Weight, balance, swingweight, twistweight and sweet spot values come from physical formulas (mass, lever arms, moment of inertia). They are theoretical: a real racquet has factory tolerances, stringing variations, wear and materials these formulas cannot fully capture."
@@ -403,10 +403,6 @@
       "t": "Safety and responsibility",
       "bMetric": "Modify your racquet at your own risk. Do not apply weight in unrecommended areas (more than 7.6 cm from the tip), do not overload the butt without a counterweight and respect the manufacturer's tension limits. When in doubt, ask a professional.",
       "bImperial": "Modify your racquet at your own risk. Do not apply weight in unrecommended areas (more than 3 inches from the tip), do not overload the butt without a counterweight and respect the manufacturer's tension limits. When in doubt, ask a professional."
-    },
-    "d5": {
-      "t": "No data, no warranties",
-      "b": "The app runs without servers: nothing leaves your device. It is provided «as is», without accuracy guarantees; the project's authors are not responsible for decisions taken solely with this data. If in doubt, consult the professional you trust."
     }
   },
   "footer": {
