@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "SwingLab",
+    "name": "SwingLab Tennis",
     "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un consejero que razona por qué."
   },
   "common": {
@@ -52,7 +52,7 @@
       "title": "La física de tu raqueta, en el bolsillo",
       "subtitle": "Motor de cálculo sobre las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
       "ctaPrimary": "Empezar a personalizar",
-      "ctaSecondary": "Conoce qué puedes hacer"
+      "ctaSecondary": "Conoce tu raqueta"
     },
     "stats": {
       "formulas": "Analiza cualquier modificación a tu raqueta y su impacto real",
@@ -92,7 +92,7 @@
       "text": "Registro de cada modificación con fecha, deltas y deshacer, para revertir cualquier cambio sin perder el historial de la raqueta."
     },
     "acerca": {
-      "title": "Acerca de SwingLab",
+      "title": "Acerca de SwingLab Tennis",
       "text": "Autoría, método de cálculo, fuentes verificadas y límites de validez de las medidas."
     },
     "advertencias": {
@@ -110,9 +110,9 @@
   },
   "about": {
     "title": "Acerca de",
-    "subtitle": "SwingLab — la física de tu raqueta, en el bolsillo",
+    "subtitle": "SwingLab Tennis — la física de tu raqueta, en el bolsillo",
     "whatIsLabel": "Qué es",
-    "whatIs": "Aplicación de bolsillo para entender y predecir cómo cambia una raqueta de tenis al personalizarla: peso, balance, swingweight, twistweight, punto dulce y más. Cálculos 100 % en tu dispositivo, sin servidores ni cuentas.",
+    "whatIs": "Aplicación de bolsillo para entender y predecir cómo cambia una raqueta de tenis al personalizarla: peso, balance, swingweight, twistweight, punto dulce y más. Conoce cómo funciona tu raqueta.",
     "forWhoLabel": "Para quién",
     "forWho": "Pensada para técnicos, jugadores exigentes y curiosos que quieren saber el porqué de cada cambio antes de tocar la raqueta.",
     "authorLabel": "Autor",
@@ -130,10 +130,10 @@
     "web": "Web personal"
   },
   "physics": {
-    "intro": "Todas las fórmulas de SwingLab con sus unidades, sus constantes y los valores de verificación contrastados con datos reales. Ningún número sale de la nada.",
+    "intro": "Todas las fórmulas de SwingLab Tennis para conocer cómo funciona tu raqueta.",
     "unitsMetric": "Unidades métricas: masa en gramos, distancias en centímetros, SW y TW en kg·cm² (1 kg·cm² = 1000 g·cm²; 1 punto de SW = 10 g·cm²). Las fórmulas se expresan siempre en estas unidades canónicas.",
     "unitsImperial": "Unidades imperiales: masa en onzas, distancias en pulgadas (plg). Las fórmulas de abajo se expresan siempre en unidades canónicas (gramos, centímetros, kg·cm²), que son las verificadas con los datos reales.",
-    "verified": "Verificado con datos reales",
+    "verified": "Verificado",
     "items": {
       "conversion": {
         "title": "Conversiones de unidad",
@@ -195,7 +195,7 @@
   },
   "learn": {
     "title": "Aprendizaje",
-    "intro": "Nueve conceptos, de lo más básico a lo más fino. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y dónde está su fórmula.",
+    "intro": "Doce conceptos, de lo esencial a lo más técnico. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y cómo se calcula.",
     "coreLabel": "La idea central",
     "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
     "routeLabel": "Ruta de aprendizaje",
@@ -386,7 +386,7 @@
   },
   "disclaimer": {
     "title": "Advertencias",
-    "lead": "SwingLab es una herramienta de cálculo y aprendizaje. Úsala para entender, y guiarte en tus necesidades, no para sustituir instrumentos de medida profesionales y el consejo de tu técnico de confianza.",
+    "lead": "SwingLab Tennis es una herramienta de cálculo y aprendizaje. Úsala para entender, y guiarte en tus necesidades, no para sustituir instrumentos de medida profesionales y el consejo de tu técnico de confianza.",
     "d1": {
       "t": "Las medidas son orientativas",
       "b": "Los valores de peso, balance, swingweight, twistweight y punto dulce se obtienen de fórmulas físicas (masa, brazos de palanca, momento de inercia). Son cálculos teóricos: la raqueta real tiene tolerancias de fábrica, variaciones de encordado, desgaste y materiales que estas fórmulas no capturan al completo."
@@ -403,10 +403,6 @@
       "t": "Seguridad y responsabilidad",
       "bMetric": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 7,6 cm desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional.",
       "bImperial": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3 pulgadas desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional."
-    },
-    "d5": {
-      "t": "Sin datos, sin garantías",
-      "b": "La aplicación funciona sin servidores: nada sale de tu dispositivo. Se ofrece «tal cual», sin garantías de exactitud; los responsables del proyecto no se hacen cargo de decisiones tomadas únicamente con estos datos. Ante cualquier duda, consulta con tu profesional de confianza."
     }
   },
   "footer": {

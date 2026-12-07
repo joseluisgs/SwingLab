@@ -1,4 +1,4 @@
-# 🎾 SwingLab
+# 🎾 SwingLab Tennis
 
 > **La física de tu raqueta, en el bolsillo.**
 > Herramienta de personalización de raquetas de tenis con cálculos reales,
@@ -13,9 +13,9 @@
 
 ---
 
-## ¿Qué es SwingLab?
+## ¿Qué es SwingLab Tennis?
 
-SwingLab es una **SPA (aplicación de una sola página) en español e inglés** para
+SwingLab Tennis es una **SPA (aplicación de una sola página) en español e inglés** para
 **personalizar raquetas de tenis** con criterio de laboratorio: introdues las
 especificaciones de tu raqueta (o eliges una de plantilla, como la
 **Yonex Ezone 2025 300 g**), añades modificaciones —plomo, cuerdas, tensión,
@@ -49,7 +49,7 @@ cambian:
   especializada de ingeniería del tenis (Cross, 2001; Cross & Lindsey, 2019…).
   **Si un número es estimado, se marca como tal.**
 - ⚠️ **Honestidad**: las medidas son **orientativas** — no sustituyen a una
-  máquina profesional. SwingLab es una **guía de experimentación y conocimiento**
+  máquina profesional. SwingLab Tennis es una **guía de experimentación y conocimiento**
   antes de tocar la raqueta.
 - 🚫 **Sin servidores, sin cuentas, sin cookies de terceros**: todo el cálculo
   ocurre en tu dispositivo (PWA, funciona sin conexión).
@@ -135,7 +135,7 @@ Advisor. Tenista de fin de semana obsesionado con los números.
 
 ## Aviso legal
 
-Los cálculos de SwingLab son **orientativos** y se basan en fórmulas físicas
+Los cálculos de SwingLab Tennis son **orientativos** y se basan en fórmulas físicas
 verificadas. **No sustituyen** a la medición con equipos profesionales
 especializados. Úsala como guía de experimentación y conocimiento; modifica tu
 raqueta bajo tu responsabilidad. Consulta la sección «Advertencias» de la app.

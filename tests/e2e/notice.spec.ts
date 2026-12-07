@@ -41,7 +41,7 @@ test('Aviso: «Ver advertencias completas» lleva a la página', async ({ page }
   await page.getByRole('dialog').getByRole('link', { name: 'Ver advertencias completas' }).click()
 
   await expect(page).toHaveURL(/\/advertencias$/)
-  await expect(page.locator('.sl-disclaimer__block')).toHaveCount(5)
+  await expect(page.locator('.sl-disclaimer__block')).toHaveCount(4)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Advertencias')
 })
 
@@ -50,7 +50,7 @@ test('Advertencias: los 5 bloques del doc 10 con su contenido', async ({ page })
   await dismissNotice(page)
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Advertencias')
-  await expect(page.locator('.sl-disclaimer__block')).toHaveCount(5)
+  await expect(page.locator('.sl-disclaimer__block')).toHaveCount(4)
 
   const body = await page.locator('main').innerText()
   for (const frag of [
@@ -58,7 +58,6 @@ test('Advertencias: los 5 bloques del doc 10 con su contenido', async ({ page })
     'No sustituyen a equipos profesionales',
     'Objetivo: experimentar y aprender',
     'Seguridad y responsabilidad',
-    'Sin datos, sin garantías',
   ]) {
     expect(body, `falta el bloque «${frag}»`).toContain(frag)
   }

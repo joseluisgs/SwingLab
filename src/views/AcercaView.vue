@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faInstagram } from '@fortawesome/free-brands-svg-icons'
-import BrandMark from '@/components/ui/BrandMark.vue'
+import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -48,7 +48,7 @@ const THANKS = [
 <template>
   <article class="sl-about sl-container sl-rise">
     <header class="sl-about__hero">
-      <BrandMark :size="96" detail="full" class="sl-about__logo" />
+      <SwingMark :size="96" class="sl-about__logo" />
       <div class="sl-about__heading">
         <h1>{{ t('about.title') }}</h1>
         <p class="sl-about__subtitle">{{ t('about.subtitle') }}</p>

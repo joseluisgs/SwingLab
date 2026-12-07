@@ -17,7 +17,7 @@ const props = withDefaults(
   }>(),
   {
     size: 260,
-    label: 'SwingLab',
+    label: 'SwingLab Tennis',
   },
 )
 
