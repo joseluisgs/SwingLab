@@ -3,31 +3,24 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { SectionId } from '@/types/sections'
-import { useSettingsStore } from '@/stores/settings'
 
 /**
  * Contenido provisional de una sección mientras se construye su vista real.
  * La claves se resuelven con la unión `SectionId`, así el `t()` sigue tipado.
+ *
+ * Se pinta siempre `.text`. «Igualación» **conserva** sus tolerancias con
+ * unidades en `sections.igualacion.textMetric` / `.textImperial` (±1 g ↔
+ * ±0,04 oz), pero hoy no se muestran porque el texto del autor no las incluye:
+ * están guardadas para cuando la página vuelva a necesitarlas. Si se vuelven a
+ * usar, hay que recuperar aquí la rama por `settings.units` y las aserciones
+ * de `/igualacion` que había en `tests/e2e/units.spec.ts`.
  */
 const props = defineProps<{ section: SectionId }>()
 
 const { t } = useI18n({ useScope: 'global' })
-const settings = useSettingsStore()
 
 const title = computed(() => t(`sections.${props.section}.title`))
-
-/**
- * El texto de cada sección. «Matching» lleva tolerancias con unidades, así que
- * se adapta al sistema elegido en Ajustes (métrico/imperial).
- */
-const text = computed(() => {
-  if (props.section === 'matching') {
-    return settings.units === 'metric'
-      ? t('sections.matching.textMetric')
-      : t('sections.matching.textImperial')
-  }
-  return t(`sections.${props.section}.text`)
-})
+const text = computed(() => t(`sections.${props.section}.text`))
 </script>
 
 <template>

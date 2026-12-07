@@ -19,7 +19,7 @@ const props = withDefaults(
     size: 32,
     detail: 'simple',
     accent: 'var(--sl-success)',
-    label: 'SwingLab',
+    label: 'SwingLab Tennis',
   },
 )
 

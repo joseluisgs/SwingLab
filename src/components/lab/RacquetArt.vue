@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { RACQUET } from './racquet'
+import { GRIP, HEAD_VIEW_BOX, RACQUET, bedOf } from './racquet'
 
 /**
  * Raqueta SwingLab — 3 candidatas, misma geometría (D4 · Técnica base):
@@ -55,7 +55,7 @@ const stringsId = `str-${raw}`
 const tapeId = `tape-${raw}`
 
 const box = computed(
-  () => props.viewBox ?? (props.variant === 'head' ? RACQUET.headViewBox : RACQUET.fullViewBox),
+  () => props.viewBox ?? (props.variant === 'head' ? HEAD_VIEW_BOX : RACQUET.fullViewBox),
 )
 const showAll = computed(() => props.variant === 'full')
 
@@ -77,15 +77,24 @@ const gripStroke = computed(() => (isTec.value ? 6 : 9))
  * masa en los experimentos. D4 sigue yendo un punto más fino.
  */
 const stringStroke = computed(() => (isTec.value ? 2 : 2.4))
-const innerRx = computed(() => (isTec.value ? 145 : 142))
-const innerRy = computed(() => (isTec.value ? 117 : 115))
+/**
+ * Lecho de cuerdas: **la misma elipse que recorta `SweetSpotLab`** (`bedOf`).
+ * Antes cada archivo clavaba sus propios `142/115` o `145/117` y podían
+ * desviarse sin que nadie lo notara.
+ */
+const bed = computed(() => bedOf(props.design))
 
 /**
  * Punto de apoyo: el balance de fábrica (32 cm), sobre el brazo inferior de
  * la garganta — ahí es donde la raqueta descansa en un fulcro.
+ *
+ * `PIVOT_Y` es el canto inferior de ese brazo (centro del trazo + media
+ * anchura): con la geometría anterior el brazo pasaba por y = 191 y el canto
+ * caía en 196; ahora pasa por 198 y el canto en 203. Si no se mueve, el
+ * fulcro del Exp 2 se clava dentro del brazo.
  */
 const PIVOT_X = RACQUET.buttX + 32 * ((RACQUET.tipX - RACQUET.buttX) / RACQUET.lengthCm)
-const PIVOT_Y = 196
+const PIVOT_Y = 203
 
 /** Rotación en modo raíz `<svg>` (va por atributo, sin animación). */
 const transform = computed(() =>
@@ -136,10 +145,10 @@ const rootAttrs = computed(() =>
   <component :is="root" v-bind="rootAttrs">
     <defs>
       <clipPath :id="stringsId">
-        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="innerRx" :ry="innerRy" />
+        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="bed.rx" :ry="bed.ry" />
       </clipPath>
       <clipPath :id="tapeId">
-        <rect x="44" y="124" width="172" height="52" rx="10" />
+        <rect :x="GRIP.x" :y="GRIP.y" :width="GRIP.w" :height="GRIP.h" :rx="GRIP.rx" />
       </clipPath>
       <slot name="defs" />
     </defs>
@@ -163,7 +172,11 @@ const rootAttrs = computed(() =>
         stroke-width="3"
       />
 
-      <!-- cordaje: fino y al 50 % (mismo criterio que las tiras del overgrip) -->
+      <!-- cordaje: fino y al 50 % (mismo criterio que las tiras del overgrip).
+           Patrón **16 × 19** (16 largas = mains horizontales, 19 cortas =
+           cruzadas verticales), como una raqueta habitual. Los extremos van
+           a ≥14 unidades (≈1,5 cm) del marco: antes había una cuerda pegada
+           a la garganta y otra a la punta, y se veían como recortes sueltos. -->
       <g
         v-if="strings"
         :clip-path="`url(#${stringsId})`"
@@ -171,27 +184,27 @@ const rootAttrs = computed(() =>
         stroke-opacity=".5"
       >
         <path
-          d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
+          d="M330 50H662M330 63.3H662M330 76.7H662M330 90H662M330 103.3H662M330 116.7H662M330 130H662M330 143.3H662M330 156.7H662M330 170H662M330 183.3H662M330 196.7H662M330 210H662M330 223.3H662M330 236.7H662M330 250H662"
         />
         <path
-          d="M363 23V277M385 23V277M407 23V277M429 23V277M451 23V277M473 23V277M495 23V277M517 23V277M539 23V277M561 23V277M583 23V277M605 23V277M627 23V277"
+          d="M352 24V276M368 24V276M384 24V276M400 24V276M416 24V276M432 24V276M448 24V276M464 24V276M480 24V276M496 24V276M512 24V276M528 24V276M544 24V276M560 24V276M576 24V276M592 24V276M608 24V276M624 24V276M640 24V276"
         />
       </g>
 
       <!-- solo la raqueta entera lleva garganta y mango -->
       <template v-if="showAll">
         <path
-          d="M216 134C279.6 133 333.66 106.31 375 72.47"
+          d="M194 134C260 133 316.1 108.1 359 76.5"
           :stroke-width="armStroke"
           stroke-linecap="round"
         />
         <path
-          d="M216 166C279.6 167 333.66 193.69 375 227.53"
+          d="M194 166C260 167 316.1 191.9 359 223.5"
           :stroke-width="armStroke"
           stroke-linecap="round"
         />
         <path
-          d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+          d="M30 115H44V124H184A10 10 0 0 1 194 134V166A10 10 0 0 1 184 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
           :stroke-width="gripStroke"
           stroke-linejoin="round"
         />
@@ -201,7 +214,7 @@ const rootAttrs = computed(() =>
           :stroke-width="tapeStroke"
           stroke-opacity=".6"
         >
-          <path d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176" />
+          <path d="M72 124L51 176M96 124L75 176M121 124L100 176M145 124L124 176M170 124L149 176" />
         </g>
       </template>
 

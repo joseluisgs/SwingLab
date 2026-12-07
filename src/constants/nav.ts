@@ -10,19 +10,19 @@ export interface NavItem {
 }
 
 /**
- * Orden lógico del menú:
- * 1) los tres flujos de trabajo → 2) gestión del set → 3) conocimiento →
- * 4) seguridad → 5) configuración → 6) «Acerca de» cierra la lista.
+ * Orden lógico del menú (9 secciones):
+ * 1) los dos flujos de personalización → 2) igualación y análisis →
+ * 3) conocimiento (Aprendizaje, Física) → 4) seguridad →
+ * 5) configuración → 6) «Acerca de» cierra la lista.
  */
 export const NAV_ITEMS = [
-  { name: 'directo', labelKey: 'nav.directo' },
-  { name: 'inverso', labelKey: 'nav.inverso' },
-  { name: 'consejero', labelKey: 'nav.consejero' },
-  { name: 'matching', labelKey: 'nav.matching' },
-  { name: 'bitacora', labelKey: 'nav.bitacora' },
-  { name: 'fisica', labelKey: 'nav.fisica' },
+  { name: 'personalizacion', labelKey: 'nav.personalizacion' },
+  { name: 'inversa', labelKey: 'nav.inversa' },
+  { name: 'igualacion', labelKey: 'nav.igualacion' },
+  { name: 'analisis', labelKey: 'nav.analisis' },
   { name: 'aprendizaje', labelKey: 'nav.aprendizaje' },
+  { name: 'fisica', labelKey: 'nav.fisica' },
   { name: 'advertencias', labelKey: 'nav.advertencias' },
-  { name: 'ajustes', labelKey: 'nav.ajustes' },
+  { name: 'configuracion', labelKey: 'nav.configuracion' },
   { name: 'acerca', labelKey: 'nav.acerca' },
 ] as const satisfies readonly NavItem[]

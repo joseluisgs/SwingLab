@@ -124,12 +124,14 @@ const SCENE = '0 -46 680 396'
         :viewBox="SCENE"
         fill="none"
         role="img"
-        :aria-label="t('learn.exp.a2')"
+        :aria-label="t('learn.exp.a3')"
       >
         <!-- fulcro + suelo: NO giran -->
         <g class="sl-tilt__ground">
           <line x1="222" y1="300" x2="414" y2="300" />
-          <path d="M317.8 200 L354 300 L282 300 Z" />
+          <!-- la punta del triángulo toca el canto inferior del brazo (203),
+               igual que antes tocaba el de la geometría anterior (196) -->
+          <path d="M317.8 207 L354 300 L282 300 Z" />
         </g>
 
         <!-- la raqueta gira sobre el fulcro; la masa viaja con ella -->
@@ -164,8 +166,8 @@ const SCENE = '0 -46 680 396'
 
     <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
-      <p>{{ t('learn.exp.obs2') }}</p>
-      <p>{{ t('learn.exp.feel2') }}</p>
+      <p>{{ t('learn.exp.obs3') }}</p>
+      <p>{{ t('learn.exp.feel3') }}</p>
     </footer>
   </div>
 </template>
