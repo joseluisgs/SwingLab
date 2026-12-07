@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comparación de raqueta · SwingLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #010c18;
+        --bg-elv: #011221;
+        --border: #0a1826;
+        --text: #e8eef5;
+        --mute: #93a4b5;
+        --subtle: #6b7f92;
+        --accent: #7289da;
+        --old: #f0b35a;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 15% -10%, #1438b829, transparent 60%),
+          radial-gradient(900px 480px at 100% 0%, #7289da1f, transparent 55%),
+          var(--bg);
+        color: var(--text);
+        font-family: Ubuntu, system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .lead {
+        color: var(--mute);
+        max-width: 66ch;
+        margin: 0 0 10px;
+      }
+      .warn {
+        display: inline-block;
+        background: #b4530926;
+        border: 1px solid #b4530966;
+        color: #f0b35a;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 13px;
+        margin-bottom: 26px;
+      }
+      section {
+        background: var(--bg-elv);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin-bottom: 22px;
+      }
+      .head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .tag {
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 12px;
+        color: var(--subtle);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+      .note {
+        color: var(--mute);
+        font-size: 14px;
+        margin: 4px 0 18px;
+      }
+      .board {
+        background: #ffffff0a;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        overflow-x: auto;
+      }
+      .board svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-width: 640px;
+      }
+      .legend {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 12px;
+        color: var(--mute);
+        margin-top: 12px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 22px;
+        height: 3px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--subtle);
+        text-transform: lowercase;
+      }
+      td.num {
+        font-family: "Ubuntu Mono", monospace;
+      }
+      td.ok {
+        color: #7ee787;
+      }
+      td.bad {
+        color: var(--old);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      @media (min-width: 860px) {
+        .two {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .cell h3 {
+        font-size: 15px;
+        margin: 0 0 4px;
+        font-weight: 500;
+      }
+      .cell p {
+        font-size: 13px;
+        color: var(--mute);
+        margin: 0 0 10px;
+      }
+      footer {
+        color: var(--subtle);
+        font-size: 13px;
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+        margin-top: 30px;
+      }
+      code {
+        font-family: "Ubuntu Mono", monospace;
+        color: var(--accent);
+      }
+      /* cotas */
+      .c-l {
+        stroke: var(--subtle);
+        stroke-width: 1;
+        fill: none;
+      }
+      .c-t {
+        font-family: "Ubuntu Mono", monospace;
+        font-size: 13px;
+        fill: var(--mute);
+        text-anchor: middle;
+      }
+      .c-t.end {
+        text-anchor: start;
+      }
+      .rq-old {
+        color: var(--old);
+      }
+      .rq-new {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Comparación de raqueta</h1>
+      <p class="lead">
+        El dibujo actual del proyecto frente al prototipo corregido con las medidas y los estudios
+        realizados. Misma forma, mismo estilo, mismos trazos: solo cambian las dimensiones.
+      </p>
+      <div class="warn">
+        <b>Resultado.</b> La forma se queda <b>elíptica</b> (no isométrica) y la cabeza pasa de
+        <b>88 in² de cordaje dibujado a 100 in²</b>, que es la medida real de la raqueta de
+        referencia.
+      </div>
+
+      <!-- ===================== LA FORMA ===================== -->
+      <section>
+        <div class="head">
+          <h2>la forma · elíptica, no isométrica</h2>
+          <span class="tag">decisión</span>
+        </div>
+        <p class="note">
+          Hay dos familias de cabeza: la <b>elíptica</b> (óvalo alargado, la más extendida en el
+          mercado) y la <b>isométrica</b> (más cuadrada, característica de una sola marca). Para un
+          prototipo base se queda la <b>elíptica</b> por tres motivos: es la proporción que
+          registran los estudios de medidas (relación largo/ancho ≈ 1,34), es la más
+          representativa del mercado en general, y ya es la que dibuja la app, así que el cambio es
+          una corrección de tamaño y no un rediseño.
+        </p>
+        <div class="board">
+          <svg viewBox="0 0 680 210" role="img" aria-label="comparación de forma de cabeza">
+            <g class="c-l">
+              <ellipse cx="170" cy="100" rx="120" ry="89" />
+              <ellipse cx="170" cy="100" rx="110" ry="79" stroke-dasharray="4 4" />
+            </g>
+            <text class="c-t" x="170" y="196">elíptica · 1,34</text>
+            <g class="c-l">
+              <rect x="430" y="24" width="240" height="152" rx="46" />
+              <rect x="440" y="34" width="220" height="132" rx="40" stroke-dasharray="4 4" />
+            </g>
+            <text class="c-t" x="550" y="196">isométrica · 1,10</text>
+          </svg>
+        </div>
+        <p class="note" style="margin-top: 14px">
+          La isométrica llena más de su caja, pero se aparta de la proporción medida y solo la
+          dibuja una marca. La elíptica es el prototipo neutral.
+        </p>
+      </section>
+
+      <!-- ===================== SUPERPUESTA ===================== -->
+      <section>
+        <div class="head">
+          <h2>superpuesta · dónde cambia</h2>
+          <span class="tag">actual vs nuevo</span>
+        </div>
+        <p class="note">
+          Las dos raquetas sobre el mismo eje y la misma escala. La actual en <b>ámbar</b>, la
+          nueva en <b>azul</b>. La cabeza nueva es <b>un poco más larga y bastante más estrecha</b>,
+          arranca <b>2 cm antes</b> y el marco adelgaza de 1,9 a 1 cm por lado, lo que hace crecer el
+          cordaje de 88 a 100 in². El mango acorta 2,3 cm hasta los 19 cm reales.
+        </p>
+        <div class="board">
+          <svg viewBox="0 0 680 348" role="img" aria-label="raqueta actual y nueva superpuestas">
+            <!-- ===== actual ===== -->
+            <g class="rq-old" fill="none" stroke="currentColor" stroke-linejoin="round" opacity=".85">
+              <path
+                d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+                stroke-width="5"
+              />
+              <path d="M216 134C279.6 133 333.66 106.31 375 72.47" stroke-width="5" stroke-linecap="round" />
+              <path d="M216 166C279.6 167 333.66 193.69 375 227.53" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="5" />
+              <ellipse cx="505" cy="150" rx="142" ry="115" stroke-width="1.5" stroke-dasharray="5 5" />
+            </g>
+            <!-- ===== nuevo ===== -->
+            <g class="rq-new" fill="none" stroke="currentColor" stroke-linejoin="round">
+              <path
+                d="M30 115H44V124H184A10 10 0 0 1 194 134V166A10 10 0 0 1 184 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+                stroke-width="5"
+              />
+              <path d="M194 134C260 133 316.1 108.1 359 76.5" stroke-width="5" stroke-linecap="round" />
+              <path d="M194 166C260 167 316.1 191.9 359 223.5" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="496" cy="150" rx="169" ry="126" stroke-width="5" />
+              <ellipse cx="496" cy="150" rx="159" ry="116" stroke-width="1.5" stroke-dasharray="5 5" />
+            </g>
+            <!-- ===== cotas ===== -->
+            <g class="c-l">
+              <path d="M14 300V316M665 300V316M14 308H665" />
+              <path d="M345 288V300M327 288V300" />
+            </g>
+            <text class="c-t" x="339" y="328">68,58 cm · total</text>
+            <text class="c-t" x="336" y="282">arranque de cabeza 34,9 → 33,0</text>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i style="background: var(--old)"></i>actual</span>
+          <span><i style="background: var(--accent)"></i>nuevo</span>
+          <span><i style="background: repeating-linear-gradient(90deg, var(--subtle) 0 4px, transparent 4px 8px)"></i>cordaje (interior)</span>
+        </div>
+      </section>
+      <!-- ===================== ACTUAL ===================== -->
+      <section>
+        <div class="head">
+          <h2>el dibujo actual</h2>
+          <span class="tag">racquet.ts · headRx 160 · headRy 133</span>
+        </div>
+        <p class="note">
+          Cabeza de <b>33,7 × 28,0 cm</b> con el marco a <b>1,9 cm por lado</b>: el cordaje que
+          realmente se dibuja mide <b>29,9 × 24,2 cm</b>, o sea <b>88 in²</b>, un 12 % por debajo
+          de los 100 in² de la raqueta de referencia. La cabeza además es <b>demasiado redonda</b>
+          (relación 1,20 frente a la 1,34 medida) y el mango llega a <b>21,3 cm</b>.
+        </p>
+        <div class="board">
+          <svg viewBox="0 0 730 400" role="img" aria-label="raqueta actual con cotas">
+            <g class="rq-old" fill="none" stroke="currentColor" stroke-linejoin="round">
+              <path
+                d="M30 115H44V124H206A10 10 0 0 1 216 134V166A10 10 0 0 1 206 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+                stroke-width="9"
+              />
+              <g clip-path="url(#gpc-old)" stroke-width="2.4" stroke-opacity=".5">
+                <path d="M76 124L52 176M104 124L80 176M132 124L108 176M160 124L136 176M188 124L164 176" />
+              </g>
+              <path d="M216 134C279.6 133 333.66 106.31 375 72.47" stroke-width="11" stroke-linecap="round" />
+              <path d="M216 166C279.6 167 333.66 193.69 375 227.53" stroke-width="11" stroke-linecap="round" />
+              <ellipse cx="505" cy="150" rx="160" ry="133" stroke-width="11" />
+              <g clip-path="url(#dov-old)" stroke-width="2.4" stroke-opacity=".45">
+                <path
+                  d="M351 46H659M351 64H659M351 82H659M351 100H659M351 118H659M351 136H659M351 154H659M351 172H659M351 190H659M351 208H659M351 226H659M351 244H659"
+                />
+                <path
+                  d="M363 23V277M385 23V277M407 23V277M429 23V277M451 23V277M473 23V277M495 23V277M517 23V277M539 23V277M561 23V277M583 23V277M605 23V277M627 23V277"
+                />
+              </g>
+            </g>
+            <g class="c-l">
+              <path d="M14 316V332M665 316V332M14 324H665" />
+              <path d="M14 344V356M216 344V356M14 350H216" />
+              <path d="M216 344V356M345 344V356M216 350H345" />
+              <path d="M345 344V356M665 344V356M345 350H665" />
+              <path d="M672 17V283M666 17H678M666 283H678" />
+            </g>
+            <text class="c-t" x="339" y="312">68,58 cm</text>
+            <text class="c-t" x="115" y="374">mango 21,3</text>
+            <text class="c-t" x="280" y="374">garganta 13,6</text>
+            <text class="c-t" x="505" y="374">cabeza 33,7</text>
+            <text class="c-t" x="694" y="155">28,0 cm</text>
+            <text class="c-t" x="505" y="146" style="font-size: 15px; fill: var(--old)">88 in²</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ===================== NUEVO ===================== -->
+      <section>
+        <div class="head">
+          <h2>el prototipo nuevo</h2>
+          <span class="tag">100 in² · 300 g · 27 in</span>
+        </div>
+        <p class="note">
+          Cabeza de <b>35,6 × 26,6 cm</b> (relación 1,34, la medida en los estudios) con el marco a
+          <b>1,0 cm por lado</b>: el cordaje queda en <b>33,5 × 24,4 cm</b> = <b>100 in²</b>
+          exactos. Arranca a <b>33,0 cm</b>, el mango baja a <b>19,0 cm</b> y la garganta queda en
+          <b>14,0 cm</b>. Total 68,58 cm, sin tocar.
+        </p>
+        <div class="board">
+          <svg viewBox="0 0 730 400" role="img" aria-label="raqueta nueva con cotas">
+            <g class="rq-new" fill="none" stroke="currentColor" stroke-linejoin="round">
+              <path
+                d="M30 115H44V124H184A10 10 0 0 1 194 134V166A10 10 0 0 1 184 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+                stroke-width="9"
+              />
+              <g clip-path="url(#gpc-new)" stroke-width="2.4" stroke-opacity=".5">
+                <path d="M72 124L51 176M96 124L75 176M121 124L100 176M145 124L124 176M170 124L149 176" />
+              </g>
+              <path d="M194 134C260 133 316.1 108.1 359 76.5" stroke-width="11" stroke-linecap="round" />
+              <path d="M194 166C260 167 316.1 191.9 359 223.5" stroke-width="11" stroke-linecap="round" />
+              <ellipse cx="496" cy="150" rx="169" ry="126" stroke-width="11" />
+              <g clip-path="url(#dov-new)" stroke-width="2.4" stroke-opacity=".45">
+                <path
+                  d="M330 41H662M330 59H662M330 77H662M330 95H662M330 113H662M330 131H662M330 149H662M330 167H662M330 185H662M330 203H662M330 221H662M330 239H662M330 257H662"
+                />
+                <path
+                  d="M342 24V276M364 24V276M386 24V276M408 24V276M430 24V276M452 24V276M474 24V276M496 24V276M518 24V276M540 24V276M562 24V276M584 24V276M606 24V276M628 24V276M650 24V276"
+                />
+              </g>
+            </g>
+            <g class="c-l">
+              <path d="M14 316V332M665 316V332M14 324H665" />
+              <path d="M14 344V356M194 344V356M14 350H194" />
+              <path d="M194 344V356M327 344V356M194 350H327" />
+              <path d="M327 344V356M665 344V356M327 350H665" />
+              <path d="M672 24V276M666 24H678M666 276H678" />
+            </g>
+            <text class="c-t" x="339" y="312">68,58 cm</text>
+            <text class="c-t" x="104" y="374">mango 19,0</text>
+            <text class="c-t" x="260" y="374">garganta 14,0</text>
+            <text class="c-t" x="496" y="374">cabeza 35,6</text>
+            <text class="c-t" x="694" y="155">26,6 cm</text>
+            <text class="c-t" x="496" y="146" style="font-size: 15px; fill: var(--accent)">100 in²</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ===================== TABLA ===================== -->
+      <section>
+        <div class="head">
+          <h2>medida por medida</h2>
+          <span class="tag">actual · nuevo · estudio</span>
+        </div>
+        <p class="note">
+          Los valores del estudio son medias de raquetas medidas con cinta y calibres, escaladas a
+          100 in². El nuevo se ajusta a esas medias sin dejar de cumplir el total de 27 pulgadas.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>medida</th>
+              <th>actual</th>
+              <th>nuevo</th>
+              <th>estudio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>longitud total</td>
+              <td class="num">68,58 cm</td>
+              <td class="num ok">68,58 cm</td>
+              <td class="num">68,58 cm</td>
+            </tr>
+            <tr>
+              <td>cabeza · largo exterior</td>
+              <td class="num bad">33,7 cm</td>
+              <td class="num ok">35,6 cm</td>
+              <td class="num">35,6 cm</td>
+            </tr>
+            <tr>
+              <td>cabeza · ancho exterior</td>
+              <td class="num bad">28,0 cm</td>
+              <td class="num ok">26,6 cm</td>
+              <td class="num">26,5 cm</td>
+            </tr>
+            <tr>
+              <td>relación largo/ancho</td>
+              <td class="num bad">1,20</td>
+              <td class="num ok">1,34</td>
+              <td class="num">1,35</td>
+            </tr>
+            <tr>
+              <td>cordaje · largo</td>
+              <td class="num bad">29,9 cm</td>
+              <td class="num ok">33,5 cm</td>
+              <td class="num">33,6 cm</td>
+            </tr>
+            <tr>
+              <td>cordaje · ancho</td>
+              <td class="num bad">24,2 cm</td>
+              <td class="num ok">24,4 cm</td>
+              <td class="num">24,5 cm</td>
+            </tr>
+            <tr>
+              <td>superficie de golpeo</td>
+              <td class="num bad">88 in²</td>
+              <td class="num ok">100 in²</td>
+              <td class="num">100 in²</td>
+            </tr>
+            <tr>
+              <td>marco por lado</td>
+              <td class="num bad">1,9 cm</td>
+              <td class="num ok">1,0 cm</td>
+              <td class="num">1,0 cm</td>
+            </tr>
+            <tr>
+              <td>arranque de cabeza</td>
+              <td class="num bad">34,9 cm</td>
+              <td class="num ok">33,0 cm</td>
+              <td class="num">33,0 cm</td>
+            </tr>
+            <tr>
+              <td>garganta</td>
+              <td class="num">13,6 cm</td>
+              <td class="num ok">14,0 cm</td>
+              <td class="num">14,0 cm</td>
+            </tr>
+            <tr>
+              <td>mango</td>
+              <td class="num bad">21,3 cm</td>
+              <td class="num ok">19,0 cm</td>
+              <td class="num">19,0 cm</td>
+            </tr>
+            <tr>
+              <td>masa · balance</td>
+              <td class="num">300 g · 32 cm</td>
+              <td class="num ok">300 g · 32 cm</td>
+              <td class="num">300 g · 32 cm</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        El prototipo nuevo se aplica en una sola pieza: <code>src/components/lab/racquet.ts</code>
+        manda sobre los cinco experimentos, el icono del hero y el favicon. Los valores salen de la
+        fórmula del elipse (ancho × largo × 0,785 = superficie) fijada a 100 in² y de las medias de
+        las raquetas medidas en los estudios de geometría.
+      </footer>
+    </div>
+
+    <!-- ===================== DEFS ===================== -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <clipPath id="dov-old"><ellipse cx="505" cy="150" rx="142" ry="115" /></clipPath>
+        <clipPath id="gpc-old"><rect x="44" y="124" width="172" height="52" rx="10" /></clipPath>
+        <clipPath id="dov-new"><ellipse cx="496" cy="150" rx="159" ry="116" /></clipPath>
+        <clipPath id="gpc-new"><rect x="44" y="124" width="150" height="52" rx="10" /></clipPath>
+      </defs>
+    </svg>
+  </body>
+</html>
