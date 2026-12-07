@@ -7,18 +7,71 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#5c92d1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b1b1f" media="(prefers-color-scheme: dark)" />
+
+    <!-- ============================ SEO ============================
+         Descripción y keywords basadas en la interface REAL: las 9
+         secciones del menú (Efectos, Receta, Igualación, Análisis,
+         Aprendizaje, Física…), las magnitudes que calcula el motor
+         (peso, balance, SW, TW, centro de percusión, punto dulce) y los
+         componentes que admite (plomo, overgrip, encordado, antivibrador).
+         No hay sección de consejero: no se menciona. -->
+    <title>SwingLab Tennis · Personaliza tu raqueta con física real</title>
     <meta
       name="description"
-      content="SwingLab Tennis: personaliza tu raqueta de tenis con física real — balance, swingweight, twistweight, punto dulce y un análisis que razona por qué."
+      content="Personaliza tu raqueta de tenis: peso, balance, swingweight, twistweight y punto dulce en directo. Añade plomo, overgrip o encordado y cuantifica cada cambio."
+    />
+    <!-- Keywords en los dos idiomas de la app (es-ES por defecto; en, conmutable).
+         Google los ignora, pero Bing, Yandex y DuckDuckGo sí los leen. -->
+    <meta
+      name="keywords"
+      content="personalización de raquetas de tenis, raqueta de tenis, calcular swingweight, twistweight, balance de raqueta, punto dulce, centro de percusión, plomo para raqueta, encordado, overgrip, antivibrador, igualación de raquetas, física del tenis, personalizar raqueta, tennis racquet customization, calculate swingweight, tennis racquet, sweet spot, centre of percussion, lead tape, stringing, overgrip, dampener, racquet matching, tennis physics"
     />
     <meta name="author" content="José Luis González Sánchez" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- ======================= Open Graph ======================= -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SwingLab Tennis" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content="SwingLab Tennis — la física de tu raqueta, en el bolsillo" />
     <meta
       property="og:description"
-      content="Cálculos reales de personalización de raquetas de tenis, visualización interactiva y consejos que explican el porqué."
+      content="Calcula peso, balance, swingweight, twistweight, centro de percusión y punto dulce de tu raqueta. Añade plomo, overgrip o encordado y cuantifica cada cambio. Sin cuentas ni servidores."
     />
-    <meta property="og:type" content="website" />
-    <title>SwingLab Tennis</title>
+
+    <!-- ========================= Twitter ========================= -->
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="SwingLab Tennis — la física de tu raqueta, en el bolsillo"
+    />
+    <meta
+      name="twitter:description"
+      content="Peso, balance, swingweight, twistweight y punto dulce de tu raqueta, con plomo, overgrip y encordado cuantificados antes de tocarla."
+    />
+
+    <!-- =================== Datos estructurados =================== -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SwingLab Tennis",
+        "description": "Aplicación gratuita de personalización de raquetas de tenis: calcula peso, balance, swingweight, twistweight, centro de percusión y punto dulce, y cuantifica el efecto de plomo, overgrip y encordado. Incluye 12 conceptos, 6 experimentos interactivos y las fórmulas verificadas.",
+        "inLanguage": ["es-ES", "en"],
+        "isAccessibleForFree": true,
+        "operatingSystem": "Web",
+        "browserRequirements": "Requiere JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "keywords": "raqueta de tenis, swingweight, twistweight, punto dulce, plomo, encordado, tennis racquet, sweet spot, lead tape, stringing",
+        "author": {
+          "@type": "Person",
+          "name": "José Luis González Sánchez",
+          "url": "https://joseluisgs.dev"
+        }
+      }
+    </script>
+
     <script>
       // Aplica el tema antes del primer pintado para evitar parpadeo (FOUC).
       ;(function () {
