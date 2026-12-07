@@ -129,7 +129,9 @@ const SCENE = '0 -46 680 396'
         <!-- fulcro + suelo: NO giran -->
         <g class="sl-tilt__ground">
           <line x1="222" y1="300" x2="414" y2="300" />
-          <path d="M317.8 200 L354 300 L282 300 Z" />
+          <!-- la punta del triángulo toca el canto inferior del brazo (203),
+               igual que antes tocaba el de la geometría anterior (196) -->
+          <path d="M317.8 207 L354 300 L282 300 Z" />
         </g>
 
         <!-- la raqueta gira sobre el fulcro; la masa viaja con ella -->

@@ -23,10 +23,16 @@ export const RACQUET = {
   axisY: 150,
   /** Longitud total de la raqueta, en cm. */
   lengthCm: 68.58,
-  /** Cabeza ovalada. */
-  headCx: 505,
-  headRx: 160,
-  headRy: 133,
+  /**
+   * Cabeza ovalada (proporción real ≈ 1,34, medida en fotos de raquetas
+   * comerciales; la anterior era 1,20 y salía demasiado redonda).
+   *
+   *  · exterior 2·headRx × 2·headRy = 35,6 × 26,6 cm
+   *  · acaba EXACTAMENTE en la punta: headCx + headRx = 665 = tipX
+   */
+  headCx: 496,
+  headRx: 169,
+  headRy: 126,
 } as const
 
 /**
@@ -47,12 +53,19 @@ export const HEAD_VIEW_BOX = `${RACQUET.headCx - RACQUET.headRx - 5} ${
  * misma en los dos sitios**. Antes el E4 clavaba `145/117`, que son los valores
  * de la candidata técnica, y no coincidía con las `142/115` de las cuerdas: el
  * halo y los contornos se salían del cordaje.
+ *
+ * **Prototipo 100 in²**: `headRx − base.rx = 10` unidades = **1,0 cm de marco**
+ * (antes 18 = 1,9 cm). El lecho mide 33,5 × 24,4 cm → **99,7 in²**.
  */
 export const BED = {
-  /** D2 línea y D3 overgrip (la definitiva). */
-  base: { rx: 142, ry: 115 },
-  /** D4 técnica: marco doble, un poco más de hueco. */
-  tecnica: { rx: 145, ry: 117 },
+  /** D2 línea y D3 overgrip (la definitiva): marco de 1 cm. */
+  base: { rx: RACQUET.headRx - 10, ry: RACQUET.headRy - 10 },
+  /**
+   * D4 técnica: marco doble. El anillo interior va en `headRx − 13` con trazo
+   * de 3, así que el lecho se queda 2 por dentro en X y 3 en Y — el mismo
+   * holgura que tenía con la geometría anterior.
+   */
+  tecnica: { rx: RACQUET.headRx - 15, ry: RACQUET.headRy - 16 },
 } as const
 
 /**
@@ -94,16 +107,16 @@ export function lateralToY(rCm: number, side: 1 | -1 = 1): number {
  * Geometría del mango/tope en unidades SVG. **Debe coincidir** con el dibujo
  * de `RacquetArt.vue` (el `clipPath` del overgrip usa estas mismas cifras).
  */
-export const GRIP = { x: 44, y: 124, w: 172, h: 52, rx: 10 } as const
+export const GRIP = { x: 44, y: 124, w: 150, h: 52, rx: 10 } as const
 
 /**
  * Límites de las zonas, en cm desde la base del puño. Salen todos de la
  * geometría, no de números escritos a mano en cada componente:
  *
- *  · `gripEnd`   → fin del mango: `GRIP.x + GRIP.w` = 216 → 21,3 cm
- *  · `headStart` → borde izquierdo de la cabeza: `headCx − headRx` = 345 → 34,9 cm
+ *  · `gripEnd`   → fin del mango: `GRIP.x + GRIP.w` = 194 → 19,0 cm
+ *  · `headStart` → borde izquierdo de la cabeza: `headCx − headRx` = 327 → 33,0 cm
  *  · `tipStart`  → donde la cabeza se estrecha hasta la mitad de su ancho
- *                  máximo → 66,3 cm ( coincide con la estación 12 del doc 01 §5)
+ *                  máximo → 66,2 cm ( coincide con la estación 12 del doc 01 §5)
  */
 export const ZONE = {
   buttEnd: (GRIP.x - RACQUET.buttX) / SVG_PER_CM,
