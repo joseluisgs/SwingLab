@@ -172,7 +172,11 @@ const rootAttrs = computed(() =>
         stroke-width="3"
       />
 
-      <!-- cordaje: fino y al 50 % (mismo criterio que las tiras del overgrip) -->
+      <!-- cordaje: fino y al 50 % (mismo criterio que las tiras del overgrip).
+           Patrón **16 × 19** (16 largas = mains horizontales, 19 cortas =
+           cruzadas verticales), como una raqueta habitual. Los extremos van
+           a ≥14 unidades (≈1,5 cm) del marco: antes había una cuerda pegada
+           a la garganta y otra a la punta, y se veían como recortes sueltos. -->
       <g
         v-if="strings"
         :clip-path="`url(#${stringsId})`"
@@ -180,10 +184,10 @@ const rootAttrs = computed(() =>
         stroke-opacity=".5"
       >
         <path
-          d="M330 41H662M330 59H662M330 77H662M330 95H662M330 113H662M330 131H662M330 149H662M330 167H662M330 185H662M330 203H662M330 221H662M330 239H662M330 257H662"
+          d="M330 50H662M330 63.3H662M330 76.7H662M330 90H662M330 103.3H662M330 116.7H662M330 130H662M330 143.3H662M330 156.7H662M330 170H662M330 183.3H662M330 196.7H662M330 210H662M330 223.3H662M330 236.7H662M330 250H662"
         />
         <path
-          d="M342 24V276M364 24V276M386 24V276M408 24V276M430 24V276M452 24V276M474 24V276M496 24V276M518 24V276M540 24V276M562 24V276M584 24V276M606 24V276M628 24V276M650 24V276"
+          d="M352 24V276M368 24V276M384 24V276M400 24V276M416 24V276M432 24V276M448 24V276M464 24V276M480 24V276M496 24V276M512 24V276M528 24V276M544 24V276M560 24V276M576 24V276M592 24V276M608 24V276M624 24V276M640 24V276"
         />
       </g>
 
