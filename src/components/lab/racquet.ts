@@ -101,6 +101,68 @@ export function lateralToY(rCm: number, side: 1 | -1 = 1): number {
   return RACQUET.axisY + side * rCm * SVG_PER_CM
 }
 
+/* --------------------- posiciones del aro (reloj) --------------------- */
+
+/**
+ * Distancia desde el eje largo hasta el **aro** (el centro del marco) en la
+ * posición `xCm`. Es el `r` de las posiciones de reloj: el plomo va pegado al
+ * marco, así que sale de la elipse y no de una tabla.
+ *
+ * E5-6 / E4-7: los tres `r` laterales estaban escritos a mano en dos sitios.
+ * Al pasar la cabeza a 100 in² (más larga y estrecha) «10 y 2» quedó
+ * **1,3 cm fuera del aro** —el plomo flotaba en el aire— y «11 y 1»,
+ * **1,3 cm dentro**, sobre las cuerdas.
+ */
+export function hoopRAt(xCm: number): number {
+  const dx = cmToX(xCm) - RACQUET.headCx
+  const k = 1 - (dx / RACQUET.headRx) ** 2
+  return k <= 0 ? 0 : (RACQUET.headRy * Math.sqrt(k)) / SVG_PER_CM
+}
+
+/** Claves de las posiciones del reloj del aro. */
+export type ClockId = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
+
+/**
+ * Posiciones del aro (doc 01 §5), **compartidas por el Exp 5 (eje E-O) y los
+ * presets del Exp 4** (E4-7): mismas `x` y mismo `r` en los dos dibujos, y no
+ * pueden volver a divergir.
+ *
+ *  · `x` → cm desde la base del puño (manda en el ΔSW)
+ *  · `r` → cm de lateral desde el eje largo (manda en el ΔTW); sale de `hoopRAt`
+ *  · `none` y `twelve` van con `r = 0`: están sobre el eje
+ */
+/**
+ * cm desde la base del puño hasta el **centro del marco en la punta** de la
+ * cabeza: ahí es donde va el plomo de las 12.
+ *
+ * Sale de la geometría, no de un número escrito a mano: `headCx + headRx` es
+ * el borde exterior de la cabeza (665) y el marco mide 10 unidades, así que
+ * el centro del marco en la punta queda en 660. Antes valía `66` y la bola
+ * caía a 640,5 — **2,6 cm antes de la punta**, flotando sobre las cuerdas en
+ * vez de en el aro.
+ */
+const TIP_CM = (RACQUET.headCx + RACQUET.headRx - 5 - RACQUET.buttX) / SVG_PER_CM
+
+export const CLOCK: Record<
+  ClockId,
+  { readonly x: number; readonly r: number; readonly labelKey: string }
+> = {
+  none: { x: 0, r: 0, labelKey: 'learn.ss.none' },
+  twelve: { x: TIP_CM, r: 0, labelKey: 'learn.clock.twelve' },
+  elevenOne: { x: 63.5, r: hoopRAt(63.5), labelKey: 'learn.clock.elevenOne' },
+  tenTwo: { x: 61, r: hoopRAt(61), labelKey: 'learn.clock.tenTwo' },
+  threeNine: { x: 54, r: hoopRAt(54), labelKey: 'learn.clock.threeNine' },
+}
+
+/** Orden de las pestañas: de la punta hacia los lados (E5-5). */
+export const CLOCK_ORDER: readonly ClockId[] = [
+  'none',
+  'twelve',
+  'elevenOne',
+  'tenTwo',
+  'threeNine',
+]
+
 /* --------------------- zonas longitudinales (E3-3) --------------------- */
 
 /**

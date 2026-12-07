@@ -6,7 +6,17 @@ import { cmToInches } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, balanceDeltaMm, cmToX, lateralToY, swingDeltaPerGram, zoneAt } from './racquet'
+import {
+  CLOCK,
+  CLOCK_ORDER,
+  RACQUET,
+  balanceDeltaMm,
+  cmToX,
+  lateralToY,
+  swingDeltaPerGram,
+  zoneAt,
+} from './racquet'
+import type { ClockId } from './racquet'
 
 /**
  * Laboratorio por eje (doc 01 §3.1 y §5), sobre la raqueta real D4.
@@ -58,7 +68,7 @@ const xLabel = computed(() =>
 )
 
 /* --------------------------- eje E-W --------------------------- */
-type StopKey = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
+type StopKey = ClockId
 
 interface Stop {
   readonly key: StopKey
@@ -76,17 +86,18 @@ interface Stop {
  * E5-7: se antepone **«sin plomo»**, igual que en el Exp 4, para poder volver
  * al estado neutro y comparar.
  *
- * E5-6: el `7,7` que había en `tenTwo` **no era una distancia**: era el
- * ΔSW de la tabla del doc 09 §5 (columna `+7,7`), usado como si fuera `r`.
- * Aquí `r` sale de la elipse.
+ * `x`, `r` y el rótulo salen de `CLOCK` (**racquet.ts**), la misma tabla que
+ * los presets del Exp 4: E5-6 ya avisaba de que el `7,7` de `tenTwo` no era
+ * una distancia sino el ΔSW del doc 09 §5, y E4-7 de que los dos dibujos
+ * tenían que coincidir. Ahora no hay dos copias que diverjan, y el `r` se
+ * recalcula solo si cambia la elipse de la cabeza.
  */
-const STOPS: readonly Stop[] = [
-  { key: 'none', labelKey: 'learn.ss.none', x: 0, r: 0 },
-  { key: 'twelve', labelKey: 'learn.clock.twelve', x: 66, r: 0 },
-  { key: 'elevenOne', labelKey: 'learn.clock.elevenOne', x: 63.5, r: 8 },
-  { key: 'tenTwo', labelKey: 'learn.clock.tenTwo', x: 61, r: 12.13 },
-  { key: 'threeNine', labelKey: 'learn.clock.threeNine', x: 54, r: 13 },
-]
+const STOPS: readonly Stop[] = CLOCK_ORDER.map((key) => ({
+  key,
+  labelKey: CLOCK[key].labelKey,
+  x: CLOCK[key].x,
+  r: CLOCK[key].r,
+}))
 
 /**
  * Puntos del aro en el SVG, **derivados de (x, r)**: así el marcador y el

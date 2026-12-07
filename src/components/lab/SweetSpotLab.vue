@@ -6,7 +6,8 @@ import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, VIEW, SVG_PER_CM, bedOf, cmToX, lateralToY } from './racquet'
+import { CLOCK, CLOCK_ORDER, RACQUET, VIEW, SVG_PER_CM, bedOf, cmToX, lateralToY } from './racquet'
+import type { ClockId } from './racquet'
 import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
@@ -31,33 +32,18 @@ import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
-type PresetId = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
-
 /**
- * Posiciones del aro (doc 01 §5): x desde la base del puño, r lateral.
+ * Posiciones del aro (doc 01 §5), **las mismas que el Exp 5** (E4-7): la
+ * tabla vive en `racquet.ts` (`CLOCK`), así que los dos dibujos no pueden
+ * divergir y el `r` se recalcula solo si cambia la elipse de la cabeza.
  *
- * E5-6: `7.7` para «10 y 2» **no era una distancia**, era el ΔSW de la tabla
- * del doc 09 — el mismo error que había en el Exp 5. Aquí se usa el valor de
- * la elipse, igual que en `AxisSlider`, para que los dos dibujos coincidan.
- *
- * E4-7: mismas posiciones y **mismo orden** que el Exp 5 — faltaba `11 y 1`.
+ * E5-6: el `7.7` que había para «10 y 2» **no era una distancia**, era el ΔSW
+ * de la tabla del doc 09 — el mismo error que había en el Exp 5.
  */
-const PRESETS: Record<PresetId, { x: number; r: number }> = {
-  none: { x: 0, r: 0 },
-  twelve: { x: 66, r: 0 },
-  elevenOne: { x: 63.5, r: 8 },
-  tenTwo: { x: 61, r: 12.13 },
-  threeNine: { x: 54, r: 13 },
-}
+type PresetId = ClockId
 
-const ORDER: readonly PresetId[] = ['none', 'twelve', 'elevenOne', 'tenTwo', 'threeNine']
-const LABEL: Record<PresetId, string> = {
-  none: 'learn.ss.none',
-  twelve: 'learn.clock.twelve',
-  elevenOne: 'learn.clock.elevenOne',
-  tenTwo: 'learn.clock.tenTwo',
-  threeNine: 'learn.clock.threeNine',
-}
+const PRESETS: Record<PresetId, { x: number; r: number }> = CLOCK
+const ORDER: readonly PresetId[] = CLOCK_ORDER
 
 const preset = ref<PresetId>('none')
 
@@ -291,9 +277,7 @@ function cmLabel(cm: number): string {
   <div class="sl-ss">
     <SlTabs
       :model-value="preset"
-      :items="
-        ORDER.map((id) => ({ key: id, label: id === 'none' ? t('learn.ss.none') : t(LABEL[id]) }))
-      "
+      :items="ORDER.map((id) => ({ key: id, label: t(CLOCK[id].labelKey) }))"
       :label="t('learn.ss.label')"
       @update:model-value="setPreset"
     >
