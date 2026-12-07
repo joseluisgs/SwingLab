@@ -2,7 +2,7 @@
 
 > **La física de tu raqueta, en el bolsillo.**
 > Herramienta de personalización de raquetas de tenis con cálculos reales,
-> visualización interactiva y un consejero que razona _por qué_ — no solo _cuánto_.
+> visualización interactiva y un análisis que razona _por qué_ — no solo _cuánto_.
 
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -31,14 +31,11 @@ cambian:
 | **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje          |
 | **Rigidez y torsión**   | Qué cambia de verdad (y qué **nunca** cambia: el RA)         |
 
-### Flujos
+### Secciones
 
-1. **Directo** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
-2. **Inverso** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
-3. **Consejero 🧭** — _«La bola se me tuerce»_ → árbol de reglas deterministas
-   que propone recetas **con pros, contras y alternativas** (nunca «la mejor
-   receta», sino _la receta para tu queja_).
-4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
+1. **Personalización directa** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
+2. **Personalización inversa** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
+3. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
    slider vivo y enlace al test que la valida.
 
 ## Principios (no negociables)
@@ -100,7 +97,7 @@ Scaffold completo y en verde:
 
 1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
    es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
-2. **Flujo directo**: specs base de la Ezone 2025 300 g, alta de componentes con
+2. **Personalización directa**: specs base de la Ezone 2025 300 g, alta de componentes con
    Δ en vivo y el SVG interactivo de la raqueta.
 3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
 

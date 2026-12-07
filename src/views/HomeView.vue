@@ -6,7 +6,14 @@ import type { SectionId } from '@/types/sections'
 
 const { t } = useI18n({ useScope: 'global' })
 
-const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'matching', 'fisica', 'aprendizaje']
+const CARDS: SectionId[] = [
+  'personalizacion',
+  'inversa',
+  'igualacion',
+  'analisis',
+  'fisica',
+  'aprendizaje',
+]
 </script>
 
 <template>
@@ -18,7 +25,7 @@ const CARDS: SectionId[] = ['directo', 'inverso', 'consejero', 'matching', 'fisi
         <p class="sl-hero__subtitle">{{ t('home.hero.subtitle') }}</p>
 
         <div class="sl-hero__cta">
-          <RouterLink class="sl-btn sl-btn--primary" :to="{ name: 'directo' }">
+          <RouterLink class="sl-btn sl-btn--primary" :to="{ name: 'personalizacion' }">
             {{ t('home.hero.ctaPrimary') }}
           </RouterLink>
           <RouterLink class="sl-btn sl-btn--ghost" :to="{ name: 'aprendizaje' }">

@@ -3,5 +3,5 @@ import SectionPlaceholder from '@/components/SectionPlaceholder.vue'
 </script>
 
 <template>
-  <SectionPlaceholder section="directo" />
+  <SectionPlaceholder section="personalizacion" />
 </template>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * Los textos con unidades deben seguir el sistema elegido en Ajustes (D18):
+ * Los textos con unidades deben seguir el sistema elegido en Configuración (D18):
  * a quién le sirve «3 pulgadas» si nunca usa el sistema imperial, y al revés.
  */
 test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ page }) => {
@@ -11,7 +11,7 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
   await expect(page.locator('main')).not.toContainText('3 pulgadas')
 
   // --- cambiamos a imperial ---
-  await page.goto('/ajustes', { waitUntil: 'networkidle' })
+  await page.goto('/configuracion', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Imperial' }).click()
 
   await page.goto('/advertencias', { waitUntil: 'networkidle' })
@@ -23,14 +23,14 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
   await expect(page.locator('.sl-physics__units')).toContainText('Unidades imperiales')
   await expect(page.locator('.sl-physics__units')).toContainText('onzas')
 
-  // Matching: las tolerancias
-  await page.goto('/matching', { waitUntil: 'networkidle' })
+  // Igualación: las tolerancias
+  await page.goto('/igualacion', { waitUntil: 'networkidle' })
   await expect(page.locator('main')).toContainText('0,04 oz')
   await expect(page.locator('main')).not.toContainText('±1 g,')
 })
 
 test('Vuelta al métrico recupera los textos originales', async ({ page }) => {
-  await page.goto('/ajustes', { waitUntil: 'networkidle' })
+  await page.goto('/configuracion', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Imperial' }).click()
   await page.getByRole('button', { name: 'Métrico' }).click()
 
@@ -38,6 +38,6 @@ test('Vuelta al métrico recupera los textos originales', async ({ page }) => {
   await expect(page.locator('.sl-physics__units')).toContainText('Unidades métricas')
   await expect(page.locator('.sl-physics__units')).toContainText('gramos')
 
-  await page.goto('/matching', { waitUntil: 'networkidle' })
+  await page.goto('/igualacion', { waitUntil: 'networkidle' })
   await expect(page.locator('main')).toContainText('±1 g,')
 })

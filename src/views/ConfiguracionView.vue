@@ -11,8 +11,8 @@ const THEMES: ThemeMode[] = ['light', 'dark']
 
 <template>
   <section class="sl-settings sl-container sl-rise">
-    <h1>{{ t('sections.ajustes.title') }}</h1>
-    <p class="sl-settings__intro">{{ t('sections.ajustes.text') }}</p>
+    <h1>{{ t('sections.configuracion.title') }}</h1>
+    <p class="sl-settings__intro">{{ t('sections.configuracion.text') }}</p>
 
     <fieldset class="sl-field">
       <legend>{{ t('theme.label') }}</legend>
