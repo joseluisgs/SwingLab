@@ -194,7 +194,12 @@
     "intro": "Twelve concepts, from the essentials to the technical detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and how it is calculated.",
     "coreLabel": "The core idea",
     "coreText": "Weight, balance and swingweight are the summary, not the description: three mass averages that on their own say nothing about how that mass is distributed along the racquet.",
-    "routeLabel": "Learning route",
+    "routeLabel": "Concepts",
+    "navLabel": "Page sections",
+    "tabs": {
+      "concepts": "Concepts",
+      "labs": "Laboratories"
+    },
     "fields": {
       "what": "What it is",
       "up": "If you raise it",
@@ -329,9 +334,9 @@
     },
     "clock": {
       "twelve": "12",
-      "elevenOne": "11 and 1",
-      "tenTwo": "10 and 2",
-      "threeNine": "9 and 3"
+      "elevenOne": "11/1",
+      "tenTwo": "10/2",
+      "threeNine": "9/3"
     },
     "ns": {
       "hint": "Δ per gram by position",
@@ -343,25 +348,44 @@
       "sw": "SW per gram",
       "title": "East ↔ West"
     },
-    "expTitle": "Laboratory · 5 experiments",
+    "expTitle": "Laboratory · {n} experiments",
     "expLead": "Each block is a question with its chart: move the control and check the answer. The figures come from the verified formulas in the Physics section.",
     "exp": {
-      "q1": "Same weight and balance, why do they not feel the same?",
-      "q2": "What happens if I move the lead along the racquet?",
-      "q3": "What changes from north to south?",
+      "q1": "Is the factory spec what I take onto court?",
+      "q2": "Same weight and balance, why do they not feel the same?",
+      "q3": "What happens if I move the lead along the racquet?",
       "q4": "Does the sweet spot move if I move the lead?",
-      "q5": "And from east to west?",
-      "a1": "Because swingweight is not a first-order moment: it depends on how the mass is spread, not on how much there is.",
-      "a2": "Balance follows the mass and SW grows with the square of the distance to the hand axis.",
-      "a3": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
+      "q5": "What changes from north to south?",
+      "q6": "And from east to west?",
+      "a1": "No: the spec describes only the frame. Once built up you add 27 g and shift balance, SW, TW and the sweet spot.",
+      "a2": "Because swingweight is not a first-order moment: it depends on how the mass is spread, not on how much there is.",
+      "a3": "Balance follows the mass and SW grows with the square of the distance to the hand axis.",
       "a4": "Yes. The band depends on the longitudinal spread: more lead at the tip pushes the centre of percussion and the node towards the tip.",
-      "a5": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis).",
+      "a5": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
+      "a6": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis).",
       "posLabel": "Mass position",
       "twNoMove": "unchanged · r = 0",
-      "obs2": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
+      "obs1": "Stringing is the biggest change: 18 g in the head raise the balance by 10 mm and the SW by 28.8 points. The overgrip only lowers the balance and the dampener adds 2.7 SW; neither touches the twistweight, because both sit on the axis.",
+      "obs3": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
       "obs4": "Move the lead: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
-      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot.",
-      "feel2": "You feel it in the hand weight: with the lead at the tip the racquet is harder to start, and with it at the base it responds sooner."
+      "feel1": "You feel it in the hand weight: the built racquet is 27 g heavier and responds with more body than the bare frame.",
+      "feel3": "You feel it in the hand weight: with the lead at the tip the racquet is harder to start, and with it at the base it responds sooner.",
+      "feel4": "You notice it when you hit high balls or need to fine-tune the accuracy of your shot."
+    },
+    "build": {
+      "legend": "Build components",
+      "strings": "Strings",
+      "overgrip": "Overgrip",
+      "damper": "Dampener",
+      "damperNeedsStrings": "It clips onto the strings: it cannot be fitted without them.",
+      "spec": {
+        "strings": "18 g · 50 cm",
+        "overgrip": "6 g · 12.7 cm",
+        "damper": "3 g · 40 cm"
+      },
+      "same": "same",
+      "twNone": "unchanged",
+      "cop": "Sweet spot"
     },
     "ss": {
       "label": "Where to place the lead",

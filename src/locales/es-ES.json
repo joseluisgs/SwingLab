@@ -194,7 +194,12 @@
     "intro": "Doce conceptos, de lo esencial a lo más técnico. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y cómo se calcula.",
     "coreLabel": "La idea central",
     "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
-    "routeLabel": "Ruta de aprendizaje",
+    "routeLabel": "Conceptos",
+    "navLabel": "Secciones de la página",
+    "tabs": {
+      "concepts": "Conceptos",
+      "labs": "Laboratorios"
+    },
     "fields": {
       "what": "Qué es",
       "up": "Si lo subes",
@@ -329,9 +334,9 @@
     },
     "clock": {
       "twelve": "12",
-      "elevenOne": "11 y 1",
-      "tenTwo": "10 y 2",
-      "threeNine": "9 y 3"
+      "elevenOne": "11/1",
+      "tenTwo": "10/2",
+      "threeNine": "9/3"
     },
     "ns": {
       "hint": "Δ por gramo según la posición",
@@ -343,25 +348,44 @@
       "sw": "SW por gramo",
       "title": "Este ↔ Oeste"
     },
-    "expTitle": "Laboratorio · 5 experimentos",
+    "expTitle": "Laboratorio · {n} experimentos",
     "expLead": "Cada bloque es una pregunta con su gráfico: mueve el control y comprueba la respuesta. Las cifras salen de las fórmulas verificadas del apartado de Física.",
     "exp": {
-      "q1": "Mismo peso y mismo balance, ¿por qué no se sienten igual?",
-      "q2": "¿Qué pasa si muevo el plomo por la raqueta?",
-      "q3": "¿Qué cambia al subir de norte a sur?",
+      "q1": "¿Es la ficha de fábrica lo que llevo a la pista?",
+      "q2": "Mismo peso y mismo balance, ¿por qué no se sienten igual?",
+      "q3": "¿Qué pasa si muevo el plomo por la raqueta?",
       "q4": "¿Se mueve el punto dulce si muevo el plomo?",
-      "q5": "¿Y de este a oeste?",
-      "a1": "Porque el swingweight no es un momento de primer orden: depende de cómo se reparte la masa, no de cuánta hay.",
-      "a2": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano.",
-      "a3": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
+      "q5": "¿Qué cambia al subir de norte a sur?",
+      "q6": "¿Y de este a oeste?",
+      "a1": "No: la ficha describe solo el marco. Al montarla sumas 27 g y mueves balance, SW, TW y punto dulce.",
+      "a2": "Porque el swingweight no es un momento de primer orden: depende de cómo se reparte la masa, no de cuánta hay.",
+      "a3": "El balance se va con la masa y el SW crece con el cuadrado de la distancia al eje de la mano.",
       "a4": "Sí. La banda depende del reparto longitudinal: más plomo en la punta empuja el centro de percusión y el nodo hacia la punta.",
-      "a5": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
+      "a5": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
+      "a6": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
       "posLabel": "Posición de la masa",
       "twNoMove": "no cambia · r = 0",
-      "obs2": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
+      "obs1": "El encordado es el mayor cambio: 18 g en la cabeza suben el balance 10 mm y el SW 28,8 puntos. El overgrip solo quita balance y el antivibrador suma 2,7 de SW; ninguno de los dos toca el twistweight, porque van sobre el eje.",
+      "obs3": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
       "obs4": "Mueve el plomo: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
-      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe.",
-      "feel2": "Se nota en el peso en mano: con el plomo en la punta cuesta más arrancar la raqueta y con él en la base responde antes."
+      "feel1": "Se nota en el peso en mano: la raqueta montada pesa 27 g más y responde con más cuerpo que el marco desnudo.",
+      "feel3": "Se nota en el peso en mano: con el plomo en la punta cuesta más arrancar la raqueta y con él en la base responde antes.",
+      "feel4": "Se nota si golpeas bolas altas o necesitas ajustar la precisión del golpe."
+    },
+    "build": {
+      "legend": "Componentes del montaje",
+      "strings": "Cuerdas",
+      "overgrip": "Overgrip",
+      "damper": "Antivibrador",
+      "damperNeedsStrings": "Se pega al cordaje: sin cuerdas no se puede montar.",
+      "spec": {
+        "strings": "18 g · 50 cm",
+        "overgrip": "6 g · 12,7 cm",
+        "damper": "3 g · 40 cm"
+      },
+      "same": "igual",
+      "twNone": "sin cambios",
+      "cop": "Punto dulce"
     },
     "ss": {
       "label": "Dónde colocar el plomo",
