@@ -30,7 +30,15 @@ test('E1 · carga la home sin errores de consola, pageerror ni 404', async ({ pa
 })
 
 test('E1 · las secciones del menú navegan y devuelven 200', async ({ page }) => {
-  const rutas = ['/directo', '/inverso', '/consejero', '/fisica', '/acerca', '/ajustes']
+  const rutas = [
+    '/personalizacion',
+    '/inversa',
+    '/igualacion',
+    '/analisis',
+    '/fisica',
+    '/acerca',
+    '/configuracion',
+  ]
   for (const ruta of rutas) {
     const response = await page.goto(ruta)
     expect(response?.status(), `estado de ${ruta}`).toBe(200)

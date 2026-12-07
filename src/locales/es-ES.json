@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "SwingLab Tennis",
-    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un consejero que razona por qué."
+    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un análisis que razona por qué."
   },
   "common": {
     "loading": "Cargando…",
@@ -14,21 +14,21 @@
     "copy": "Copiar",
     "copied": "¡Copiado!",
     "soon": "En construcción",
-    "skipContent": "Saltar al contenido"
+    "skipContent": "Saltar al contenido",
+    "backToTop": "Volver arriba"
   },
   "nav": {
     "label": "Navegación principal",
     "home": "Inicio",
-    "directo": "Flujo directo",
-    "inverso": "Flujo inverso",
-    "consejero": "Consejero",
+    "personalizacion": "Personalización directa",
+    "inversa": "Personalización inversa",
+    "igualacion": "Igualación",
+    "analisis": "Análisis",
     "fisica": "Física",
     "aprendizaje": "Aprendizaje",
-    "matching": "Matching",
-    "bitacora": "Bitácora",
     "acerca": "Acerca de",
     "advertencias": "Advertencias",
-    "ajustes": "Ajustes"
+    "configuracion": "Configuración"
   },
   "theme": {
     "label": "Tema",
@@ -61,17 +61,23 @@
     }
   },
   "sections": {
-    "directo": {
-      "title": "Flujo directo",
-      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. El motor devuelve el delta exacto de peso, balance, swingweight y twistweight."
+    "personalizacion": {
+      "title": "Personalización directa",
+      "text": "Parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—. Te dice exactamente cuánto cambian el peso, el balance, el swingweight y el twistweight."
     },
-    "inverso": {
-      "title": "Flujo inverso",
-      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen ese cambio dentro de la tolerancia."
+    "inversa": {
+      "title": "Personalización inversa",
+      "text": "Parte del resultado buscado —más estabilidad, más potencia, más maniobrabilidad— y el motor resuelve qué masas, en qué posiciones, producen el resultado deseado."
     },
-    "consejero": {
-      "title": "Consejero",
-      "text": "No se limita a indicar cuánto: explica por qué, con la fórmula empleada, sus límites de validez y los pros y contras de cada opción."
+    "igualacion": {
+      "title": "Igualación",
+      "text": "Iguala tus raquetas: la más pesada marca la referencia y solo se añade masa hasta igualar peso, balance y swingweight dentro de tolerancia.",
+      "textMetric": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
+      "textImperial": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
+    },
+    "analisis": {
+      "title": "Análisis",
+      "text": "Introduce los parámetros de tu raqueta y mira su configuración en gráficos. Dile qué quieres cambiar y te dice cómo conseguirlo."
     },
     "fisica": {
       "title": "Física",
@@ -81,16 +87,6 @@
       "title": "Aprendizaje",
       "text": "Qué mide cada magnitud, qué hace el plomo según su posición y cómo se traduce un cambio en sensación sobre la pista."
     },
-    "matching": {
-      "title": "Matching de set",
-      "text": "Iguala un set como el de los profesionales: toma la raqueta más pesada como referencia y solo añade masa hasta igualar peso, balance y swingweight dentro de tolerancia.",
-      "textMetric": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
-      "textImperial": "Flujo nº 1 del profesional: referencia = la raqueta más pesada y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
-    },
-    "bitacora": {
-      "title": "Bitácora",
-      "text": "Registro de cada modificación con fecha, deltas y deshacer, para revertir cualquier cambio sin perder el historial de la raqueta."
-    },
     "acerca": {
       "title": "Acerca de SwingLab Tennis",
       "text": "Autoría, método de cálculo, fuentes verificadas y límites de validez de las medidas."
@@ -99,9 +95,9 @@
       "title": "Advertencias",
       "text": "Los valores son estimaciones de cálculo: no sustituyen la medición en máquinas o herramientas especializadas."
     },
-    "ajustes": {
-      "title": "Ajustes",
-      "text": "Tema, idioma, sistema de unidades y datos almacenados localmente en el navegador."
+    "configuracion": {
+      "title": "Configuración",
+      "text": "Tema, idioma y sistema de unidades."
     },
     "notFound": {
       "title": "Esta página no existe",

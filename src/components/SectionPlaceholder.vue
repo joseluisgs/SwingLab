@@ -17,14 +17,14 @@ const settings = useSettingsStore()
 const title = computed(() => t(`sections.${props.section}.title`))
 
 /**
- * El texto de cada sección. «Matching» lleva tolerancias con unidades, así que
- * se adapta al sistema elegido en Ajustes (métrico/imperial).
+ * El texto de cada sección. «Igualación» lleva tolerancias con unidades, así
+ * que se adapta al sistema elegido en Configuración (métrico/imperial).
  */
 const text = computed(() => {
-  if (props.section === 'matching') {
+  if (props.section === 'igualacion') {
     return settings.units === 'metric'
-      ? t('sections.matching.textMetric')
-      : t('sections.matching.textImperial')
+      ? t('sections.igualacion.textMetric')
+      : t('sections.igualacion.textImperial')
   }
   return t(`sections.${props.section}.text`)
 })

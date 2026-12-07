@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "SwingLab Tennis",
-    "description": "Customize your tennis racquet with real calculations, interactive visuals and an advisor that explains why."
+    "description": "Customize your tennis racquet with real calculations, interactive visuals and an analysis that explains why."
   },
   "common": {
     "loading": "Loading…",
@@ -14,21 +14,21 @@
     "copy": "Copy",
     "copied": "Copied!",
     "soon": "Under construction",
-    "skipContent": "Skip to content"
+    "skipContent": "Skip to content",
+    "backToTop": "Back to top"
   },
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "directo": "Direct flow",
-    "inverso": "Inverse flow",
-    "consejero": "Advisor",
+    "personalizacion": "Direct customization",
+    "inversa": "Inverse customization",
+    "igualacion": "Matching",
+    "analisis": "Analysis",
     "fisica": "Physics",
     "aprendizaje": "Learn",
-    "matching": "Matching",
-    "bitacora": "Journal",
     "acerca": "About",
     "advertencias": "Warnings",
-    "ajustes": "Settings"
+    "configuracion": "Settings"
   },
   "theme": {
     "label": "Theme",
@@ -61,17 +61,23 @@
     }
   },
   "sections": {
-    "directo": {
-      "title": "Direct flow",
-      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. The engine returns the exact delta for weight, balance, swingweight and twistweight."
+    "personalizacion": {
+      "title": "Direct customization",
+      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. It tells you exactly how much the weight, balance, swingweight and twistweight change."
     },
-    "inverso": {
-      "title": "Inverse flow",
-      "text": "Start from the result you want —more stability, more power, more manoeuvrability— and the engine solves which masses, at which positions, produce that change within tolerance."
+    "inversa": {
+      "title": "Inverse customization",
+      "text": "Start from the result you want —more stability, more power, more manoeuvrability— and the engine solves which masses, at which positions, produce the desired result."
     },
-    "consejero": {
-      "title": "Advisor",
-      "text": "It does not just state how much: it explains why, with the formula used, its validity limits and the pros and cons of each option."
+    "igualacion": {
+      "title": "Matching",
+      "text": "Match your racquets: the heaviest one sets the reference and mass is only ever added until weight, balance and swingweight fall within tolerance.",
+      "textMetric": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame recipe.",
+      "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe."
+    },
+    "analisis": {
+      "title": "Analysis",
+      "text": "Enter your racquet's parameters and see its configuration in charts. Tell it what you want to change and it tells you how to get there."
     },
     "fisica": {
       "title": "Physics",
@@ -81,16 +87,6 @@
       "title": "Learn",
       "text": "What each quantity measures, what lead does depending on its position and how a change translates into feel on court."
     },
-    "matching": {
-      "title": "Set matching",
-      "text": "Match a set the way the pros do: take the heaviest racquet as the reference and only add mass until weight, balance and swingweight fall within tolerance.",
-      "textMetric": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame matching recipe.",
-      "textImperial": "The professional's flow no. 1: the reference is the heaviest racquet and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame matching recipe."
-    },
-    "bitacora": {
-      "title": "Journal",
-      "text": "A log of every modification with date, deltas and undo, so any change can be reverted without losing the racquet's history."
-    },
     "acerca": {
       "title": "About SwingLab Tennis",
       "text": "Authorship, calculation method, verified sources and the validity limits of the measurements."
@@ -99,9 +95,9 @@
       "title": "Warnings",
       "text": "The values are calculated estimates: they do not replace measurement on specialised machines or tools."
     },
-    "ajustes": {
+    "configuracion": {
       "title": "Settings",
-      "text": "Theme, language, unit system and data stored locally in the browser."
+      "text": "Theme, language and unit system."
     },
     "notFound": {
       "title": "This page does not exist",
