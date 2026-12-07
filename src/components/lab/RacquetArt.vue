@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { RACQUET } from './racquet'
+import { HEAD_VIEW_BOX, RACQUET, bedOf } from './racquet'
 
 /**
  * Raqueta SwingLab — 3 candidatas, misma geometría (D4 · Técnica base):
@@ -55,7 +55,7 @@ const stringsId = `str-${raw}`
 const tapeId = `tape-${raw}`
 
 const box = computed(
-  () => props.viewBox ?? (props.variant === 'head' ? RACQUET.headViewBox : RACQUET.fullViewBox),
+  () => props.viewBox ?? (props.variant === 'head' ? HEAD_VIEW_BOX : RACQUET.fullViewBox),
 )
 const showAll = computed(() => props.variant === 'full')
 
@@ -77,8 +77,12 @@ const gripStroke = computed(() => (isTec.value ? 6 : 9))
  * masa en los experimentos. D4 sigue yendo un punto más fino.
  */
 const stringStroke = computed(() => (isTec.value ? 2 : 2.4))
-const innerRx = computed(() => (isTec.value ? 145 : 142))
-const innerRy = computed(() => (isTec.value ? 117 : 115))
+/**
+ * Lecho de cuerdas: **la misma elipse que recorta `SweetSpotLab`** (`bedOf`).
+ * Antes cada archivo clavaba sus propios `142/115` o `145/117` y podían
+ * desviarse sin que nadie lo notara.
+ */
+const bed = computed(() => bedOf(props.design))
 
 /**
  * Punto de apoyo: el balance de fábrica (32 cm), sobre el brazo inferior de
@@ -136,7 +140,7 @@ const rootAttrs = computed(() =>
   <component :is="root" v-bind="rootAttrs">
     <defs>
       <clipPath :id="stringsId">
-        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="innerRx" :ry="innerRy" />
+        <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="bed.rx" :ry="bed.ry" />
       </clipPath>
       <clipPath :id="tapeId">
         <rect x="44" y="124" width="172" height="52" rx="10" />

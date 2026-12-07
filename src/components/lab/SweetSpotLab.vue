@@ -6,7 +6,7 @@ import { mgrI } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
-import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from './racquet'
+import { RACQUET, VIEW, SVG_PER_CM, bedOf, cmToX, lateralToY } from './racquet'
 import { SS_LEAD_G, sweetSpotState } from './sweetspot'
 
 /**
@@ -198,17 +198,51 @@ const haloRy = computed(() => 6 * SVG_PER_CM)
 const headStartX = RACQUET.headCx - RACQUET.headRx
 const bedCenterX = RACQUET.headCx
 
+/* ---------------------- geometría dibujada (D5) ---------------------- */
+/**
+ * Lecho que recortan el halo y los contornos del E4. **Tiene que ser el
+ * mismo que el de las cuerdas de arriba** —`RacquetArt` va con la candidata
+ * overgrip, que es la que define `bedOf`—: antes aquí se clavaba `145/117`,
+ * que son los valores de la técnica, y el halo se salía del cordaje.
+ */
+const bed = bedOf('overgrip')
+
+/**
+ * Extensión de la línea de centro: el lecho menos un pelo, para que la
+ * punta no asome por el extremo de la elipse. El `clip-path` se encarga
+ * igualmente, así que el margen es solo estético — pero **sale del lecho**,
+ * no de un `112` escrito a mano.
+ */
+const centerHalf = bed.ry - 3
+
+/** Borde superior y borde inferior de la cabeza (el aro, por su eje). */
+const headTopY = RACQUET.axisY - RACQUET.headRy
+const headBottomY = RACQUET.axisY + RACQUET.headRy
+
+/** Rótulo del centro: FUERA del marco, un poco por encima del aro (E4-4). */
+const centerTagY = headTopY - 9
+/** Rótulos CoP y nodo: FUERA del marco y escalonados (E4-4). */
+const copTagY = headBottomY + 17
+const nodeTagY = headBottomY + 39
+
+/**
+ * viewBox del escenario: la cabeza + los rótulos de debajo + aire.
+ * Antes era el literal `'0 0 680 340'`; el 680 es `VIEW.w` y el 340 salía
+ * de contar a mano hasta dónde llegaba el rótulo más bajo.
+ */
+const stageViewBox = `0 0 ${VIEW.w} ${nodeTagY + 18}`
+
 /* -------- regla: MISMA escala y mismo origen que la raqueta (E4-5) -------- */
 /**
  * Ancho del viewBox: **tiene que ser el mismo que el del dibujo de arriba**
- * (680) y el contenedor el mismo padding, para que un cm de la regla caiga
+ * (`VIEW.w`) y el contenedor el mismo padding, para que un cm de la regla caiga
  * exactamente debajo de ese mismo cm de la raqueta y la franja azul de la
  * regla quede bajo la franja azul del cordaje.
  *
  * Antes la regla tenía escala propia —49 unidades/cm frente a las 9,5 del
  * dibujo— y no estaba alineada con nada.
  */
-const RULE_W = 680
+const RULE_W = VIEW.w
 /** Altura del viewBox: suelo, marcas, números y pie sin pisarse (E4-5). */
 const RULE_H = 140
 
@@ -265,18 +299,17 @@ function cmLabel(cm: number): string {
     >
       <!-- ===================== la raqueta con el ÁREA ===================== -->
       <div class="sl-exp__stage">
-        <!-- 340 en vez de los 300 de RACQUET.fullViewBox: la cabeza acaba en
-             y = 283 y los rótulos van debajo del marco (E4-4) -->
+        <!-- la altura sale de los rótulos de abajo, no de un 340 contado a mano -->
         <svg
           class="sl-ss__svg"
-          :viewBox="'0 0 680 340'"
+          :viewBox="stageViewBox"
           fill="none"
           role="img"
           :aria-label="t('learn.exp.a4')"
         >
           <defs>
             <clipPath id="ss-bed">
-              <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" rx="145" ry="117" />
+              <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="bed.rx" :ry="bed.ry" />
             </clipPath>
             <!-- halo (A): degradado radial de acento a transparente. El
                  `stop-color` va por `style` porque `var()` no se puede usar
@@ -304,15 +337,15 @@ function cmLabel(cm: number): string {
                banda. Línea tenue punteada + rótulo fuera del marco, arriba. -->
           <line
             :x1="bedCenterX"
-            :y1="RACQUET.axisY - 112"
+            :y1="RACQUET.axisY - centerHalf"
             :x2="bedCenterX"
-            :y2="RACQUET.axisY + 112"
+            :y2="RACQUET.axisY + centerHalf"
             class="sl-ss__center"
             clip-path="url(#ss-bed)"
           />
           <text
             :x="bedCenterX"
-            :y="RACQUET.axisY - 142"
+            :y="centerTagY"
             text-anchor="middle"
             class="sl-ss__tag sl-ss__tag--mute"
           >
@@ -354,10 +387,10 @@ function cmLabel(cm: number): string {
 
           <!-- rótulos FUERA del marco y escalonados (E4-4): antes estaban en
                y = axisY − 128, justo encima del aro, y se solapaban con él -->
-          <text :x="bandX1 - 10" :y="RACQUET.axisY + 150" text-anchor="end" class="sl-ss__tag">
+          <text :x="bandX1 - 10" :y="copTagY" text-anchor="end" class="sl-ss__tag">
             {{ t('learn.ss.cop') }}
           </text>
-          <text :x="bandX2 + 10" :y="RACQUET.axisY + 172" text-anchor="start" class="sl-ss__tag">
+          <text :x="bandX2 + 10" :y="nodeTagY" text-anchor="start" class="sl-ss__tag">
             {{ t('learn.ss.node') }}
           </text>
         </svg>

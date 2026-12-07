@@ -6,12 +6,16 @@
  *
  * Todas las capas (D2, D3, D4) comparten esta misma geometría, así que un
  * laboratorio puede cambiar de variante sin rehacer cálculos.
+ *
+ * Lienzo SVG compartido: **la raqueta, la regla del E4 y cualquier escena
+ * usan el mismo ancho**. Si no, un cm de la regla no cae exactamente debajo
+ * de ese mismo cm del dibujo (E4-5).
  */
+export const VIEW = { w: 680, h: 300 } as const
+
 export const RACQUET = {
   /** viewBox completo. */
-  fullViewBox: '0 0 680 300',
-  /** Recorte a la cabeza (para el eje este-oeste). */
-  headViewBox: '340 12 330 276',
+  fullViewBox: `0 0 ${VIEW.w} ${VIEW.h}`,
   /** Extremos horizontales: base del puño → punta. */
   buttX: 14,
   tipX: 665,
@@ -24,6 +28,49 @@ export const RACQUET = {
   headRx: 160,
   headRy: 133,
 } as const
+
+/**
+ * Recorte a la cabeza (para el eje este-oeste), con 5 unidades de aire
+ * alrededor del aro. **Sale de la geometría**, no de números escritos a
+ * mano: antes era `'340 12 330 276'` y quedaba desfasado en cuanto se
+ * movía `headRx`/`headRy`.
+ */
+export const HEAD_VIEW_BOX = `${RACQUET.headCx - RACQUET.headRx - 5} ${
+  RACQUET.axisY - RACQUET.headRy - 5
+} ${2 * RACQUET.headRx + 10} ${2 * RACQUET.headRy + 10}`
+
+/**
+ * Lecho de cuerdas: la elipse **interior** del marco, en unidades SVG.
+ *
+ * La usan por duplicado —`RacquetArt` para recortar las cuerdas y `SweetSpotLab`
+ * para recortar el halo y los contornos del E4—, así que **tiene que ser la
+ * misma en los dos sitios**. Antes el E4 clavaba `145/117`, que son los valores
+ * de la candidata técnica, y no coincidía con las `142/115` de las cuerdas: el
+ * halo y los contornos se salían del cordaje.
+ */
+export const BED = {
+  /** D2 línea y D3 overgrip (la definitiva). */
+  base: { rx: 142, ry: 115 },
+  /** D4 técnica: marco doble, un poco más de hueco. */
+  tecnica: { rx: 145, ry: 117 },
+} as const
+
+/**
+ * Candidatas de `RacquetArt` (los valores del prop `design`), definidas aquí
+ * para que `racquet.ts` no dependa del componente.
+ */
+export type DesignId = 'overgrip' | 'linea' | 'tecnica'
+
+/**
+ * Lecho que recorta las cuerdas de una candidata. **Único sitio** donde se
+ * decide el tamaño del cordaje: `RacquetArt` lo usa para las cuerdas y
+ * `SweetSpotLab` para el halo y los contornos del E4.
+ *
+ * D2 y D3 comparten la base; solo D4 (marco doble) abre un poco más.
+ */
+export function bedOf(design: DesignId): { rx: number; ry: number } {
+  return design === 'tecnica' ? BED.tecnica : BED.base
+}
 
 /** Unidades SVG por centímetro: 651 unidades / 68,58 cm. */
 export const SVG_PER_CM = (RACQUET.tipX - RACQUET.buttX) / RACQUET.lengthCm
