@@ -8,6 +8,7 @@ import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
+import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
@@ -48,7 +49,7 @@ watch(
       <RouterLink :to="{ name: 'home' }" class="sl-brand" :aria-label="t('app.name')">
         <SwingMark :size="34" class="sl-brand__mark" />
         <span class="sl-brand__text">
-          <strong class="sl-brand__name">SwingLab</strong>
+          <strong class="sl-brand__name">SwingLab Tennis</strong>
         </span>
       </RouterLink>
 
@@ -122,6 +123,8 @@ watch(
       <SocialLinks :size="15" class="sl-footer__social" />
     </div>
   </footer>
+
+  <BackToTop />
 </template>
 
 <style scoped>
@@ -179,12 +182,14 @@ watch(
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
+  scrollbar-width: none !important;
   margin-inline: calc(-1 * var(--sl-space-4));
   padding-inline: var(--sl-space-4);
 }
+/* !important: la barra global (scrollbar.css) fuerza `thin` con !important y
+   esta navegación es la única que va SIN scrollbar por diseño. */
 .sl-nav::-webkit-scrollbar {
-  display: none;
+  display: none !important;
 }
 
 .sl-nav__list {
@@ -224,6 +229,11 @@ watch(
   background: var(--sl-accent-soft);
   color: var(--sl-accent);
 }
+
+/* Con los nombres largos la fila de 9 enlaces desbordaba a 1024 px y hacía
+   falta apretar el relleno. Con «Efectos» / «Receta» (antes «Personalización
+   directa/inversa») sobran 180 px a ese ancho, así que la excepción se quitó:
+   todos los enlaces llevan el mismo relleno. */
 
 .sl-actions {
   display: flex;

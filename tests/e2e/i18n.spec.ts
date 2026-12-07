@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 /** Textos que SOLO existen en español y no deben sobrevivir tras cambiar a EN. */
-const RESIDUOS_ES = ['Ajustes', 'Advertencias', 'Acerca de', 'Bitácora', 'Aprendizaje', 'Consejero']
+const RESIDUOS_ES = [
+  'Configuración',
+  'Advertencias',
+  'Acerca de',
+  'Aprendizaje',
+  'Personalización',
+  'Igualación',
+  'Análisis',
+]
 
 /**
  * E7 · i18n en vivo: es → en sin recargar, y cero textos en español residuales
@@ -20,8 +28,8 @@ test('E7 · cambia a inglés en vivo sin recargar', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('physics of your racquet')
 
   // En móvil la navegación vive dentro del cajón (cerrado), así que comprobamos
-  // una vista donde los textos sí están renderizados: Ajustes.
-  await page.goto('/ajustes', { waitUntil: 'networkidle' })
+  // una vista donde los textos sí están renderizados: Configuración.
+  await page.goto('/configuracion', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')
 
   const body = await page.locator('body').innerText()

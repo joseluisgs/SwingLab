@@ -9,9 +9,9 @@ const settings = useSettingsStore()
 const isMetric = computed(() => settings.units === 'metric')
 
 /** Bloques del doc 10 §2.3 — claves `disclaimer.d*` tipadas en compilación. */
-type BlockId = 'd1' | 'd2' | 'd3' | 'd4' | 'd5'
+type BlockId = 'd1' | 'd2' | 'd3' | 'd4'
 
-const BLOCKS: readonly BlockId[] = ['d1', 'd2', 'd3', 'd4', 'd5']
+const BLOCKS: readonly BlockId[] = ['d1', 'd2', 'd3', 'd4']
 
 function body(id: BlockId): string {
   if (id === 'd4') return t(isMetric.value ? 'disclaimer.d4.bMetric' : 'disclaimer.d4.bImperial')

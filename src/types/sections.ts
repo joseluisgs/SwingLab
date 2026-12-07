@@ -4,16 +4,15 @@
  * comprobadas en tiempo de compilación (D17: TS estricto).
  */
 export const SECTIONS = [
-  'directo',
-  'inverso',
-  'consejero',
+  'personalizacion',
+  'inversa',
+  'igualacion',
+  'analisis',
   'fisica',
   'aprendizaje',
-  'matching',
-  'bitacora',
   'acerca',
   'advertencias',
-  'ajustes',
+  'configuracion',
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number]
