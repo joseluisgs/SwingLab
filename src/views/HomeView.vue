@@ -190,16 +190,15 @@ const CARDS: SectionId[] = [
   transform: translateX(6px);
 }
 
-@media (max-width: 900px) {
+/* El hero es de **dos columnas solo en pantalla grande**: en móvil y en iPad
+   la raqueta aparecía PRIMERO y el texto debajo (order: -1), y encima ya se
+   ve en la barra de navegación — así que aquí se oculta y el texto manda. */
+@media (max-width: 1024px) {
   .sl-hero {
     grid-template-columns: 1fr;
   }
   .sl-hero__art {
-    order: -1;
-  }
-  .sl-hero__mark {
-    width: min(70vw, 300px);
-    height: auto;
+    display: none;
   }
   .sl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
