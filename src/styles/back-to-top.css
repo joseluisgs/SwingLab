@@ -1,0 +1,114 @@
+/* =========================================================================
+   SwingLab · botón «Volver arriba»
+   Clon literal del back-to-top de joseluisgs.dev (VuePress Theme Hope),
+   medido en vivo: mismos valores, mismo marcado, misma animación.
+   ========================================================================= */
+
+:root {
+  /* Flecha ↑ de 48×48 trazada con stroke (la de su web, byte a byte) */
+  --back-to-top-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' d='M24.008 14.1V42M12 26l12-12 12 12M12 6h24'/%3E%3C/svg%3E");
+  --back-to-top-c-bg: var(--sl-bg);
+  --back-to-top-c-accent-bg: var(--sl-accent-bg);
+  --back-to-top-c-accent-hover: var(--sl-accent-hover);
+  --back-to-top-c-shadow: var(--sl-shadow);
+  --back-to-top-c-icon: currentcolor;
+}
+
+.vp-back-to-top-button {
+  z-index: 100;
+  background: var(--back-to-top-c-bg);
+  width: 48px;
+  height: 48px;
+  color: var(--back-to-top-c-accent-bg);
+  box-shadow: 2px 2px 10px 4px var(--back-to-top-c-shadow);
+  cursor: pointer;
+  inset-inline-end: 1rem;
+  border-width: 0;
+  border-radius: 50%;
+  padding: 12px;
+  bottom: 4rem;
+  position: fixed !important;
+  /* Centrado flex: en oscuro el borde de 1 px encoge el contenido a 22 px y
+     el icono de 24 px ya no cabe en caja → `margin: 0 auto` lo dejaba 0,7 px
+     desplazado. El anillo es absolute, no se mueve. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Su web aplica el scale(.8) por debajo de 960 px */
+@media (width <= 959px) {
+  .vp-back-to-top-button {
+    transform-origin: 100% 100%;
+    transform: scale(0.8);
+  }
+}
+
+@media print {
+  .vp-back-to-top-button {
+    display: none;
+  }
+}
+
+.vp-back-to-top-button:hover {
+  color: var(--back-to-top-c-accent-hover);
+}
+
+/* La flecha es una máscara: el color lo pinta el fondo del span */
+.vp-back-to-top-button .back-to-top-icon {
+  background: var(--back-to-top-c-icon);
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  -webkit-mask-image: var(--back-to-top-icon);
+  mask-image: var(--back-to-top-icon);
+  margin: 0 auto;
+  overflow: hidden;
+  -webkit-mask-position: 50%;
+  mask-position: 50%;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+}
+
+/* Anillo de progreso de lectura (52×52, sobresale 2 px por lado) */
+.vp-scroll-progress {
+  inset-inline-end: -2px;
+  width: 52px;
+  height: 52px;
+  position: absolute;
+  bottom: -2px;
+}
+.vp-scroll-progress svg {
+  width: 100%;
+  height: 100%;
+}
+.vp-scroll-progress circle {
+  opacity: 0.9;
+  transform-origin: 50%;
+  transform: rotate(-90deg);
+}
+
+/* Entrada/salida (misma curva y duración que allí: 0.2 s) */
+.fade-in-enter-active,
+.fade-in-leave-active {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fade-in-enter-from,
+.fade-in-leave-to {
+  opacity: 0;
+}
+.fade-in-leave-from,
+.fade-in-enter-to {
+  opacity: 1;
+}
+
+/* Oscuro: borde fino + doble sombra con destello azul (sus overrides) */
+[data-theme='dark'] .vp-back-to-top-button {
+  border: 1px solid var(--sl-border);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 0 8px rgba(114, 137, 218, 0.2);
+}
+[data-theme='dark'] .vp-back-to-top-button:hover {
+  transform: scale(1.1);
+}

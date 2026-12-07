@@ -8,6 +8,7 @@ import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
+import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
@@ -122,6 +123,8 @@ watch(
       <SocialLinks :size="15" class="sl-footer__social" />
     </div>
   </footer>
+
+  <BackToTop />
 </template>
 
 <style scoped>
@@ -179,12 +182,14 @@ watch(
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
+  scrollbar-width: none !important;
   margin-inline: calc(-1 * var(--sl-space-4));
   padding-inline: var(--sl-space-4);
 }
+/* !important: la barra global (scrollbar.css) fuerza `thin` con !important y
+   esta navegación es la única que va SIN scrollbar por diseño. */
 .sl-nav::-webkit-scrollbar {
-  display: none;
+  display: none !important;
 }
 
 .sl-nav__list {
@@ -223,6 +228,15 @@ watch(
 .sl-nav__link.router-link-active {
   background: var(--sl-accent-soft);
   color: var(--sl-accent);
+}
+
+/* Con los nombres largos nuevos («Personalización directa»…) la fila de 9
+   enlaces desborda 28 px a 1024 px: se aprieta el relleno para que quepa
+   sin scroll. Por encima de 1199 px no hace falta. */
+@media (max-width: 1199px) {
+  .sl-nav__link {
+    padding-inline: var(--sl-space-2);
+  }
 }
 
 .sl-actions {
