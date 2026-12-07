@@ -23,10 +23,10 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
   await expect(page.locator('.sl-physics__units')).toContainText('Unidades imperiales')
   await expect(page.locator('.sl-physics__units')).toContainText('onzas')
 
-  // Igualación: las tolerancias
-  await page.goto('/igualacion', { waitUntil: 'networkidle' })
-  await expect(page.locator('main')).toContainText('0,04 oz')
-  await expect(page.locator('main')).not.toContainText('±1 g,')
+  // Nota: antes se comprobaba también aquí el texto de «Igualación», que era
+  // el único de `sections.*` con unidades (±1 g ↔ ±0,04 oz). Se quitó con el
+  // texto nuevo del autor, que no lleva unidades; la conmutación métrico ↔
+  // imperial sigue cubierta arriba con /advertencias y /fisica.
 })
 
 test('Vuelta al métrico recupera los textos originales', async ({ page }) => {
@@ -38,6 +38,6 @@ test('Vuelta al métrico recupera los textos originales', async ({ page }) => {
   await expect(page.locator('.sl-physics__units')).toContainText('Unidades métricas')
   await expect(page.locator('.sl-physics__units')).toContainText('gramos')
 
-  await page.goto('/igualacion', { waitUntil: 'networkidle' })
-  await expect(page.locator('main')).toContainText('±1 g,')
+  // Ídem que en el test anterior: /igualacion ya no tiene unidades que
+  // recuperar, así que la vuelta se comprueba en /fisica.
 })

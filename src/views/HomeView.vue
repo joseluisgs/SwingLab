@@ -11,8 +11,8 @@ const CARDS: SectionId[] = [
   'inversa',
   'igualacion',
   'analisis',
-  'fisica',
   'aprendizaje',
+  'fisica',
 ]
 </script>
 

@@ -33,8 +33,8 @@ cambian:
 
 ### Secciones
 
-1. **Personalización directa** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
-2. **Personalización inversa** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
+1. **Efectos** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
+2. **Receta** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
 3. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
    slider vivo y enlace al test que la valida.
 
@@ -97,7 +97,7 @@ Scaffold completo y en verde:
 
 1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
    es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
-2. **Personalización directa**: specs base de la Ezone 2025 300 g, alta de componentes con
+2. **Efectos**: specs base de la Ezone 2025 300 g, alta de componentes con
    Δ en vivo y el SVG interactivo de la raqueta.
 3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
 

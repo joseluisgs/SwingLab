@@ -20,8 +20,8 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "personalizacion": "Direct customization",
-    "inversa": "Inverse customization",
+    "personalizacion": "Effects",
+    "inversa": "Recipe",
     "igualacion": "Matching",
     "analisis": "Analysis",
     "fisica": "Physics",
@@ -62,30 +62,30 @@
   },
   "sections": {
     "personalizacion": {
-      "title": "Direct customization",
-      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. It tells you exactly how much the weight, balance, swingweight and twistweight change."
+      "title": "Effects",
+      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. See how much the weight, balance, swingweight and twistweight change."
     },
     "inversa": {
-      "title": "Inverse customization",
-      "text": "Start from the result you want —more stability, more power, more manoeuvrability— and the engine solves which masses, at which positions, produce the desired result."
+      "title": "Recipe",
+      "text": "Start from the result you want —more stability, more power, more manoeuvrability— and get the masses, in what positions, produce that result."
     },
     "igualacion": {
       "title": "Matching",
-      "text": "Match your racquets: the heaviest one sets the reference and mass is only ever added until weight, balance and swingweight fall within tolerance.",
+      "text": "Match your racquets: different setups, get the common factor that matches weight, balance and swingweight.",
       "textMetric": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame recipe.",
       "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe."
     },
     "analisis": {
       "title": "Analysis",
-      "text": "Enter your racquet's parameters and see its configuration in charts. Tell it what you want to change and it tells you how to get there."
+      "text": "Enter your racquet's parameters and see how it is configured and its characteristics."
     },
     "fisica": {
       "title": "Physics",
-      "text": "Full formulas with their units, their constants and the verification values cross-checked against real data."
+      "text": "Formulas that model the behaviour and characteristics of a racquet. It is science."
     },
     "aprendizaje": {
       "title": "Learn",
-      "text": "What each quantity measures, what lead does depending on its position and how a change translates into feel on court."
+      "text": "Learn what each quantity measures, what lead does depending on its position and how a change translates into feel on court."
     },
     "acerca": {
       "title": "About SwingLab Tennis",
