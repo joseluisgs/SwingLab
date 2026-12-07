@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BED,
+  CLOCK,
   RACQUET,
   SVG_PER_CM,
   ZONE,
   balanceDeltaMm,
   bedOf,
+  cmToX,
+  lateralToY,
   swingDeltaPerGram,
   zoneAt,
 } from './racquet'
@@ -88,6 +92,54 @@ describe('prototipo 100 in² (E04)', () => {
     expect(ZONE.gripEnd).toBeCloseTo(19.0, 1)
     expect(ZONE.headStart - ZONE.gripEnd).toBeCloseTo(14.0, 1)
     expect(ZONE.headStart).toBeCloseTo(33.0, 1)
+  })
+})
+
+/**
+ * Posiciones del reloj del aro (E5-6 · E4-7).
+ *
+ * El `r` de «10 y 2» estaba escrito a mano como `12,13`. Con la cabeza nueva
+ * (más larga y estrecha) ese punto se quedaba **1,3 cm fuera de la elipse**:
+ * en el Exp 4 el plomo flotaba en el aire y en el Exp 5 la marca quedaba
+ * descolgada del aro. Ahora `r` sale de la elipse y los dos experimentos
+ * leen la misma tabla (`CLOCK`).
+ */
+describe('posiciones del aro (reloj)', () => {
+  /** Ecuación de la elipse del aro en el punto (x, r) de una posición. */
+  function onHoop(xCm: number, rCm: number): number {
+    const dx = (cmToX(xCm) - RACQUET.headCx) / RACQUET.headRx
+    const dy = (lateralToY(rCm) - RACQUET.axisY) / RACQUET.headRy
+    return dx * dx + dy * dy // 1 = sobre el aro · >1 = fuera · <1 = dentro
+  }
+
+  it('las tres posiciones laterales caen sobre la elipse del aro', () => {
+    for (const id of ['elevenOne', 'tenTwo', 'threeNine'] as const) {
+      const { x, r } = CLOCK[id]
+      expect(onHoop(x, r)).toBeCloseTo(1, 9)
+    }
+  })
+
+  it('regresión: con el r escrito a mano «10 y 2» se salía del aro', () => {
+    expect(onHoop(61, 12.13)).toBeGreaterThan(1) // el valor antiguo: fuera
+    expect(CLOCK.tenTwo.r).toBeCloseTo(10.87, 2) // el valor que sale de la elipse
+  })
+
+  it('«3 y 9» sigue en los ≈13 cm del doc 04 (tiras de plomo)', () => {
+    expect(CLOCK.threeNine.r).toBeCloseTo(13, 0)
+    // y el12 va sobre el eje, como el «sin plomo»
+    expect(CLOCK.twelve.r).toBe(0)
+    expect(CLOCK.none.r).toBe(0)
+  })
+
+  it('regresión: el 12 cae en la punta del marco, no 2,6 cm antes', () => {
+    // el centro del marco en la punta: borde exterior menos media del canto
+    expect(cmToX(CLOCK.twelve.x)).toBeCloseTo(RACQUET.headCx + RACQUET.headRx - 5, 6)
+    // antes estaba en 66 cm → 640,5 px, 19,5 px (2,6 cm) por dentro de la punta
+    expect(cmToX(CLOCK.twelve.x) - cmToX(66)).toBeCloseTo(19.49, 1)
+    // sigue dentro del aro (q < 1), pegado al borde
+    expect(onHoop(CLOCK.twelve.x, CLOCK.twelve.r)).toBeLessThan(1)
+    // y más allá del lecho: no se apoya sobre las cuerdas
+    expect(cmToX(CLOCK.twelve.x)).toBeGreaterThan(RACQUET.headCx + BED.base.rx)
   })
 })
 
