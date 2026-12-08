@@ -1,0 +1,287 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { analysisUrl } from '@/services/analysis/codec'
+import type { AnalysisInput } from '@/services/analysis/schema'
+
+/**
+ * QR del informe: la misma URL que se abre en el móvil, dibujada para
+ * escanearla desde la pantalla o desde el PDF impreso.
+ *
+ * `qrcode` se importa **bajo demanda**: solo quien pide el informe paga el
+ * peso del módulo. La imagen sale en PNG (data URL), así que se ve, se
+ * descarga y se imprime con el mismo archivo.
+ */
+const { t } = useI18n({ useScope: 'global' })
+
+const props = defineProps<{ input: AnalysisInput }>()
+
+const emit = defineEmits<{ save: [name: string] }>()
+
+const dataUrl = ref('')
+const copied = ref(false)
+const savedOk = ref(false)
+const name = ref('')
+
+/** URL absoluta del informe: `<origin>/analisis?d=…`. */
+const url = computed(() => analysisUrl(props.input, window.location.origin))
+
+/** Nombre de archivo seguro para la descarga. */
+const fileName = computed(() => {
+  const base = (props.input.alias || 'swinglab-analisis')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  return `${base || 'swinglab-analisis'}.png`
+})
+
+async function render(): Promise<void> {
+  try {
+    const QRCode = await import('qrcode')
+    dataUrl.value = await QRCode.toDataURL(url.value, {
+      width: 640,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      // Azul de la marca, más oscuro que el blanco para que cualquier
+      // lector lo resuelva (y aguante la impresión en color o en B/N).
+      color: { dark: '#1f3473ff', light: '#ffffffff' },
+    })
+  } catch {
+    // Sin QR la app sigue: solo se queda sin la imagen.
+    dataUrl.value = ''
+  }
+}
+
+function download(): void {
+  if (!dataUrl.value) return
+  const a = document.createElement('a')
+  a.href = dataUrl.value
+  a.download = fileName.value
+  a.rel = 'noopener'
+  a.click()
+}
+
+async function copy(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(url.value)
+    copied.value = true
+    window.setTimeout(() => (copied.value = false), 2000)
+  } catch {
+    copied.value = false
+  }
+}
+
+function save(): void {
+  emit('save', name.value)
+  name.value = ''
+  savedOk.value = true
+  window.setTimeout(() => (savedOk.value = false), 2500)
+}
+
+onMounted(render)
+watch(url, render)
+</script>
+
+<template>
+  <section class="sl-qr">
+    <h3 class="sl-qr__title">{{ t('analysis.save.title') }}</h3>
+    <p class="sl-qr__hint">{{ t('analysis.save.hint') }}</p>
+
+    <div class="sl-qr__body">
+      <div class="sl-qr__code">
+        <img
+          v-if="dataUrl"
+          class="sl-qr__img"
+          :src="dataUrl"
+          :alt="t('analysis.save.download')"
+          width="220"
+          height="220"
+        />
+        <span v-else class="sl-qr__placeholder" role="status">{{
+          t('analysis.save.loading')
+        }}</span>
+      </div>
+
+      <div class="sl-qr__side">
+        <p class="sl-qr__url sl-num">{{ url }}</p>
+
+        <div class="sl-qr__buttons no-print">
+          <button type="button" class="sl-btn sl-btn--ghost" :disabled="!dataUrl" @click="download">
+            {{ t('analysis.save.download') }}
+          </button>
+          <button type="button" class="sl-btn sl-btn--ghost" @click="copy">
+            {{ copied ? t('analysis.save.copied') : t('analysis.save.copy') }}
+          </button>
+        </div>
+
+        <form class="sl-qr__save no-print" @submit.prevent="save">
+          <label class="sl-qr__label" for="sl-save-name">
+            {{ t('analysis.save.name') }}
+          </label>
+          <div class="sl-qr__saveRow">
+            <input
+              id="sl-save-name"
+              v-model="name"
+              class="sl-qr__input"
+              type="text"
+              maxlength="40"
+              :placeholder="input.alias || t('analysis.save.saveAs')"
+            />
+            <button type="submit" class="sl-btn sl-btn--primary">
+              {{ t('analysis.save.saveAs') }}
+            </button>
+          </div>
+          <span v-if="savedOk" class="sl-qr__ok" role="status">
+            {{ t('analysis.save.saved') }}
+          </span>
+        </form>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.sl-qr {
+  display: grid;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-4);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-elv);
+  box-shadow: var(--sl-elev-1);
+}
+
+.sl-qr__title {
+  margin: 0;
+  font-size: var(--sl-text-base);
+}
+
+.sl-qr__hint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-qr__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-4);
+  align-items: flex-start;
+}
+
+.sl-qr__code {
+  flex: 0 0 auto;
+  padding: var(--sl-space-2);
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-sm);
+  background: #fff;
+}
+
+.sl-qr__img {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.sl-qr__placeholder {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-subtle);
+}
+
+.sl-qr__side {
+  display: grid;
+  gap: var(--sl-space-3);
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.sl-qr__url {
+  margin: 0;
+  padding: var(--sl-space-2);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-control);
+  font-size: var(--sl-text-xs);
+  word-break: break-all;
+}
+
+.sl-qr__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+.sl-qr__save {
+  display: grid;
+  gap: var(--sl-space-1);
+}
+
+.sl-qr__label {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-qr__saveRow {
+  display: flex;
+  gap: var(--sl-space-2);
+  flex-wrap: wrap;
+}
+
+.sl-qr__input {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: var(--sl-tap);
+  padding: 0 var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+.sl-qr__ok {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-success);
+}
+
+/* --------------------------- impresión --------------------------- */
+@media print {
+  .sl-qr {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+    padding: 8px 10px;
+  }
+
+  .sl-qr__body {
+    gap: 8px;
+  }
+
+  .sl-qr__img {
+    width: 46mm;
+    height: 46mm;
+  }
+
+  .sl-qr__placeholder {
+    display: none;
+  }
+
+  .sl-qr__url {
+    background: #f4f4f4;
+    color: #000;
+    border: 1px solid #ddd;
+    font-size: 7pt;
+  }
+
+  .sl-qr__hint,
+  .sl-qr__label {
+    color: #333;
+  }
+}
+</style>
