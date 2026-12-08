@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   balanceMmToPoints,
   cmToInches,
+  formatBalance,
   formatBalancePoints,
   gToOz,
   inchesToCm,
@@ -64,5 +65,32 @@ describe('balance en puntos (HL/HH)', () => {
 
   it('en el centro exacto es EB (en el balance)', () => {
     expect(formatBalancePoints(0)).toBe('EB')
+  })
+})
+
+describe('formatBalance — modo de Configuración', () => {
+  const base = { lengthMm: 685.8, balanceMm: 320, locale: 'es-ES' as const }
+
+  it('distancia en métrico: 320 mm → 32,0 cm', () => {
+    expect(formatBalance({ ...base, mode: 'distance', units: 'metric' })).toBe('32,0 cm')
+  })
+
+  it('distancia en imperial: 320 mm → 12,60 in', () => {
+    expect(formatBalance({ ...base, mode: 'distance', units: 'imperial' })).toBe('12,60 in')
+  })
+
+  it('puntos: la convención TWU con sufijo HL', () => {
+    // (342,9 − 320) / 3,175 = 7,2 pts HL
+    expect(formatBalance({ ...base, mode: 'points', units: 'metric' })).toBe('7,2 pts HL')
+  })
+
+  it('puntos head-heavy lleva sufijo HH', () => {
+    expect(formatBalance({ ...base, balanceMm: 360, mode: 'points', units: 'metric' })).toBe(
+      '5,4 pts HH',
+    )
+  })
+
+  it('ambos: las dos unidades juntas', () => {
+    expect(formatBalance({ ...base, mode: 'both', units: 'metric' })).toBe('32,0 cm · 7,2 pts HL')
   })
 })
