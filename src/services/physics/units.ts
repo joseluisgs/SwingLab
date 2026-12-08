@@ -62,3 +62,44 @@ export function formatBalancePoints(points: number, decimals = 1): string {
   if (value < 0) return `${Math.abs(value)} HH`
   return 'EB'
 }
+
+/** Modo de visualización del balance (Configuración). */
+export type BalanceDisplay = 'distance' | 'points' | 'both'
+
+/**
+ * Balance formateado según el modo configurado (decisión del autor):
+ *
+ *  · `distance` — «32,0 cm» (métrico) o «12,60 in» (imperial);
+ *  · `points`   — «7,2 pts HL» (convención TWU: 1 pt = 1/8 plg desde el
+ *                 centro geométrico; sufijo HL/HH explícito, nunca forzado);
+ *  · `both`     — «32,0 cm · 7,2 pts HL».
+ *
+ * El locale solo afecta al separador decimal; las unidades son iguales en
+ * ambos idiomas (cm/in/pts/HL/HH son convención de la materia).
+ */
+export function formatBalance(opts: {
+  lengthMm: number
+  balanceMm: number
+  mode: BalanceDisplay
+  units: 'metric' | 'imperial'
+  locale: string
+}): string {
+  const { lengthMm, balanceMm, mode, units, locale } = opts
+  const num = (value: number, decimals: number): string =>
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value)
+
+  const distance =
+    units === 'metric' ? `${num(balanceMm / 10, 1)} cm` : `${num(balanceMm / 25.4, 2)} in`
+
+  const points = balanceMmToPoints(lengthMm, balanceMm)
+  const pointsAbs = num(Math.abs(roundTo(points, 1)), 1)
+  const side = points > 0.05 ? 'HL' : points < -0.05 ? 'HH' : 'EB'
+  const pointsText = side === 'EB' ? `0 pts EB` : `${pointsAbs} pts ${side}`
+
+  if (mode === 'distance') return distance
+  if (mode === 'points') return pointsText
+  return `${distance} · ${pointsText}`
+}

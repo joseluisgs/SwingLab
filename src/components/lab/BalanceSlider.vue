@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
-import { cmToInches } from '@/services/physics/units'
+import { cmToInches, formatBalance } from '@/services/physics/units'
 import { deltaSw } from '@/services/physics/swingweight'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
@@ -67,9 +67,13 @@ const tiltDeg = computed(() => {
 })
 
 const balanceLabel = computed(() =>
-  isMetric.value
-    ? `${fmt(balanceCm.value * 10, 1)} mm`
-    : `${fmt(cmToInches(balanceCm.value), 2)} in`,
+  formatBalance({
+    lengthMm: 685.8,
+    balanceMm: balanceCm.value * 10,
+    mode: settings.balance,
+    units: settings.units,
+    locale: settings.locale,
+  }),
 )
 
 const deltaBalLabel = computed(() => {
