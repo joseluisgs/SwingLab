@@ -33,9 +33,16 @@ cambian:
 
 ### Secciones
 
-1. **Efectos** — _«He puesto 4 g a 3 y 9»_ → la app te muestra **todos los efectos**.
-2. **Receta** — _«Quiero más potencia»_ → la app te dice **qué receta** aplicar.
-3. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
+1. **Personalización** — dos pestañas: _«He puesto 4 g a 3 y 9»_ → la app te
+   muestra **todo lo que cambia**; _«Quiero más potencia»_ → te dice **qué receta**
+   aplicar.
+2. **Experimentación** — pesas la raqueta: eliges masa y posición, añades todos
+   los pesos que quieras y ves el informe resultante; o preguntas qué buscas y
+   te damos recetas con su efecto y su cuidado.
+3. **Análisis** — de los datos de tu raqueta a informe exportable (PDF + QR),
+   con lo que dice el modelo: Δ por componente, dónde compensa poner masa,
+   reparto aro↔mango y veredicto frente a lo típico.
+4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
    slider vivo y enlace al test que la valida.
 
 ## Principios (no negociables)
@@ -97,7 +104,7 @@ Scaffold completo y en verde:
 
 1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
    es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
-2. **Efectos**: specs base de la Ezone 2025 300 g, alta de componentes con
+2. **Componentes**: specs base de la Ezone 2025 300 g, alta de componentes con
    Δ en vivo y el SVG interactivo de la raqueta.
 3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
 
