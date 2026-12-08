@@ -1,0 +1,8 @@
+# SwingLab Tennis — robots (https://swinglabtennis.netlify.app/)
+# Todas las páginas se pueden rastrear; Configuración y 404 se excluyen del
+# índice con meta robots noindex desde la app (no con Disallow, para que
+# Google sí pueda leer el noindex).
+User-agent: *
+Allow: /
+
+Sitemap: https://swinglabtennis.netlify.app/sitemap.xml
