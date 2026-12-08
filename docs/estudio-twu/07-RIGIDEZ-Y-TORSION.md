@@ -24,6 +24,12 @@
 300g: RA ~64-68, medio-rígida). NO debe recalcularse jamás. Lo que SÍ cambia es la
 **rigidez dinámica** (§3) y la **estabilidad torsional** (§4).
 
+> **Nota del autor (08/12/2026):** «nunca cambia» es *desde casa*: un profesional
+> experto (el autor cita el caso de **Colomina**) puede rebajarlo con retrabajo del
+> laminado. Además, aunque el RA estático sea el mismo, **encordado y plomo cambian
+> la rigidez que se siente** al golpear (rigidez dinámica percibida, §1.2). La app lo
+> dice así en la ficha de Aprendizaje para no afirmar cosas falsas.
+
 ### 1.1 Rangos de RA (para tooltips)
 | RA | Clasificación | Sensación | Perfil |
 |---|---|---|---|
