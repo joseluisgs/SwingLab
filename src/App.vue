@@ -32,10 +32,21 @@ function cycleLocale(): void {
 
 // Título del documento: solo el nombre de la app (decisión del autor: nada de
 // sección ni subtítulo en la barra de título).
+//
+// SEO por ruta: el canonical apunta siempre a la URL canónica de la página
+// actual (sin query ni hash) y las páginas utilitarias —Configuración y 404—
+// salen con `noindex` para no competir en el buscador.
 watch(
-  () => route.name,
+  () => [route.name, route.path] as const,
   () => {
     document.title = t('app.name')
+
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonical) canonical.href = `${window.location.origin}${route.path}`
+
+    const util = route.name === 'configuracion' || route.name === 'not-found'
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+    if (robots) robots.content = util ? 'noindex, follow' : 'index, follow'
   },
   { immediate: true },
 )
