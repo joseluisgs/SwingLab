@@ -99,6 +99,26 @@ test('A · el QR recarga el mismo informe en otra visita', async ({ page }) => {
   await expect(page.locator('.sl-qr__url')).toHaveText(url)
 })
 
+test('A · «empezar de nuevo» vuelve al formulario y limpia la URL', async ({ page }) => {
+  // Se entra por el enlace del QR (?d=): el informe pinta solo.
+  await generarInforme(page)
+  const url = await page.locator('.sl-qr__url').innerText()
+  await page.goto(url, { waitUntil: 'networkidle' })
+  await expect(page.locator('article.sl-report')).toBeVisible()
+
+  await page.getByTestId('report-reset').click()
+
+  // Vuelve al formulario con los datos por defecto…
+  await expect(page.locator('form.sl-form')).toBeVisible()
+  await expect(page.locator('article.sl-report')).toHaveCount(0)
+  // …y la URL ya no arrastra el payload: una recarga no reviva el informe.
+  expect(new URL(page.url()).search).toBe('')
+
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.locator('form.sl-form')).toBeVisible()
+  await expect(page.locator('article.sl-report')).toHaveCount(0)
+})
+
 test('A · un QR corrupto avisa en vez de inventar un informe', async ({ page }) => {
   await page.goto('/analisis?d=%%%basura%%%', { waitUntil: 'networkidle' })
 
@@ -123,7 +143,10 @@ test('A · el último informe se ofrece al volver (no se abre solo)', async ({ p
 
   // Al volver a entrar, el guardado sigue ahí y se puede cargar.
   await page.reload({ waitUntil: 'networkidle' })
-  await page.locator('.sl-analysis__offer').getByRole('button', { name: 'cargar el guardado' }).click()
+  await page
+    .locator('.sl-analysis__offer')
+    .getByRole('button', { name: 'cargar el guardado' })
+    .click()
   await expect(page.locator('article.sl-report')).toBeVisible()
 })
 
