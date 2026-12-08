@@ -19,39 +19,46 @@ type LearnId =
   | 'peso'
   | 'balance'
   | 'swing'
+  | 'retroceso'
   | 'twist'
+  | 'mgr'
   | 'sweet'
-  | 'stringing'
   | 'lead'
   | 'complementos'
   | 'headsize'
   | 'shotspeed'
-  | 'plow'
   | 'rigidez'
 
 /**
  * 12 tarjetas = **múltiplo de 3**, que es el número de columnas de la rejilla
  * (P-1): con 9 quedaba un hueco suelto en la última fila.
  *
- * Cambio del autor (08/12/2026): overgrip y antivibrador se **fusionan** en
- * una ficha «Complementos» (los dos son accesorios montados sobre la raqueta)
- * y el hueco lo ocupa **Rigidez (RA)**, que era el dato que faltaba.
+ * Cambios del autor (08/12/2026):
+ *  · overgrip y antivibrador se **fusionan** en «Complementos» y el hueco lo
+ *    ocupa **Rigidez (RA)**;
+ *  · las **cuerdas pasan a «Montaje y complementos»** (todo lo que se monta
+ *    sobre el marco desnudo) y el hueco lo ocupa **Inercia de retroceso (RW)**,
+ *    que es una de las lecturas del informe y hasta ahora no estaba explicada
+ *    en ningún sitio;
+ *  · **«Velocidad de salida» + «Plow through» se fusionan** (las dos describen
+ *    lo que pasa en el impacto) y el hueco lo ocupa **MGR/I y polarización**,
+ *    la métrica que el informe enseña con su barra de zonas.
  *
  * El orden es el argumento: `headsize` va la 10.ª (A-10) porque enlaza cabeza
- * y punto dulce; `shotspeed` y `plow` cierran con lo que nota el jugador.
+ * y punto dulce; `shotspeed` cierra con lo que nota el jugador.
  */
 const ITEMS: readonly LearnId[] = [
   'peso',
   'balance',
   'swing',
+  'retroceso',
   'twist',
+  'mgr',
   'sweet',
-  'stringing',
   'lead',
   'complementos',
   'headsize',
   'shotspeed',
-  'plow',
   'rigidez',
 ]
 
@@ -137,7 +144,10 @@ function scrollToSection(key: SectionKey) {
 
 /**
  * Pestaña activa = la sección cuya cabecera ya cruzó por debajo de las barras
- * pegajosas (cabecera 60 px + pestañas ≈ 61 px → 140 de holgura).
+ * pegajosas. El umbral se calcula con la altura REAL de la cabecera (variable
+ * `--sl-header-real`, medida en App.vue) más la barra de pestañas: con el
+ * valor fijo de 140 px la pestaña no se activaba en escritorio, donde la
+ * cabecera mide 113 px y las barras llegan a 182.
  *
  * Antes iba con `IntersectionObserver` sobre las dos secciones y **no
  * funcionaba al volver**: en móvil la sección de conceptos es tan alta que su
@@ -147,10 +157,17 @@ function scrollToSection(key: SectionKey) {
  * una función pura de la posición de scroll: siempre cuadra, en cualquier
  * altura de sección y en cualquier ancho.
  */
+function stickyOffset(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--sl-header-real')
+  const header = Number.parseFloat(raw) || 60
+  const tabs = document.querySelector<HTMLElement>('.sl-learn__nav')?.offsetHeight ?? 68
+  return header + tabs + 8
+}
+
 function updateActiveSection() {
   const labs = document.getElementById(SECTION_IDS.labs)
   if (!labs) return
-  activeSection.value = labs.getBoundingClientRect().top <= 140 ? 'labs' : 'concepts'
+  activeSection.value = labs.getBoundingClientRect().top <= stickyOffset() ? 'labs' : 'concepts'
 }
 
 onMounted(() => {
@@ -329,13 +346,16 @@ onBeforeUnmount(() => {
   gap: var(--sl-space-4);
   /* La barra de pestañas es sticky: sin este margen, el scroll suave deja
      el título de la sección debajo de la barra y no se ve. */
-  scroll-margin-top: calc(var(--sl-header-h) + 76px);
+  scroll-margin-top: calc(var(--sl-header-real) + 76px);
 }
 
 /* --------------------- pestañas conceptos / laboratorios --------------------- */
 .sl-learn__nav {
   position: sticky;
-  top: var(--sl-header-h);
+  /* Altura REAL de la cabecera (medida en App.vue): con el valor fijo de
+     60 px las pestañas se metían debajo de la cabecera en escritorio, donde
+     la navegación va en su propia fila y la cabecera mide 113 px. */
+  top: var(--sl-header-real);
   z-index: 30;
   display: flex;
   flex-wrap: wrap;

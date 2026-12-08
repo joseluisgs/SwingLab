@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import { cmToInches, formatBalance, gToOz } from '@/services/physics/units'
+import { mgrI, polarizationOf, recoilWeight } from '@/services/physics/polarization'
 import RacquetArt from './RacquetArt.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
 import { RACQUET } from './racquet'
@@ -102,6 +103,34 @@ const balanceLabel = computed(() =>
 )
 
 const swLabel = computed(() => `${fmt(current.value.sw, 1)} kg·cm²`)
+/** Solo la cifra: el texto de sensaciones ya lleva la unidad («… a 301,7 kg·cm²»). */
+const swNumber = computed(() => fmt(current.value.sw, 1))
+
+/**
+ * Lo que la ficha NO cuenta (recuadro nuevo, autor 08/12/2026): con los
+ * MISMOS peso y balance, los dos repartos salen con distinta polarización y
+ * distinto retroceso — por eso la ficha idéntica no basta.
+ */
+const mgrLabel = computed(() =>
+  fmt(mgrI(current.value.sw, current.value.mass, current.value.balanceCm), 2),
+)
+const mgrZone = computed(() =>
+  polarizationOf(mgrI(current.value.sw, current.value.mass, current.value.balanceCm)),
+)
+const rwLabel = computed(() =>
+  fmt(recoilWeight(current.value.sw, current.value.mass, current.value.balanceCm), 0),
+)
+
+/** Los DOS repartos, para la frase del pie (comparación A → B). */
+function derivedOf(id: RepartoId) {
+  const c = calc(REPARTOS[id])
+  return {
+    mgr: fmt(mgrI(c.sw, c.mass, c.balanceCm), 2),
+    rw: fmt(recoilWeight(c.sw, c.mass, c.balanceCm), 0),
+  }
+}
+const derivedA = derivedOf('A')
+const derivedB = derivedOf('B')
 
 /** Δ SW sobre la base de fábrica, para el texto de sensaciones. */
 const deltaSwLabel = computed(() => fmt(current.value.sw - BASE_SW, 1))
@@ -120,7 +149,8 @@ const equilibriumLabel = computed(() =>
     : `≈ ${fmt(cmToInches(EQUILIBRIUM_CM), 2)} in`,
 )
 
-/** Nota de la base de fábrica, también contextualizada. */
+/** Nota de la base de fábrica, contextualizada: va ARRIBA, junto a la
+ *  respuesta del experimento, no al pie (petición del autor). */
 const baseNote = computed(() =>
   isMetric.value
     ? `Base: ${fmt(BASE_MASS, 0)} g · ${fmt(BASE_BAL_CM * 10, 0)} mm · SW ${fmt(BASE_SW, 1)} kg·cm²`
@@ -174,6 +204,9 @@ const blobs = computed(() =>
 
 <template>
   <div class="sl-lab">
+    <!-- base de fábrica: junto a la respuesta, no al pie -->
+    <p class="sl-lab__base sl-num">{{ baseNote }}</p>
+
     <SlTabs
       :model-value="reparto"
       :items="[
@@ -236,17 +269,40 @@ const blobs = computed(() =>
           <span class="sl-stat__v sl-num">{{ swLabel }}</span>
           <span class="sl-stat__d">{{ t('learn.deltaLabel') }}</span>
         </div>
+        <!-- lo que la ficha no cuenta: mismos peso y balance, distinta
+             polarización y distinto retroceso (solo cambia el reparto) -->
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.metric.mgr') }}</span>
+          <span class="sl-stat__v sl-num">{{ mgrLabel }}</span>
+          <span class="sl-stat__d">{{ t(`analysis.polarization.${mgrZone}`) }}</span>
+        </div>
+        <div class="sl-stat">
+          <span class="sl-stat__k">{{ t('learn.metric.rw') }}</span>
+          <span class="sl-stat__v sl-num">{{ rwLabel }}</span>
+          <span class="sl-stat__d sl-num">{{ t('analysis.unit.kgcm2') }}</span>
+        </div>
       </div>
     </SlTabs>
 
     <footer class="sl-exp__foot">
       <h3>{{ t('learn.whyTitle') }}</h3>
-      <p>{{ t('learn.whyText') }}</p>
+      <!-- misma estructura que el resto de experimentos: una observación y
+           una sensación. La observación incluye lo que la ficha no cuenta
+           (MGR/I y retroceso), sin párrafo suelto antes del pie. -->
+      <p>
+        {{
+          t('learn.whyText', {
+            mgrA: derivedA.mgr,
+            mgrB: derivedB.mgr,
+            rwA: derivedA.rw,
+            rwB: derivedB.rw,
+          })
+        }}
+      </p>
       <p>
         {{ t('learn.feelIntro') }}
-        {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swLabel }) }}
+        {{ t(feelKey, { delta: deltaSwLabel, base: swBaseLabel, actual: swNumber }) }}
       </p>
-      <p class="sl-exp__footNote">{{ baseNote }}</p>
     </footer>
   </div>
 </template>
@@ -292,6 +348,15 @@ const blobs = computed(() =>
   margin: 0;
   color: var(--sl-text-mute);
   font-size: var(--sl-text-sm);
+}
+
+/* Base de fábrica: nota mono arriba del todo, centrada, junto a la respuesta. */
+.sl-lab__base {
+  margin: 0;
+  justify-self: center;
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
 }
 
 .sl-lab__svg {
