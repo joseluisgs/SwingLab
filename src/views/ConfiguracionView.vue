@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import {
-  BALANCE_MODES,
-  UNIT_SYSTEMS,
-  useSettingsStore,
-  type ThemeMode,
-} from '@/stores/settings'
+import { BALANCE_MODES, UNIT_SYSTEMS, useSettingsStore, type ThemeMode } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
 import { formatBalance } from '@/services/physics/units'
 
