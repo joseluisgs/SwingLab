@@ -8,9 +8,9 @@ const { t } = useI18n({ useScope: 'global' })
 
 const CARDS: SectionId[] = [
   'personalizacion',
-  'inversa',
   'igualacion',
   'analisis',
+  'experimentacion',
   'aprendizaje',
   'fisica',
 ]

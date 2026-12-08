@@ -242,7 +242,7 @@ watch(
 }
 
 /* Con los nombres largos la fila de 9 enlaces desbordaba a 1024 px y hacía
-   falta apretar el relleno. Con «Efectos» / «Receta» (antes «Personalización
+   falta apretar el relleno. Con «Componentes» / «Receta» (antes «Personalización
    directa/inversa») sobran 180 px a ese ancho, así que la excepción se quitó:
    todos los enlaces llevan el mismo relleno. */
 

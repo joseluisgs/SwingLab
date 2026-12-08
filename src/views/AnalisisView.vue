@@ -1,7 +1,303 @@
 <script setup lang="ts">
-import SectionPlaceholder from '@/components/SectionPlaceholder.vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
+import AnalysisReport from '@/components/analysis/AnalysisReport.vue'
+import QrScanner from '@/components/analysis/QrScanner.vue'
+import SavedList from '@/components/analysis/SavedList.vue'
+import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
+import { buildReport } from '@/services/analysis/report'
+import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
+import { readLast, saveNamed, writeLast } from '@/services/analysis/store'
+import { validateInput } from '@/services/analysis/validate'
+
+/**
+ * Vista Análisis — formulario → informe estático.
+ *
+ * Orden de carga del estado (decisión del autor):
+ *
+ *  1. `?d=` — un QR escaneado manda y pinta el informe directamente;
+ *  2. `localStorage` — si hay un análisis guardado **se avisa** con un botón
+ *     para cargarlo y otro para empezar uno nuevo: nunca se abre solo;
+ *  3. el preset Yonex Ezone 100 (2025) — con lo mínimo ya relleno.
+ *
+ * Un payload corrupto o de otra versión no inventa nada: se muestra un
+ * error limpio y se continúa con el formulario.
+ */
+const { t } = useI18n({ useScope: 'global' })
+
+const input = ref<AnalysisInput>({
+  ...ANALYSIS_INITIAL,
+  montaje: { ...ANALYSIS_INITIAL.montaje },
+})
+const mode = ref<'form' | 'report'>('form')
+const loadError = ref(false)
+/** Hay un informe guardado y aún no se ha ofrecido cargarlo en esta visita. */
+const offerSaved = ref(false)
+
+const issues = computed(() => validateInput(input.value))
+const report = computed(() => (issues.value.length === 0 ? buildReport(input.value) : null))
+
+/** Pasa al informe (y lo deja como «último» para la próxima visita). */
+function generate(): void {
+  if (issues.value.length > 0) return
+  writeLast(input.value)
+  offerSaved.value = false
+  mode.value = 'report'
+  scrollToTop()
+}
+
+function edit(): void {
+  offerSaved.value = false
+  mode.value = 'form'
+  scrollToTop()
+}
+
+/** Carga el informe guardado que se ofrecía en el aviso. */
+function loadLast(): void {
+  const last = readLast()
+  offerSaved.value = false
+  if (!last) return
+  input.value = last
+  mode.value = 'report'
+  scrollToTop()
+}
+
+/** Empieza un informe nuevo sin tocar lo que ya había guardado. */
+function startNew(): void {
+  offerSaved.value = false
+  input.value = { ...ANALYSIS_INITIAL, montaje: { ...ANALYSIS_INITIAL.montaje }, given: [] }
+  mode.value = 'form'
+  scrollToTop()
+}
+
+/** Carga uno de los guardados con nombre (lista «salvar como»). */
+function loadNamed(next: AnalysisInput): void {
+  input.value = next
+  mode.value = 'report'
+  scrollToTop()
+}
+
+/** «salvar como» desde el informe. */
+function saveAs(name: string): void {
+  saveNamed(name, input.value)
+}
+
+function scrollToTop(): void {
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+/* --------------------------- escáner de cámara --------------------------- */
+
+const scanError = ref(false)
+
+/**
+ * Texto leído por la cámara: puede ser la URL completa del informe
+ * (`…/analisis?d=…`) o el payload suelto. Se decodifica con el MISMO codec
+ * que el enlace, así que un QR corrupto avisa en vez de inventar datos.
+ */
+function onScan(text: string): void {
+  scanError.value = false
+  let payload = text
+  if (text.includes('?')) {
+    payload = payloadFromSearch(`?${text.split('?')[1]}`) ?? ''
+  }
+  const decoded = decodeAnalysis(payload)
+  if (!decoded) {
+    scanError.value = true
+    return
+  }
+  input.value = decoded
+  mode.value = 'report'
+  offerSaved.value = false
+  writeLast(decoded)
+  scrollToTop()
+}
+
+onMounted(() => {
+  // 1. QR / enlace compartido.
+  const payload = payloadFromSearch(window.location.search)
+  if (payload !== null) {
+    const decoded = decodeAnalysis(payload)
+    if (decoded) {
+      input.value = decoded
+      mode.value = 'report'
+      writeLast(decoded)
+    } else {
+      loadError.value = true
+    }
+    return
+  }
+
+  // 2. Solo se ofrece el último guardado: cargarlo es decisión del usuario.
+  offerSaved.value = readLast() !== null
+})
+
+/**
+ * Persiste el último informe válido. Se guarda el payload codificado (el
+ * mismo que viaja por QR), así que leerlo pasa por la misma validación.
+ */
+watch(
+  report,
+  (value) => {
+    if (!value || mode.value !== 'report') return
+    writeLast(value.input)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <SectionPlaceholder section="analisis" />
+  <article class="sl-analysis sl-container sl-rise">
+    <header class="sl-analysis__head">
+      <h1>{{ t('sections.analisis.title') }}</h1>
+      <p class="sl-analysis__intro">{{ t('sections.analisis.text') }}</p>
+    </header>
+
+    <p v-if="loadError" class="sl-analysis__error" role="alert">
+      {{ t('analysis.error.load') }}
+    </p>
+
+    <!-- aviso de análisis guardado: se indica, no se abre solo -->
+    <aside v-if="mode === 'form' && offerSaved" class="sl-analysis__offer" role="status">
+      <div class="sl-analysis__offerText">
+        <strong>{{ t('analysis.save.last') }}</strong>
+        <span>{{ t('analysis.save.lastHint') }}</span>
+      </div>
+      <div class="sl-analysis__offerActions">
+        <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+          {{ t('analysis.save.loadLast') }}
+        </button>
+        <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+          {{ t('analysis.save.new') }}
+        </button>
+      </div>
+    </aside>
+
+    <AnalysisForm v-if="mode === 'form'" v-model="input" :issues="issues" @generate="generate" />
+
+    <!-- escáner con la cámara: carga el informe desde el QR impreso/pantalla -->
+    <div v-if="mode === 'form'" class="sl-analysis__scan">
+      <h2 class="sl-analysis__scanTitle">{{ t('analysis.scan.title') }}</h2>
+      <p class="sl-analysis__scanHint">{{ t('analysis.scan.hint') }}</p>
+      <QrScanner @scan="onScan" />
+      <p v-if="scanError" class="sl-analysis__error" role="alert">
+        {{ t('analysis.scan.bad') }}
+      </p>
+    </div>
+    <SavedList v-if="mode === 'form'" @load="loadNamed" />
+
+    <AnalysisReport v-else-if="report" :report="report" @edit="edit" @save="saveAs" />
+  </article>
 </template>
+
+<style scoped>
+.sl-analysis {
+  display: grid;
+  gap: var(--sl-space-5);
+}
+
+.sl-analysis__head {
+  display: grid;
+  gap: var(--sl-space-2);
+  max-width: 74ch;
+}
+
+.sl-analysis__head h1 {
+  margin: 0;
+}
+
+.sl-analysis__intro {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  color: var(--sl-text-mute);
+}
+
+.sl-analysis__scan {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-4);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+  justify-items: start;
+}
+
+.sl-analysis__scanTitle {
+  margin: 0;
+  font-size: var(--sl-text-base);
+}
+
+.sl-analysis__scanHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-analysis__error {
+  margin: 0;
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-danger-bg);
+  color: var(--sl-danger);
+  font-size: var(--sl-text-sm);
+}
+
+/* Aviso de que hay un análisis guardado en este dispositivo. */
+.sl-analysis__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border: 1px solid var(--sl-accent);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-accent-soft);
+}
+
+.sl-analysis__offerText {
+  display: grid;
+  gap: 2px;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-analysis__offerText strong {
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-analysis__offerText span {
+  color: var(--sl-text-mute);
+}
+
+.sl-analysis__offerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+/* ------------------------------------------------------------------
+   Impresión: solo el informe. La cabecera de la vista, el aviso y el
+   formulario nunca van al papel (el informe lleva el suyo).
+   ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  .sl-analysis {
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sl-analysis__head,
+  .sl-analysis__error,
+  .sl-analysis__offer {
+    display: none;
+  }
+}
+</style>

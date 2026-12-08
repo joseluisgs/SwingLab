@@ -124,6 +124,21 @@ notificaciones push de servidor.
 
 ---
 
+## 7.1 ⏳ Pendientes del autor (08/12/2026)
+
+Apuntado tal cual lo pidió el autor. **Menú y tarjetas ya fusionados** en esta
+sesión (una sola entrada «Personalización» con pestañas directa/inversa; la
+ruta `/inversa` redirige conservando `?d=`). Lo que queda:
+
+| # | Pendiente | Detalle |
+|---|---|---|
+| **P1** | **Fusión real de los flujos** | ~~Menú y tarjetas ya fusionados~~ ✅ (entrada única «Personalización» con pestañas directa/inversa; `/inversa` redirige conservando `?d=`). Falta unir el flujo directo (specs → componentes → Δ) y el inverso (objetivo → receta de masas/posiciones) en una sola máquina de estado compartida: mismos datos de entrada, dos salidas. |
+| **P2** | **Sección «Experimentación»** | ~~Hecho 08/12/2026: vista con dos pestañas — **pesos** (el usuario elige masa y posición con un slider, añade todos los pesos que quiera y ve el informe de la raqueta resultante en vivo) y **consejos** (se le pregunta qué desea y se le dan recetas con su efecto y su cuidado), con entrada en el menú justo detrás de Análisis y tarjeta propia en el home.~~ ✅ |
+| **P3** | ~~Conceptos de Análisis~~ | ~~Decidir los 12 conceptos.~~ **Resuelto 08/12/2026**: el autor aprobó la lista 2 completa — A Δ por componente, B ΔBalance por gramo y zona, C reparto aro↔mango, D **momento sobre el asa (I_butto)** como lectura junto al MGR/I del que nace, E veredicto frente a la banda típica y F sensación cualitativa — todo implementado en `ModelInsights.vue` + lecturas del informe. Quedan **sin implementar** por falta de modelo: plow through / velocidad de salida, power potential (COR) e hitting weight (doc 20 §6/§7). |
+| **P4** | **Balance parametrizable** | ~~Resuelto 08/12/2026~~ ✅. Configuración gana el modo **Balance**: `distancia` / `puntos` / `ambos` (por defecto **ambos** → «32,0 cm · 7,2 pts HL»). Se aplica a todas las vistas (informe, diagrama, laboratorios) **y a la entrada de datos** (el formulario escribe en cm o en puntos según el modo; la validación sigue en mm internamente y los mensajes de rango se traducen a la unidad de entrada). **Convención TWU** (fuente: `twu.tennis-warehouse.com/learning_center/wtbalswt.php` y `theperfectracket.com`): 1 punto = 1/8 de pulgada (3,175 mm) respecto al **centro geométrico** (L/2), con sufijo **HL/HH explícito según el signo** — nunca se fuerza todo a HL ni todo a HH, porque hay raquetas head-heavy de verdad. |
+
+---
+
 ## 8. 🎯 Las vistas del MENÚ — de más fácil a más difícil (por dónde empezar)
 
 Son las 10 opciones del menú + Inicio. **4 ya están hechas**; este es el orden

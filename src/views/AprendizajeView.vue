@@ -23,15 +23,19 @@ type LearnId =
   | 'sweet'
   | 'stringing'
   | 'lead'
-  | 'overgrip'
-  | 'damper'
+  | 'complementos'
   | 'headsize'
   | 'shotspeed'
   | 'plow'
+  | 'rigidez'
 
 /**
- * 12 tarjetas = **múltiplo de 2**, que es el número de columnas de la rejilla
+ * 12 tarjetas = **múltiplo de 3**, que es el número de columnas de la rejilla
  * (P-1): con 9 quedaba un hueco suelto en la última fila.
+ *
+ * Cambio del autor (08/12/2026): overgrip y antivibrador se **fusionan** en
+ * una ficha «Complementos» (los dos son accesorios montados sobre la raqueta)
+ * y el hueco lo ocupa **Rigidez (RA)**, que era el dato que faltaba.
  *
  * El orden es el argumento: `headsize` va la 10.ª (A-10) porque enlaza cabeza
  * y punto dulce; `shotspeed` y `plow` cierran con lo que nota el jugador.
@@ -44,11 +48,11 @@ const ITEMS: readonly LearnId[] = [
   'sweet',
   'stringing',
   'lead',
-  'overgrip',
-  'damper',
+  'complementos',
   'headsize',
   'shotspeed',
   'plow',
+  'rigidez',
 ]
 
 /**

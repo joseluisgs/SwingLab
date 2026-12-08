@@ -7,6 +7,7 @@ const RESIDUOS_ES = [
   'Acerca de',
   'Aprendizaje',
   'Personalización',
+  'Componentes',
   'Igualación',
   'Análisis',
 ]
