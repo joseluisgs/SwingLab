@@ -129,14 +129,29 @@ const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
   height: 100%;
 }
 
+/* Zonas con el MISMO tono que los puntos de la leyenda (a pleno), pero
+   al 50 % para que el marcador siga leyéndose encima: antes usaban los
+   `*-bg` (alfa 12 %) y la barra salía lavada, sin relación con la leyenda. */
 .sl-mgr__zone--polarized {
-  background: var(--sl-info-bg);
+  background: color-mix(in srgb, var(--sl-info) 50%, transparent);
 }
 .sl-mgr__zone--neutral {
-  background: var(--sl-success-bg);
+  background: color-mix(in srgb, var(--sl-success) 50%, transparent);
 }
 .sl-mgr__zone--depolarized {
-  background: var(--sl-warning-bg);
+  background: color-mix(in srgb, var(--sl-warning) 50%, transparent);
+}
+
+/* En oscuro el fondo es casi negro: al 50 % los tonos se apagan, así que
+   suben a 70 % para que las tres zonas se distingan igual que en claro. */
+:root[data-theme='dark'] .sl-mgr__zone--polarized {
+  background: color-mix(in srgb, var(--sl-info) 70%, transparent);
+}
+:root[data-theme='dark'] .sl-mgr__zone--neutral {
+  background: color-mix(in srgb, var(--sl-success) 70%, transparent);
+}
+:root[data-theme='dark'] .sl-mgr__zone--depolarized {
+  background: color-mix(in srgb, var(--sl-warning) 70%, transparent);
 }
 
 .sl-mgr__marker {
@@ -144,8 +159,9 @@ const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
   top: 0;
   bottom: 0;
   width: 3px;
-  background: var(--sl-accent);
+  background: var(--sl-text);
   transform: translateX(-50%);
+  box-shadow: 0 0 0 1px var(--sl-bg);
 }
 
 .sl-mgr__legend {

@@ -57,15 +57,17 @@ export interface AnalysisInput {
   lengthCm?: number
   /** Superficie de la cabeza, en in². */
   headIn2?: number
+  /**
+   * Longitud del PUÑO (empuñadura), en cm: desde la base del puño hasta
+   * donde acaba el mango y empieza la garganta. De ella se deriva dónde
+   * comienza la cabeza (x1 = longitud − largo de la cabeza).
+   */
+  gripLenCm?: number
   /** Patrón de encordado normalizado, p. ej. «16×19». */
   pattern?: string
-  /** Tensión de encordado, en kg. */
-  tensionKg?: number
   /** Avanzado: masa real de los componentes, en g. Sin ellos manda el defecto. */
   stringWeightG?: number
   overgripWeightG?: number
-  /** Tamaño de la cinta del overgrip, en cm (estima la posición de su masa). */
-  overgripTapeCm?: number
   damperWeightG?: number
   /** Distancia del antivibrador desde la base del puño, en cm. */
   damperPositionCm?: number
@@ -98,20 +100,22 @@ export interface FieldRule {
 export type OptionalFieldId =
   | 'lengthCm'
   | 'headIn2'
+  | 'gripLenCm'
   | 'pattern'
-  | 'tensionKg'
   | 'stringWeightG'
   | 'overgripWeightG'
-  | 'overgripTapeCm'
   | 'damperWeightG'
   | 'damperPositionCm'
   | 'sw'
   | 'tw'
   | 'ra'
 
-/** Reglas de los dos campos obligatorios (no se pueden quitar). */
+/** Reglas de los campos obligatorios (no se pueden quitar). */
 export const WEIGHT_RULE = { min: 140, max: 450, step: 1 } as const
 export const BALANCE_RULE = { min: 250, max: 370, step: 1 } as const
+export const LENGTH_RULE = { min: 50, max: 74, step: 0.1 } as const
+/** Tamaño de la cabeza: dato básico (todo el mundo lo sabe o va a defecto). */
+export const HEAD_RULE = { min: 45, max: 140, step: 1 } as const
 
 /** Masa mínima que puede quedar para el marco tras descontar componentes. */
 export const MIN_FRAME_G = 120
@@ -123,25 +127,15 @@ export const MIN_FRAME_G = 120
  */
 export const FIELDS: readonly FieldRule[] = [
   {
-    id: 'lengthCm',
-    labelKey: 'analysis.field.length',
+    id: 'gripLenCm',
+    labelKey: 'analysis.field.gripLen',
     unitKey: 'analysis.unit.cm',
     kind: 'number',
-    min: 50,
-    max: 74,
+    min: 14,
+    max: 22,
     step: 0.1,
-    // 27 in (STANDARD_LENGTH_IN) — el estándar adulto.
-    default: STANDARD_LENGTH_IN * INCH_TO_CM,
-  },
-  {
-    id: 'headIn2',
-    labelKey: 'analysis.field.head',
-    unitKey: 'analysis.unit.in2',
-    kind: 'number',
-    min: 45,
-    max: 140,
-    step: 1,
-    default: 100,
+    // 7 in — el estándar adulto (GRIP_LEN_CM del modelo).
+    default: 17.8,
   },
   {
     id: 'pattern',
@@ -152,17 +146,6 @@ export const FIELDS: readonly FieldRule[] = [
     max: 20,
     step: 1,
     default: '16×19',
-  },
-  {
-    id: 'tensionKg',
-    labelKey: 'analysis.field.tension',
-    unitKey: 'analysis.unit.kg',
-    kind: 'number',
-    min: 15,
-    max: 38,
-    step: 0.5,
-    // 24 kg: la tensión que recomienda la ficha TW (doc 09 §1).
-    default: 24,
   },
   {
     id: 'stringWeightG',
@@ -184,19 +167,6 @@ export const FIELDS: readonly FieldRule[] = [
     max: 25,
     step: 0.5,
     default: 6,
-    requires: 'overgrip',
-  },
-  {
-    // Tamaño de la cinta: de él se estima dónde acaba el envoltorio y, con él,
-    // la posición de la masa del overgrip (más cinta, más arriba).
-    id: 'overgripTapeCm',
-    labelKey: 'analysis.field.overgripTape',
-    unitKey: 'analysis.unit.cm',
-    kind: 'number',
-    min: 50,
-    max: 200,
-    step: 5,
-    default: 110,
     requires: 'overgrip',
   },
   {
@@ -263,15 +233,19 @@ export function fieldRule(id: OptionalFieldId): FieldRule | undefined {
 }
 
 /**
- * Estado inicial del formulario: solo lo obligatorio (peso, balance y estado
- * de montaje de la Ezone). Lo demás se añade con «+ añadir dato» y, si el
- * usuario nunca lo toca, el informe lo resuelve con el valor por defecto del
- * catálogo — con el badge «por defecto» a la vista.
+ * Estado inicial del formulario: los **datos básicos** —peso, balance y
+ * longitud— con el estado de montaje de la Ezone. Lo demás se añade con
+ * «+ añadir dato» y, si el usuario nunca lo toca, el informe lo resuelve con
+ * el valor por defecto del catálogo — con el badge «por defecto» a la vista.
  */
 export const ANALYSIS_INITIAL: AnalysisInput = {
   v: ANALYSIS_VERSION,
   weightG: BUILD_BASE.massG,
   balanceMm: BUILD_BASE.balanceCm * 10,
+  // Datos básicos del informe (autor, 08/12/2026): peso, balance, longitud y
+  // tamaño de cabeza — los cuatro los sabe todo el mundo; si no, a defecto.
+  lengthCm: STANDARD_LENGTH_IN * INCH_TO_CM,
+  headIn2: 100,
   montaje: { strung: false, overgrip: false, damper: false },
 }
 
@@ -301,8 +275,8 @@ export const ANALYSIS_PRESET: AnalysisInput = {
   montaje: { strung: false, overgrip: false, damper: false },
   lengthCm: STANDARD_LENGTH_IN * INCH_TO_CM,
   headIn2: 100,
+  gripLenCm: 17.8,
   pattern: '16×19',
-  tensionKg: 24,
 }
 
 /**
@@ -318,7 +292,6 @@ export const TYPICAL = {
   tw: [6, 11],
   lengthCm: [66, 69],
   headIn2: [95, 110],
-  tensionKg: [21, 27],
   // Rigidez: la mayoría de marcos modernos caen en 50-80 (doc 07 §1.1).
   ra: [50, 80],
 } as const
