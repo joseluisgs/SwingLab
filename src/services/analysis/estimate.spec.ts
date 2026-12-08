@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ANALYSIS_PRESET } from './schema'
-import { estimateSw, estimateTw, massBreakdown, overgripPositionCm } from './estimate'
+import { estimateSw, estimateTw, massBreakdown, racquetGeometry } from './estimate'
+import { roundTo } from '@/services/physics/units'
 
 /**
  * Verificación contra la Yonex Ezone 100 (2025) del doc 09 §1. Si estos
@@ -102,21 +103,21 @@ describe('estimateTw — TW estimado (doc 01 §4 / doc 09 §3)', () => {
   })
 })
 
-describe('overgripPositionCm — la cinta manda', () => {
-  it('sin dato mantiene la posición por defecto del catálogo (12,7 cm)', () => {
-    expect(overgripPositionCm(undefined)).toBe(12.7)
+describe('geométria — las tres partes de la raqueta', () => {
+  it('con longitud, superficie y puño salen puño + garganta + cabeza', () => {
+    const geo = racquetGeometry(68.58, 100, 17.8)
+    expect(roundTo(geo.gripLenCm, 1)).toBe(17.8)
+    // x1 = donde empieza la cabeza; garganta = x1 − puño.
+    expect(geo.x1Cm).toBeGreaterThan(geo.gripLenCm)
+    expect(roundTo(geo.throatCm, 1)).toBe(roundTo(geo.x1Cm - 17.8, 1))
+    // las tres partes suman la longitud total
+    expect(roundTo(geo.gripLenCm + geo.throatCm + geo.headLenCm, 1)).toBe(68.6)
   })
 
-  it('cinta típica (110 cm) ≈ el centro del envoltorio del doc 01 §10 (~10 cm)', () => {
-    expect(overgripPositionCm(110)).toBeGreaterThan(8)
-    expect(overgripPositionCm(110)).toBeLessThan(12)
-  })
-
-  it('más cinta sube el envoltorio, y nunca sale del mango', () => {
-    expect(overgripPositionCm(150)).toBeGreaterThan(overgripPositionCm(110))
-    expect(overgripPositionCm(50)).toBeLessThan(overgripPositionCm(110))
-    expect(overgripPositionCm(400)).toBeLessThanOrEqual(17)
-    expect(overgripPositionCm(10)).toBeGreaterThanOrEqual(2)
+  it('el puño no puede rebasar donde empieza la cabeza (se recorta)', () => {
+    const geo = racquetGeometry(68.58, 100, 40)
+    expect(geo.gripLenCm).toBeLessThan(geo.x1Cm)
+    expect(geo.throatCm).toBeGreaterThanOrEqual(0)
   })
 
   it('la posición del antivibrador la da el usuario (default 40 cm)', () => {

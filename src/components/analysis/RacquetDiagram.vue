@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
 import { RACQUET, VIEW, bedOf } from '@/components/lab/racquet'
-import { formatBalance, cmToInches } from '@/services/physics/units'
+import { cmToInches } from '@/services/physics/units'
 
 /**
  * Diagrama del informe — la MISMA raqueta del laboratorio (`RacquetArt`) y el
@@ -107,15 +107,23 @@ const RULE_H = 140
 /**
  * Marcas: **la misma escala que el dibujo**. 5 cm en métrico y 2 pulgadas en
  * imperial, para que las etiquetas sean redondas en los dos sistemas.
+ *
+ * El recorrido va hasta la LONGITUD DECLARADA, no hasta un 68 fijo: una
+ * raqueta de 70 cm lleva su marca del 70 (antes la regla se quedaba en 65 y
+ * la última unidad no se pintaba). Si la punta queda lejos de la última
+ * marca redonda, se añade una última marca en la punta exacta.
  */
 const ruleTicks = computed(() => {
   const pasoCm = isMetric.value ? 5 : 5.08 // 5 cm ≈ 2 in
-  const out: { x: number; label: string }[] = []
-  for (let cm = 0; cm <= 68; cm += pasoCm) {
-    out.push({
-      x: cmToX(cm),
-      label: isMetric.value ? fmt(cm, 0) : fmt(cmToInches(cm), 0),
-    })
+  const largo = props.lengthCm > 0 ? props.lengthCm : RACQUET.lengthCm
+  const out: { cm: number; x: number; label: string }[] = []
+  const label = (cm: number) => (isMetric.value ? fmt(cm, 0) : fmt(cmToInches(cm), 0))
+  for (let cm = 0; cm <= largo + 1e-9; cm += pasoCm) {
+    out.push({ cm, x: cmToX(cm), label: label(cm) })
+  }
+  const last = out[out.length - 1]
+  if (last && largo - last.cm > pasoCm * 0.4) {
+    out.push({ cm: largo, x: cmToX(largo), label: label(largo) })
   }
   return out
 })
@@ -126,16 +134,6 @@ const ruleUnit = computed(() =>
 
 /* ------------------------------- lecturas ------------------------------- */
 
-/** Balance completo según el modo de Configuración (cm/in · pts HL/HH). */
-const balanceLabel = computed(() =>
-  formatBalance({
-    lengthMm: props.lengthCm * 10,
-    balanceMm: props.balanceMm,
-    mode: settings.balance,
-    units: settings.units,
-    locale: settings.locale,
-  }),
-)
 /** Unidad suelta para el rótulo de la regla (siempre la distancia). */
 const balanceDistance = computed(() =>
   settings.units === 'metric'
@@ -192,8 +190,11 @@ const balanceDistance = computed(() =>
         <circle :cx="copX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRing" />
         <circle :cx="nodeX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markDot" />
 
-        <!-- rótulos FUERA del marco y escalonados (E4-4) -->
-        <text :x="copX - 12" :y="copTagY" text-anchor="end" class="sl-diagram__tag">
+        <!-- rótulos FUERA del marco y escalonados (E4-4).
+             El CoP va a la DERECHA de su ○: anclado a la izquierda cruzaba la
+             línea vertical del balance (32 cm) y la letra se leía como si
+             etiquetara el balance. -->
+        <text :x="copX + 12" :y="copTagY" text-anchor="start" class="sl-diagram__tag">
           {{ t('analysis.derived.cop') }}
         </text>
         <text :x="nodeX + 12" :y="nodeTagY" text-anchor="start" class="sl-diagram__tag">
@@ -264,30 +265,6 @@ const balanceDistance = computed(() =>
           {{ ruleUnit }}
         </text>
       </svg>
-    </div>
-
-    <!-- =========================== lecturas =========================== -->
-    <div class="sl-readouts">
-      <div class="sl-stat sl-stat--hl">
-        <span class="sl-stat__k">{{ t('analysis.field.balance') }}</span>
-        <span class="sl-stat__v sl-num">{{ balanceLabel }}</span>
-        <span class="sl-stat__u">{{ t('analysis.derived.balanceNote') }}</span>
-      </div>
-      <div class="sl-stat">
-        <span class="sl-stat__k">{{ t('analysis.derived.cop') }}</span>
-        <span class="sl-stat__v sl-num">{{ fmt(copCm, 1) }}</span>
-        <span class="sl-stat__u">{{ t('analysis.unit.cm') }}</span>
-      </div>
-      <div class="sl-stat">
-        <span class="sl-stat__k">{{ t('analysis.derived.node') }}</span>
-        <span class="sl-stat__v sl-num">{{ fmt(nodeCm, 1) }}</span>
-        <span class="sl-stat__u">{{ t('analysis.unit.cm') }}</span>
-      </div>
-      <div class="sl-stat">
-        <span class="sl-stat__k">{{ t('analysis.derived.band') }}</span>
-        <span class="sl-stat__v sl-num">{{ fmt(bandWidthCm, 1) }}</span>
-        <span class="sl-stat__u">{{ t('analysis.unit.cm') }}</span>
-      </div>
     </div>
   </div>
 </template>
