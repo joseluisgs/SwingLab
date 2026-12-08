@@ -149,6 +149,56 @@ a {
   background: var(--sl-control-hover);
 }
 
+/* ---------------------------------------------------------------------------
+   Badges de procedencia del informe de análisis: introducido / por defecto /
+   estimado. Siempre en minúsculas (R-11) y con color, para leerse sin leyenda.
+   --------------------------------------------------------------------------- */
+.sl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--sl-space-2);
+  border-radius: var(--sl-radius-pill);
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-weight-medium);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.sl-badge--introduced {
+  background: var(--sl-success-bg);
+  color: var(--sl-success);
+}
+.sl-badge--default {
+  background: var(--sl-control);
+  color: var(--sl-text-mute);
+}
+.sl-badge--estimated {
+  background: var(--sl-warning-bg);
+  color: var(--sl-warning);
+}
+/* Variante informativa: clasificaciones que no son ni buenas ni malas. */
+.sl-badge--info {
+  background: var(--sl-info-bg);
+  color: var(--sl-info);
+}
+
+/* ---------------------------------------------------------------------------
+   Elementos que nunca van al papel. Va en global (sin scope) porque las
+   vistas y los componentes de análisis lo comparten.
+   --------------------------------------------------------------------------- */
+@media print {
+  /* Elementos que nunca van al papel. Va en global (sin scope) porque las
+     vistas y los componentes de análisis lo comparten. */
+  .no-print {
+    display: none !important;
+  }
+
+  /* La app entera se va: el informe lleva su propia cabecera y su pie. */
+  .sl-header,
+  .sl-footer {
+    display: none !important;
+  }
+}
+
 /* Contenedor de página */
 .sl-container {
   width: min(100% - 2 * var(--sl-space-4), var(--sl-container));

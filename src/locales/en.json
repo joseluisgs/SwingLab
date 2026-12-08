@@ -20,10 +20,11 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "personalizacion": "Effects",
+    "personalizacion": "Customization",
     "inversa": "Recipe",
     "igualacion": "Matching",
     "analisis": "Analysis",
+    "experimentacion": "Experimentation",
     "fisica": "Physics",
     "aprendizaje": "Learn",
     "acerca": "About",
@@ -46,6 +47,12 @@
     "metric": "Metric",
     "imperial": "Imperial"
   },
+  "balance": {
+    "label": "Balance",
+    "distance": "distance",
+    "points": "points",
+    "both": "both"
+  },
   "home": {
     "hero": {
       "eyebrow": "Customization lab",
@@ -62,8 +69,10 @@
   },
   "sections": {
     "personalizacion": {
-      "title": "Effects",
-      "text": "Start from the racquet's specifications and add components —lead, overgrip, stringing—. See how much the weight, balance, swingweight and twistweight change."
+      "title": "Customization",
+      "text": "Two flows, one view. In the direct tab start from the racquet's specifications and add components —lead, overgrip, stringing—; in the inverse tab start from the result you want and get the masses, in what positions, produce it.",
+      "tabDirect": "direct",
+      "tabInverse": "inverse"
     },
     "inversa": {
       "title": "Recipe",
@@ -78,6 +87,10 @@
     "analisis": {
       "title": "Analysis",
       "text": "Enter your racquet's parameters and see how it is configured and its characteristics."
+    },
+    "experimentacion": {
+      "title": "Experimentation",
+      "text": "Place the weights wherever you want and see what happens to the racquet; or tell us what you are after and we give you recipes to get it."
     },
     "fisica": {
       "title": "Physics",
@@ -189,6 +202,289 @@
       }
     }
   },
+  "analysis": {
+    "form": {
+      "basics": "your data",
+      "mounted": "setup state",
+      "mountedHint": "tick what is mounted right when you weigh it: the engine deducts what you add",
+      "mount": {
+        "strung": "strung",
+        "overgrip": "overgrip",
+        "damper": "dampener"
+      },
+      "damperNeedsStrings": "the dampener sticks to the strings: no strings, no dampener",
+      "extra": "whatever else you know",
+      "extraHint": "add only what you really know: the rest comes from the defaults or is estimated, and the report says so",
+      "add": "+ add a value",
+      "addAll": "you have added every field in the catalogue",
+      "remove": "remove {field}",
+      "generate": "see report",
+      "reset": "start over",
+      "fix": "fix the marked values to generate the report",
+      "aliasHint": "e.g. my ezone"
+    },
+    "field": {
+      "weight": "weight",
+      "balance": "balance",
+      "alias": "report name",
+      "length": "length",
+      "head": "head size",
+      "pattern": "string pattern",
+      "tension": "string tension",
+      "stringWeight": "string weight",
+      "overgripWeight": "overgrip weight",
+      "overgripTape": "overgrip tape length",
+      "damperWeight": "damper weight",
+      "damperPosition": "damper position",
+      "damperWeight": "dampener weight",
+      "sw": "swingweight",
+      "tw": "twistweight",
+      "ra": "stiffness (ra)"
+    },
+    "unit": {
+      "g": "g",
+      "mm": "mm",
+      "cm": "cm",
+      "in2": "in²",
+      "kg": "kg",
+      "kgcm2": "kg·cm²",
+      "pt": "pt"
+    },
+    "error": {
+      "required": "this value is required",
+      "range": "between {min} and {max}: you entered {value}",
+      "number": "type a number",
+      "pattern": "invalid pattern: use something like 16×19 or 18×20",
+      "alias": "{max} characters maximum",
+      "damperNeedsStrings": "no strings, no dampener",
+      "damperPosition": "the damper position must stay inside the racquet (max {max} cm)",
+      "ra": "the ra must be between 40 and 90: you entered {value}",
+      "frameMass": "at that weight the frame would be {value} g, below the {min} g minimum: it does not add up",
+      "balanceLength": "at that length the balance cannot go above {max} mm",
+      "version": "this link comes from another version of the app",
+      "load": "the analysis in the link could not be read: it is corrupted or belongs to another version of the app"
+    },
+    "badge": {
+      "introduced": "entered",
+      "default": "default",
+      "estimated": "estimated"
+    },
+    "range": {
+      "typical": "typical"
+    },
+    "mass": {
+      "frame": "frame",
+      "strings": "strings",
+      "overgrip": "overgrip",
+      "damper": "dampener",
+      "alt": "mass breakdown: {total} g in total"
+    },
+    "derived": {
+      "mgr": "MGR/I",
+      "recoil": "recoil weight",
+      "cop": "center of percussion",
+      "node": "vibration node",
+      "band": "sweet spot band",
+      "points": "balance in points",
+      "balanceNote": "per settings",
+      "ibutto": "moment about the butt"
+    },
+    "polarization": {
+      "polarized": "polarized",
+      "neutral": "neutral zone",
+      "depolarized": "depolarized"
+    },
+    "polarizationText": {
+      "polarized": "mass at the ends: whip and more spin",
+      "neutral": "balance zone between drive and control",
+      "depolarized": "mass toward the centre: drive, block and control"
+    },
+    "raClass": {
+      "soft": "soft",
+      "medium": "medium",
+      "stiff": "stiff",
+      "veryStiff": "very stiff"
+    },
+    "insights": {
+      "title": "what the model says",
+      "components": "what each component adds",
+      "componentsNote": "the swingweight and balance each part of the build adds on top of the rest already mounted.",
+      "componentsEmpty": "no components mounted: the racquet is just the frame.",
+      "zones": "where adding mass pays off",
+      "zonesNote": "millimetres of balance and swingweight points each gram adds depending on where you put it (base 300 g at 32 cm).",
+      "zoneCol": "zone",
+      "split": "how the frame mass splits",
+      "splitNote": "the model splits the frame mass between hoop and handle: right now {pct} % of it lives in the hoop; that is a model estimate, not a measurement.",
+      "feel": "estimated feel",
+      "feelNote": "a heuristic from swingweight, balance and mgr/i: a guide, no substitute for trying it on court.",
+      "verdicts": "your racquet vs the typical",
+      "verdictsNote": "each figure compared with the band of an average adult racquet.",
+      "low": "below",
+      "ok": "typical",
+      "high": "above"
+    },
+    "zones": {
+      "twelve": "12 (tip)",
+      "tenTwo": "10 and 2",
+      "threeNine": "3 and 9",
+      "throat": "throat",
+      "handle": "handle",
+      "butt": "butt end"
+    },
+    "feel": {
+      "heavy": "head-heavy: raw power, but it feels long to swing on fast returns.",
+      "stable": "stable: lots of mass in the hoop; it holds up to heavy hitting but demands timing.",
+      "fast": "fast: accelerates right away, great if you arrive late, but punishes mistakes less kindly.",
+      "block": "block-friendly: distributed mass that helps you punch back and control the ball.",
+      "maneuver": "manoeuvrable: balance toward the hand, sets up quickly, with a bit less plow through.",
+      "balanced": "balanced: neither too quick nor too heavy; a sensible starting point."
+    },
+    "report": {
+      "title": "analysis report",
+      "kicker": "racquet analysis",
+      "sub": "the values you entered, where every number comes from and how the racquet behaves",
+      "data": "racquet data",
+      "mass": "how it is set up",
+      "ranges": "where your racquet sits",
+      "derived": "how it behaves",
+      "diagram": "diagram",
+      "print": "save as pdf",
+      "edit": "edit values",
+      "explore": "keep experimenting",
+      "exploreHint": "take these same values to other parts of the app",
+      "foot": "values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
+    },
+    "diagram": {
+      "balance": "balance",
+      "cop": "cop",
+      "node": "node",
+      "alt": "racquet diagram with the balance point and the sweet spot band marked",
+      "note": "schematic: the markers are scaled to the length you declared",
+      "unit": {
+        "metric": "cm from the butt end",
+        "imperial": "inches from the butt end"
+      }
+    },
+    "save": {
+      "title": "save and share",
+      "hint": "download the qr to open this analysis on another phone, or save it with a name to come back whenever you want",
+      "saveAs": "save as",
+      "loading": "preparing the qr…",
+      "name": "analysis name",
+      "download": "download qr",
+      "copy": "copy link",
+      "copied": "link copied",
+      "saved": "saved on this device",
+      "list": "your saved analyses",
+      "empty": "you have not saved any analysis yet",
+      "load": "load",
+      "delete": "delete",
+      "last": "you have a saved analysis",
+      "lastHint": "you can load it or start a new one",
+      "loadLast": "load the saved one",
+      "new": "new analysis"
+    },
+    "scan": {
+      "title": "scan a qr with the camera",
+      "hint": "point at a printed or on-screen qr to load that analysis here",
+      "start": "turn on the camera",
+      "stop": "turn off the camera",
+      "denied": "could not open the camera: check your browser permission",
+      "bad": "that qr is not a valid swinglab analysis"
+    }
+  },
+  "experiment": {
+    "title": "experimentation",
+    "tabs": {
+      "weights": "weights",
+      "advice": "advice"
+    },
+    "weights": {
+      "hint": "pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung)",
+      "mass": "mass",
+      "position": "position on the racquet",
+      "stageAlt": "racquet with the weights placed",
+      "add": "add weight",
+      "remove": "remove this weight",
+      "clear": "clear all",
+      "empty": "you have not placed any weight yet: pick a mass and a position and hit «add weight»"
+    },
+    "advice": {
+      "question": "What are you after?",
+      "goals": {
+        "stability": "more stability",
+        "power": "more power",
+        "maneuver": "more manoeuvrability",
+        "sweet": "bigger sweet spot",
+        "arm": "friendlier on the arm"
+      },
+      "stability": {
+        "why": "the face twists on off-centre hits",
+        "r1": {
+          "where": "2 g at 3 and 2 g at 9 (4 g total)",
+          "effect": "maximum torsional stability: the sweet spot widens (tw +0.68) and the sw only rises 7.6",
+          "care": "this is not the power recipe: the drive grows less than mass at the tip"
+        },
+        "r2": {
+          "where": "1 g at 10 and 1 g at 2 (2 g total)",
+          "effect": "stability with more drive: sw +5.2 and the sweet spot rises a little",
+          "care": "if what you lack is power, better 4 g split across those two zones"
+        }
+      },
+      "power": {
+        "why": "the ball comes out short on a full swing",
+        "r1": {
+          "where": "4 g at 12",
+          "effect": "maximum power: sw +12.4 and the sweet spot rises ~1 cm",
+          "care": "it loads the swing the most and delays contact: do not overdo it"
+        },
+        "r2": {
+          "where": "2 g at 10 and 2 g at 2 (4 g total)",
+          "effect": "power + stability compromise: sw +10.4 and tw +0.24",
+          "care": "it pays in manoeuvrability: the racquet feels heavier to turn"
+        }
+      },
+      "maneuver": {
+        "why": "you arrive late and the racquet feels heavy to turn",
+        "r1": {
+          "where": "1-2 g at the butt end (counterweight)",
+          "effect": "more head-light balance: the racquet turns sooner and the mgr/i rises (a «block» feel)",
+          "care": "it takes plow through away: the ball pushes you back a bit"
+        },
+        "r2": {
+          "where": "remove mass from the tip if there is any",
+          "effect": "lower sw: faster acceleration on short backswings",
+          "care": "you lose depth: if your swing is long, think twice"
+        }
+      },
+      "sweet": {
+        "why": "you miss more than you should on the edges of the stringbed",
+        "r1": {
+          "where": "drop the tension 1-2 kg",
+          "effect": "the sweet spot grows and the frame flexes more (the ra does not change: what you feel changes)",
+          "care": "if you drop too much the ball sails long and the strings die sooner"
+        },
+        "r2": {
+          "where": "1 g at 3 and 1 g at 9 (2 g total)",
+          "effect": "the sweet spot widens sideways (tw +0.34)",
+          "care": "it adds little power: sw only +3.8"
+        }
+      },
+      "arm": {
+        "why": "your elbow or shoulder hurts after playing",
+        "r1": {
+          "where": "lower the sw: take mass off the tip and review the total weight",
+          "effect": "less inertia to absorb on every hit: less shock",
+          "care": "you lose stability and depth: compensate with technique, not with more mass"
+        },
+        "r2": {
+          "where": "pick a ra < 60 frame and do not overload the tension",
+          "effect": "less vibration reaching the arm and a longer contact on the ball",
+          "care": "a soft frame demands more swing for the same power"
+        }
+      }
+    }
+  },
   "learn": {
     "title": "Learn",
     "intro": "Twelve concepts, from the essentials to the technical detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and how it is calculated.",
@@ -257,19 +553,12 @@
         "down": "The only way down is to remove mass or counterweight at the opposite end.",
         "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
       },
-      "overgrip": {
-        "title": "Overgrip",
-        "what": "Tape wrapped over the original grip for hold. A full strip weighs 6 g and the effective applied amount is around 4-5 g.",
-        "up": "More layers → thicker handle and lower balance: between −3 and −4 mm per overgrip (more head-light). The swingweight stays untouched.",
-        "down": "Fewer layers → thinner handle and the balance rises those 3-4 mm again.",
-        "changes": "Its position: it falls right on the swingweight axis, about 10 cm from the base of the grip — that is why it changes the balance and not the SW."
-      },
-      "damper": {
-        "title": "Dampener",
-        "what": "Small piece clipped onto the stringbed. It weighs between 2.5 and 4.5 g (typically 3 g) and sits at the bottom of the stringbed, about 40 cm from the base of the grip.",
-        "up": "More mass on the strings raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
-        "down": "Removing it gives those decimals back: on paper you barely notice.",
-        "changes": "What it really changes: the sound and the vibration of the strings, not the sweet spot nor the frame vibration that reaches the arm."
+      "complementos": {
+        "title": "Accessories",
+        "what": "Parts fitted onto the racquet: the overgrip (grip tape, full strip 6 g, effective 4-5 g) and the dampener (2.5-4.5 g, typically 3 g, at the bottom of the stringbed).",
+        "up": "Overgrip: more layers → thicker handle and lower balance, between −3 and −4 mm, with the SW untouched. Dampener: raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
+        "down": "Removing the overgrip gives those 3-4 mm of balance back; removing the dampener gives those decimals back: on paper you barely notice.",
+        "changes": "Their position: the overgrip falls on the swingweight axis (about 10 cm from the base of the grip) and the dampener about 40 cm up. That is why they touch the balance and the SW, but neither moves the twistweight. The dampener changes the sound, not the sweet spot."
       },
       "headsize": {
         "title": "Head size and shape",
@@ -291,6 +580,13 @@
         "up": "More mass → more plow through and less speed lost: less shock.",
         "down": "More swing speed → more plow through, but also more speed lost: more shock. A negative value means that point ends up going backwards.",
         "changes": "Mass and mass distribution, and swing speed."
+      },
+      "rigidez": {
+        "title": "Stiffness (RA)",
+        "what": "How much the frame bends backwards on impact, measured in three points with the RDC. It ranges from 40 to 90: below 60 is soft, 60-66 medium, 66-70 stiff and above 70 very stiff.",
+        "up": "More stiffness → easier power and harder feedback, but more demanding on timing and less friendly to the arm.",
+        "down": "Less stiffness → control, the ball stays longer on the strings and the arm feels it less, but your swing has to generate the power.",
+        "changes": "The static RA is not moved by strings, lead or grip: what does change is the stiffness you feel on impact (more strings or more mass near the hit point = a frame that flexes more)."
       }
     },
     "labLabel": "Same weight and same balance, different swingweight",
