@@ -350,8 +350,7 @@
       "diagram": "diagram",
       "print": "save as pdf",
       "edit": "edit values",
-      "explore": "keep experimenting",
-      "exploreHint": "take these same values to other parts of the app",
+      "reset": "start over",
       "foot": "values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
     },
     "diagram": {
@@ -367,7 +366,7 @@
     },
     "save": {
       "title": "save and share",
-      "hint": "download the qr to open this analysis on another phone, or save it with a name to come back whenever you want",
+      "hint": "download the qr to open this analysis on another phone, or save it with a name to come back to it whenever you want",
       "saveAs": "save as",
       "loading": "preparing the qr…",
       "name": "analysis name",

@@ -9,7 +9,6 @@ import {
   type FieldId,
   type OptionalFieldId,
 } from '@/services/analysis/schema'
-import { encodeAnalysis } from '@/services/analysis/codec'
 import {
   metricsByProvenance,
   type AnalysisReport,
@@ -41,7 +40,7 @@ const props = defineProps<{
   report: AnalysisReport
 }>()
 
-const emit = defineEmits<{ edit: []; save: [name: string] }>()
+const emit = defineEmits<{ edit: []; reset: []; save: [name: string] }>()
 
 const PROVENANCES: readonly Provenance[] = ['introduced', 'default', 'estimated']
 
@@ -251,11 +250,6 @@ const title = computed(() => props.report.alias || t('analysis.report.title'))
 function print(): void {
   window.print()
 }
-
-/** Enlace a otra vista con los mismos datos (mismo codec `?d=`). */
-function linkTo(path: string): string {
-  return `${path}?d=${encodeAnalysis(props.report.input)}`
-}
 </script>
 
 <template>
@@ -291,6 +285,14 @@ function linkTo(path: string): string {
         </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="emit('edit')">
           {{ t('analysis.report.edit') }}
+        </button>
+        <button
+          type="button"
+          class="sl-btn sl-btn--ghost"
+          data-testid="report-reset"
+          @click="emit('reset')"
+        >
+          {{ t('analysis.report.reset') }}
         </button>
       </div>
     </header>
@@ -372,23 +374,6 @@ function linkTo(path: string): string {
 
     <!-- ==================== guardar y compartir ==================== -->
     <QrPanel :input="report.input" @save="emit('save', $event)" />
-
-    <!-- ==================== a otras vistas ==================== -->
-    <nav class="sl-card no-print" :aria-label="t('analysis.report.explore')">
-      <h3 class="sl-card__title">{{ t('analysis.report.explore') }}</h3>
-      <p class="sl-card__note">{{ t('analysis.report.exploreHint') }}</p>
-      <div class="sl-report__links">
-        <RouterLink class="sl-btn sl-btn--ghost" :to="linkTo('/personalizacion')">
-          {{ t('nav.personalizacion') }}
-        </RouterLink>
-        <RouterLink class="sl-btn sl-btn--ghost" :to="linkTo('/inversa')">
-          {{ t('nav.inversa') }}
-        </RouterLink>
-        <RouterLink class="sl-btn sl-btn--ghost" :to="linkTo('/igualacion')">
-          {{ t('nav.igualacion') }}
-        </RouterLink>
-      </div>
-    </nav>
 
     <!-- ==================== pie impresa ==================== -->
     <footer class="sl-report__printFoot no-screen">
