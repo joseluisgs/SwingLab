@@ -63,12 +63,24 @@ function loadLast(): void {
   scrollToTop()
 }
 
-/** Empieza un informe nuevo sin tocar lo que ya había guardado. */
-function startNew(): void {
-  offerSaved.value = false
+/** Reinicio completo: al formulario con los datos por defecto, sin heredar nada. */
+function resetAll(): void {
   input.value = { ...ANALYSIS_INITIAL, montaje: { ...ANALYSIS_INITIAL.montaje }, given: [] }
   mode.value = 'form'
+  offerSaved.value = false
+  loadError.value = false
+  // Si el informe venía de un QR/enlace (?d=), se limpia la URL: si no, una
+  // recarga volvería a pintar el informe viejo y el reinicio parecería no valer.
+  if (window.location.search) {
+    window.history.replaceState({}, '', window.location.pathname)
+  }
   scrollToTop()
+}
+
+/** Empieza un informe nuevo sin tocar lo que había guardado. */
+function startNew(): void {
+  resetAll()
+  offerSaved.value = readLast() !== null
 }
 
 /** Carga uno de los guardados con nombre (lista «salvar como»). */
@@ -187,7 +199,13 @@ watch(
     </div>
     <SavedList v-if="mode === 'form'" @load="loadNamed" />
 
-    <AnalysisReport v-else-if="report" :report="report" @edit="edit" @save="saveAs" />
+    <AnalysisReport
+      v-else-if="report"
+      :report="report"
+      @edit="edit"
+      @reset="resetAll"
+      @save="saveAs"
+    />
   </article>
 </template>
 
