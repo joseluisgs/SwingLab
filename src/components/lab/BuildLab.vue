@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
-import { cmToInches, gToOz } from '@/services/physics/units'
+import { cmToInches, formatBalance, gToOz } from '@/services/physics/units'
 import RacquetArt from './RacquetArt.vue'
 import MassDot from './MassDot.vue'
 import { RACQUET, cmToX } from './racquet'
@@ -67,9 +67,13 @@ const weightLabel = computed(() =>
 )
 
 const balanceLabel = computed(() =>
-  isMetric.value
-    ? `${fmt(state.value.balanceCm * 10, 1)} mm`
-    : `${fmt(cmToInches(state.value.balanceCm), 2)} in`,
+  formatBalance({
+    lengthMm: 685.8,
+    balanceMm: state.value.balanceCm * 10,
+    mode: settings.balance,
+    units: settings.units,
+    locale: settings.locale,
+  }),
 )
 
 const swLabel = computed(() => `${fmt(state.value.sw, 1)} kg·cm²`)
