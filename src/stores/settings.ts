@@ -9,9 +9,19 @@ export type ThemeMode = (typeof THEME_MODES)[number]
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const
 export type UnitSystem = (typeof UNIT_SYSTEMS)[number]
 
+/**
+ * Cómo se muestra el balance (Configuración, decisión del autor):
+ *  · `distance` — solo distancia (cm en métrico, in en imperial);
+ *  · `points`   — solo el sistema americano (7,2 pts HL/HH, convención TWU);
+ *  · `both`     — las dos unidades juntas: «32,0 cm · 7,2 pts HL».
+ */
+export const BALANCE_MODES = ['distance', 'points', 'both'] as const
+export type BalanceMode = (typeof BALANCE_MODES)[number]
+
 const THEME_KEY = 'swinglab.theme'
 const LOCALE_KEY = 'swinglab.locale'
 const UNITS_KEY = 'swinglab.units'
+const BALANCE_KEY = 'swinglab.balance'
 
 function initialTheme(): ThemeMode {
   const stored = readSetting(THEME_KEY)
@@ -37,6 +47,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const theme = ref<ThemeMode>(initialTheme())
   const locale = ref<Locale>(initialLocale())
   const units = ref<UnitSystem>(readEnum<UnitSystem>(UNITS_KEY, UNIT_SYSTEMS, 'metric'))
+  const balance = ref<BalanceMode>(readEnum<BalanceMode>(BALANCE_KEY, BALANCE_MODES, 'both'))
 
   function applyTheme(mode: ThemeMode): void {
     document.documentElement.dataset.theme = mode
@@ -57,6 +68,7 @@ export const useSettingsStore = defineStore('settings', () => {
   )
 
   watch(units, (value) => writeSetting(UNITS_KEY, value))
+  watch(balance, (value) => writeSetting(BALANCE_KEY, value))
 
   // Aplica el tema ya al crear el store (index.html también lo hace antes del
   // primer pintado, pero el store es la fuente de verdad en runtime).
@@ -74,10 +86,14 @@ export const useSettingsStore = defineStore('settings', () => {
     units.value = system
   }
 
+  function setBalance(mode: BalanceMode): void {
+    balance.value = mode
+  }
+
   /** Cambia el idioma: actualiza el ref → el watch aplica i18n + persiste. */
   function setLocale(value: Locale): void {
     locale.value = value
   }
 
-  return { theme, locale, units, toggleTheme, setTheme, setLocale, setUnits }
+  return { theme, locale, units, balance, toggleTheme, setTheme, setLocale, setUnits, setBalance }
 })

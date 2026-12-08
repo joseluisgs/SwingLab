@@ -1,12 +1,28 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { UNIT_SYSTEMS, useSettingsStore, type ThemeMode } from '@/stores/settings'
+import {
+  BALANCE_MODES,
+  UNIT_SYSTEMS,
+  useSettingsStore,
+  type ThemeMode,
+} from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
+import { formatBalance } from '@/services/physics/units'
 
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
 const THEMES: ThemeMode[] = ['light', 'dark']
+
+/** Ejemplo vivo del modo elegido: la misma raqueta de referencia (Ezone). */
+const balancePreview = () =>
+  formatBalance({
+    lengthMm: 685.8,
+    balanceMm: 320,
+    mode: settings.balance,
+    units: settings.units,
+    locale: settings.locale,
+  })
 </script>
 
 <template>
@@ -64,6 +80,26 @@ const THEMES: ThemeMode[] = ['light', 'dark']
         </button>
       </div>
     </fieldset>
+
+    <fieldset class="sl-field">
+      <legend>{{ t('balance.label') }}</legend>
+      <div class="sl-segmented">
+        <button
+          v-for="mode in BALANCE_MODES"
+          :key="mode"
+          type="button"
+          class="sl-segmented__btn"
+          :class="{ active: settings.balance === mode }"
+          :aria-pressed="settings.balance === mode"
+          @click="settings.setBalance(mode)"
+        >
+          {{ t(`balance.${mode}`) }}
+        </button>
+      </div>
+      <p class="sl-settings__preview sl-num" data-testid="balance-preview">
+        {{ balancePreview() }}
+      </p>
+    </fieldset>
   </section>
 </template>
 
@@ -78,6 +114,13 @@ const THEMES: ThemeMode[] = ['light', 'dark']
   margin: 0;
   color: var(--sl-text-mute);
   max-width: 60ch;
+}
+
+.sl-settings__preview {
+  margin: var(--sl-space-3) 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-accent);
+  font-weight: var(--sl-weight-medium);
 }
 
 .sl-field {
