@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   BALANCE_RULE,
+  HEAD_RULE,
+  LENGTH_RULE,
   TYPICAL,
   WEIGHT_RULE,
   fieldRule,
@@ -22,8 +24,7 @@ import RacquetDiagram from './RacquetDiagram.vue'
 import RangeBar from './RangeBar.vue'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import { useSettingsStore } from '@/stores/settings'
-import { balanceMmToPoints, formatBalance, roundTo } from '@/services/physics/units'
-import { momentAboutButt } from '@/services/physics/swingweight'
+import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/services/physics/units'
 
 /**
  * Informe estático: los datos con su procedencia, la masa desglosada, las
@@ -54,6 +55,8 @@ const counts = computed(() => {
 function labelKeyOf(id: string): string {
   if (id === 'weightG') return 'analysis.field.weight'
   if (id === 'balanceMm') return 'analysis.field.balance'
+  if (id === 'lengthCm') return 'analysis.field.length'
+  if (id === 'headIn2') return 'analysis.field.head'
   return fieldRule(id as OptionalFieldId)?.labelKey ?? `analysis.field.${id}`
 }
 
@@ -61,6 +64,10 @@ function unitOf(id: string): string {
   if (id === 'weightG') return t('analysis.unit.g')
   // El balance lleva su unidad dentro del texto (cm/in · pts según Configuración).
   if (id === 'balanceMm') return ''
+  if (id === 'lengthCm') return t('analysis.unit.cm')
+  if (id === 'headIn2') return t('analysis.unit.in2')
+  // La rigidez se lee mejor con su clase (blando / rígido) que con «ra».
+  if (id === 'ra') return t(`analysis.raClass.${props.report.raClass}`)
   const key = fieldRule(id as OptionalFieldId)?.unitKey
   return key ? t(key) : ''
 }
@@ -68,6 +75,17 @@ function unitOf(id: string): string {
 function format(value: number | string): string {
   if (typeof value === 'string') return value
   return new Intl.NumberFormat(settings.locale, { maximumFractionDigits: 1 }).format(value)
+}
+
+/** Longitud con sus dos decimales: 68,58 cm no es 69 cm. */
+function metricText(m: { id: string; value: number | string }): string {
+  if (m.id === 'lengthCm' && typeof m.value === 'number') {
+    return new Intl.NumberFormat(settings.locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(m.value)
+  }
+  return format(m.value)
 }
 
 /** Balance completo según el modo de Configuración (cm/in · pts HL/HH). */
@@ -91,7 +109,6 @@ const BAR_IDS: readonly FieldId[] = [
   'tw',
   'lengthCm',
   'headIn2',
-  'tensionKg',
   'ra',
 ]
 
@@ -110,6 +127,8 @@ interface BarSpec {
 function ruleRange(id: FieldId): { min: number; max: number; step: number } {
   if (id === 'weightG') return WEIGHT_RULE
   if (id === 'balanceMm') return BALANCE_RULE
+  if (id === 'lengthCm') return LENGTH_RULE
+  if (id === 'headIn2') return HEAD_RULE
   const rule = fieldRule(id as OptionalFieldId)
   return rule ?? { min: 0, max: 100, step: 1 }
 }
@@ -129,8 +148,6 @@ function typicalOf(id: FieldId, strung: boolean): readonly [number, number] | un
       return TYPICAL.lengthCm
     case 'headIn2':
       return TYPICAL.headIn2
-    case 'tensionKg':
-      return TYPICAL.tensionKg
     case 'ra':
       return TYPICAL.ra
     default:
@@ -153,7 +170,8 @@ const bars = computed<BarSpec[]>(() => {
       max,
       typical: typicalOf(id, strung),
       unit: unitOf(id),
-      decimals: step >= 1 ? 0 : 1,
+      // La longitud va con dos decimales: 68,58 cm, no 69 cm.
+      decimals: id === 'lengthCm' ? 2 : step >= 1 ? 0 : 1,
       provenance: metric.provenance,
     } satisfies BarSpec
   }).filter((b): b is BarSpec => b !== null)
@@ -202,6 +220,20 @@ function balanceBar(provenance: Provenance): BarSpec {
 
 const derived = computed(() => {
   const r = props.report
+  /** Longitud en la unidad del sistema configurado (cm o in). */
+  const len = (cm: number): { value: string; unit: string } =>
+    settings.units === 'metric'
+      ? { value: format(cm), unit: t('analysis.unit.cm') }
+      : {
+          value: new Intl.NumberFormat(settings.locale, { maximumFractionDigits: 2 }).format(
+            cmToInches(cm),
+          ),
+          unit: 'in',
+        }
+  const cop = len(r.copCm)
+  const node = len(r.nodeCm)
+  const bandFrom = len(r.band.fromCm)
+  const bandTo = len(r.band.toCm)
   return [
     {
       id: 'recoil',
@@ -209,35 +241,20 @@ const derived = computed(() => {
       value: format(r.recoil),
       unit: t('analysis.unit.kgcm2'),
     },
-    { id: 'cop', label: t('analysis.derived.cop'), value: format(r.copCm), unit: 'cm' },
-    { id: 'node', label: t('analysis.derived.node'), value: format(r.nodeCm), unit: 'cm' },
+    { id: 'cop', label: t('analysis.derived.cop'), value: cop.value, unit: cop.unit },
+    { id: 'node', label: t('analysis.derived.node'), value: node.value, unit: node.unit },
     {
       id: 'band',
       label: t('analysis.derived.band'),
-      value: `${format(r.band.fromCm)} – ${format(r.band.toCm)}`,
-      unit: 'cm',
+      value: `${bandFrom.value} – ${bandTo.value}`,
+      unit: bandFrom.unit,
     },
     {
-      id: 'points',
-      label: t('analysis.derived.points'),
-      value: format(r.balancePoints),
-      unit: t('analysis.unit.pt'),
-    },
-    {
-      id: 'ra',
-      label: t('analysis.field.ra'),
-      value: format(r.ra),
-      unit: t(`analysis.raClass.${r.raClass}`),
-    },
-    {
-      // Base del MGR/I (lista 2 · D): no es un concepto aparte, se muestra
-      // como la magnitud de la que nace el ratio de polarización.
-      id: 'ibutto',
-      label: t('analysis.derived.ibutto'),
-      value: (() => {
-        const swVal = typeof r.sw.value === 'number' ? r.sw.value : 0
-        return format(momentAboutButt(swVal, r.input.weightG, r.input.balanceMm / 10))
-      })(),
+      // La magnitud estrella del informe: se lee aquí de un vistazo, aunque
+      // también tenga barra en «dónde queda tu raqueta».
+      id: 'sw',
+      label: t('analysis.field.sw'),
+      value: typeof r.sw.value === 'number' ? format(r.sw.value) : '—',
       unit: t('analysis.unit.kgcm2'),
     },
   ]
@@ -302,12 +319,10 @@ function print(): void {
       <h3 class="sl-card__title">{{ t('analysis.report.data') }}</h3>
       <dl class="sl-table">
         <div v-for="m in report.metrics" :key="m.id" class="sl-table__row">
-          <dt>
-            {{ t(labelKeyOf(m.id)) }}
-            <span v-if="unitOf(m.id)" class="sl-table__unit">{{ unitOf(m.id) }}</span>
-          </dt>
+          <dt>{{ t(labelKeyOf(m.id)) }}</dt>
           <dd class="sl-num">
-            {{ m.id === 'balanceMm' ? balanceText : format(m.value) }}
+            {{ m.id === 'balanceMm' ? balanceText : metricText(m) }}
+            <span v-if="unitOf(m.id)" class="sl-table__unit">{{ unitOf(m.id) }}</span>
             <span class="sl-badge" :class="`sl-badge--${m.provenance}`">
               {{ t(`analysis.badge.${m.provenance}`) }}
             </span>
@@ -369,7 +384,6 @@ function print(): void {
         :length-cm="report.input.lengthCm ?? 68.58"
         :strung="report.input.montaje.strung"
       />
-      <p class="sl-card__note">{{ t('analysis.diagram.note') }}</p>
     </section>
 
     <!-- ==================== guardar y compartir ==================== -->
@@ -506,12 +520,13 @@ function print(): void {
 .sl-table__row dt {
   display: flex;
   align-items: baseline;
-  gap: var(--sl-space-2);
+  gap: var(--sl-space-3);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
 .sl-table__unit {
+  margin-left: 0.4em;
   font-size: var(--sl-text-xs);
   color: var(--sl-text-subtle);
 }

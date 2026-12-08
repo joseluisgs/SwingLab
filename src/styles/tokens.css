@@ -115,6 +115,11 @@
 
   /* --- Layout --- */
   --sl-header-h: 60px;
+  /* Altura REAL del header, medida en tiempo de ejecución (App.vue): la
+     cabecera mide 60 px con el menú plegado pero 113 px cuando la navegación
+     va en su propia fila, y con un valor fijo las barras sticky (pestañas de
+     Aprendizaje) se clavaban debajo. */
+  --sl-header-real: 60px;
   --sl-container: 1180px;
   --sl-tap: 44px; /* objetivo táctil mínimo (doc 03 §5) */
 }

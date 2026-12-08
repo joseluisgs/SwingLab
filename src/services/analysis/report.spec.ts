@@ -22,8 +22,8 @@ function typed(input: AnalysisInput, ...ids: FieldId[]): AnalysisInput {
 describe('buildReport — métricas', () => {
   it('el novato obtiene un informe completo aunque solo pese y equilibre', () => {
     const r = buildReport(novato)
-    // Entradas: 2 obligatorias + 9 del catálogo.
-    expect(r.metrics).toHaveLength(2 + FIELDS.length)
+    // Entradas: 4 datos básicos (peso, balance, longitud, cabeza) + catálogo.
+    expect(r.metrics).toHaveLength(4 + FIELDS.length)
     expect(r.sw.value).toBeGreaterThan(0)
     expect(r.tw.value).toBeGreaterThan(0)
     expect(r.mgrI).toBeGreaterThan(15)
@@ -115,7 +115,6 @@ describe('procedencia — badges introducido / por defecto / estimado', () => {
       'lengthCm',
       'headIn2',
       'pattern',
-      'tensionKg',
       'sw',
       'tw',
     )
@@ -152,7 +151,6 @@ describe('pendingFields — el menú de «+ añadir dato»', () => {
     expect(pendingFields(ANALYSIS_PRESET)).toEqual([
       'stringWeightG',
       'overgripWeightG',
-      'overgripTapeCm',
       'damperWeightG',
       'damperPositionCm',
       'sw',
