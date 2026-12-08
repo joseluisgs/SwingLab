@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -18,6 +18,37 @@ const route = useRoute()
 const settings = useSettingsStore()
 
 const drawerOpen = ref(false)
+
+/**
+ * Altura REAL de la cabecera → `--sl-header-real`.
+ *
+ * La cabecera no siempre mide `--sl-header-h` (60 px): con la navegación en
+ * su propia fila pasa a ~113 px, y en móvil a veces envuelve la marca. Las
+ * barras sticky de abajo (pestañas de Aprendizaje) se posicionaban con el
+ * valor fijo y se metían debajo de la cabecera (z-index 100 > 30): las
+ * pestañas «desaparecían» al hacer scroll.
+ */
+let headerObserver: ResizeObserver | undefined
+
+function syncHeaderHeight(): void {
+  const h = document.querySelector<HTMLElement>('.sl-header')?.offsetHeight
+  if (h) document.documentElement.style.setProperty('--sl-header-real', `${h}px`)
+}
+
+onMounted(() => {
+  syncHeaderHeight()
+  const el = document.querySelector<HTMLElement>('.sl-header')
+  if (el && 'ResizeObserver' in window) {
+    headerObserver = new ResizeObserver(syncHeaderHeight)
+    headerObserver.observe(el)
+  }
+  window.addEventListener('resize', syncHeaderHeight)
+})
+
+onBeforeUnmount(() => {
+  headerObserver?.disconnect()
+  window.removeEventListener('resize', syncHeaderHeight)
+})
 
 const year = new Date().getFullYear()
 

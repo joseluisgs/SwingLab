@@ -140,10 +140,20 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
     )
 
   const a = await readouts()
-  expect(a.map((s) => s.k)).toEqual(['Peso', 'Balance', 'Swingweight'])
+  // 5 lecturas en una sola fila: las 3 de la ficha + las 2 que la ficha no
+  // cuenta (autor, 08/12/2026). La caja «Ficha» se quitó: era redundante.
+  expect(a.map((s) => s.k)).toEqual([
+    'Peso',
+    'Balance',
+    'Swingweight',
+    'MGR/I',
+    'Inercia de retroceso',
+  ])
   const weightA = a[0]?.v
   const balanceA = a[1]?.v
   const swA = num(a[2]?.v)
+  const mgrA = num(a[3]?.v)
+  const rwA = num(a[4]?.v)
 
   // Los botones son tabs desde G-3d (SlTabs)
   await exp1.locator('[role=tab]').nth(1).click()
@@ -157,6 +167,9 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
   expect(b[1]?.v, 'balance idéntico entre repartos').toBe(balanceA)
   // …y el SW no
   expect(num(b[2]?.v) - swA, 'diferencia de SW').toBeGreaterThan(8)
+  // …con lo que MGR/I y retroceso también se despegan, con la ficha igual
+  expect(num(b[3]?.v), 'MGR/I distinto entre repartos').not.toBe(mgrA)
+  expect(num(b[4]?.v) - rwA, 'retroceso distinto entre repartos').toBeGreaterThan(5)
 })
 
 test('Aprendizaje: sin scroll horizontal', async ({ page }) => {
