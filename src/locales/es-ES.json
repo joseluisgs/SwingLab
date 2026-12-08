@@ -349,8 +349,7 @@
       "diagram": "diagrama",
       "print": "guardar en pdf",
       "edit": "editar datos",
-      "explore": "seguir experimentando",
-      "exploreHint": "lleva estos mismos datos a otras opciones de la app",
+      "reset": "empezar de nuevo",
       "foot": "las medidas son orientativas: cálculo teórico sobre los datos introducidos, no sustituye a una medición en máquina"
     },
     "diagram": {
@@ -366,7 +365,7 @@
     },
     "save": {
       "title": "guardar y compartir",
-      "hint": "descarga el qr para abrir este análisis en otro móvil, o salvalo con nombre para volver cuando quieras",
+      "hint": "descarga el qr para abrir este análisis en otro móvil, o salvalo con nombre para volver a usarlo cuando quieras",
       "saveAs": "salvar como",
       "loading": "preparando el qr…",
       "name": "nombre del análisis",
