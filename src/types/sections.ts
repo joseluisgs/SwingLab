@@ -8,6 +8,7 @@ export const SECTIONS = [
   'inversa',
   'igualacion',
   'analisis',
+  'experimentacion',
   'fisica',
   'aprendizaje',
   'acerca',

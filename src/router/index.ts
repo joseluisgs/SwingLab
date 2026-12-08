@@ -18,10 +18,10 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'nav.personalizacion', transition: 'sl-slide-right' },
   },
   {
+    // La inversa vive dentro de Personalización (pestaña «inversa»): la ruta
+    // antigua redirige conservando el payload `?d=` de los enlaces del informe.
     path: '/inversa',
-    name: 'inversa',
-    component: () => import('@/views/InversaView.vue'),
-    meta: { titleKey: 'nav.inversa', transition: 'sl-slide-right' },
+    redirect: (to) => ({ name: 'personalizacion', query: { ...to.query, tab: 'inversa' } }),
   },
   {
     path: '/fisica',
@@ -46,6 +46,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'analisis',
     component: () => import('@/views/AnalisisView.vue'),
     meta: { titleKey: 'nav.analisis', transition: 'sl-fade-up' },
+  },
+  {
+    path: '/experimentacion',
+    name: 'experimentacion',
+    component: () => import('@/views/ExperimentacionView.vue'),
+    meta: { titleKey: 'nav.experimentacion', transition: 'sl-fade-up' },
   },
   {
     path: '/acerca',
