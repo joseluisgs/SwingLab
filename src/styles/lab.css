@@ -62,7 +62,7 @@
 }
 .sl-stat {
   display: grid;
-  gap: 2px;
+  gap: 6px;
   justify-items: center;
   padding: var(--sl-space-3) var(--sl-space-2);
   border-radius: var(--sl-radius-sm);
@@ -95,8 +95,9 @@
 .sl-stat--hl .sl-stat__d {
   color: var(--sl-accent);
 }
-/* Unidad bajo el valor (kg·cm², mm…). */
+/* Unidad bajo el valor (kg·cm², mm…): con aire para que no se pegue. */
 .sl-stat__u {
+  margin-top: 2px;
   font-family: var(--sl-font-mono);
   font-size: var(--sl-text-xs);
   color: var(--sl-text-subtle);
