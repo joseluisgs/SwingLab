@@ -1,7 +1,6 @@
 import { BUILD_PARTS } from '@/components/lab/build'
 import { deltaSw } from '@/services/physics/swingweight'
 import { INCH_TO_CM } from '@/services/physics/constants'
-import { roundTo } from '@/services/physics/units'
 import { ANALYSIS_PRESET, COMPONENT_POSITION, type AnalysisInput } from './schema'
 
 /**
@@ -59,8 +58,12 @@ interface Geometry {
   headLenCm: number
   /** Ancho exterior de la cabeza. */
   widthCm: number
-  /** Posición donde empieza el aro (cm desde el asa). */
+  /** Posición donde empieza el aro = donde comienza la cabeza (cm desde la base del puño). */
   x1Cm: number
+  /** Longitud del PUÑO (empuñadura), cm. */
+  gripLenCm: number
+  /** Longitud de la GARGANTA = x1 − puño, cm. */
+  throatCm: number
   /** Centro del aro (cuerda) en x. */
   wireCxCm: number
   /** Semiejes del aro (cuerda). */
@@ -88,16 +91,33 @@ const BED_MOMENT_FACTOR = 12
 const ALPHA_MIN = 0.1
 const ALPHA_MAX = 0.8
 
-function geometryOf(lengthCm: number, headIn2: number): Geometry {
+/**
+ * Geometría de la raqueta: con la LONGITUD total y la SUPERFICIE de la
+ * cabeza sale el largo de la cabeza y, por tanto, **dónde empieza la cabeza**
+ * (x1 = longitud − largo de la cabeza). Con el PUÑO dado por el usuario se
+ * completan las tres partes: **puño + garganta (x1 − puño) + cabeza**.
+ *
+ * Elipse de cabeza con la proporción de la Ezone 100 (doc 01 §5) y tubo de
+ * 0,75 cm por lado. `gripLenCm` por defecto = 7 in (GRIP_LEN_CM).
+ */
+export function racquetGeometry(
+  lengthCm: number,
+  headIn2: number,
+  gripLenCm: number = GRIP_LEN_CM,
+): Geometry {
   const areaCm2 = headIn2 * INCH_TO_CM * INCH_TO_CM
   const widthCm = Math.sqrt((4 * areaCm2) / (Math.PI * HEAD_ASPECT))
   const headLenCm = HEAD_ASPECT * widthCm
   const x1Cm = lengthCm - headLenCm
+  // El puño nunca puede superar el punto donde empieza la cabeza.
+  const grip = Math.min(gripLenCm, Math.max(x1Cm - 1, 1))
   return {
     lengthCm,
     headLenCm,
     widthCm,
     x1Cm,
+    gripLenCm: grip,
+    throatCm: Math.max(x1Cm - grip, 0),
     wireCxCm: lengthCm - headLenCm / 2,
     wireAxcm: headLenCm / 2 - TUBE_CM,
     wireByCm: widthCm / 2 - TUBE_CM,
@@ -115,16 +135,16 @@ function momentIntegral(a: number): number {
  * mango+garganta, con el reparto fijo `GRIP_THROAT_RATIO`.
  */
 function handleMoments(geo: Geometry): { centroidCm: number; s2: number } {
-  const gripEnd = Math.min(GRIP_LEN_CM, Math.max(geo.x1Cm, 1))
+  const gripEnd = Math.min(geo.gripLenCm, Math.max(geo.x1Cm, 1))
   const gripS2 = momentIntegral(gripEnd) / gripEnd
   const gripC = gripEnd / 2
   // Sin garganta (cabeza enorme sobre raqueta corta): solo mango.
-  if (geo.x1Cm < GRIP_LEN_CM + 5) {
+  if (geo.x1Cm < geo.gripLenCm + 5) {
     return { centroidCm: gripC, s2: gripS2 }
   }
-  const throatLen = geo.x1Cm - GRIP_LEN_CM
-  const throatS2 = (momentIntegral(geo.x1Cm) - momentIntegral(GRIP_LEN_CM)) / throatLen
-  const throatC = (GRIP_LEN_CM + geo.x1Cm) / 2
+  const throatLen = geo.x1Cm - geo.gripLenCm
+  const throatS2 = (momentIntegral(geo.x1Cm) - momentIntegral(geo.gripLenCm)) / throatLen
+  const throatC = (geo.gripLenCm + geo.x1Cm) / 2
   const r = GRIP_THROAT_RATIO
   return {
     centroidCm: (r * gripC + throatC) / (r + 1),
@@ -158,7 +178,7 @@ function activeComponents(input: AnalysisInput): Component[] {
     parts.push({
       kind: 'overgrip',
       massG: input.overgripWeightG ?? BUILD_PARTS.find((p) => p.id === 'overgrip')!.massG,
-      positionCm: overgripPositionCm(input.overgripTapeCm),
+      positionCm: COMPONENT_POSITION.overgripWeightG,
     })
   }
   if (input.montaje.damper) {
@@ -169,29 +189,6 @@ function activeComponents(input: AnalysisInput): Component[] {
     })
   }
   return parts
-}
-
-/**
- * Posición de la masa del overgrip desde la base del puño, según el tamaño
- * de la cinta (doc 01 §10: «el centro del envoltorio ≈ 10 cm»).
- *
- * Modelo de envoltorio: la cinta da vueltas alrededor del mango (circ.
- * típica 11,4 cm ≈ G4) con un solape del 30 %; cada vuelta avanza
- * `ancho × (1 − solape)` cm hacia la garganta. Más cinta → el envoltorio
- * sube → su centro de masa sube. Sin dato se mantiene la posición por
- * defecto del catálogo (12,7 cm, convención del doc 09 §1).
- */
-export function overgripPositionCm(tapeCm?: number): number {
-  if (tapeCm === undefined || !Number.isFinite(tapeCm)) {
-    return COMPONENT_POSITION.overgripWeightG
-  }
-  const CIRCUMFERENCE_CM = 11.4 // mango G4 con grip de serie
-  const WIDTH_CM = 2.5
-  const OVERLAP = 0.3
-  const START_CM = 1.5 // el envoltorio empieza justo sobre el botón del puño
-  const turns = tapeCm / CIRCUMFERENCE_CM
-  const covered = turns * WIDTH_CM * (1 - OVERLAP)
-  return roundTo(Math.min(17, Math.max(2, START_CM + covered / 2)), 1)
 }
 
 /**
@@ -228,9 +225,10 @@ interface FrameModel {
 }
 
 function frameModel(input: AnalysisInput): FrameModel {
-  const geo = geometryOf(
+  const geo = racquetGeometry(
     input.lengthCm ?? ANALYSIS_PRESET.lengthCm!,
     input.headIn2 ?? ANALYSIS_PRESET.headIn2!,
+    input.gripLenCm,
   )
   const breakdown = massBreakdown(input)
   const parts = activeComponents(input)

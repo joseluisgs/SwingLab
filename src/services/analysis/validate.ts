@@ -3,12 +3,15 @@ import {
   BALANCE_RULE,
   COMPONENT_DEFAULT,
   FIELDS,
+  HEAD_RULE,
+  LENGTH_RULE,
   MIN_FRAME_G,
   WEIGHT_RULE,
   type AnalysisInput,
   type OptionalFieldId,
 } from './schema'
 import { roundTo } from '@/services/physics/units'
+import { racquetGeometry } from './estimate'
 
 /**
  * Validación del análisis — rangos realistas de raqueta (junior, madera
@@ -91,6 +94,38 @@ export function validateInput(input: AnalysisInput): FieldIssue[] {
     issues.push({ field: 'balanceMm', key: 'analysis.error.required', params: {} })
   } else if (input.balanceMm < BALANCE_RULE.min || input.balanceMm > BALANCE_RULE.max) {
     issues.push(rangeIssue('balanceMm', input.balanceMm, BALANCE_RULE.min, BALANCE_RULE.max))
+  }
+
+  // Datos básicos: peso, balance, longitud y tamaño de cabeza.
+  if (typeof input.lengthCm !== 'number' || !Number.isFinite(input.lengthCm)) {
+    issues.push({ field: 'lengthCm', key: 'analysis.error.required', params: {} })
+  } else if (input.lengthCm < LENGTH_RULE.min || input.lengthCm > LENGTH_RULE.max) {
+    issues.push(rangeIssue('lengthCm', input.lengthCm, LENGTH_RULE.min, LENGTH_RULE.max))
+  }
+
+  if (typeof input.headIn2 !== 'number' || !Number.isFinite(input.headIn2)) {
+    issues.push({ field: 'headIn2', key: 'analysis.error.required', params: {} })
+  } else if (input.headIn2 < HEAD_RULE.min || input.headIn2 > HEAD_RULE.max) {
+    issues.push(rangeIssue('headIn2', input.headIn2, HEAD_RULE.min, HEAD_RULE.max))
+  }
+
+  // El puño no puede llegar hasta donde empieza la cabeza: con longitud y
+  // superficie se sabe exactamente dónde arranca la cabeza (x1).
+  if (
+    typeof input.gripLenCm === 'number' &&
+    Number.isFinite(input.gripLenCm) &&
+    typeof input.lengthCm === 'number' &&
+    Number.isFinite(input.lengthCm)
+  ) {
+    const headIn2 = input.headIn2 ?? 100
+    const geo = racquetGeometry(input.lengthCm, headIn2, input.gripLenCm)
+    if (input.gripLenCm >= geo.x1Cm) {
+      issues.push({
+        field: 'gripLenCm',
+        key: 'analysis.error.gripLength',
+        params: { max: roundTo(geo.x1Cm - 1, 1), value: input.gripLenCm },
+      })
+    }
   }
 
   // Alias opcional: texto libre corto.

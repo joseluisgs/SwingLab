@@ -144,17 +144,9 @@
     "unitsImperial": "Unidades imperiales: masa en onzas, distancias en pulgadas (plg). Las fórmulas de abajo se expresan siempre en unidades canónicas (gramos, centímetros, kg·cm²), que son las verificadas con los datos reales.",
     "verified": "Verificado",
     "items": {
-      "conversion": {
-        "title": "Conversiones de unidad",
-        "desc": "Pulgadas a centímetros, onzas a gramos y puntos de balance a milímetros. Un punto es 1/8 de pulgada: 3,175 mm."
-      },
       "balance": {
-        "title": "Balance (centro de masas)",
-        "desc": "Masa base por su balance más cada componente por su posición, entre la masa total. Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm."
-      },
-      "deltaBalance": {
-        "title": "Cambio de balance por gramo",
-        "desc": "Cuánto se mueve el balance al poner m gramos en x. En el equilibrio no cambia nada y en la punta sube. Verificado: 1 g en 54 cm sobre 300 g a 32 cm dan +0,73 mm."
+        "title": "Balance y su cambio por gramo",
+        "desc": "Masa base por su balance más cada componente por su posición, entre la masa total; y cuánto se mueve el balance al poner m gramos en x (en el equilibrio no cambia nada y en la punta sube). Verificado: 300 g a 32,00 cm con 6 g de overgrip a 12,7 cm dan 31,62 cm, y 1 g en 54 cm suman +0,73 mm."
       },
       "swing": {
         "title": "Swingweight (inercia de giro)",
@@ -182,7 +174,7 @@
       },
       "segments": {
         "title": "Reparto de masa (dos segmentos)",
-        "desc": "Modela la raqueta como asa y cabeza. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
+        "desc": "Modela la raqueta como asa y cabeza: da el balance desde los dos segmentos y la inercia. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
       },
       "ratio": {
         "title": "Reparto desde el balance",
@@ -206,7 +198,7 @@
     "form": {
       "basics": "tus datos",
       "mounted": "estado de montaje",
-      "mountedHint": "marca lo que lleva montado justo cuando la pesas: el motor descuenta lo que añades",
+      "mountedHint": "marca lo que lleva montado justo cuando la pesas",
       "mount": {
         "strung": "encordada",
         "overgrip": "overgrip",
@@ -229,11 +221,10 @@
       "alias": "nombre del informe",
       "length": "longitud",
       "head": "superficie de la cabeza",
+      "gripLen": "longitud del puño",
       "pattern": "patrón de encordado",
-      "tension": "tensión de encordado",
       "stringWeight": "peso de las cuerdas",
       "overgripWeight": "peso del overgrip",
-      "overgripTape": "longitud de la cinta del overgrip",
       "damperWeight": "peso del antivibrador",
       "damperPosition": "posición del antivibrador",
       "sw": "swingweight",
@@ -257,6 +248,7 @@
       "alias": "máximo {max} caracteres",
       "damperNeedsStrings": "sin cuerdas no hay antivibrador",
       "damperPosition": "la posición del antivibrador tiene que quedar dentro de la raqueta (máx. {max} cm)",
+      "gripLength": "el puño no puede llegar hasta donde empieza la cabeza (máx. {max} cm)",
       "ra": "el ra tiene que estar entre 40 y 90: has puesto {value}",
       "frameMass": "con ese peso el marco quedaría en {value} g, por debajo del mínimo de {min} g: no cuadra",
       "balanceLength": "con esa longitud el balance no puede pasar de {max} mm",
@@ -283,10 +275,7 @@
       "recoil": "inercia de retroceso",
       "cop": "centro de percusión",
       "node": "nodo de vibración",
-      "band": "banda del punto dulce",
-      "points": "balance en puntos",
-      "balanceNote": "según configuración",
-      "ibutto": "momento sobre el asa"
+      "band": "banda del punto dulce"
     },
     "polarization": {
       "polarized": "polarizada",
@@ -306,21 +295,10 @@
     },
     "insights": {
       "title": "lo que dice el modelo",
-      "components": "qué aporta cada componente",
-      "componentsNote": "el swingweight y el balance que le suma cada pieza del montaje sobre el resto ya montado.",
+      "componentsNote": "lo que suma cada pieza montada (cuerdas, overgrip, antivibrador) al sw y al balance de la raqueta.",
       "componentsEmpty": "sin componentes montados: la raqueta es solo el marco.",
-      "zones": "dónde compensa poner masa",
-      "zonesNote": "millímetros de balance y puntos de swingweight que suma cada gramo según dónde lo pongas (base 300 g a 32 cm).",
-      "zoneCol": "zona",
-      "split": "reparto de la masa del marco",
-      "splitNote": "el modelo reparte la masa del marco entre el aro y el mango: ahora mismo un {pct} % vive en el aro; es una estimación del modelo, no una medida.",
-      "feel": "sensación estimada",
-      "feelNote": "heurística a partir de swingweight, balance y mgr/i: orientativa, no sustituye a probarla en pista.",
-      "verdicts": "tu raqueta frente a lo típico",
-      "verdictsNote": "cada magnitud comparada con la banda de una raqueta adulta corriente.",
-      "low": "por debajo",
-      "ok": "en lo normal",
-      "high": "por encima"
+      "colComponent": "componente",
+      "colMass": "masa · posición"
     },
     "zones": {
       "twelve": "12 (punta)",
@@ -346,7 +324,7 @@
       "mass": "cómo está configurada",
       "ranges": "dónde queda tu raqueta",
       "derived": "cómo se comporta",
-      "diagram": "diagrama",
+      "diagram": "diagrama · balance / punto dulce",
       "print": "guardar en pdf",
       "edit": "editar datos",
       "reset": "empezar de nuevo",
@@ -357,7 +335,6 @@
       "cop": "cop",
       "node": "nodo",
       "alt": "diagrama de la raqueta con el punto de balance y la banda del punto dulce marcados",
-      "note": "esquema: los marcadores van escalados a la longitud que has declarado",
       "unit": {
         "metric": "cm desde la base del puño",
         "imperial": "pulgadas desde la base del puño"
@@ -523,6 +500,13 @@
         "down": "Menos SW → más rápido de mover y menos perdón en la red.",
         "changes": "Plomo en la punta (máximo efecto) o en 10 y 2; casi nada en el mango."
       },
+      "retroceso": {
+        "title": "Inercia de retroceso",
+        "what": "Inercia respecto al centro de masas de la raqueta: mide cuánto resiste a ser empujada hacia atrás cuando la bola la golpea. Típico: 140-180.",
+        "up": "Más masa y más balance hacia la cabeza → más rw: la raqueta se queda quieta al impacto y la bola sale con más cuerpo.",
+        "down": "Menos rw → más ligera de mover, pero la sacudida del golpe la desplaza más: menos estabilidad en bolas duras.",
+        "changes": "Lo mismo que el sw: el reparto de la masa. Dos raquetas con el mismo sw pero distinto balance no tienen el mismo rw, por eso se mira junto al sw y no en su lugar."
+      },
       "twist": {
         "title": "Twistweight",
         "what": "Inercia torsional: resistencia de la cabeza a girar cuando el golpe no va al centro del cordaje.",
@@ -537,12 +521,12 @@
         "down": "El plomo en la base del puño la baja.",
         "changes": "Plomo por zonas, masa del marco y rigidez del mismo."
       },
-      "stringing": {
-        "title": "Encordado",
-        "what": "La masa de las cuerdas vive en la cabeza: es el mayor cambio que sufre una raqueta al prepararla.",
-        "up": "Tensión más alta → más control y punto dulce más pequeño.",
-        "down": "Tensión más baja → más potencia y comodidad, a costa del control.",
-        "changes": "Tipo de cuerda (poliéster, multifilamento, tripa), calibre y tensión."
+      "complementos": {
+        "title": "Montaje y complementos",
+        "what": "Todo lo que se monta sobre el marco desnudo: las cuerdas (18 g, viven en la cabeza y es el mayor cambio que sufre una raqueta al prepararla), el overgrip (tira completa 6 g, efectiva 4-5 g) y el antivibrador (2,5-4,5 g, lo típico 3 g, al fondo del cordaje).",
+        "up": "Cuerdas: tensión más alta → más control y punto dulce más pequeño. Overgrip: más capas → mango más grueso y balance más bajo, entre −3 y −4 mm, con el SW intacto. Antivibrador: sube el balance unos 0,7 mm y el SW unos 2,7 kg·cm².",
+        "down": "Tensión más baja → más potencia y comodidad, a costa del control. Quitar overgrip devuelve esos 3-4 mm de balance; quitar el antivibrador devuelve esas décimas: sobre el papel apenas se nota.",
+        "changes": "Tipo de cuerda (poliéster, multifilamento, tripa), calibre y tensión. Y la posición: el overgrip cae sobre el eje de swingweight (a unos 10 cm de la base del puño) y el antivibrador a unos 40 cm. Por eso tocan el balance y el SW, pero ninguno de los dos mueve el twistweight. El antivibrador cambia el sonido, no el punto dulce."
       },
       "lead": {
         "title": "Plomo",
@@ -550,13 +534,6 @@
         "up": "En la punta sube mucho el SW: un gramo a las 12 le suma unos 3 kg·cm². En 3 y 9 sube el twistweight; en la base del puño baja el balance.",
         "down": "La única forma de bajar es quitar masa o contrapesar en el extremo opuesto.",
         "changes": "Su densidad: plomo 11,34 g/cm³ frente a tungsteno 19,25 g/cm³, para el mismo volumen."
-      },
-      "complementos": {
-        "title": "Complementos",
-        "what": "Accesorios que se montan sobre la raqueta: el overgrip (cinta de agarre, tira completa 6 g, efectiva 4-5 g) y el antivibrador (2,5-4,5 g, lo típico 3 g, al fondo del cordaje).",
-        "up": "Overgrip: más capas → mango más grueso y balance más bajo, entre −3 y −4 mm, con el SW intacto. Antivibrador: sube el balance unos 0,7 mm y el SW unos 2,7 kg·cm².",
-        "down": "Quitar overgrip devuelve esos 3-4 mm de balance; quitar el antivibrador devuelve esas décimas: sobre el papel apenas se nota.",
-        "changes": "Su posición: el overgrip cae sobre el eje de swingweight (a unos 10 cm de la base del puño) y el antivibrador a unos 40 cm. Por eso tocan el balance y el SW, pero ninguno de los dos mueve el twistweight. El antivibrador cambia el sonido, no el punto dulce."
       },
       "headsize": {
         "title": "Tamaño y forma de la cabeza",
@@ -566,18 +543,18 @@
         "changes": "No se puede cambiar al elegir la raqueta. Sí lo ensancha bajar la tensión de las cuerdas."
       },
       "shotspeed": {
-        "title": "Velocidad de salida",
-        "what": "Velocidad con la que sale la bola: la potencia del punto de impacto más la velocidad de la raqueta en ese punto.",
-        "up": "Más velocidad de swing → más velocidad de salida, y el punto óptimo se va hacia la punta.",
-        "down": "Menos velocidad de swing → el punto óptimo baja hacia la garganta: en la volea está abajo y en el saque arriba ({zona}).",
-        "changes": "Técnica del jugador, peso, rigidez y tensión de las cuerdas."
+        "title": "Velocidad de salida y plow through",
+        "what": "Velocidad con la que sale la bola: la potencia del punto de impacto más la velocidad de la raqueta en ese punto. El plow through es el porcentaje de esa velocidad que le queda a la raqueta justo después del choque: es lo que nota el brazo.",
+        "up": "Más velocidad de swing → más velocidad de salida, y el punto óptimo se va hacia la punta. Más peso → más plow through y menos velocidad perdida: menos sacudida.",
+        "down": "Menos velocidad de swing → el punto óptimo baja hacia la garganta: en la volea está abajo y en el saque arriba ({zona}). Más velocidad de swing → más plow through, pero también más velocidad perdida: más sacudida; un valor negativo significa que ese punto acaba yendo hacia atrás.",
+        "changes": "Técnica del jugador, peso y distribución de la masa, rigidez y tensión de las cuerdas."
       },
-      "plow": {
-        "title": "Plow through",
-        "what": "Porcentaje de la velocidad de la raqueta que le queda en el punto de impacto justo después del choque. Es lo que nota el brazo.",
-        "up": "Más peso → más plow through y menos velocidad perdida: menos sacudida.",
-        "down": "Más velocidad de swing → más plow through, pero también más velocidad perdida: más sacudida. Un valor negativo significa que ese punto acaba yendo hacia atrás.",
-        "changes": "Peso y distribución de la masa, y velocidad del swing."
+      "mgr": {
+        "title": "MGR/I y polarización",
+        "what": "Ratio entre el empuje que da el brazo (peso × balance) y la inercia que hay que mover (inercia en la base del puño). Va de 18 a 24: por debajo de 20,5 es polarizada, 20,5-21,5 zona normal y por encima de 21,5 despolarizada.",
+        "up": "Más despolarizada (masa hacia el centro) → empuje, bloque y control: la bola sale dirigida y el golpe es estable.",
+        "down": "Más polarizada (masa en los extremos) → látigo y más spin, pero es más exigente: hay que moverla rápido para que funcione.",
+        "changes": "El reparto de la masa, no el peso: el plomo en la punta o en la base del puño lo baja, y el que se pone cerca del punto de balance lo sube."
       },
       "rigidez": {
         "title": "Rigidez (RA)",
@@ -597,12 +574,14 @@
       "weight": "Peso",
       "balance": "Balance",
       "sw": "Swingweight",
-      "tw": "Twistweight"
+      "tw": "Twistweight",
+      "mgr": "MGR/I",
+      "rw": "Inercia de retroceso"
     },
     "same": "idéntico",
     "deltaLabel": "Δ sobre la base",
     "whyTitle": "¿Por qué ocurre?",
-    "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización.",
+    "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización. El SW es la medida que manda, pero no es la única: con el mismo peso y el mismo balance, pasar del reparto A al B mueve el MGR/I de {mgrA} a {mgrB} y el retroceso de {rwA} a {rwB} kg·cm² — el MGR/I te dice si tiras o empujas y el retroceso cuánta estabilidad te da el golpe.",
     "feelLabel": "¿A qué se traduce en sensaciones?",
     "feelIntro": "El swingweight es lo que se percibe como «peso en movimiento». A más SW hay más potencia y más estabilidad en el impacto, pero cuesta más acelerar la raqueta y se reacciona peor en la red.",
     "feelA": "El SW sube {delta} puntos, de {base} a {actual} kg·cm²: apenas se nota en pista. Es el reparto más discreto, casi el de serie.",
@@ -616,7 +595,7 @@
     "crossLabel": "Tres observaciones clave",
     "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
     "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
-    "cross3": "El plomo en 3 y 9 no cambia ni la frecuencia ni el nodo: está colocado justo sobre él. Su función es subir el twistweight.",
+    "cross3": "El plomo en 3 y 9 es la zona más eficiente para la estabilidad: sube el twistweight sin apenas tocar el balance y ensancha el punto dulce en el otro eje, así que aguanta mejor los golpes descentrados.",
     "zone": {
       "butt": "base del puño",
       "grip": "mango",

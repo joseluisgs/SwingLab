@@ -52,12 +52,6 @@ describe('validateInput — rangos realistas', () => {
     expect(validateInput(withField({ tw: 60 }))[0]?.field).toBe('tw')
   })
 
-  it('tensión entre 15 y 38 kg', () => {
-    expect(validateInput(withField({ tensionKg: 24 }))).toEqual([])
-    expect(validateInput(withField({ tensionKg: 10 }))[0]?.field).toBe('tensionKg')
-    expect(validateInput(withField({ tensionKg: 50 }))[0]?.field).toBe('tensionKg')
-  })
-
   it('pesos de componentes: solo en su rango', () => {
     expect(
       validateInput(

@@ -5,6 +5,8 @@ import {
   ANALYSIS_INITIAL,
   BALANCE_RULE,
   FIELDS,
+  HEAD_RULE,
+  LENGTH_RULE,
   WEIGHT_RULE,
   fieldRule,
   type AnalysisInput,
@@ -145,7 +147,6 @@ function toggleMontaje(key: keyof Montaje): void {
   }
   if (!montaje.overgrip) {
     delete next.overgripWeightG
-    delete next.overgripTapeCm
   }
 
   // Los campos que desaparecen también dejan de estar «introducidos».
@@ -318,6 +319,54 @@ function reset(): void {
           </span>
           <span v-if="showError('balanceMm')" class="sl-field__error">
             {{ messageFor('balanceMm') }}
+          </span>
+        </label>
+
+        <label class="sl-field">
+          <span class="sl-field__label">{{ t('analysis.field.length') }}</span>
+          <span class="sl-field__control">
+            <input
+              class="sl-field__input sl-num"
+              type="number"
+              inputmode="decimal"
+              data-field="lengthCm"
+              :min="LENGTH_RULE.min"
+              :max="LENGTH_RULE.max"
+              :step="LENGTH_RULE.step"
+              :value="input.lengthCm ?? ''"
+              :aria-invalid="showError('lengthCm')"
+              :aria-describedby="showError('lengthCm') ? 'err-lengthCm' : undefined"
+              @input="onNumber('lengthCm', $event)"
+              @blur="touch('lengthCm')"
+            />
+            <span class="sl-field__unit">{{ t('analysis.unit.cm') }}</span>
+          </span>
+          <span v-if="showError('lengthCm')" id="err-lengthCm" class="sl-field__error">
+            {{ messageFor('lengthCm') }}
+          </span>
+        </label>
+
+        <label class="sl-field">
+          <span class="sl-field__label">{{ t('analysis.field.head') }}</span>
+          <span class="sl-field__control">
+            <input
+              class="sl-field__input sl-num"
+              type="number"
+              inputmode="decimal"
+              data-field="headIn2"
+              :min="HEAD_RULE.min"
+              :max="HEAD_RULE.max"
+              :step="HEAD_RULE.step"
+              :value="input.headIn2 ?? ''"
+              :aria-invalid="showError('headIn2')"
+              :aria-describedby="showError('headIn2') ? 'err-headIn2' : undefined"
+              @input="onNumber('headIn2', $event)"
+              @blur="touch('headIn2')"
+            />
+            <span class="sl-field__unit">{{ t('analysis.unit.in2') }}</span>
+          </span>
+          <span v-if="showError('headIn2')" id="err-headIn2" class="sl-field__error">
+            {{ messageFor('headIn2') }}
           </span>
         </label>
 
@@ -524,7 +573,7 @@ function reset(): void {
 .sl-field__control {
   display: flex;
   align-items: center;
-  gap: var(--sl-space-2);
+  gap: var(--sl-space-3);
   min-width: 0;
 }
 

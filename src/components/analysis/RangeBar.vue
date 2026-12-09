@@ -112,6 +112,7 @@ const shown = computed(() =>
 }
 
 .sl-range__unit {
+  margin-left: 0.4em;
   font-size: var(--sl-text-xs);
   font-weight: var(--sl-weight-regular);
   color: var(--sl-text-subtle);
