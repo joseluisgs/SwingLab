@@ -15,7 +15,7 @@ import {
   estimateTw,
   frameSplit,
   massBreakdown,
-  overgripPositionCm,
+  racquetGeometry,
   type MassBreakdown,
 } from './estimate'
 import {
@@ -92,6 +92,12 @@ export interface AnalysisReport {
   /** % de la masa del marco que vive en el aro (estimado por el modelo). */
   hoopPct: number
   /**
+   * Las tres partes de la raqueta en cm, derivadas de longitud + superficie
+   * + puño (autor, 08/12/2026): puño, garganta (hasta donde empieza la
+   * cabeza) y cabeza. `headStartCm` = desde la base del puño.
+   */
+  geometry: { gripCm: number; throatCm: number; headCm: number; headStartCm: number }
+  /**
    * Δ de cada componente del montaje (lista 2 · A): qué le aporta a SW y a
    * balance **ese** componente sobre el resto ya montado.
    */
@@ -138,8 +144,10 @@ function effectiveValue(input: AnalysisInput, id: FieldId): number | string | un
   return rule?.default
 }
 
-/** Redondeo por tipo de dato: entero o 0,1 según el paso del campo. */
+/** Redondeo por tipo de dato: según el paso del campo. La longitud se
+ *  queda con sus dos decimales —68,58 cm no es 69 cm—. */
 function present(id: string, value: number): number {
+  if (id === 'lengthCm') return roundTo(value, 2)
   const step = FIELDS.find((f) => f.id === id)?.step ?? 1
   const decimals = step >= 1 ? 0 : 1
   return roundTo(value, decimals)
@@ -185,6 +193,19 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
       value: present('balanceMm', balanceMm),
       unitKey: 'analysis.unit.mm',
       provenance: provenanceOf(input, 'balanceMm'),
+    },
+    {
+      // Datos básicos del informe (autor): peso, balance, longitud y cabeza.
+      id: 'lengthCm',
+      value: present('lengthCm', lengthCm),
+      unitKey: 'analysis.unit.cm',
+      provenance: provenanceOf(input, 'lengthCm'),
+    },
+    {
+      id: 'headIn2',
+      value: present('headIn2', Number(effectiveValue(input, 'headIn2') ?? 100)),
+      unitKey: 'analysis.unit.in2',
+      provenance: provenanceOf(input, 'headIn2'),
     },
     ...FIELDS.map((rule) => {
       // SW y TW sin dato: en la tabla manda la ESTIMACIÓN del motor, no el
@@ -236,6 +257,19 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
     raClass: classifyRa(Number(effectiveValue(input, 'ra') ?? 68)),
     hoopPct: frameSplit(input),
     componentDeltas: componentDeltasOf(input),
+    geometry: (() => {
+      const geo = racquetGeometry(
+        lengthCm,
+        Number(effectiveValue(input, 'headIn2') ?? 100),
+        input.gripLenCm,
+      )
+      return {
+        gripCm: roundTo(geo.gripLenCm, 1),
+        throatCm: roundTo(geo.throatCm, 1),
+        headCm: roundTo(geo.headLenCm, 1),
+        headStartCm: roundTo(geo.x1Cm, 1),
+      }
+    })(),
   }
 }
 
@@ -263,7 +297,7 @@ function componentDeltasOf(input: AnalysisInput): ComponentDelta[] {
     parts.push({
       id: 'overgrip',
       massG: input.overgripWeightG ?? COMPONENT_DEFAULT.overgripWeightG,
-      positionCm: overgripPositionCm(input.overgripTapeCm),
+      positionCm: COMPONENT_POSITION.overgripWeightG,
     })
   }
   if (input.montaje.damper) {

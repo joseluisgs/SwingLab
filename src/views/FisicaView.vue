@@ -11,9 +11,7 @@ const isMetric = computed(() => settings.units === 'metric')
 
 /** Identificadores de fórmula → claves `physics.items.*` tipadas en compilación. */
 type PhysicsId =
-  | 'conversion'
   | 'balance'
-  | 'deltaBalance'
   | 'swing'
   | 'twist'
   | 'mgr'
@@ -37,20 +35,11 @@ interface FormulaItem {
  */
 const ITEMS: readonly FormulaItem[] = [
   {
-    id: 'conversion',
-    tex: String.raw`\begin{aligned}
-\mathrm{cm} &= \mathrm{in} \times 2.54 \\
-\mathrm{g} &= \mathrm{oz} \times 28.3495 \\
-\mathrm{mm} &= \mathrm{pt} \times 3.175
-\end{aligned}`,
-  },
-  {
+    // Balance y su cambio por gramo: las dos caras de la misma moneda
+    // (agrupación del autor, 08/12/2026 → 12 fórmulas).
     id: 'balance',
-    tex: String.raw`h = \frac{M \cdot h_{0} + \sum_{i} m_{i}\, x_{i}}{M + \sum_{i} m_{i}}`,
-  },
-  {
-    id: 'deltaBalance',
     tex: String.raw`\begin{aligned}
+h &= \frac{M \cdot h_{0} + \sum_{i} m_{i}\, x_{i}}{M + \sum_{i} m_{i}} \\
 \Delta h &= \frac{m\,(x - h)}{M + m} \\
 \Delta h\,[\mathrm{mm}] &= 10 \cdot \Delta h\,[\mathrm{cm}]
 \end{aligned}`,
@@ -93,6 +82,8 @@ Q &= \frac{b\, T^{2}}{40.28} - \frac{b^{2}}{1000} + \frac{(h - 10)^{2}}{1000}
   },
   // --- Cross (2001), Sports Engineering 4(2) ---
   {
+    // Reparto de masa: las dos fórmulas de Cross (2001) juntas — una da el
+    // balance desde los dos segmentos, la otra el reparto desde ese balance.
     id: 'segments',
     tex: String.raw`\begin{aligned}
 h &= \frac{L\,(M_{1} + 3M_{2})}{4\,(M_{1} + M_{2})} \\

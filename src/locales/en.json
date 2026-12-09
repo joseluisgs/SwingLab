@@ -144,17 +144,9 @@
     "unitsImperial": "Imperial units: mass in ounces, distances in inches (in). The formulas below are always expressed in canonical units (grams, centimetres, kg·cm²), the ones verified against real data.",
     "verified": "Verified",
     "items": {
-      "conversion": {
-        "title": "Unit conversion",
-        "desc": "Inches to centimetres, ounces to grams and balance points to millimetres. One point is 1/8 inch: 3.175 mm."
-      },
       "balance": {
-        "title": "Balance (centre of mass)",
-        "desc": "Base mass times its balance plus each component times its position, over the total mass. Verified: 300 g at 32.00 cm with a 6 g overgrip at 12.7 cm gives 31.62 cm."
-      },
-      "deltaBalance": {
-        "title": "Balance change per gram",
-        "desc": "How far the balance moves when m grams are put at x. At the balance point nothing changes and at the tip it goes up. Verified: 1 g at 54 cm on a 300 g racquet at 32 cm gives +0.73 mm."
+        "title": "Balance and its change per gram",
+        "desc": "Base mass times its balance plus each component times its position, over the total mass; and how far the balance moves when m grams are put at x (at the balance point nothing changes and at the tip it goes up). Verified: 300 g at 32.00 cm with a 6 g overgrip at 12.7 cm gives 31.62 cm, and 1 g at 54 cm adds +0.73 mm."
       },
       "swing": {
         "title": "Swingweight",
@@ -182,7 +174,7 @@
       },
       "segments": {
         "title": "Mass split (two-segment model)",
-        "desc": "Models the racquet as handle and head. The head mass is seven times more significant than the handle mass for the swingweight: that is why lead in the head is felt and lead at the base of the grip is not."
+        "desc": "Models the racquet as handle and head: it gives the balance from the two segments and the inertia. The head mass is seven times more significant than the handle mass for the swingweight: that is why lead in the head is felt and lead at the base of the grip is not."
       },
       "ratio": {
         "title": "Split from the balance point",
@@ -206,7 +198,7 @@
     "form": {
       "basics": "your data",
       "mounted": "setup state",
-      "mountedHint": "tick what is mounted right when you weigh it: the engine deducts what you add",
+      "mountedHint": "tick what is mounted right when you weigh it",
       "mount": {
         "strung": "strung",
         "overgrip": "overgrip",
@@ -229,14 +221,12 @@
       "alias": "report name",
       "length": "length",
       "head": "head size",
+      "gripLen": "grip length",
       "pattern": "string pattern",
-      "tension": "string tension",
       "stringWeight": "string weight",
       "overgripWeight": "overgrip weight",
-      "overgripTape": "overgrip tape length",
       "damperWeight": "damper weight",
       "damperPosition": "damper position",
-      "damperWeight": "dampener weight",
       "sw": "swingweight",
       "tw": "twistweight",
       "ra": "stiffness (ra)"
@@ -258,6 +248,7 @@
       "alias": "{max} characters maximum",
       "damperNeedsStrings": "no strings, no dampener",
       "damperPosition": "the damper position must stay inside the racquet (max {max} cm)",
+      "gripLength": "the grip cannot reach where the head starts (max {max} cm)",
       "ra": "the ra must be between 40 and 90: you entered {value}",
       "frameMass": "at that weight the frame would be {value} g, below the {min} g minimum: it does not add up",
       "balanceLength": "at that length the balance cannot go above {max} mm",
@@ -284,10 +275,7 @@
       "recoil": "recoil weight",
       "cop": "center of percussion",
       "node": "vibration node",
-      "band": "sweet spot band",
-      "points": "balance in points",
-      "balanceNote": "per settings",
-      "ibutto": "moment about the butt"
+      "band": "sweet spot band"
     },
     "polarization": {
       "polarized": "polarized",
@@ -307,21 +295,10 @@
     },
     "insights": {
       "title": "what the model says",
-      "components": "what each component adds",
-      "componentsNote": "the swingweight and balance each part of the build adds on top of the rest already mounted.",
+      "componentsNote": "what each mounted part (strings, overgrip, dampener) adds to the racquet's sw and balance.",
       "componentsEmpty": "no components mounted: the racquet is just the frame.",
-      "zones": "where adding mass pays off",
-      "zonesNote": "millimetres of balance and swingweight points each gram adds depending on where you put it (base 300 g at 32 cm).",
-      "zoneCol": "zone",
-      "split": "how the frame mass splits",
-      "splitNote": "the model splits the frame mass between hoop and handle: right now {pct} % of it lives in the hoop; that is a model estimate, not a measurement.",
-      "feel": "estimated feel",
-      "feelNote": "a heuristic from swingweight, balance and mgr/i: a guide, no substitute for trying it on court.",
-      "verdicts": "your racquet vs the typical",
-      "verdictsNote": "each figure compared with the band of an average adult racquet.",
-      "low": "below",
-      "ok": "typical",
-      "high": "above"
+      "colComponent": "component",
+      "colMass": "mass · position"
     },
     "zones": {
       "twelve": "12 (tip)",
@@ -347,7 +324,7 @@
       "mass": "how it is set up",
       "ranges": "where your racquet sits",
       "derived": "how it behaves",
-      "diagram": "diagram",
+      "diagram": "diagram · balance / sweet spot",
       "print": "save as pdf",
       "edit": "edit values",
       "reset": "start over",
@@ -358,7 +335,6 @@
       "cop": "cop",
       "node": "node",
       "alt": "racquet diagram with the balance point and the sweet spot band marked",
-      "note": "schematic: the markers are scaled to the length you declared",
       "unit": {
         "metric": "cm from the butt end",
         "imperial": "inches from the butt end"
@@ -524,6 +500,13 @@
         "down": "Less SW → quicker to swing and less forgiveness at net.",
         "changes": "Lead at the tip (biggest effect) or at 10 and 2; almost nothing in the handle."
       },
+      "retroceso": {
+        "title": "Recoil weight",
+        "what": "Inertia about the racquet's centre of mass: how much it resists being pushed back when the ball hits it. Typical: 140-180.",
+        "up": "More mass and more balance towards the head → more rw: the racquet stays put on impact and the ball leaves with more body.",
+        "down": "Less rw → quicker to swing, but the shock of the hit displaces it more: less stability on heavy balls.",
+        "changes": "The same as sw: how the mass is spread. Two racquets with the same sw but a different balance do not share the same rw, which is why it is read next to sw instead of replacing it."
+      },
       "twist": {
         "title": "Twistweight",
         "what": "Torsional inertia: the head's resistance to twisting when the ball does not hit the centre of the stringbed.",
@@ -538,13 +521,6 @@
         "down": "Lead at the base of the grip lowers it.",
         "changes": "Lead by zone, frame mass and frame stiffness."
       },
-      "stringing": {
-        "title": "Stringing",
-        "what": "The mass of the strings lives in the head: it is the biggest change a racquet undergoes when it is prepared.",
-        "up": "Higher tension → more control and a smaller sweet spot.",
-        "down": "Lower tension → more power and comfort, at the cost of control.",
-        "changes": "String type (polyester, multifilament, gut), gauge and tension."
-      },
       "lead": {
         "title": "Lead",
         "what": "Adhesive lead or tungsten tape to adjust weight, balance and swingweight precisely, gram by gram.",
@@ -553,11 +529,11 @@
         "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
       },
       "complementos": {
-        "title": "Accessories",
-        "what": "Parts fitted onto the racquet: the overgrip (grip tape, full strip 6 g, effective 4-5 g) and the dampener (2.5-4.5 g, typically 3 g, at the bottom of the stringbed).",
-        "up": "Overgrip: more layers → thicker handle and lower balance, between −3 and −4 mm, with the SW untouched. Dampener: raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
-        "down": "Removing the overgrip gives those 3-4 mm of balance back; removing the dampener gives those decimals back: on paper you barely notice.",
-        "changes": "Their position: the overgrip falls on the swingweight axis (about 10 cm from the base of the grip) and the dampener about 40 cm up. That is why they touch the balance and the SW, but neither moves the twistweight. The dampener changes the sound, not the sweet spot."
+        "title": "Build and accessories",
+        "what": "Everything fitted onto the bare frame: the strings (18 g, they live in the head and are the biggest change a racquet undergoes when it is prepared), the overgrip (full strip 6 g, effective 4-5 g) and the dampener (2.5-4.5 g, typically 3 g, at the bottom of the stringbed).",
+        "up": "Strings: higher tension → more control and a smaller sweet spot. Overgrip: more layers → thicker handle and lower balance, between −3 and −4 mm, with the SW untouched. Dampener: raises the balance about 0.7 mm and the SW about 2.7 kg·cm².",
+        "down": "Lower tension → more power and comfort, at the cost of control. Removing the overgrip gives those 3-4 mm of balance back; removing the dampener gives those decimals back: on paper you barely notice.",
+        "changes": "String type (polyester, multifilament, gut), gauge and tension. And position: the overgrip falls on the swingweight axis (about 10 cm from the base of the grip) and the dampener about 40 cm up. That is why they touch the balance and the SW, but neither moves the twistweight. The dampener changes the sound, not the sweet spot."
       },
       "headsize": {
         "title": "Head size and shape",
@@ -567,18 +543,18 @@
         "changes": "You cannot change it when you pick a racquet. Lowering the string tension does widen it."
       },
       "shotspeed": {
-        "title": "Shot speed",
-        "what": "How fast the ball leaves: the power of the impact point plus the racquet speed at that point.",
-        "up": "More swing speed → more shot speed, and the optimal point moves towards the tip.",
-        "down": "Less swing speed → the optimal point drops towards the throat: it sits low on the volley and high on the serve ({zone}).",
-        "changes": "Technique, weight, frame stiffness and string tension."
+        "title": "Shot speed and plow through",
+        "what": "How fast the ball leaves: the power of the impact point plus the racquet speed at that point. Plow through is the share of that speed the racquet keeps right after the collision: it is what your arm feels.",
+        "up": "More swing speed → more shot speed, and the optimal point moves towards the tip. More mass → more plow through and less speed lost: less shock.",
+        "down": "Less swing speed → the optimal point drops towards the throat: it sits low on the volley and high on the serve ({zone}). More swing speed → more plow through, but also more speed lost: more shock; a negative value means that point ends up going backwards.",
+        "changes": "Technique, weight and mass distribution, frame stiffness and string tension."
       },
-      "plow": {
-        "title": "Plow through",
-        "what": "Percentage of the racquet speed left at the impact point right after the collision. It is what your arm feels.",
-        "up": "More mass → more plow through and less speed lost: less shock.",
-        "down": "More swing speed → more plow through, but also more speed lost: more shock. A negative value means that point ends up going backwards.",
-        "changes": "Mass and mass distribution, and swing speed."
+      "mgr": {
+        "title": "MGR/I and polarisation",
+        "what": "Ratio between the drive the arm gives (weight × balance) and the inertia you have to move (moment of inertia at the butt). It runs from 18 to 24: below 20.5 it is polarised, 20.5-21.5 the neutral zone and above 21.5 depolarised.",
+        "up": "More depolarised (mass towards the centre) → drive, block and control: the ball goes where you point and the shot is stable.",
+        "down": "More polarised (mass at the ends) → whip and more spin, but it is more demanding: you have to swing it fast for it to work.",
+        "changes": "How the mass is spread, not the weight: lead at the tip or at the base of the grip lowers it, while lead near the balance point raises it."
       },
       "rigidez": {
         "title": "Stiffness (RA)",
@@ -598,12 +574,14 @@
       "weight": "Weight",
       "balance": "Balance",
       "sw": "Swingweight",
-      "tw": "Twistweight"
+      "tw": "Twistweight",
+      "mgr": "MGR/I",
+      "rw": "Recoil weight"
     },
     "same": "identical",
     "deltaLabel": "Δ from the base",
     "whyTitle": "Why does this happen?",
-    "whyText": "Because weight and balance are first-order moments while SW is second-order: two identical first-order values can correspond to a different third number. It is the physical proof of polarization.",
+    "whyText": "Because weight and balance are first-order moments while SW is second-order: two identical first-order values can correspond to a different third number. It is the physical proof of polarization. SW is the measure that rules, but not the only one: with the same weight and the same balance, moving from distribution A to B shifts MGR/I from {mgrA} to {mgrB} and recoil from {rwA} to {rwB} kg·cm² — MGR/I tells you whether you whip or drive, and recoil how much stability the hit gives you.",
     "feelLabel": "What does it feel like?",
     "feelIntro": "Swingweight is what you perceive as \"weight in motion\". More SW means more power and more stability on impact, but the racquet costs more to accelerate and reacts worse at net.",
     "feelA": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you barely notice it on court. The most discreet distribution, almost the stock one.",
@@ -617,7 +595,7 @@
     "crossLabel": "Three key observations",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
-    "cross3": "Lead at 3 and 9 changes neither the frequency nor the node: it sits right on the node. Its job is to raise the twistweight.",
+    "cross3": "Lead at 3 and 9 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
     "zone": {
       "butt": "base of the grip",
       "grip": "grip",
