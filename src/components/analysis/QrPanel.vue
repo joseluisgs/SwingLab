@@ -14,7 +14,20 @@ import type { AnalysisInput } from '@/services/analysis/schema'
  */
 const { t } = useI18n({ useScope: 'global' })
 
-const props = defineProps<{ input: AnalysisInput }>()
+const props = defineProps<{
+  input: AnalysisInput
+  /**
+   * URL a compartir. Por defecto, la del análisis (`/analisis?d=`); la
+   * experimentación pasa la suya (`/experimentacion?e=`) para que el QR
+   * abra el experimento con cada peso en su sitio.
+   */
+  url?: string
+  /** Claves i18n del título y la ayuda (por defecto, las del análisis). */
+  titleKey?: string
+  hintKey?: string
+  /** Base del nombre de archivo descargado (por defecto, el alias). */
+  fileNameBase?: string
+}>()
 
 const emit = defineEmits<{ save: [name: string] }>()
 
@@ -23,12 +36,12 @@ const copied = ref(false)
 const savedOk = ref(false)
 const name = ref('')
 
-/** URL absoluta del informe: `<origin>/analisis?d=…`. */
-const url = computed(() => analysisUrl(props.input, window.location.origin))
+/** URL absoluta del informe a compartir. */
+const shareUrl = computed(() => props.url ?? analysisUrl(props.input, window.location.origin))
 
 /** Nombre de archivo seguro para la descarga. */
 const fileName = computed(() => {
-  const base = (props.input.alias || 'swinglab-analisis')
+  const base = (props.fileNameBase || props.input.alias || 'swinglab-analisis')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -40,7 +53,7 @@ const fileName = computed(() => {
 async function render(): Promise<void> {
   try {
     const QRCode = await import('qrcode')
-    dataUrl.value = await QRCode.toDataURL(url.value, {
+    dataUrl.value = await QRCode.toDataURL(shareUrl.value, {
       width: 640,
       margin: 2,
       errorCorrectionLevel: 'M',
@@ -65,7 +78,7 @@ function download(): void {
 
 async function copy(): Promise<void> {
   try {
-    await navigator.clipboard.writeText(url.value)
+    await navigator.clipboard.writeText(shareUrl.value)
     copied.value = true
     window.setTimeout(() => (copied.value = false), 2000)
   } catch {
@@ -81,13 +94,13 @@ function save(): void {
 }
 
 onMounted(render)
-watch(url, render)
+watch(shareUrl, render)
 </script>
 
 <template>
   <section class="sl-qr">
-    <h3 class="sl-qr__title">{{ t('analysis.save.title') }}</h3>
-    <p class="sl-qr__hint">{{ t('analysis.save.hint') }}</p>
+    <h3 class="sl-qr__title">{{ t(titleKey ?? 'analysis.save.title') }}</h3>
+    <p class="sl-qr__hint">{{ t(hintKey ?? 'analysis.save.hint') }}</p>
 
     <div class="sl-qr__body">
       <div class="sl-qr__code">
@@ -105,7 +118,7 @@ watch(url, render)
       </div>
 
       <div class="sl-qr__side">
-        <p class="sl-qr__url sl-num">{{ url }}</p>
+        <p class="sl-qr__url sl-num">{{ shareUrl }}</p>
 
         <div class="sl-qr__buttons no-print">
           <button type="button" class="sl-btn sl-btn--ghost" :disabled="!dataUrl" @click="download">

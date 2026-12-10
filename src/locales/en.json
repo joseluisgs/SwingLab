@@ -319,10 +319,10 @@
     "report": {
       "title": "analysis report",
       "kicker": "racquet analysis",
-      "sub": "the values you entered, where every number comes from and how the racquet behaves",
+      "sub": "Your data, where every number comes from and what it says about how your racquet behaves.",
       "data": "racquet data",
       "mass": "how it is set up",
-      "ranges": "where your racquet sits",
+      "ranges": "your racquet against the average",
       "derived": "how it behaves",
       "diagram": "diagram · balance / sweet spot",
       "print": "save as pdf",
@@ -342,7 +342,7 @@
     },
     "save": {
       "title": "save and share",
-      "hint": "download the qr to open this analysis on another phone, or save it with a name to come back to it whenever you want",
+      "hint": "Download the QR to open this analysis on another phone, or save it by name to get it back whenever you want.",
       "saveAs": "save as",
       "loading": "preparing the qr…",
       "name": "analysis name",
@@ -369,95 +369,145 @@
     }
   },
   "experiment": {
-    "title": "experimentation",
+    "title": "Experimentation",
     "tabs": {
-      "weights": "weights",
-      "advice": "advice"
+      "weights": "Weights",
+      "advice": "Advice",
+      "data": "Data"
     },
     "weights": {
-      "hint": "pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung)",
-      "mass": "mass",
-      "position": "position on the racquet",
-      "stageAlt": "racquet with the weights placed",
-      "add": "add weight",
-      "remove": "remove this weight",
-      "clear": "clear all",
-      "empty": "you have not placed any weight yet: pick a mass and a position and hit «add weight»"
+      "hint": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung).",
+      "mass": "Mass",
+      "position": "Position on the racquet",
+      "stageAlt": "Racquet with the weights placed",
+      "add": "Add weight",
+      "remove": "Remove this weight",
+      "clear": "Clear all",
+      "empty": "You have not placed any weight yet: pick a mass and a position and hit «add weight».",
+      "dragHint": "Drag the weights to move them: horizontal = position, vertical = side of the racquet. In the throat and the head the mass splits into two symmetric weights (3 and 9); on the handle, on the axis.",
+      "lateral": "Lateral offset",
+      "axis": "On the axis",
+      "paired": "Splits into two weights of {mass} g (3 and 9)",
+      "twoBalls": "2 × {mass} g",
+      "deselect": "Stop editing"
     },
     "advice": {
       "question": "What are you after?",
       "goals": {
-        "stability": "more stability",
-        "power": "more power",
-        "maneuver": "more manoeuvrability",
-        "sweet": "bigger sweet spot",
-        "arm": "friendlier on the arm"
+        "stability": "More stability",
+        "power": "More power",
+        "maneuver": "More manoeuvrability",
+        "sweet": "Bigger sweet spot",
+        "arm": "Friendlier on the arm"
       },
       "stability": {
-        "why": "the face twists on off-centre hits",
+        "why": "The face twists on off-centre hits.",
         "r1": {
           "where": "2 g at 3 and 2 g at 9 (4 g total)",
-          "effect": "maximum torsional stability: the sweet spot widens (tw +0.68) and the sw only rises 7.6",
-          "care": "this is not the power recipe: the drive grows less than mass at the tip"
+          "effect": "Maximum torsional stability: the sweet spot widens (TW +0.68) and the SW only rises 7.6.",
+          "care": "This is not the power recipe: the drive grows less than mass at the tip."
         },
         "r2": {
           "where": "1 g at 10 and 1 g at 2 (2 g total)",
-          "effect": "stability with more drive: sw +5.2 and the sweet spot rises a little",
-          "care": "if what you lack is power, better 4 g split across those two zones"
+          "effect": "Stability with more drive: SW +5.2 and the sweet spot rises a little.",
+          "care": "If what you lack is power, better 4 g split across those two zones."
         }
       },
       "power": {
-        "why": "the ball comes out short on a full swing",
+        "why": "The ball comes out short on a full swing.",
         "r1": {
           "where": "4 g at 12",
-          "effect": "maximum power: sw +12.4 and the sweet spot rises ~1 cm",
-          "care": "it loads the swing the most and delays contact: do not overdo it"
+          "effect": "Maximum power: SW +12.4 and the sweet spot rises ~1 cm.",
+          "care": "It loads the swing the most and delays contact: do not overdo it."
         },
         "r2": {
           "where": "2 g at 10 and 2 g at 2 (4 g total)",
-          "effect": "power + stability compromise: sw +10.4 and tw +0.24",
-          "care": "it pays in manoeuvrability: the racquet feels heavier to turn"
+          "effect": "Power + stability compromise: SW +10.4 and TW +0.24.",
+          "care": "It pays in manoeuvrability: the racquet feels heavier to turn."
         }
       },
       "maneuver": {
-        "why": "you arrive late and the racquet feels heavy to turn",
+        "why": "You arrive late and the racquet feels heavy to turn.",
         "r1": {
           "where": "1-2 g at the butt end (counterweight)",
-          "effect": "more head-light balance: the racquet turns sooner and the mgr/i rises (a «block» feel)",
-          "care": "it takes plow through away: the ball pushes you back a bit"
+          "effect": "More head-light balance: the racquet turns sooner and the MGR/I rises (a «block» feel).",
+          "care": "It takes plow through away: the ball pushes you back a bit."
         },
         "r2": {
-          "where": "remove mass from the tip if there is any",
-          "effect": "lower sw: faster acceleration on short backswings",
-          "care": "you lose depth: if your swing is long, think twice"
+          "where": "Remove mass from the tip if there is any.",
+          "effect": "Lower SW: faster acceleration on short backswings.",
+          "care": "You lose depth: if your swing is long, think twice."
         }
       },
       "sweet": {
-        "why": "you miss more than you should on the edges of the stringbed",
+        "why": "You miss more than you should on the edges of the stringbed.",
         "r1": {
-          "where": "drop the tension 1-2 kg",
-          "effect": "the sweet spot grows and the frame flexes more (the ra does not change: what you feel changes)",
-          "care": "if you drop too much the ball sails long and the strings die sooner"
+          "where": "Drop the tension 1-2 kg.",
+          "effect": "The sweet spot grows and the frame flexes more (the RA does not change: what you feel changes).",
+          "care": "If you drop too much the ball sails long and the strings die sooner."
         },
         "r2": {
           "where": "1 g at 3 and 1 g at 9 (2 g total)",
-          "effect": "the sweet spot widens sideways (tw +0.34)",
-          "care": "it adds little power: sw only +3.8"
+          "effect": "The sweet spot widens sideways (TW +0.34).",
+          "care": "It adds little power: SW only +3.8."
         }
       },
       "arm": {
-        "why": "your elbow or shoulder hurts after playing",
+        "why": "Your elbow or shoulder hurts after playing.",
         "r1": {
-          "where": "lower the sw: take mass off the tip and review the total weight",
-          "effect": "less inertia to absorb on every hit: less shock",
-          "care": "you lose stability and depth: compensate with technique, not with more mass"
+          "where": "Lower the SW: take mass off the tip and review the total weight.",
+          "effect": "Less inertia to absorb on every hit: less shock.",
+          "care": "You lose stability and depth: compensate with technique, not with more mass."
         },
         "r2": {
-          "where": "pick a ra < 60 frame and do not overload the tension",
-          "effect": "less vibration reaching the arm and a longer contact on the ball",
-          "care": "a soft frame demands more swing for the same power"
+          "where": "Pick a RA < 60 frame and do not overload the tension.",
+          "effect": "Less vibration reaching the arm and a longer contact on the ball.",
+          "care": "A soft frame demands more swing for the same power."
         }
       }
+    },
+    "data": {
+      "hint": "The same data as analysis: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
+      "next": "Next: weights",
+      "load": "Or load the data another way"
+    },
+    "error": {
+      "mass": "Weight must be between {min} and {max} g",
+      "position": "Position must be between {min} and {max} cm"
+    },
+    "report": {
+      "kicker": "Experiment report",
+      "title": "Before / after",
+      "sub": "Your racquet with the weights on and off: what changed and how it looks in the drawing.",
+      "summary": "What your weights give you",
+      "summaryHint": "In plain words: what your racquet changes with these weights, from the same calculations.",
+      "effects": {
+        "swUp": "The swingweight rises {value}: the ball comes out with more force, but the racquet is harder to accelerate.",
+        "swDown": "The swingweight drops {value}: you accelerate sooner and reach the ball earlier, at the cost of depth.",
+        "twUp": "The twistweight rises {value}: the sweet spot widens and the face twists less on off-centre hits.",
+        "twDown": "The twistweight drops {value}: the sweet spot narrows and the face twists more on off-centre hits.",
+        "balanceUp": "The balance rises {value}: more mass in the head, with more drive and less manoeuvrability.",
+        "balanceDown": "The balance drops {value}: the head gets lighter, the racquet turns sooner and you lose a little drive.",
+        "mgrUp": "The MGR/I rises {value}: a better mix of power and manoeuvrability.",
+        "mgrDown": "The MGR/I drops {value}: you lose a little drive and manoeuvrability.",
+        "copUp": "The centre of percussion rises {value}: the sweet spot moves towards the tip.",
+        "copDown": "The centre of percussion drops {value}: the sweet spot moves towards the handle.",
+        "nodeUp": "The vibration node rises {value}: the still zone moves towards the tip.",
+        "nodeDown": "The vibration node drops {value}: the still zone moves towards the handle.",
+        "none": "The numbers barely moved: with this mass in this position the change is hardly noticeable."
+      },
+      "where": "Where each weight goes",
+      "whereHint": "Each weight placed and how it is split on the racquet.",
+      "total": "Added weight",
+      "pairedNote": "In {count} of them the mass splits into two symmetric weights",
+      "how": "How it behaves",
+      "howHint": "The blue mark is the previous value and the orange one the current; the band shows what is normal in an adult racquet.",
+      "diagram": "Diagram · balance / sweet spot",
+      "diagramHint": "In blue, the racquet without the weights and in orange, with them: balance, centre of percussion and node in one single drawing.",
+      "save": "Save and share",
+      "saveHint": "Use the QR to get this setup back later, or save it by name to keep experimenting with it.",
+      "before": "Before",
+      "after": "After"
     }
   },
   "learn": {
@@ -663,8 +713,8 @@
     "ss": {
       "label": "Where to place the lead",
       "none": "no lead",
-      "cop": "Centre of percussion",
-      "node": "Node",
+      "cop": "centre of percussion",
+      "node": "vibration node",
       "width": "Width",
       "shift": "Moves by",
       "center": "string bed centre",

@@ -38,6 +38,12 @@ const settings = useSettingsStore()
 const props = defineProps<{
   modelValue: AnalysisInput
   issues: readonly FieldIssue[]
+  /**
+   * Clave i18n del botón principal. Por defecto es la del análisis
+   * («generar informe»); la experimentación lo reutiliza para pasar a la
+   * siguiente pestaña («siguiente: pesos»).
+   */
+  generateLabelKey?: string
 }>()
 
 const emit = defineEmits<{
@@ -500,7 +506,7 @@ function reset(): void {
 
     <div class="sl-form__actions">
       <button type="submit" class="sl-btn sl-btn--primary">
-        {{ t('analysis.form.generate') }}
+        {{ t(generateLabelKey ?? 'analysis.form.generate') }}
       </button>
       <button type="button" class="sl-btn sl-btn--ghost" @click="reset">
         {{ t('analysis.form.reset') }}

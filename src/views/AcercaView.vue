@@ -272,6 +272,12 @@ const THANKS = [
 }
 
 @media (max-width: 560px) {
+  /* La raqueta del hero no aporta en teléfono: ocupa media pantalla y
+     empuja el título hacia abajo (petición del autor). En tablet y
+     escritorio se queda igual. */
+  .sl-about__logo {
+    display: none;
+  }
   .sl-about__hero {
     flex-direction: column;
     align-items: flex-start;
