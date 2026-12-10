@@ -12,25 +12,28 @@
   --sl-bg-elv: #fff;
   --sl-bg-soft: #ffffffe6;
 
-  /* --- Texto --- */
+  /* --- Texto ---
+     Tono más oscuro en el tema claro (petición del autor: «en claro todo está
+     demasiado claro y cuesta leer»). Contraste sobre blanco: texto 10,9 ·
+     tenue 7,6 · sutil 5,2 (antes 5,6 y 3,1, el sutil no llegaba a 4,5). */
   --sl-text: #3c3c43;
-  --sl-text-mute: #3c3c43c7;
-  --sl-text-subtle: #3c3c438f;
+  --sl-text-mute: #3c3c43e0;
+  --sl-text-subtle: #3c3c43bf;
 
   /* Dibujo técnico (raqueta, ejes, fulcro). OPACO a propósito: los trazos se
      solapan en garganta↔puño y garganta↔cabeza, y con alfa la transparencia
      se compone (0,376 → 0,611) y deja una costura más clara en la unión. */
-  --sl-art: #6d6f7a;
+  --sl-art: #63656f;
 
   /* --- Bordes --- */
-  --sl-border: #c2c2c4;
-  --sl-border-hard: #b8b8ba;
-  --sl-divider: #e2e2e3;
+  --sl-border: #a3a3a8;
+  --sl-border-hard: #8f8f95;
+  --sl-divider: #d0d0d3;
 
   /* --- Sombra / controles --- */
   --sl-shadow: #00000026;
-  --sl-control: #8e96aa1a;
-  --sl-control-hover: #8e96aa29;
+  --sl-control: #8e96aa26;
+  --sl-control-hover: #8e96aa33;
 
   /* --- Acento (marca) — paleta exacta de joseluisgs.dev --- */
   --sl-accent: #253c8d;
@@ -53,7 +56,13 @@
   /* --- Delta (flechas de resultados) --- */
   --sl-delta-up: #b3261e;
   --sl-delta-down: #2f7d4f;
-  --sl-delta-flat: #3c3c438f;
+  --sl-delta-flat: #3c3c43bf;
+
+  /* Estado «después» del informe de experimentación (Exp 5): naranja, para
+     que lo nuevo se distinga de un vistazo. El «antes» se queda en el azul
+     propio de la app («como estábamos»). Solo se usa al comparar. */
+  --sl-after: #c2410c;
+  --sl-after-soft: #c2410c24;
 
   /* --- Radios (tu web: 3px badges · 6-8px tarjetas y botones · 50% círculos) --- */
   --sl-radius-xs: 3px;
@@ -173,6 +182,13 @@
   --sl-delta-down: #6fcf97;
   --sl-delta-subtle: #ebebf560;
   --sl-delta-flat: #ebebf560;
+
+  /* Estado «después» del informe de experimentación (Exp 5): naranja, para
+     que lo nuevo se distinga de un vistazo. El «antes» se queda en el azul
+     propio de la app («como estábamos»). Bajado respecto al naranja de
+     pantalla: sobre el fondo navy el naranja vivo relamía. */
+  --sl-after: #e08a45;
+  --sl-after-soft: #e08a452e;
 
   /* Las elevaciones NO se redefinen aquí: --sl-elev-* ya referencian
      var(--sl-shadow), que en oscuro vale #000000b3. */

@@ -1,0 +1,260 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import RacquetArt from '@/components/lab/RacquetArt.vue'
+import MassDot from '@/components/lab/MassDot.vue'
+import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from '@/components/lab/racquet'
+import { expandWeight, isPairZone } from '@/services/experiment/compute'
+import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment/schema'
+
+/**
+ * Lienzo de pesos (Exp 5) — la raqueta con las masas colocadas, **arrastrables**.
+ *
+ * Lo que pidió el autor: «que pueda incluso moverlos, quitarlos, cambiarlos y
+ * sobre la marcha ver todo». Aquí está lo de **moverlos**:
+ *
+ *  · arrastrar en horizontal cambia la posición (0 → 68,5 cm, paso 0,1);
+ *  · arrastrar en vertical cambia el desplazamiento lateral (0 → 13 cm);
+ *  · soltar en el eje largo deja la masa **sobre el eje** (12 u 6);
+ *  · en mango y tope el lateral se fuerza a 0: ahí no hay aro;
+ *  · flechas del teclado mueven la bola seleccionada 0,1 cm (con mayúsculas, 1).
+ *
+ * Una colocación emparejada (garganta/cabeza) se pinta como **dos bolas** y
+ * las dos se mueven juntas: son la misma decisión del usuario.
+ */
+
+const props = defineProps<{
+  /** Colocaciones del experimento. */
+  weights: readonly PlacedWeight[]
+  /** Colocación seleccionada (se le añade un aro de selección). */
+  selectedId?: string | null
+  /** Locale para formular las masas («1,5 g»). */
+  locale: string
+  /** Texto alternativo del dibujo. */
+  alt: string
+}>()
+
+const emit = defineEmits<{
+  /** Se ha pulsado o arrastrado una bola: selecciona su colocación. */
+  select: [id: string]
+  /** La colocación `id` se ha movido a (`xCm`, `rCm`). */
+  move: [id: string, xCm: number, rCm: number]
+}>()
+
+const svgRef = ref<SVGSVGElement | null>(null)
+/** Id de la colocación que se está arrastrando (apaga la transición). */
+const dragging = ref<string | null>(null)
+
+/** Masa formateada al locale: «1,5 g» / «1.5 g». */
+function fmtMass(grams: number): string {
+  const n = new Intl.NumberFormat(props.locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(grams)
+  return `${n} g`
+}
+
+/** Bolas de una colocación (una, o dos si va emparejada). */
+const ballsOf = expandWeight
+
+/** Coordenadas del puntero en el sistema del viewBox. */
+function svgPoint(evt: PointerEvent): { x: number; y: number } | null {
+  const svg = svgRef.value
+  const ctm = svg?.getScreenCTM()
+  if (!svg || !ctm) return null
+  const p = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(ctm.inverse())
+  return { x: p.x, y: p.y }
+}
+
+/** Redondea al paso y recorta al rango. */
+function snap(value: number, rule: { min: number; max: number; step: number }): number {
+  const clamped = Math.min(rule.max, Math.max(rule.min, value))
+  return Math.round(Math.round(clamped / rule.step) * rule.step * 10) / 10
+}
+
+function startDrag(evt: PointerEvent, id: string): void {
+  evt.preventDefault()
+  const el = evt.currentTarget as Element | null
+  el?.setPointerCapture?.(evt.pointerId)
+  ;(el as HTMLElement | null)?.focus()
+  dragging.value = id
+  emit('select', id)
+}
+
+function onDrag(evt: PointerEvent, id: string): void {
+  if (dragging.value !== id) return
+  const p = svgPoint(evt)
+  if (!p) return
+  const xCm = snap((p.x - RACQUET.buttX) / SVG_PER_CM, POS_RULE)
+  // Mango y tope van sobre el eje: fuera de la garganta/cabeza no hay aro.
+  const rCm = isPairZone(xCm) ? snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE) : 0
+  emit('move', id, xCm, rCm)
+}
+
+function endDrag(evt: PointerEvent): void {
+  if (dragging.value === null) return
+  ;(evt.currentTarget as Element).releasePointerCapture?.(evt.pointerId)
+  dragging.value = null
+}
+
+/** Teclado: mueve la bola seleccionada sin necesidad de ratón. */
+function onKey(evt: KeyboardEvent, id: string): void {
+  const w = props.weights.find((item) => item.id === id)
+  if (!w) return
+  const step = evt.shiftKey ? 1 : 0.1
+  let { xCm, rCm } = w
+  switch (evt.key) {
+    case 'ArrowLeft':
+      xCm -= step
+      break
+    case 'ArrowRight':
+      xCm += step
+      break
+    case 'ArrowUp':
+      rCm -= step
+      break
+    case 'ArrowDown':
+      rCm += step
+      break
+    case 'Delete':
+    case 'Backspace':
+      return
+    default:
+      return
+  }
+  evt.preventDefault()
+  const nextX = snap(xCm, POS_RULE)
+  emit('move', id, nextX, isPairZone(nextX) ? snap(rCm, LATERAL_RULE) : 0)
+}
+
+/** Y de una bola según su lado (0 = sobre el eje). */
+function ballY(rCm: number, side: 0 | 1 | -1): number {
+  return side === 0 ? RACQUET.axisY : lateralToY(rCm, side)
+}
+
+const selected = computed(() => props.selectedId ?? null)
+
+/** Aro de selección: se dibuja sobre la PRIMERA bola de la colocación elegida. */
+const ring = computed(() => {
+  const w = props.weights.find((item) => item.id === props.selectedId)
+  if (!w) return null
+  const b = expandWeight(w)[0]
+  if (!b) return null
+  return { x: cmToX(b.xCm), y: ballY(b.rCm, b.side) }
+})
+</script>
+
+<template>
+  <div class="sl-stage">
+    <svg
+      ref="svgRef"
+      class="sl-stage__svg"
+      viewBox="0 -46 680 396"
+      fill="none"
+      role="img"
+      :aria-label="alt"
+    >
+      <RacquetArt inline :strings="true" />
+
+      <!-- eje largo: hace visible la simetría 3 / 9 -->
+      <line
+        class="sl-stage__axis"
+        :x1="RACQUET.buttX"
+        :y1="RACQUET.axisY"
+        :x2="RACQUET.tipX"
+        :y2="RACQUET.axisY"
+      />
+
+      <g
+        v-for="w in weights"
+        :key="w.id"
+        class="sl-stage__weight"
+        :class="{ 'is-dragging': dragging === w.id }"
+        role="button"
+        tabindex="0"
+        :aria-label="`${fmtMass(w.massG)} · ${w.xCm.toFixed(1)} cm`"
+        @pointerdown.prevent="startDrag($event, w.id)"
+        @pointermove="onDrag($event, w.id)"
+        @pointerup="endDrag($event)"
+        @pointercancel="endDrag($event)"
+        @keydown="onKey($event, w.id)"
+      >
+        <circle
+          v-if="selected === w.id && ring"
+          class="sl-stage__ring"
+          :cx="ring.x"
+          :cy="ring.y"
+          :r="27"
+        />
+        <MassDot
+          v-for="(b, i) in ballsOf(w)"
+          :key="i"
+          :x="cmToX(b.xCm)"
+          :y="ballY(b.rCm, b.side)"
+          :label="fmtMass(b.massG)"
+          :active="dragging === w.id"
+        />
+      </g>
+    </svg>
+
+    <p class="sl-stage__hint">
+      <slot name="hint" />
+    </p>
+  </div>
+</template>
+
+<style scoped>
+.sl-stage {
+  display: grid;
+  gap: var(--sl-space-2);
+
+  /* Mismo tope que el diagrama de RacquetDiagram (46 rem): la escena de los
+     pesos salía a ~673 px de alto en un monitor normal. El tope va en el
+     bloque completo para que el SVG y su rótulo queden centrados juntos. */
+  width: min(100%, 46rem);
+  margin-inline: auto;
+}
+
+.sl-stage__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+}
+
+/* Eje largo: guía fina y discontinua, por debajo de la raqueta. */
+.sl-stage__axis {
+  stroke: var(--sl-text-faint, currentColor);
+  stroke-width: 1;
+  stroke-dasharray: 6 8;
+  opacity: 0.45;
+}
+
+.sl-stage__weight {
+  cursor: grab;
+  outline: none;
+}
+.sl-stage__weight.is-dragging {
+  cursor: grabbing;
+}
+.sl-stage__weight:focus-visible .sl-stage__ring {
+  stroke-dasharray: 4 4;
+}
+
+/* Aro de selección: se pinta SOLO alrededor de la bola de arriba (lado +1),
+   que es donde el usuario mira; la de abajo queda cubierta por el aro. */
+.sl-stage__ring {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 5;
+  pointer-events: none;
+}
+
+.sl-stage__hint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+  text-align: center;
+}
+</style>

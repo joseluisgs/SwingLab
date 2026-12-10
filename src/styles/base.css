@@ -31,6 +31,17 @@ body {
     color var(--sl-dur-base) var(--sl-ease-out);
 }
 
+/* Raíz de la app: columna flexible. El main crece para ocupar el alto que
+   sobra y el pie queda pegado abajo — sin dejar hueco debajo ni forzar
+   scroll en vistas cortas (antes se calculaba con la altura fija de la
+   cabecera, 60 px, cuando la real es ~113 px con la navegación en su fila:
+   sobraban 32 px de scroll en todas las vistas cortas). */
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 img,
 picture,
 svg,

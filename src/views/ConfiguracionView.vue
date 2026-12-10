@@ -105,6 +105,25 @@ const balancePreview = () =>
   justify-items: start;
 }
 
+/* Título y entradilla ocupan las dos columnas cuando las hay. */
+.sl-settings > h1,
+.sl-settings__intro {
+  grid-column: 1 / -1;
+}
+
+/* Pantallas grandes: dos columnas de dos (tema · idioma / unidades · balance)
+   para que la vista quepa sin scroll. En pantallas pequeñas se queda en una. */
+@media (min-width: 900px) {
+  .sl-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+
+  .sl-field {
+    width: 100%;
+  }
+}
+
 .sl-settings__intro {
   margin: 0;
   color: var(--sl-text-mute);
@@ -158,9 +177,11 @@ const balancePreview = () =>
   color: var(--sl-text);
 }
 
+/* Mismo activo que las pestañas del resto de la app: acento sólido con
+   sombreado (petición del autor: estilo consistente en toda la app). */
 .sl-segmented__btn.active {
-  background: var(--sl-bg-elv);
-  color: var(--sl-accent);
+  background: var(--sl-accent);
+  color: var(--sl-accent-contrast);
   box-shadow: var(--sl-elev-1);
 }
 </style>

@@ -37,8 +37,20 @@ const props = withDefaults(
     lengthCm: number
     /** ¿Lleva cuerdas dibujadas? */
     strung?: boolean
+    /**
+     * Estado ANTERIOR (Exp 5): balance, CoP y nodo **sin** las masas
+     * añadidas. Si se pasa, se dibujan en gris junto a los actuales, para
+     * ver el antes y el después superpuestos en el mismo dibujo.
+     */
+    before?:
+      | {
+          balanceMm: number
+          copCm: number
+          nodeCm: number
+        }
+      | undefined
   }>(),
-  { strung: true },
+  { strung: true, before: undefined },
 )
 
 const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0'
@@ -68,6 +80,17 @@ const copX = computed(() => cmToX(props.copCm))
 const nodeX = computed(() => cmToX(props.nodeCm))
 const bandWidthCm = computed(() => Math.max(props.nodeCm - props.copCm, 0))
 
+/* --------------------------- antes / después ---------------------------
+   El estado SIN las masas añadidas, en gris, superpuesto al actual. Solo
+   existen si el padre pasa `before`: en el informe de análisis no aparece. */
+
+const beforeBalanceX = computed(() => cmToX((props.before?.balanceMm ?? 0) / 10))
+const beforeCopX = computed(() => cmToX(props.before?.copCm ?? 0))
+const beforeNodeX = computed(() => cmToX(props.before?.nodeCm ?? 0))
+const beforeBandW = computed(() =>
+  Math.max((props.before?.nodeCm ?? 0) - (props.before?.copCm ?? 0), 2),
+)
+
 /* -------------------------------- escena -------------------------------- */
 
 const headBottomY = RACQUET.axisY + RACQUET.headRy
@@ -96,6 +119,14 @@ const haloRy = computed(
 
 /** Centro de la banda CoP → nodo. */
 const bandCx = computed(() => (copX.value + nodeX.value) / 2)
+
+/** Centro y tamaño del aura DEL ANTES: su propia banda, no la actual. */
+const beforeBandCx = computed(() => (beforeCopX.value + beforeNodeX.value) / 2)
+const beforeHaloRx = computed(
+  () =>
+    ((beforeBandW.value / 2 + 2) * (RACQUET.tipX - RACQUET.buttX)) /
+    (props.lengthCm || RACQUET.lengthCm),
+)
 
 /** Lecho de cuerdas: hay que recortar el halo con la MISMA elipse que RacquetArt. */
 const bed = bedOf('overgrip')
@@ -143,7 +174,7 @@ const balanceDistance = computed(() =>
 </script>
 
 <template>
-  <div class="sl-diagram">
+  <div class="sl-diagram" :class="{ 'is-compare': before }">
     <!-- ============================ escena ============================ -->
     <div class="sl-exp__stage">
       <svg
@@ -155,9 +186,9 @@ const balanceDistance = computed(() =>
       >
         <defs>
           <radialGradient :id="haloId" cx="50%" cy="50%" r="50%">
-            <stop offset="0" style="stop-color: var(--sl-accent); stop-opacity: 0.3" />
-            <stop offset="0.6" style="stop-color: var(--sl-accent); stop-opacity: 0.13" />
-            <stop offset="1" style="stop-color: var(--sl-accent); stop-opacity: 0" />
+            <stop offset="0" style="stop-color: var(--sl-glow); stop-opacity: 0.3" />
+            <stop offset="0.6" style="stop-color: var(--sl-glow); stop-opacity: 0.13" />
+            <stop offset="1" style="stop-color: var(--sl-glow); stop-opacity: 0" />
           </radialGradient>
           <clipPath :id="bedId">
             <ellipse :cx="RACQUET.headCx" :cy="RACQUET.axisY" :rx="bed.rx" :ry="bed.ry" />
@@ -166,7 +197,20 @@ const balanceDistance = computed(() =>
 
         <RacquetArt inline :strings="strung" />
 
-        <!-- halo de la banda del punto dulce: por detrás, sin tocar líneas -->
+        <!-- ============ aura del punto dulce, en los dos colores ============
+             El ANTES lleva SOLO el contorno de su aura, en azul discontinuo:
+             dos resplandores translúcidos encima se mezclan y sale un color
+             sucio. El DESPUÉS lleva su resplandor (el glow) y TAMBIÉN su
+             contorno, en naranja: así el área tiene su línea en los dos
+             estados y se ve dónde acaba cada uno. -->
+        <ellipse
+          v-if="before"
+          :cx="beforeBandCx"
+          :cy="RACQUET.axisY"
+          :rx="beforeHaloRx"
+          :ry="haloRy"
+          class="sl-diagram__haloBefore"
+        />
         <ellipse
           :cx="bandCx"
           :cy="RACQUET.axisY"
@@ -174,6 +218,14 @@ const balanceDistance = computed(() =>
           :ry="haloRy"
           :fill="`url(#${haloId})`"
           :clip-path="`url(#${bedId})`"
+        />
+        <ellipse
+          v-if="before"
+          :cx="bandCx"
+          :cy="RACQUET.axisY"
+          :rx="haloRx"
+          :ry="haloRy"
+          class="sl-diagram__haloAfter"
         />
 
         <!-- banda CoP → nodo sobre el eje largo -->
@@ -190,20 +242,7 @@ const balanceDistance = computed(() =>
         <circle :cx="copX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRing" />
         <circle :cx="nodeX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markDot" />
 
-        <!-- rótulos FUERA del marco y escalonados (E4-4).
-             El CoP va a la DERECHA de su ○: anclado a la izquierda cruzaba la
-             línea vertical del balance (32 cm) y la letra se leía como si
-             etiquetara el balance. -->
-        <text :x="copX + 12" :y="copTagY" text-anchor="start" class="sl-diagram__tag">
-          {{ t('analysis.derived.cop') }}
-        </text>
-        <text :x="nodeX + 12" :y="nodeTagY" text-anchor="start" class="sl-diagram__tag">
-          {{ t('analysis.derived.node') }}
-        </text>
-
-        <!-- ================= balance: línea + suelo + fulcro =================
-             Los rótulos CoP/nodo llevan halo del color del escenario, así la
-             línea de balance pasa por detrás sin empastar la letra. -->
+        <!-- ================= balance: línea + suelo + fulcro ================= -->
         <line
           :x1="balanceX"
           y1="34"
@@ -211,9 +250,6 @@ const balanceDistance = computed(() =>
           :y2="GROUND_Y - FULCRUM_H"
           class="sl-diagram__balanceLine"
         />
-        <text :x="balanceX" y="24" text-anchor="middle" class="sl-diagram__tag">
-          {{ t('analysis.field.balance') }}
-        </text>
 
         <line
           :x1="RACQUET.buttX"
@@ -226,6 +262,54 @@ const balanceDistance = computed(() =>
           :d="`M${balanceX} ${GROUND_Y - FULCRUM_H} L${balanceX + 26} ${GROUND_Y} L${balanceX - 26} ${GROUND_Y} Z`"
           class="sl-diagram__fulcrum"
         />
+
+        <!-- ============ ANTES (azul): sin las masas añadidas ============
+             Va el ÚLTIMO de los marcadores: son casi coincidentes (2 g mueven
+             el balance 1 o 2 mm), así que se pinta encima del estado actual
+             para que el recorrido se lea. Todo lo suyo va hueco o discontinuo,
+             para que el naranja del «después» siga asomando por debajo. -->
+        <g v-if="before" class="sl-diagram__before">
+          <rect
+            :x="beforeCopX"
+            :y="RACQUET.axisY - 9"
+            :width="beforeBandW"
+            height="18"
+            rx="4"
+            class="sl-diagram__bandBefore"
+          />
+          <!-- Mismo RADIO que el estado actual (9): si el «antes» fuese más
+               grande, el círculo azul envolvería al naranja y parecería que
+               uno queda dentro del otro. Lo único que cambia es la posición
+               (y el relleno: lo suyo va hueco o discontinuo). -->
+          <circle :cx="beforeCopX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
+          <circle :cx="beforeNodeX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
+          <line
+            :x1="beforeBalanceX"
+            y1="34"
+            :x2="beforeBalanceX"
+            :y2="GROUND_Y - FULCRUM_H"
+            class="sl-diagram__balanceLineBefore"
+          />
+          <path
+            :d="`M${beforeBalanceX} ${GROUND_Y - FULCRUM_H} L${beforeBalanceX + 26} ${GROUND_Y} L${beforeBalanceX - 26} ${GROUND_Y} Z`"
+            class="sl-diagram__fulcrumBefore"
+          />
+        </g>
+
+        <!-- ============ rótulos: SIEMPRE los últimos ============
+             Elaboran con halo del color del escenario, así que las líneas de
+             detrás cruzan sin empastar la letra (E4-4). El CoP va a la DERECHA
+             de su ○: anclado a la izquierda cruzaba la línea vertical del
+             balance y la letra se leía como si etiquetara el balance. -->
+        <text :x="copX + 12" :y="copTagY" text-anchor="start" class="sl-diagram__tag">
+          {{ t('analysis.derived.cop') }}
+        </text>
+        <text :x="nodeX + 12" :y="nodeTagY" text-anchor="start" class="sl-diagram__tag">
+          {{ t('analysis.derived.node') }}
+        </text>
+        <text :x="balanceX" y="24" text-anchor="middle" class="sl-diagram__tag">
+          {{ t('analysis.field.balance') }}
+        </text>
       </svg>
     </div>
 
@@ -248,7 +332,15 @@ const balanceDistance = computed(() =>
         <circle :cx="copX" cy="54" r="5.5" class="sl-diagram__markRing" />
         <circle :cx="nodeX" cy="54" r="5.5" class="sl-diagram__markDot" />
 
-        <!-- marcador de balance -->
+        <!-- marcador de balance: antes (azul discontinuo) y después (naranja) -->
+        <line
+          v-if="before"
+          :x1="beforeBalanceX"
+          y1="6"
+          :x2="beforeBalanceX"
+          y2="54"
+          class="sl-diagram__ruleBalanceBefore"
+        />
         <line :x1="balanceX" y1="6" :x2="balanceX" y2="54" class="sl-diagram__ruleBalance" />
         <text :x="balanceX" y="104" text-anchor="middle" class="sl-diagram__tag">
           {{ t('analysis.field.balance') }} {{ balanceDistance }}
@@ -266,6 +358,18 @@ const balanceDistance = computed(() =>
         </text>
       </svg>
     </div>
+
+    <!-- leyenda antes/después (solo en la comparación del Exp 5) -->
+    <p v-if="before" class="sl-diagram__legend">
+      <span class="sl-diagram__legendItem">
+        <span class="sl-diagram__swatch sl-diagram__swatch--before" aria-hidden="true" />
+        {{ t('experiment.report.before') }}
+      </span>
+      <span class="sl-diagram__legendItem">
+        <span class="sl-diagram__swatch sl-diagram__swatch--after" aria-hidden="true" />
+        {{ t('experiment.report.after') }}
+      </span>
+    </p>
   </div>
 </template>
 
@@ -273,6 +377,27 @@ const balanceDistance = computed(() =>
 .sl-diagram {
   display: grid;
   gap: var(--sl-space-3);
+
+  /* Tamaño ajustado (petición del autor: «en un monitor normal los gráficos
+     salen inmensos»). A contenedor completo (1180 px) la escena medía 652 px
+     de alto y los rótulos del SVG salían a 20-25 px; con este tope baja a
+     ~405 px y los rótulos se quedan en su tamaño nominal (12-15 px). Por
+     debajo de 736 px no se toca nada, así el móvil sigue igual. */
+  width: min(100%, 46rem);
+  margin-inline: auto;
+
+  /* Color del estado ACTUAL. Por defecto el azul de la app: así el informe de
+     análisis (que no compara nada) no cambia ni un pixel. Al pasar a comparar
+     —solo en la experimentación— el «después» se pinta de naranja y el
+     «antes» se queda en el azul de siempre («como estábamos»). */
+  --sl-mark: var(--sl-accent);
+  --sl-mark-soft: var(--sl-accent-soft);
+  --sl-glow: var(--sl-accent);
+}
+.sl-diagram.is-compare {
+  --sl-mark: var(--sl-after);
+  --sl-mark-soft: var(--sl-after-soft);
+  --sl-glow: var(--sl-after);
 }
 
 .sl-diagram__svg {
@@ -283,23 +408,23 @@ const balanceDistance = computed(() =>
 
 /* --------------------------- elementos --------------------------- */
 .sl-diagram__band {
-  fill: var(--sl-accent-soft);
-  stroke: var(--sl-accent);
+  fill: var(--sl-mark-soft);
+  stroke: var(--sl-mark);
   stroke-width: 1;
 }
 
 /* Los mismos símbolos que en Aprendizaje: ○ hueco · ● macizo. */
 .sl-diagram__markRing {
   fill: none;
-  stroke: var(--sl-accent);
+  stroke: var(--sl-mark);
   stroke-width: 3;
 }
 .sl-diagram__markDot {
-  fill: var(--sl-accent);
+  fill: var(--sl-mark);
 }
 
 .sl-diagram__tag {
-  fill: var(--sl-accent);
+  fill: var(--sl-mark);
   font-family: var(--sl-font-mono);
   font-size: 12px;
   font-weight: var(--sl-weight-bold);
@@ -312,9 +437,15 @@ const balanceDistance = computed(() =>
 }
 
 .sl-diagram__balanceLine {
-  stroke: var(--sl-accent);
+  stroke: var(--sl-mark);
   stroke-width: 3;
   stroke-dasharray: 7 7;
+}
+/* Al comparar la línea del «después» va sólida: si las dos fuesen
+   discontinuas y casi coincidentes (2 g mueven milímetros) los guiones se
+   mezclaban y la línea salía moteada de azul y naranja. */
+.sl-diagram.is-compare .sl-diagram__balanceLine {
+  stroke-dasharray: none;
 }
 
 .sl-diagram__ground {
@@ -328,6 +459,97 @@ const balanceDistance = computed(() =>
   stroke: var(--sl-border-hard);
   stroke-width: 4;
   stroke-linejoin: round;
+}
+/* Al comparar, el fulcro es marca del estado actual: hereda su color. */
+.sl-diagram.is-compare .sl-diagram__fulcrum {
+  stroke: var(--sl-mark);
+}
+
+/* --------------------------- antes (azul) ------------------------------
+   El «antes» es el azul de siempre («como estábamos»): se queda con el
+   vocabulario gráfico de siempre, en hueco o discontinuo. El «después» —lo
+   nuevo— es el naranja, así que ambos se distinguen de un vistazo y el
+   naranja no queda como fondo grande en el tema oscuro. */
+.sl-diagram__haloBefore {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  opacity: 0.9;
+}
+/* Contorno del aura ACTUAL: solo aparece al comparar, para que el informe de
+   análisis siga exactamente igual. Macizo, a diferencia del discontinuo del
+   «antes»: los dos se distinguen aunque casi se solapen. */
+.sl-diagram__haloAfter {
+  fill: none;
+  stroke: var(--sl-mark);
+  stroke-width: 2.5;
+}
+.sl-diagram__bandBefore {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.sl-diagram__markRingBefore {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 3;
+  /* Discontinuo y del MISMO radio que el actual: si fuese macizo taparía la
+     marca naranja por completo (casi coinciden) y no se vería el
+     desplazamiento. Entre guiones asoma lo actual; encima, lo anterior. */
+  stroke-dasharray: 5 4;
+}
+
+.sl-diagram__balanceLineBefore {
+  stroke: var(--sl-accent);
+  stroke-width: 3;
+  stroke-dasharray: 5 6;
+}
+
+.sl-diagram__fulcrumBefore {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.sl-diagram__ruleBalanceBefore {
+  stroke: var(--sl-accent);
+  stroke-width: 3;
+  stroke-dasharray: 4 5;
+}
+
+/* ----------------------------- leyenda ----------------------------- */
+.sl-diagram__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-space-4);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-diagram__legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+}
+
+.sl-diagram__swatch {
+  width: 20px;
+  height: 5px;
+  border-radius: var(--sl-radius-xs);
+}
+
+.sl-diagram__swatch--before {
+  background: repeating-linear-gradient(90deg, var(--sl-accent) 0 5px, transparent 5px 9px);
+}
+
+.sl-diagram__swatch--after {
+  background: var(--sl-mark);
 }
 
 /* ----------------------------- regla ----------------------------- */
@@ -346,12 +568,12 @@ const balanceDistance = computed(() =>
 }
 
 .sl-diagram__ruleBand {
-  fill: var(--sl-accent);
+  fill: var(--sl-mark);
   fill-opacity: 0.55;
 }
 
 .sl-diagram__ruleBalance {
-  stroke: var(--sl-accent);
+  stroke: var(--sl-mark);
   stroke-width: 3;
 }
 

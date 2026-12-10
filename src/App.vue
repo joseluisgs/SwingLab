@@ -331,7 +331,10 @@ watch(
 }
 
 .sl-main {
-  min-height: calc(100dvh - var(--sl-header-h) - 120px);
+  /* Crece hasta completar la ventana (ver #app en base.css): el pie queda
+     abajo y las vistas cortas no desplazan. Con `0 auto` nunca por debajo
+     de su contenido. */
+  flex: 1 0 auto;
   padding-block: var(--sl-space-6) var(--sl-space-7);
 }
 

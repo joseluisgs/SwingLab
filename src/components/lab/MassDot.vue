@@ -24,8 +24,14 @@ const props = withDefaults(
     label?: string
     /** Radio en unidades SVG. */
     r?: number
+    /**
+     * Momento de interacción (Exp 5): mientras la bola se arrastra, la
+     * transición de `transform` se apaga. Con ella, la bola llegaría a su
+     * sitio medio segundo DESPUÉS del dedo.
+     */
+    active?: boolean
   }>(),
-  { label: '1 g', r: 19 },
+  { label: '1 g', r: 19, active: false },
 )
 
 /** Ancho aproximado de un carácter de Ubuntu Mono a 15 px (medido: 8,8). */
@@ -39,7 +45,11 @@ const fontSize = computed(() => {
 </script>
 
 <template>
-  <g class="sl-massdot" :style="{ transform: `translate(${x}px, ${y}px)` }">
+  <g
+    class="sl-massdot"
+    :class="{ 'is-active': active }"
+    :style="{ transform: `translate(${x}px, ${y}px)` }"
+  >
     <circle :r="r" />
     <text y="5" text-anchor="middle" :style="{ fontSize: `${fontSize}px` }">{{ label }}</text>
   </g>
@@ -48,6 +58,10 @@ const fontSize = computed(() => {
 <style scoped>
 .sl-massdot {
   transition: transform var(--sl-dur-base) var(--sl-ease-out);
+}
+/* Arrastrando (Exp 5): sin transición o la bola va detrás del dedo. */
+.sl-massdot.is-active {
+  transition: none;
 }
 .sl-massdot circle {
   fill: var(--sl-accent);

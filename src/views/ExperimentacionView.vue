@@ -1,83 +1,212 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
+import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
+import QrScanner from '@/components/analysis/QrScanner.vue'
+import SavedList from '@/components/analysis/SavedList.vue'
+import WeightStage from '@/components/experiment/WeightStage.vue'
+import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
+import { saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
-import { computeBalanceCm, totalMassG, type MassPlacement } from '@/services/physics/balance'
-import { deltaSw } from '@/services/physics/swingweight'
-import { BUILD_BASE } from '@/components/lab/build'
-import RacquetArt from '@/components/lab/RacquetArt.vue'
-import MassDot from '@/components/lab/MassDot.vue'
-import { RACQUET, cmToX, zoneAt } from '@/components/lab/racquet'
+import { zoneAt } from '@/components/lab/racquet'
+import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
+import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
+import { validateInput } from '@/services/analysis/validate'
+import {
+  decodeExperiment,
+  payloadFromSearch as experimentPayloadFromSearch,
+} from '@/services/experiment/codec'
+import {
+  EXPERIMENT_VERSION,
+  LATERAL_RULE,
+  MASS_RULE,
+  POS_RULE,
+  type ExperimentInput,
+  type PlacedWeight,
+} from '@/services/experiment/schema'
+import {
+  compareExperiment,
+  expandWeight,
+  isPairZone,
+  lateralRAt,
+  type ExperimentComparison,
+} from '@/services/experiment/compute'
 
 /**
- * Experimentación (decisión del autor, 08/12/2026) — dos pestañas:
+ * Experimentación (decisión del autor, 08/12/2026) — tres pestañas:
  *
- *  · **pesos** — el usuario elige masa y posición con un slider, añade todos
- *    los pesos que quiera y ve el informe de la raqueta resultante (masa,
- *    balance y SW sobre la ficha de fábrica). Todo sale del motor:
- *    `computeBalanceCm` + `deltaSw`, nada de tablas;
- *  · **consejos** — se le pregunta qué busca y se le dan recetas con su
- *    efecto y su cuidado, con los números del doc 01 §5 (matriz de efectos).
+ *  · **datos** — la misma ficha que el análisis (peso, balance, longitud y
+ *    superficie de cabeza, más los secundarios), reutilizando `AnalysisForm`
+ *    tal cual, con entrada por QR y cargando desde los informes guardados;
+ *  · **pesos** — cualquier masa de 0,1 a 5 g en cualquier posición, **arrastrable**
+ *    en el lienzo, editable y recalculado sobre la marcha. En garganta y
+ *    cabeza la masa se parte en dos bolas simétricas (autor, confirmado);
+ *  · **consejos** — qué buscas y qué recetas existen, con su efecto y su
+ *    cuidado, y los números del doc 01 §5.
+ *
+ * Todo el cálculo vive en `services/experiment/compute.ts`; aquí solo se pinta.
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
-type Tab = 'weights' | 'advice'
-const tab = ref<Tab>('weights')
+type Tab = 'data' | 'weights' | 'advice'
+const tab = ref<Tab>('data')
 
-/* ------------------------------ pestaña pesos ------------------------------ */
+/* ------------------------------- datos base ------------------------------- */
 
-interface PlacedWeight {
-  id: number
-  massG: number
-  xCm: number
+const base = ref<AnalysisInput>({
+  ...ANALYSIS_INITIAL,
+  montaje: { ...ANALYSIS_INITIAL.montaje },
+})
+const baseIssues = computed(() => validateInput(base.value))
+const baseValid = computed(() => baseIssues.value.length === 0)
+const scanError = ref(false)
+
+/** Pasa a la pestaña de pesos con los datos ya validados. */
+function goWeights(): void {
+  if (!baseValid.value) return
+  tab.value = 'weights'
+  scrollToTop()
 }
 
-const MASS_OPTIONS = [0.5, 1, 2, 3, 5] as const
+/** Carga un análisis guardado como datos de la raqueta. */
+function loadNamed(next: AnalysisInput): void {
+  base.value = next
+  scanError.value = false
+  tab.value = 'weights'
+  scrollToTop()
+}
+
+/**
+ * Texto leído por la cámara: puede ser la URL completa (`…/analisis?d=…`)
+ * o el payload suelto. Se decodifica con el MISMO codec que el enlace.
+ */
+function onScan(text: string): void {
+  scanError.value = false
+  let payload = text
+  if (text.includes('?')) {
+    payload = payloadFromSearch(`?${text.split('?')[1]}`) ?? ''
+  }
+  const decoded = decodeAnalysis(payload)
+  if (!decoded) {
+    scanError.value = true
+    return
+  }
+  base.value = decoded
+  tab.value = 'weights'
+  scrollToTop()
+}
+
+/* --------------------------------- pesos --------------------------------- */
 
 const weights = ref<PlacedWeight[]>([])
-const massChoice = ref(1)
-const xChoice = ref(40)
-let nextId = 1
+const selectedId = ref<string | null>(null)
+let seq = 0
 
-function addWeight(): void {
-  weights.value.push({ id: nextId++, massG: massChoice.value, xCm: xChoice.value })
+function newId(): string {
+  seq += 1
+  return `w${seq}`
 }
 
-function removeWeight(id: number): void {
+/** Estado del «añadir» cuando no hay nada seleccionado. */
+const draft = ref<PlacedWeight>({ id: '', massG: 2, xCm: 54, rCm: lateralRAt(54) })
+
+/** La colocación que se está editando, o `null` para estar preparando una nueva. */
+const editing = computed(() => weights.value.find((w) => w.id === selectedId.value) ?? null)
+
+function select(id: string): void {
+  selectedId.value = id
+}
+
+function deselect(): void {
+  selectedId.value = null
+}
+
+function addWeight(): void {
+  const w: PlacedWeight = { ...draft.value, id: newId() }
+  weights.value = [...weights.value, w]
+  selectedId.value = w.id
+}
+
+function removeWeight(id: string): void {
   weights.value = weights.value.filter((w) => w.id !== id)
+  if (selectedId.value === id) selectedId.value = null
 }
 
 function clearWeights(): void {
   weights.value = []
+  selectedId.value = null
 }
 
-const additions = computed<MassPlacement[]>(() =>
-  weights.value.map((w) => ({ massG: w.massG, positionCm: w.xCm })),
+/** Mueve una colocación arrastrándola en el lienzo. */
+function onMove(id: string, xCm: number, rCm: number): void {
+  weights.value = weights.value.map((w) => (w.id === id ? { ...w, xCm, rCm } : w))
+}
+
+/** Actualiza un campo de la colocación seleccionada. */
+function patch(partial: Partial<PlacedWeight>): void {
+  const id = selectedId.value
+  if (!id) {
+    draft.value = { ...draft.value, ...partial }
+    return
+  }
+  weights.value = weights.value.map((w) => (w.id === id ? { ...w, ...partial } : w))
+}
+
+/**
+ * Cambia la posición. Si la lateral estaba **en su valor automático** (pegada
+ * al aro), la nueva posición la vuelve a calcular; si el usuario la había
+ * movido a mano, se respeta su decisión.
+ */
+function patchX(xCm: number): void {
+  const id = selectedId.value
+  if (!id) {
+    const auto = draft.value.rCm === lateralRAt(draft.value.xCm)
+    draft.value = { ...draft.value, xCm, rCm: auto ? lateralRAt(xCm) : draft.value.rCm }
+    return
+  }
+  weights.value = weights.value.map((w) => {
+    if (w.id !== id) return w
+    const auto = w.rCm === lateralRAt(w.xCm)
+    return { ...w, xCm, rCm: auto ? lateralRAt(xCm) : w.rCm }
+  })
+}
+
+/** El lateral solo existe en garganta/cabeza; en el mango va al eje. */
+function patchR(rCm: number): void {
+  const x = editing.value?.xCm ?? draft.value.xCm
+  patch({ rCm: isPairZone(x) ? rCm : 0 })
+}
+
+/* ------------------------------- lecturas -------------------------------- */
+
+const comparison = computed<ExperimentComparison | null>(() =>
+  baseValid.value
+    ? compareExperiment({ v: EXPERIMENT_VERSION, base: base.value, weights: weights.value })
+    : null,
 )
 
-const totalMass = computed(() => totalMassG(BUILD_BASE.massG, additions.value))
+/** El experimento completo, tal y como está ahora (para el QR y el guardado). */
+const experimentInput = computed<ExperimentInput>(() => ({
+  v: EXPERIMENT_VERSION,
+  base: base.value,
+  weights: weights.value,
+}))
 
-const balanceCm = computed(() =>
-  computeBalanceCm(BUILD_BASE.massG, BUILD_BASE.balanceCm, additions.value),
+/** Guarda el experimento actual con nombre en este dispositivo. */
+function saveExperiment(name: string): void {
+  saveNamed(name, experimentInput.value)
+}
+
+/** El último experimento se recuerda al salir, como en análisis. */
+watch(
+  experimentInput,
+  (value) => {
+    if (value.weights.length > 0) writeLast(value)
+  },
+  { deep: true },
 )
-
-const sw = computed(
-  () => BUILD_BASE.sw + additions.value.reduce((sum, a) => sum + deltaSw(a.massG, a.positionCm), 0),
-)
-
-const balanceLabel = computed(() =>
-  formatBalance({
-    lengthMm: 685.8,
-    balanceMm: balanceCm.value * 10,
-    mode: settings.balance,
-    units: settings.units,
-    locale: settings.locale,
-  }),
-)
-
-const xZone = computed(() => t(`learn.zone.${zoneAt(xChoice.value)}`))
 
 function fmt(value: number, decimals: number): string {
   return new Intl.NumberFormat(settings.locale, {
@@ -85,6 +214,125 @@ function fmt(value: number, decimals: number): string {
     maximumFractionDigits: decimals,
   }).format(value)
 }
+
+function signed(value: number, decimals: number): string {
+  if (Math.abs(value) < 10 ** -decimals) return '±0'
+  return `${value > 0 ? '+' : '−'}${fmt(Math.abs(value), decimals)}`
+}
+
+function balanceLabel(cm: number): string {
+  const lengthMm = (base.value.lengthCm ?? 68.58) * 10
+  return formatBalance({
+    lengthMm,
+    balanceMm: cm * 10,
+    mode: settings.balance,
+    units: settings.units,
+    locale: settings.locale,
+  })
+}
+
+/** Celdas de la barra de lecturas: antes → después con su Δ. */
+const readouts = computed(() => {
+  const c = comparison.value
+  if (!c) return []
+  return [
+    {
+      id: 'mass',
+      label: t('learn.metric.weight'),
+      before: `${fmt(c.before.massG, 1)} g`,
+      after: `${fmt(c.after.massG, 1)} g`,
+      delta: signed(c.delta.massG, 1),
+    },
+    {
+      id: 'balance',
+      label: t('learn.metric.balance'),
+      before: balanceLabel(c.before.balanceCm),
+      after: balanceLabel(c.after.balanceCm),
+      delta: `${signed(c.delta.balanceMm, 1)} mm`,
+    },
+    {
+      id: 'sw',
+      label: t('learn.metric.sw'),
+      before: fmt(c.before.sw, 1),
+      after: fmt(c.after.sw, 1),
+      delta: signed(c.delta.sw, 1),
+    },
+    {
+      id: 'tw',
+      label: t('learn.metric.tw'),
+      before: fmt(c.before.tw, 2),
+      after: fmt(c.after.tw, 2),
+      delta: signed(c.delta.tw, 2),
+    },
+    {
+      id: 'cop',
+      label: t('learn.ss.cop'),
+      before: `${fmt(c.before.copCm, 1)} cm`,
+      after: `${fmt(c.after.copCm, 1)} cm`,
+      delta: `${signed(c.delta.copMm, 1)} mm`,
+    },
+    {
+      id: 'mgr',
+      label: 'MGR/I',
+      before: fmt(c.before.mgrI, 2),
+      after: fmt(c.after.mgrI, 2),
+      delta: signed(c.delta.mgrI, 2),
+    },
+  ]
+})
+
+const zoneLabel = computed(() => {
+  const x = editing.value?.xCm ?? draft.value.xCm
+  return t(`learn.zone.${zoneAt(x)}`)
+})
+
+const lateralEnabled = computed(() => {
+  const x = editing.value?.xCm ?? draft.value.xCm
+  return isPairZone(x)
+})
+
+const massValue = computed({
+  get: () => editing.value?.massG ?? draft.value.massG,
+  set: (v: number) => patch({ massG: v }),
+})
+
+const posValue = computed({
+  get: () => editing.value?.xCm ?? draft.value.xCm,
+  set: (v: number) => patchX(v),
+})
+
+const lateralValue = computed({
+  get: () => editing.value?.rCm ?? draft.value.rCm,
+  set: (v: number) => patchR(v),
+})
+
+const paired = computed(() => {
+  const x = editing.value?.xCm ?? draft.value.xCm
+  const r = editing.value?.rCm ?? draft.value.rCm
+  return isPairZone(x) && r > 0
+})
+
+function scrollToTop(): void {
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+/**
+ * Un enlace/QR de experimentación (`?e=`) manda sobre el estado guardado:
+ * se restauran la raqueta Y cada peso en su sitio, tal y como los colocó.
+ */
+onMounted(() => {
+  const payload = experimentPayloadFromSearch(window.location.search)
+  if (payload === null) return
+  const decoded = decodeExperiment(payload)
+  if (decoded) {
+    base.value = decoded.base
+    weights.value = decoded.weights
+    tab.value = 'weights'
+    scanError.value = false
+  } else {
+    scanError.value = true
+  }
+})
 
 /* ----------------------------- pestaña consejos ---------------------------- */
 
@@ -101,123 +349,160 @@ const goal = ref<Goal>('stability')
       <p class="sl-exp__intro">{{ t('sections.experimentacion.text') }}</p>
     </header>
 
-    <div class="sl-exp__switch" role="tablist" :aria-label="t('experiment.title')">
-      <button
-        type="button"
-        class="sl-exp__btn"
-        :class="{ 'is-active': tab === 'weights' }"
-        role="tab"
-        :aria-selected="tab === 'weights'"
-        @click="tab = 'weights'"
-      >
-        {{ t('experiment.tabs.weights') }}
-      </button>
-      <button
-        type="button"
-        class="sl-exp__btn"
-        :class="{ 'is-active': tab === 'advice' }"
-        role="tab"
-        :aria-selected="tab === 'advice'"
-        @click="tab = 'advice'"
-      >
-        {{ t('experiment.tabs.advice') }}
-      </button>
+    <!-- barra de pestañas centrada y pegajosa: misma píldora que el resto de
+         la app (.sl-tablist / .sl-tab de lab.css) -->
+    <div class="sl-exp__tabs">
+      <div class="sl-tablist" role="tablist" :aria-label="t('experiment.title')">
+        <button
+          v-for="id in ['data', 'weights', 'advice'] as const"
+          :key="id"
+          type="button"
+          class="sl-tab"
+          :class="{ 'is-active': tab === id }"
+          role="tab"
+          :aria-selected="tab === id"
+          @click="tab = id"
+        >
+          {{ t(`experiment.tabs.${id}`) }}
+        </button>
+      </div>
     </div>
 
+    <!-- ======================= pestaña: datos ======================= -->
+    <template v-if="tab === 'data'">
+      <p class="sl-exp__hint">{{ t('experiment.data.hint') }}</p>
+
+      <p v-if="scanError" class="sl-exp__error" role="alert">
+        {{ t('analysis.error.load') }}
+      </p>
+
+      <AnalysisForm
+        v-model="base"
+        :issues="baseIssues"
+        generate-label-key="experiment.data.next"
+        @generate="goWeights"
+      />
+
+      <div class="sl-card sl-exp__load">
+        <h2 class="sl-card__title">{{ t('experiment.data.load') }}</h2>
+        <QrScanner @scan="onScan" />
+        <SavedList @load="loadNamed" />
+      </div>
+    </template>
+
     <!-- ======================= pestaña: pesos ======================= -->
-    <template v-if="tab === 'weights'">
+    <template v-else-if="tab === 'weights'">
       <div class="sl-card">
         <p class="sl-exp__hint">{{ t('experiment.weights.hint') }}</p>
 
+        <WeightStage
+          :weights="weights"
+          :selected-id="selectedId"
+          :locale="settings.locale"
+          :alt="t('experiment.weights.stageAlt')"
+          @select="select"
+          @move="onMove"
+        >
+          <template #hint>{{ t('experiment.weights.dragHint') }}</template>
+        </WeightStage>
+
+        <!-- control único: edita la seleccionada o prepara la siguiente -->
         <div class="sl-exp__controls">
-          <fieldset class="sl-exp__group">
-            <legend>{{ t('experiment.weights.mass') }}</legend>
-            <div class="sl-exp__chips">
-              <button
-                v-for="m in MASS_OPTIONS"
-                :key="m"
-                type="button"
-                class="sl-exp__chip"
-                :class="{ 'is-active': massChoice === m }"
-                :aria-pressed="massChoice === m"
-                @click="massChoice = m"
-              >
-                {{ fmt(m, m % 1 === 0 ? 0 : 1) }} g
-              </button>
+          <fieldset class="sl-exp__group sl-exp__group--grow">
+            <legend>
+              {{ t('experiment.weights.mass') }}:
+              <strong class="sl-num">{{ fmt(massValue, 1) }} g</strong>
+              <span v-if="paired" class="sl-exp__pair">
+                · {{ t('experiment.weights.paired', { mass: fmt(massValue / 2, 1) }) }}
+              </span>
+            </legend>
+            <div class="sl-exp__row">
+              <input
+                :value="massValue"
+                class="sl-exp__range"
+                type="range"
+                :min="MASS_RULE.min"
+                :max="MASS_RULE.max"
+                :step="MASS_RULE.step"
+                :aria-label="t('experiment.weights.mass')"
+                @input="massValue = Number(($event.target as HTMLInputElement).value)"
+              />
+              <input
+                :value="massValue"
+                class="sl-exp__number"
+                type="number"
+                :min="MASS_RULE.min"
+                :max="MASS_RULE.max"
+                :step="MASS_RULE.step"
+                :aria-label="t('experiment.weights.mass')"
+                @input="massValue = Number(($event.target as HTMLInputElement).value)"
+              />
             </div>
           </fieldset>
 
           <fieldset class="sl-exp__group sl-exp__group--grow">
             <legend>
               {{ t('experiment.weights.position') }}:
-              <strong class="sl-num">{{ fmt(xChoice, 1) }} cm</strong>
-              · {{ xZone }}
+              <strong class="sl-num">{{ fmt(posValue, 1) }} cm</strong>
+              · {{ zoneLabel }}
             </legend>
             <input
-              v-model.number="xChoice"
+              :value="posValue"
               class="sl-exp__range"
               type="range"
-              min="2"
-              max="67.5"
-              step="0.5"
+              :min="POS_RULE.min"
+              :max="POS_RULE.max"
+              :step="POS_RULE.step"
               :aria-label="t('experiment.weights.position')"
+              @input="posValue = Number(($event.target as HTMLInputElement).value)"
             />
           </fieldset>
 
-          <button type="button" class="sl-btn sl-btn--primary" @click="addWeight">
-            {{ t('experiment.weights.add') }}
-          </button>
+          <fieldset class="sl-exp__group sl-exp__group--grow" :disabled="!lateralEnabled">
+            <legend>
+              {{ t('experiment.weights.lateral') }}:
+              <strong class="sl-num">
+                {{ lateralEnabled ? `${fmt(lateralValue, 1)} cm` : t('experiment.weights.axis') }}
+              </strong>
+            </legend>
+            <input
+              :value="lateralValue"
+              class="sl-exp__range"
+              type="range"
+              min="0"
+              :max="LATERAL_RULE.max"
+              :step="LATERAL_RULE.step"
+              :aria-label="t('experiment.weights.lateral')"
+              @input="lateralValue = Number(($event.target as HTMLInputElement).value)"
+            />
+          </fieldset>
+
+          <div class="sl-exp__actions">
+            <button v-if="editing" type="button" class="sl-btn sl-btn--ghost" @click="deselect">
+              {{ t('experiment.weights.deselect') }}
+            </button>
+            <button
+              v-if="editing"
+              type="button"
+              class="sl-btn sl-btn--ghost"
+              @click="removeWeight(editing.id)"
+            >
+              {{ t('experiment.weights.remove') }}
+            </button>
+            <button v-else type="button" class="sl-btn sl-btn--primary" @click="addWeight">
+              {{ t('experiment.weights.add') }}
+            </button>
+          </div>
         </div>
 
-        <!-- raqueta con los pesos colocados -->
-        <div class="sl-exp__stage">
-          <svg
-            class="sl-exp__svg"
-            viewBox="0 -46 680 396"
-            fill="none"
-            role="img"
-            :aria-label="t('experiment.weights.stageAlt')"
-          >
-            <RacquetArt inline :strings="true">
-              <MassDot
-                v-for="w in weights"
-                :key="w.id"
-                :x="cmToX(w.xCm)"
-                :y="RACQUET.axisY"
-                :label="`${fmt(w.massG, w.massG % 1 === 0 ? 0 : 1)} g`"
-              />
-            </RacquetArt>
-          </svg>
-        </div>
-
+        <!-- lecturas: antes → después, en vivo -->
         <div class="sl-readouts">
-          <div class="sl-stat">
-            <span class="sl-stat__k">{{ t('learn.metric.weight') }}</span>
-            <span class="sl-stat__v sl-num">{{ fmt(totalMass, 1) }} g</span>
+          <div v-for="r in readouts" :key="r.id" class="sl-stat">
+            <span class="sl-stat__k">{{ r.label }}</span>
+            <span class="sl-stat__v sl-num">{{ r.after }}</span>
             <span class="sl-stat__d sl-num">
-              {{
-                totalMass === BUILD_BASE.massG
-                  ? '±0'
-                  : `${totalMass > BUILD_BASE.massG ? '+' : '−'}${fmt(Math.abs(totalMass - BUILD_BASE.massG), 1)}`
-              }}
-            </span>
-          </div>
-          <div class="sl-stat">
-            <span class="sl-stat__k">{{ t('learn.metric.balance') }}</span>
-            <span class="sl-stat__v sl-num">{{ balanceLabel }}</span>
-            <span class="sl-stat__d sl-num">
-              {{ fmt((balanceCm - BUILD_BASE.balanceCm) * 10, 1) }} mm
-            </span>
-          </div>
-          <div class="sl-stat">
-            <span class="sl-stat__k">{{ t('learn.metric.sw') }}</span>
-            <span class="sl-stat__v sl-num">{{ fmt(sw, 1) }} kg·cm²</span>
-            <span class="sl-stat__d sl-num">
-              {{
-                sw === BUILD_BASE.sw
-                  ? '±0'
-                  : `${sw > BUILD_BASE.sw ? '+' : '−'}${fmt(Math.abs(sw - BUILD_BASE.sw), 1)}`
-              }}
+              <span class="sl-stat__before">{{ r.before }}</span>
+              {{ r.delta }}
             </span>
           </div>
         </div>
@@ -227,11 +512,22 @@ const goal = ref<Goal>('stability')
         </div>
 
         <ul v-else class="sl-exp__list">
-          <li v-for="w in weights" :key="w.id" class="sl-exp__item">
-            <span class="sl-num">
-              {{ fmt(w.massG, w.massG % 1 === 0 ? 0 : 1) }} g · {{ fmt(w.xCm, 1) }} cm ·
-              {{ t(`learn.zone.${zoneAt(w.xCm)}`) }}
-            </span>
+          <li
+            v-for="w in weights"
+            :key="w.id"
+            class="sl-exp__item"
+            :class="{ 'is-selected': w.id === selectedId }"
+          >
+            <button type="button" class="sl-exp__pick" @click="select(w.id)">
+              <span class="sl-num">
+                <template v-if="expandWeight(w)[0]?.paired">
+                  {{ t('experiment.weights.twoBalls', { mass: fmt(w.massG / 2, 1) }) }}
+                </template>
+                <template v-else>{{ fmt(w.massG, 1) }} g</template>
+                · {{ fmt(w.xCm, 1) }} cm · {{ t(`learn.zone.${zoneAt(w.xCm)}`) }} ·
+                {{ w.rCm > 0 ? `${fmt(w.rCm, 1)} cm` : t('experiment.weights.axis') }}
+              </span>
+            </button>
             <button
               type="button"
               class="sl-exp__remove"
@@ -247,6 +543,16 @@ const goal = ref<Goal>('stability')
             </button>
           </li>
         </ul>
+      </div>
+
+      <!-- informe: sale en cuanto hay un peso, con el antes y el después
+           superpuestos en la misma gráfica -->
+      <div v-if="comparison && weights.length > 0" class="sl-card">
+        <ExperimentReport
+          :comparison="comparison"
+          :input="experimentInput"
+          @save="saveExperiment"
+        />
       </div>
     </template>
 
@@ -320,122 +626,127 @@ const goal = ref<Goal>('stability')
   color: var(--sl-text-mute);
 }
 
-/* Interruptor de pestañas: mismo patrón segmentado que Configuración. */
-.sl-exp__switch {
-  display: flex;
-  gap: var(--sl-space-1);
-  padding: var(--sl-space-1);
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-control);
-  justify-self: start;
-}
-
-.sl-exp__btn {
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-5);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
+.sl-exp__hint {
+  margin: 0;
   color: var(--sl-text-mute);
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--sl-dur-fast) var(--sl-ease-out),
-    color var(--sl-dur-fast) var(--sl-ease-out);
 }
 
-.sl-exp__btn:hover {
-  color: var(--sl-text);
+.sl-exp__error {
+  margin: 0;
+  padding: var(--sl-space-3);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-danger-soft, var(--sl-accent-soft));
+  color: var(--sl-danger, var(--sl-accent));
 }
 
-.sl-exp__btn.is-active {
-  background: var(--sl-bg-elv);
-  color: var(--sl-accent);
-  box-shadow: var(--sl-elev-1);
+.sl-exp__load {
+  justify-items: center;
 }
+
+/* Barra de pestañas: centrada y pegajosa bajo la cabecera REAL (token
+   `--sl-header-real`, medido en App.vue). Con la altura fija de 60 px se
+   metían debajo de la navegación en escritorio, donde la cabecera mide
+   113 px — el mismo fallo que ya tuvieron las de Aprendizaje. */
+.sl-exp__tabs {
+  position: sticky;
+  top: var(--sl-header-real);
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding-block: var(--sl-space-2);
+  background: var(--sl-bg-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sl-divider);
+}
+
+/* El aspecto de los botones lo manda `.sl-tablist` / `.sl-tab` de lab.css:
+   aquí solo va la barra pegajosa. */
+
+/* --------------------------------- controles --------------------------------- */
 
 .sl-exp__controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sl-space-4);
+  gap: var(--sl-space-3);
   align-items: end;
-}
-
-.sl-exp__hint {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
 }
 
 .sl-exp__group {
   display: grid;
   gap: var(--sl-space-2);
+  min-width: min(100%, 15rem);
   margin: 0;
-  padding: 0;
-  border: none;
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius-md);
 }
 
 .sl-exp__group--grow {
-  flex: 1 1 240px;
-  min-width: 0;
+  flex: 1 1 15rem;
 }
 
 .sl-exp__group legend {
-  padding: 0;
+  padding-inline: var(--sl-space-1);
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
-.sl-exp__chips {
-  display: flex;
-  gap: var(--sl-space-1);
-  padding: var(--sl-space-1);
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-control);
+.sl-exp__group:disabled {
+  opacity: 0.55;
 }
 
-.sl-exp__chips--wrap {
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.sl-exp__chip {
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-3);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
-  color: var(--sl-text-mute);
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  cursor: pointer;
-}
-
-.sl-exp__chip.is-active {
-  background: var(--sl-bg-elv);
+.sl-exp__pair {
   color: var(--sl-accent);
-  box-shadow: var(--sl-elev-1);
 }
 
 .sl-exp__range {
   width: 100%;
-  accent-color: var(--sl-accent);
 }
+
+/* masa: el deslizador y el campo numérico van de la mano, para poder
+   teclear «0,3» sin apartar la vista del control */
+.sl-exp__row {
+  display: flex;
+  gap: var(--sl-space-2);
+  align-items: center;
+}
+
+.sl-exp__row .sl-exp__range {
+  flex: 1;
+  min-width: 0;
+}
+
+.sl-exp__number {
+  width: 6rem;
+  min-height: var(--sl-tap);
+  padding-inline: var(--sl-space-2);
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius-sm, var(--sl-radius-md));
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+.sl-exp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+/* --------------------------------- lista --------------------------------- */
 
 .sl-exp__empty {
   padding: var(--sl-space-4);
-  border: 1px dashed var(--sl-border);
-  border-radius: var(--sl-radius-sm);
-  color: var(--sl-text-subtle);
-  font-size: var(--sl-text-sm);
+  border: 1px dashed var(--sl-line);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-mute);
   text-align: center;
 }
 
 .sl-exp__list {
   display: grid;
-  gap: var(--sl-space-1);
+  gap: var(--sl-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -444,51 +755,119 @@ const goal = ref<Goal>('stability')
 .sl-exp__item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-space-3);
-  padding: var(--sl-space-2) var(--sl-space-3);
-  border-radius: var(--sl-radius-sm);
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-1) var(--sl-space-2);
+  border-radius: var(--sl-radius-md);
   background: var(--sl-control);
-  font-size: var(--sl-text-sm);
+}
+
+.sl-exp__item.is-selected {
+  outline: 2px solid var(--sl-accent);
 }
 
 .sl-exp__item--clear {
+  justify-content: center;
   background: transparent;
-  justify-content: end;
+}
+
+.sl-exp__pick {
+  flex: 1;
+  min-height: var(--sl-tap);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sl-exp__remove {
   width: var(--sl-tap);
   height: var(--sl-tap);
   border: none;
-  border-radius: var(--sl-radius-sm);
+  border-radius: var(--sl-radius-pill);
   background: transparent;
   color: var(--sl-text-mute);
   font-size: var(--sl-text-lg);
-  line-height: 1;
   cursor: pointer;
 }
 
 .sl-exp__remove:hover {
-  color: var(--sl-danger);
+  color: var(--sl-danger, var(--sl-text));
+}
+
+/* --------------------------------- lecturas --------------------------------- */
+
+.sl-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--sl-space-3);
+}
+
+.sl-stat {
+  display: grid;
+  gap: var(--sl-space-1);
+  padding: var(--sl-space-3);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-control);
+}
+
+.sl-stat__k {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sl-stat__v {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-stat__d {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-accent);
+}
+
+.sl-stat__before {
+  color: var(--sl-text-mute);
+  text-decoration: line-through;
+}
+
+/* --------------------------------- consejos --------------------------------- */
+
+.sl-exp__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+.sl-exp__chip {
+  min-height: var(--sl-tap);
+  padding-inline: var(--sl-space-4);
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius-pill);
+  background: transparent;
+  color: var(--sl-text-mute);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sl-exp__chip.is-active {
+  border-color: var(--sl-accent);
+  background: var(--sl-accent-soft);
+  color: var(--sl-accent);
 }
 
 .sl-exp__why {
   margin: 0;
   color: var(--sl-text-mute);
-  text-align: center;
 }
 
 .sl-exp__recipes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sl-space-4);
-}
-
-@media (max-width: 720px) {
-  .sl-exp__recipes {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sl-space-3);
 }
 
 .sl-exp__recipe {
@@ -496,27 +875,19 @@ const goal = ref<Goal>('stability')
   gap: var(--sl-space-2);
   align-content: start;
   padding: var(--sl-space-4);
-  border: 1px solid var(--sl-divider);
   border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-elv);
-  box-shadow: var(--sl-elev-1);
+  background: var(--sl-control);
 }
 
 .sl-exp__recipeTitle {
   margin: 0;
   font-size: var(--sl-text-base);
-  color: var(--sl-accent);
 }
 
-.sl-exp__recipeEffect {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text);
-}
-
+.sl-exp__recipeEffect,
 .sl-exp__recipeCare {
   margin: 0;
-  font-size: var(--sl-text-xs);
-  color: var(--sl-warning);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
 }
 </style>

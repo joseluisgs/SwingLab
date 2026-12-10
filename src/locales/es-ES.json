@@ -319,10 +319,10 @@
     "report": {
       "title": "informe de análisis",
       "kicker": "análisis de raqueta",
-      "sub": "los datos que has introducido, de dónde sale cada número y cómo se comporta la raqueta",
+      "sub": "Tus datos, de dónde sale cada número y qué dicen de cómo se comporta tu raqueta.",
       "data": "datos de la raqueta",
       "mass": "cómo está configurada",
-      "ranges": "dónde queda tu raqueta",
+      "ranges": "tu raqueta en comparación con la media",
       "derived": "cómo se comporta",
       "diagram": "diagrama · balance / punto dulce",
       "print": "guardar en pdf",
@@ -342,7 +342,7 @@
     },
     "save": {
       "title": "guardar y compartir",
-      "hint": "descarga el qr para abrir este análisis en otro móvil, o salvalo con nombre para volver a usarlo cuando quieras",
+      "hint": "Descarga el QR para abrir este análisis en otro móvil, o sálvalo con nombre para recuperarlo cuando quieras.",
       "saveAs": "salvar como",
       "loading": "preparando el qr…",
       "name": "nombre del análisis",
@@ -369,95 +369,145 @@
     }
   },
   "experiment": {
-    "title": "experimentación",
+    "title": "Experimentación",
     "tabs": {
-      "weights": "pesos",
-      "advice": "consejos"
+      "weights": "Pesos",
+      "advice": "Consejos",
+      "data": "Datos"
     },
     "weights": {
-      "hint": "elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar)",
-      "mass": "masa",
-      "position": "posición en la raqueta",
-      "stageAlt": "raqueta con los pesos colocados",
-      "add": "añadir peso",
-      "remove": "quitar este peso",
-      "clear": "vaciar todos",
-      "empty": "aún no has colocado ningún peso: elige masa y posición y pulsa «añadir peso»"
+      "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
+      "mass": "Masa",
+      "position": "Posición en la raqueta",
+      "stageAlt": "Raqueta con los pesos colocados",
+      "add": "Añadir peso",
+      "remove": "Quitar este peso",
+      "clear": "Limpiar todo",
+      "empty": "Aún no has colocado ningún peso: elige masa y posición y pulsa «añadir peso».",
+      "dragHint": "Arrastra los pesos para moverlos: horizontal = posición, vertical = lado de la raqueta. En garganta y cabeza la masa se reparte en dos pesos simétricos (3 y 9); en el mango, sobre el eje.",
+      "lateral": "Desplazamiento lateral",
+      "axis": "Sobre el eje",
+      "paired": "Se reparte en dos pesos de {mass} g (3 y 9)",
+      "twoBalls": "2 × {mass} g",
+      "deselect": "Dejar de editar"
     },
     "advice": {
-      "question": "¿qué buscas?",
+      "question": "¿Qué buscas?",
       "goals": {
-        "stability": "más estabilidad",
-        "power": "más potencia",
-        "maneuver": "más maniobrabilidad",
-        "sweet": "punto dulce más grande",
-        "arm": "brazo más cómodo"
+        "stability": "Más estabilidad",
+        "power": "Más potencia",
+        "maneuver": "Más maniobrabilidad",
+        "sweet": "Punto dulce más grande",
+        "arm": "Brazo más cómodo"
       },
       "stability": {
-        "why": "la cara se te tuerce en los golpes descentrados",
+        "why": "La cara se te tuerce en los golpes descentrados.",
         "r1": {
           "where": "2 g a las 3 y 2 g a las 9 (4 g en total)",
-          "effect": "máxima estabilidad torsional: el punto dulce se ancha (tw +0,68) y el sw sube solo 7,6",
-          "care": "no es la receta de potencia: el empuje crece menos que con masa en punta"
+          "effect": "Máxima estabilidad torsional: el punto dulce se ancha (TW +0,68) y el SW sube solo 7,6.",
+          "care": "No es la receta de potencia: el empuje crece menos que con masa en punta."
         },
         "r2": {
           "where": "1 g a las 10 y 1 g a las 2 (2 g en total)",
-          "effect": "estabilidad con más empuje: sw +5,2 y el punto dulce sube un poco",
-          "care": "si lo que te falta es potencia, mejor 4 g repartidos en esas dos zonas"
+          "effect": "Estabilidad con más empuje: SW +5,2 y el punto dulce sube un poco.",
+          "care": "Si lo que te falta es potencia, mejor 4 g repartidos en esas dos zonas."
         }
       },
       "power": {
-        "why": "la bola te sale corta con swing completo",
+        "why": "La bola te sale corta con swing completo.",
         "r1": {
           "where": "4 g a las 12",
-          "effect": "máxima potencia: sw +12,4 y el punto dulce sube ~1 cm",
-          "care": "es lo que más carga el swing y más tarda el contacto: no te pases"
+          "effect": "Máxima potencia: SW +12,4 y el punto dulce sube ~1 cm.",
+          "care": "Es lo que más carga el swing y más tarda el contacto: no te pases."
         },
         "r2": {
           "where": "2 g a las 10 y 2 g a las 2 (4 g en total)",
-          "effect": "compromiso potencia + estabilidad: sw +10,4 y tw +0,24",
-          "care": "paga sw en maniobrabilidad: el marco se siente más pesado de girar"
+          "effect": "Compromiso potencia + estabilidad: SW +10,4 y TW +0,24.",
+          "care": "Paga SW en maniobrabilidad: el marco se siente más pesado de girar."
         }
       },
       "maneuver": {
-        "why": "llegas tarde y el marco se te queda pesado de girar",
+        "why": "Llegas tarde y el marco se te queda pesado de girar.",
         "r1": {
           "where": "1-2 g en la base del puño (contrapeso)",
-          "effect": "balance más hl: el marco gira antes y sube el mgr/i (sensación «bloque»)",
-          "care": "resta plow through: la bola te empuja un poco más"
+          "effect": "Balance más HL: el marco gira antes y sube el MGR/I (sensación «bloque»).",
+          "care": "Resta plow through: la bola te empuja un poco más."
         },
         "r2": {
-          "where": "quito masa de punta si la hay",
-          "effect": "sw más bajo: aceleración más rápida en preparaciones cortas",
-          "care": "pierde profundidad: si tu swing es largo, piénsalo dos veces"
+          "where": "Quito masa de punta si la hay.",
+          "effect": "SW más bajo: aceleración más rápida en preparaciones cortas.",
+          "care": "Pierde profundidad: si tu swing es largo, piénsalo dos veces."
         }
       },
       "sweet": {
-        "why": "fallas más de lo que deberías en los bordes del cordaje",
+        "why": "Fallas más de lo que deberías en los bordes del cordaje.",
         "r1": {
-          "where": "bajar la tensión 1-2 kg",
-          "effect": "el punto dulce crece y el marco flexiona más (el ra no cambia: cambia lo que sientes)",
-          "care": "si bajas mucho, la bola se te va larga y el cordaje dura menos"
+          "where": "Bajar la tensión 1-2 kg.",
+          "effect": "El punto dulce crece y el marco flexiona más (el RA no cambia: cambia lo que sientes).",
+          "care": "Si bajas mucho, la bola se te va larga y el cordaje dura menos."
         },
         "r2": {
           "where": "1 g a las 3 y 1 g a las 9 (2 g en total)",
-          "effect": "el punto dulce se ancha hacia los lados (tw +0,34)",
-          "care": "aporta poca potencia: sw solo +3,8"
+          "effect": "El punto dulce se ancha hacia los lados (TW +0,34).",
+          "care": "Aporta poca potencia: SW solo +3,8."
         }
       },
       "arm": {
-        "why": "te duele el codo o el hombro después de jugar",
+        "why": "Te duele el codo o el hombro después de jugar.",
         "r1": {
-          "where": "bajar el sw: quita masa de punta y revisa el peso total",
-          "effect": "menos inercia que absorber en cada golpe: menos sacudida",
-          "care": "pierdes estabilidad y profundidad: compensa con la técnica, no con más peso"
+          "where": "Bajar el SW: quita masa de punta y revisa el peso total.",
+          "effect": "Menos inercia que absorber en cada golpe: menos sacudida.",
+          "care": "Pierdes estabilidad y profundidad: compensa con la técnica, no con más peso."
         },
         "r2": {
-          "where": "elige un marco de ra < 60 y no satures la tensión",
-          "effect": "menos vibración que llega al brazo y contacto más largo en la bola",
-          "care": "un marco blando exige más swing para la misma potencia"
+          "where": "Elige un marco de RA < 60 y no satures la tensión.",
+          "effect": "Menos vibración que llega al brazo y contacto más largo en la bola.",
+          "care": "Un marco blando exige más swing para la misma potencia."
         }
       }
+    },
+    "data": {
+      "hint": "Los mismos datos que en análisis: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
+      "next": "Siguiente: pesos",
+      "load": "O carga los datos de otra forma"
+    },
+    "error": {
+      "mass": "La masa debe estar entre {min} y {max} g",
+      "position": "La posición debe estar entre {min} y {max} cm"
+    },
+    "report": {
+      "kicker": "Informe de experimentación",
+      "title": "Antes / después",
+      "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
+      "summary": "Qué te ha aportado",
+      "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
+      "effects": {
+        "swUp": "El swingweight sube {value}: la bola sale con más fuerza, pero el marco te cuesta más de acelerar.",
+        "swDown": "El swingweight baja {value}: aceleras antes y llegas antes a la bola, a costa de profundidad.",
+        "twUp": "El twistweight sube {value}: el punto dulce se ensancha y la cara se tuerce menos en los golpes descentrados.",
+        "twDown": "El twistweight baja {value}: el punto dulce se estrecha y la cara se te tuerce más en los golpes descentrados.",
+        "balanceUp": "El balance sube {value}: más masa en la cabeza, con más empuje y menos maniobra.",
+        "balanceDown": "El balance baja {value}: la cabeza se aligera, el marco gira antes y pierdes un poco de empuje.",
+        "mgrUp": "El MGR/I sube {value}: mejor mezcla de potencia y maniobra.",
+        "mgrDown": "El MGR/I baja {value}: pierdes un poco de empuje y de maniobra.",
+        "copUp": "El centro de percusión sube {value}: el punto dulce se desplaza hacia la punta.",
+        "copDown": "El centro de percusión baja {value}: el punto dulce se desplaza hacia el asa.",
+        "nodeUp": "El nodo de vibración sube {value}: la zona quieta se desplaza hacia la punta.",
+        "nodeDown": "El nodo de vibración baja {value}: la zona quieta se desplaza hacia el asa.",
+        "none": "Los números apenas se han movido: con esta masa y en esta posición el cambio se nota poco."
+      },
+      "where": "Dónde va cada peso",
+      "whereHint": "Cada peso colocado y cómo se reparte en la raqueta.",
+      "total": "Masa añadida",
+      "pairedNote": "En {count} de ellos la masa se reparte en dos pesos simétricos",
+      "how": "Cómo se comporta",
+      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la banda marca lo normal en una raqueta adulta.",
+      "diagram": "Diagrama · balance / punto dulce",
+      "diagramHint": "En azul, la raqueta sin los pesos y en naranja, con ellos: balance, centro de percusión y nodo en un mismo gráfico.",
+      "save": "Guardar y compartir",
+      "saveHint": "Usa el QR para volver a recuperar esta configuración, o sálvalo con nombre para continuar experimentando con él.",
+      "before": "Antes",
+      "after": "Después"
     }
   },
   "learn": {
@@ -663,8 +713,8 @@
     "ss": {
       "label": "Dónde colocar el plomo",
       "none": "sin plomo",
-      "cop": "Centro de percusión",
-      "node": "Nodo",
+      "cop": "centro de percusión",
+      "node": "nodo de vibración",
       "width": "Anchura",
       "shift": "Se mueve",
       "center": "centro del cordaje",
