@@ -40,8 +40,8 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | consejos con mini-raquetas y «aplicar receta» | ⬜ |
 | curva de reparto de masa | ⬜ |
 | escenarios A/B | ⬜ |
-| e2e `experiment.spec.ts` | ⬜ |
-| capturas finales (escritorio, tablet, móvil) | ⬜ |
+| e2e `experiment.spec.ts` | ✅ hecha — 5 tests × 8 proyectos = **40 en verde**: flujo completo, «Nuevo experimento», aviso al recargar, PDF y consejos |
+| capturas finales (escritorio, tablet, móvil) | ⏸ **no ahora**: hechas y **borradas** — mientras el producto siga cambiando se quedan obsoletas; se sacan al cerrar versión (decisión del autor, 11/12/2026) |
 | **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
 | **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
@@ -671,8 +671,20 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       cablearlo).
 - [ ] **curva de reparto de masa** en el informe.
 - [ ] **escenarios A/B** del experimento.
-- [ ] **e2e `experiment.spec.ts`** en los 8 proyectos de Playwright.
-- [ ] **capturas finales**: escritorio, tablet y móvil.
+- [x] **e2e `experiment.spec.ts`** en los 8 proyectos de Playwright.
+      **Hecho (11/12/2026): 5 tests × 8 = 40 en verde.** Cubre (con el
+      catálogo interceptado): **flujo completo** datos → pesos → informe con
+      «Antes / después» y sus secciones; **«Nuevo experimento»** desde la
+      pestaña de Pesos (pesos, informe, escena y pestaña a cero); **aviso al
+      recargar** → «Cargar el último experimento» restaura; **«Guardar en
+      PDF»** visible en pantalla y **oculto en papel** (con las pestañas
+      también fuera); y **consejos** cambiando de objetivo (las recetas
+      cambian y el chip queda `aria-pressed`).
+- [ ] **capturas finales**: escritorio, tablet y móvil. **Puestas en pausa
+      (11/12/2026)**: se llegaron a generar (5 vistas × 3 tamaños,
+      `docs/capturas/`, 2,6 MB) y **se borraron** — mientras el producto
+      siga cambiando salen obsoletas al día siguiente. Se sacan **al cerrar
+      versión**, cuando el diseño deje de moverse.
 - [x] **PNG/JPG de nuestra imagen + `og:image`** (petición del autor):
       «con ello podemos completar el SEO cuando se pegue enlaces en Twitter o
       redes sociales o WhatsApp». **Hecho 11/12/2026**:
