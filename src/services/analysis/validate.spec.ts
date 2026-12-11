@@ -1,11 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { ANALYSIS_PRESET, type AnalysisInput } from './schema'
-import { isValidPattern, normalizePattern, validateInput } from './validate'
+import { isValidPattern, normalizePattern, validateInput, warnInput } from './validate'
 
 /** Base válida: el preset Ezone. */
 const base = (): AnalysisInput => ({ ...ANALYSIS_PRESET })
 
 const withField = (patch: Partial<AnalysisInput>): AnalysisInput => ({ ...base(), ...patch })
+
+describe('warnInput — SW que no cuadra con el montaje (aviso, no bloquea)', () => {
+  it('sin encordar y SW por encima del rango avisa, pero no bloquea', () => {
+    const aviso = warnInput(withField({ sw: 320 }))
+    expect(aviso).toHaveLength(1)
+    expect(aviso[0]?.key).toBe('analysis.warn.swUnstrung')
+    // sigue siendo válido para generar informe y para cargar enlaces antiguos
+    expect(validateInput(withField({ sw: 320 }))).toEqual([])
+  })
+
+  it('con cuerdas ese mismo SW no avisa; y uno bajo encordado sí', () => {
+    const encordada = { ...base().montaje, strung: true }
+    expect(warnInput(withField({ sw: 320, montaje: encordada }))).toEqual([])
+    const bajo = warnInput(withField({ sw: 240, montaje: encordada }))
+    expect(bajo).toHaveLength(1)
+    expect(bajo[0]?.key).toBe('analysis.warn.swStrung')
+  })
+
+  it('sin SW no hay nada que avisar', () => {
+    expect(warnInput(base())).toEqual([])
+  })
+})
 
 describe('validateInput — rangos realistas', () => {
   it('el preset Ezone es válido', () => {

@@ -15,7 +15,7 @@ import {
   type OptionalFieldId,
 } from '@/services/analysis/schema'
 import { pendingFields } from '@/services/analysis/report'
-import { normalizePattern, type FieldIssue } from '@/services/analysis/validate'
+import { normalizePattern, warnInput, type FieldIssue } from '@/services/analysis/validate'
 import { useSettingsStore } from '@/stores/settings'
 import { balanceMmToPoints, pointsToBalanceMm, roundTo } from '@/services/physics/units'
 
@@ -236,6 +236,9 @@ function showError(field: string): boolean {
 }
 
 const montajeIssues = computed(() => issuesFor('montaje'))
+
+/** Avisos suaves (no bloquean): p. ej. un SW que no cuadra con el montaje. */
+const warnings = computed(() => warnInput(input.value))
 const showMontajeError = computed(
   () => touched.value.has('montaje') && montajeIssues.value.length > 0,
 )
@@ -446,6 +449,10 @@ function reset(): void {
       </p>
       <p v-else-if="!input.montaje.strung" class="sl-form__hint">
         {{ t('analysis.form.damperNeedsStrings') }}
+      </p>
+      <!-- SW que no cuadra con el estado de montaje: aviso suave, no bloquea -->
+      <p v-for="w in warnings" :key="w.key" class="sl-form__hint" role="status">
+        {{ t(w.key, w.params) }}
       </p>
     </fieldset>
 

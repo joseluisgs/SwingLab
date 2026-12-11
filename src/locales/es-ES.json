@@ -213,9 +213,9 @@
   },
   "analysis": {
     "form": {
-      "basics": "Tus datos",
+      "basics": "Tus datos al medirla",
       "mounted": "Estado de montaje",
-      "mountedHint": "Marca lo que lleva montado justo cuando la pesas",
+      "mountedHint": "Marca lo que lleva montado justo cuando la mides (porque lo mismo hay más que pesar)",
       "mount": {
         "strung": "Encordada",
         "overgrip": "Overgrip",
@@ -271,6 +271,10 @@
       "balanceLength": "Con esa longitud el balance no puede pasar de {max} mm",
       "version": "Este enlace es de otra versión de la app",
       "load": "No se pudo leer el análisis del enlace: está corrupto o pertenece a otra versión de la app"
+    },
+    "warn": {
+      "swUnstrung": "Ese SW ({value}) parece medido con cuerdas: sin encordar se llega hasta {max}. Si es tu medición, déjalo; si viene de la ficha, revisa el estado de montaje.",
+      "swStrung": "Ese SW ({value}) parece bajo para ir encordado: con cuerdas se espera {min} o más."
     },
     "badge": {
       "introduced": "Introducido",

@@ -6,6 +6,7 @@ import {
   HEAD_RULE,
   LENGTH_RULE,
   MIN_FRAME_G,
+  TYPICAL,
   WEIGHT_RULE,
   type AnalysisInput,
   type OptionalFieldId,
@@ -219,6 +220,35 @@ export function validateInput(input: AnalysisInput): FieldIssue[] {
   }
 
   return issues
+}
+
+/**
+ * Avisos **suaves**: no bloquean nada (ni el informe ni la carga de un
+ * enlace antiguo — por eso van aparte de `validateInput`), solo avisan de
+ * un SW que no cuadra con el estado de montaje. *tarea (iv) del SW, 11/12/2026*:
+ *
+ * - **sin encordar** y SW > 305 → ese SW parece medido **con cuerdas**;
+ * - **encordado** y SW < 260 → ese SW parece **demasiado bajo** para un
+ *   montaje con cuerdas.
+ *
+ * Los rangos salen de `TYPICAL`, los mismos que usa el gráfico de rangos.
+ */
+export function warnInput(input: AnalysisInput): FieldIssue[] {
+  const sw = input.sw
+  if (typeof sw !== 'number' || !Number.isFinite(sw)) return []
+  const [minStrung] = TYPICAL.sw.strung
+  const [, maxUnstrung] = TYPICAL.sw.unstrung
+  const strung = input.montaje?.strung === true
+
+  if (!strung && sw > maxUnstrung) {
+    return [
+      { field: 'sw', key: 'analysis.warn.swUnstrung', params: { value: sw, max: maxUnstrung } },
+    ]
+  }
+  if (strung && sw < minStrung) {
+    return [{ field: 'sw', key: 'analysis.warn.swStrung', params: { value: sw, min: minStrung } }]
+  }
+  return []
 }
 
 /** ¿La entrada está lista para generar informe? */
