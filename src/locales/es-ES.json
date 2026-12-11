@@ -1,18 +1,9 @@
 {
   "app": {
-    "name": "SwingLab Tennis",
-    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un análisis que razona por qué."
+    "name": "SwingLab Tennis"
   },
   "common": {
-    "loading": "Cargando…",
     "close": "Cerrar",
-    "back": "Volver",
-    "next": "Siguiente",
-    "accept": "Aceptar",
-    "cancel": "Cancelar",
-    "reset": "Restablecer",
-    "copy": "Copiar",
-    "copied": "¡Copiado!",
     "soon": "En construcción",
     "skipContent": "Saltar al contenido",
     "backToTop": "Volver arriba"
@@ -21,7 +12,6 @@
     "label": "Navegación principal",
     "home": "Inicio",
     "personalizacion": "Personalización",
-    "inversa": "Receta",
     "igualacion": "Igualación",
     "analisis": "Análisis",
     "experimentacion": "Experimentación",
@@ -253,7 +243,6 @@
       "mm": "mm",
       "cm": "cm",
       "in2": "in²",
-      "kg": "kg",
       "kgcm2": "kg·cm²",
       "pt": "pt"
     },
@@ -266,7 +255,6 @@
       "damperNeedsStrings": "Sin cuerdas no hay antivibrador",
       "damperPosition": "La posición del antivibrador tiene que quedar dentro de la raqueta (máx. {max} cm)",
       "gripLength": "El puño no puede llegar hasta donde empieza la cabeza (máx. {max} cm)",
-      "ra": "El RA tiene que estar entre 40 y 90: has puesto {value}",
       "frameMass": "Con ese peso el marco quedaría en {value} g, por debajo del mínimo de {min} g: no cuadra",
       "balanceLength": "Con esa longitud el balance no puede pasar de {max} mm",
       "version": "Este enlace es de otra versión de la app",
@@ -322,22 +310,8 @@
       "colComponent": "Componente",
       "colMass": "Masa · posición"
     },
-    "zones": {
-      "twelve": "12 (punta)",
-      "tenTwo": "10 y 2",
-      "threeNine": "3 y 9",
-      "throat": "Garganta",
-      "handle": "Mango",
-      "butt": "Base del puño"
-    },
-    "feel": {
-      "heavy": "Cabezota: potencia cruda, pero se hace larga de mover en devoluciones rápidas.",
-      "stable": "Estable: mucha masa en el aro; aguanta el golpe fuerte pero exige golpear en el momento justo.",
-      "fast": "Rápida: acelera enseguida, ideal si llegas tarde, pero perdona menos los errores.",
-      "block": "De bloque: masa repartida que ayuda a devolver con el golpe corto y a controlar.",
-      "maneuver": "Maniobra: balance hacia el mango, se coloca enseguida, con algo menos de plow through.",
-      "balanced": "Equilibrada: ni se te va de las manos ni te falta masa; un punto de partida sensato."
-    },
+    "zones": {},
+    "feel": {},
     "report": {
       "title": "Informe de análisis",
       "kicker": "Análisis de raqueta",
@@ -353,9 +327,6 @@
       "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
     },
     "diagram": {
-      "balance": "Balance",
-      "cop": "CoP",
-      "node": "Nodo",
       "alt": "Diagrama de la raqueta con el punto de balance y la banda del punto dulce marcados",
       "unit": {
         "metric": "cm desde la base del puño",
@@ -777,17 +748,10 @@
       "bImperial": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3 pulgadas desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional."
     }
   },
-  "footer": {
-    "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
-    "warnings": "Leer advertencias",
-    "madeBy": "Hecho por José Luis González Sánchez"
-  },
+  "footer": {},
   "author": {
     "name": "José Luis González Sánchez",
-    "short": "José Luis González",
-    "credentials": "PhD · Profesor de Desarrollo de Software",
-    "site": "joseluisgs.dev",
-    "visitSite": "Visitar joseluisgs.dev"
+    "site": "joseluisgs.dev"
   },
   "social": {
     "label": "Redes sociales de José Luis González Sánchez",

@@ -49,7 +49,7 @@ flujos), y dentro de cada nivel lo que se puede **probar y enseñar** el mismo d
 | **F3** | **Export / import JSON (C5)** | `06` C5 | `JSON.stringify` → `Blob` → descarga; lectura con `<input type=file>` + validación de esquema | Sin dependencias; ya existe `services/storage/local.ts` |
 | **F4** | **Unidades imperiales en vivo** | `03` §4.2 | Factor desde `units.ts` + `Intl.NumberFormat` en cada número mostrado | Los factores ya están testados |
 | **F5** | **Estados vacío / carga / error** | `08` §4.4 | Diseñarlos de verdad (no son huecos grises) | Solo CSS + Vue, sube el listón de D24 barato |
-| **F6** | **PWA: manifest + iconos** | `05` | Rasterizar `brand/` a 16/32/180/192/512 + maskable, `vite-plugin-pwa`, theme-color | Script Node + config |
+| **F6** | **PWA: manifest + iconos** | `05` | Rasterizar `public/favicon.svg` a 16/32/180/192/512 + maskable, `vite-plugin-pwa`, theme-color | Script Node + config |
 | **F7** | **Enlace compartible** | `15` | `lz-string` (ya instalado) → config en el hash de la URL | 1 dependencia ya presente |
 | **F8** | **Glosario interactivo** | `02` | Tooltip/`<abbr>` con la definición al tocar cada término | Contenido en los docs |
 

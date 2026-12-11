@@ -102,28 +102,6 @@ export function normalizeWeights(weights: readonly PlacedWeight[]): PlacedWeight
   return out
 }
 
-/** Comprueba una lista ya normalizada y devuelve sus problemas, si los hay. */
-export function validateWeights(weights: readonly PlacedWeight[]): WeightIssue[] {
-  const issues: WeightIssue[] = []
-  for (const w of weights) {
-    if (w.massG < MASS_RULE.min || w.massG > MASS_RULE.max) {
-      issues.push({
-        field: w.id,
-        key: 'experiment.error.mass',
-        params: { min: MASS_RULE.min, max: MASS_RULE.max },
-      })
-    }
-    if (w.xCm < POS_RULE.min || w.xCm > POS_RULE.max) {
-      issues.push({
-        field: w.id,
-        key: 'experiment.error.position',
-        params: { min: POS_RULE.min, max: POS_RULE.max },
-      })
-    }
-  }
-  return issues
-}
-
 /** Colocación vacía: el estado inicial de un experimento nuevo. */
 export function emptyExperiment(base: AnalysisInput): ExperimentInput {
   return { v: EXPERIMENT_VERSION, base, weights: [] }

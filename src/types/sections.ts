@@ -17,7 +17,3 @@ export const SECTIONS = [
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number]
-
-export function isSectionId(value: string): value is SectionId {
-  return (SECTIONS as readonly string[]).includes(value)
-}

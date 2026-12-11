@@ -71,8 +71,3 @@ export async function idbDel(key: string): Promise<void> {
     // idem.
   }
 }
-
-/** Solo para tests: cierra la conexión y olvida el estado. */
-export function idbReset(): void {
-  dbPromise = null
-}

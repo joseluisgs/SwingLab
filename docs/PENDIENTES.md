@@ -49,7 +49,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **experimentación: no se puede empezar uno nuevo y recargar lo borra** (petición del autor, 11/12/2026) | ✅ hecha — botón **«Nuevo experimento»** en la pestaña Pesos (limpia datos, pesos, selección y pestaña) + **aviso al recargar** con «Cargar el último experimento» / «Empezar uno nuevo» (antes se perdía en silencio: `writeLast` guardaba pero nadie leía). Verificado en Chromium |
 | **sanitizar el SW del catálogo (va con cuerdas)** (petición del autor, 11/12/2026) | ✅ hecha — `sanitizeSw()` en `toEntry()`: descarta el SW imposible/relleno (**577 de 715 son el 320 exacto**) y descuenta **28,8** de cuerdas al SW encordado → **Ezone 320 → 291,2**. Queda normalizar peso/balance de las 12 parejas encordadas y el rango de SW en `validate.ts` |
 | **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ✅ hecha — `variantOf()`/`displayName()` completan el nombre con la variante del slug («Pure Drive VS», «Aero Pro Drive GT Plus») sin repetir lo que ya se ve en la línea de specs, el nombre viaja en `RacquetRef.name` y `searchRacquets()` **ordena por relevancia**. Verificado: «pure drive vs» → una sola ficha y el informe titulado «Babolat Pure Drive VS». **1186 de 1301 fichas (91 %)** afectadas |
-| **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
+| **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ✅ **hecha y borrado** — 0 componentes sin usar; fuera `gsap` + `@vueuse/core`, `og.jpg`, **33 claves i18n** (es/en), **reglas CSS muertas en 9 ficheros** y **7 exports muertos**. Se conservan `RECIPES` (tarea pendiente), los exports solo-de-tests y las páginas de referencia |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
 | commit de esta tanda | ✅ hecho — permiso del autor (11/12/2026) |
@@ -761,6 +761,80 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       Entrega: lista con **fichero → prueba de que no se usa → borrar o
       justificar**, para revisar antes de borrar nada (R-0: no se borra sin
       permiso).
+
+      **BARRIDO HECHO (11/12/2026) — NO se ha borrado nada, a esperar de tu
+      visto bueno.** Recuento con script sobre `src/` + `public/` + configs:
+
+      1. **componentes: 0 sin usar** — todos los de `src/components/**` se
+         importan en alguna vista (incluidos `BrandMark` y `SwingMark`).
+      2. **exports muertos (8)** — no los usa ni el código ni los tests:
+         `isValidInput` (`analysis/validate`), `validateWeights`
+         (`experiment/schema`), `SW_POINT_G_CM2`, `STRING_BED_X_CM`,
+         `MAX_LEGAL_LENGTH_IN` (`physics/constants`), `idbReset`
+         (`storage/idb`), `isSectionId` (`types/sections`) y **`RECIPES`
+         (`experiment/recipes`) — este NO: es la base de la tarea «consejos
+         con mini-raquetas»**.
+      3. **exports solo de tests (16)** — utilidades del motor con tests pero
+         sin consumidor en la app: `ozToG`, `lbToKg`, `kgToLb`, `inchesToCm`,
+         `pointsToMm`, `mmToPoints`, `formatBalancePoints`, `pendulumSw`,
+         `totalDeltaSw`, `totalDeltaTw`, `swFromMomentAboutButt`, `roundSw`,
+         `massTextMax`, `emptyExperiment`, `isFullyIntroduced`, `idbDel`.
+         **no se borran sin más**: son la biblioteca del motor; decidir si se
+         conectan (p. ej. `totalDeltaSw` en el experimento) o se documentan.
+      4. **i18n: 33 claves sin usar** (es y en **simétricas** ✓): `common.*`
+         (loading, back, next, accept, cancel, reset, copy, copied),
+         `app.description`, `nav.inversa` (la ruta ya es `personalizacion`),
+         `analysis.unit.kg`, `analysis.error.ra`, `analysis.zones.*` (6),
+         `analysis.feel.*` (6), `analysis.diagram.balance/cop/node`,
+         `footer.*` (3) y `author.short/credentials/visitSite` (el footer
+         usa `author.name` y `author.site`).
+      5. **CSS muerto**: `.sl-sr-only` (el enlace de salto usa
+         `sl-skip-link`), `.sl-swing-pulse`, `.vp-article-item` y `.vp-card`
+         (restos del tema de documentación) y **bloques enteros de paneles
+         que ya no se pintan**: `sl-lab__readouts/stat/btn/why/note/same/
+         delta/switch` (TwinRacquets), `sl-ss__readouts/stat/btn/switch/note`
+         (SweetSpotLab), `sl-tilt__*` y `sl-axislab__readouts/stat/btn/k/v/u`.
+         *ojo con `is-30`/`is-40` y los `--modifier`: algunos se montan en
+         runtime*.
+      6. **assets de `public/` sin enlazar (3)**: `compara-raqueta.html` y
+         `svg-galeria.html` (páginas de referencia sueltas) y **`og.jpg`**
+         (variante de `og.png`, que sí se usa en `og:image`).
+      7. **dependencias sin importar**: **`gsap`** y **`@vueuse/core`** —
+         **nunca se usan** → candidatas a `npm uninstall`; `@vue/test-utils`
+         (hoy no hay tests de componentes) → valorar; `@types/node`,
+         `@types/qrcode`, `vue-eslint-parser` y `@vitest/coverage-v8` → **se
+         usan** (configs y `npm run test:coverage`), **no tocar**.
+      **BORRADO (11/12/2026, con visto bueno del autor)** — todo verificado
+      antes con un script que contaba apariciones **fuera** de los bloques
+      `<style>`/`.css` (0 en todos los casos):
+      - **dependencias**: `gsap` y `@vueuse/core` (+3 paquetes sueltos) →
+        `npm uninstall`; **`public/og.jpg`** (la que se usa es `og.png`);
+      - **33 claves i18n** en es **y** en en (66 borrados);
+      - **reglas CSS muertas en 9 ficheros**: `base.css`, `transitions.css`,
+        `lab.css`, `TwinRacquets`, `SweetSpotLab`, `AxisSlider`,
+        `BalanceSlider`, `AprendizajeView` y `AnalysisReport` — paneles de
+        lectura enteros (`sl-lab__*`, `sl-ss__*`, `sl-tilt__*`,
+        `sl-axislab__*`), `sl-sr-only`, `sl-swing-pulse`, `vp-card`,
+        `vp-article-item`, `sl-report__links`, `sl-exp__extra`,
+        `sl-exp__footNote` y `sl-table--grid`;
+      - **7 exports muertos**: `isValidInput`, `validateWeights`,
+        `SW_POINT_G_CM2`, `STRING_BED_X_CM`, `MAX_LEGAL_LENGTH_IN`,
+        `idbReset`, `isSectionId`.
+      **NO se ha borrado**: `RECIPES` (base de «consejos con mini-raquetas»),
+      los 16 exports solo-de-tests (biblioteca del motor con tests),
+      `@types/*`, `vue-eslint-parser`, `@vitest/coverage-v8`,
+      `@vue/test-utils`, ni las páginas de referencia
+      `public/compara-raqueta.html` y `public/svg-galeria.html`.
+      **también fuera (11/12/2026, pedido del autor): la carpeta `brand/`** —
+      se quedó solo **`brand/og-source.html`** (es la fuente de `og.png` y
+      está citada en `index.html`); fuera `favicon.svg`,
+      `icon-light-512.svg`, `icon-dark-512.svg`,
+      `icon-swinglab-glyph/flat/maskable-512.svg` y `preview-iconos.html`.
+      *ojo resuelto: `README.md` §PWA y `docs/estudio-twu/16-PLAN-IMPLEMENTACION.md`
+      (tarea F6) decían que los iconos del manifest se rasterizaban desde
+      `brand/` → **actualizados para rasterizar desde `public/favicon.svg`**
+      (decisión del autor, 11/12/2026).*
+      validación: `prettier` · `check` (210 tests) · `build` · e2e completo.
 - [ ] **experiencia de usuario, homogeneidad y producto** (pedido del autor,
       11/12/2026): auditoría honesta de **si estamos creando un buen
       producto**. Recorrer las secciones reales (no las que faltan) y
