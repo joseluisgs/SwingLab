@@ -87,7 +87,7 @@ function loadNamed(next: AnalysisInput): void {
   scrollToTop()
 }
 
-/** Rellena la ficha con una raqueta del catálogo (badge «Del catálogo»). */
+/** Rellena la ficha con una raqueta del catálogo (badge «De serie»). */
 function onPickRacquet(entry: RacquetEntry): void {
   base.value = pickRacquet(base.value, entry)
 }

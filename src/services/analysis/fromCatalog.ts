@@ -12,7 +12,7 @@ import { racquetRefOf, type RacquetEntry } from '@/services/racqix'
  *  · **SW solo si lo trae** (55 % de los modelos); si no, el motor lo
  *    estimará con su badge «Estimado»;
  *  · cada campo rellenado se apunta en `catalog` para el badge
- *    **«Del catálogo»**; si el usuario lo cambia a mano después, pasa a
+ *    **«De serie»**; si el usuario lo cambia a mano después, pasa a
  *    «Introducido» (lo hace el formulario);
  *  · **todo es editable**: esto es un punto de partida, no un candado.
  *

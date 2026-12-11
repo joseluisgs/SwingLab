@@ -51,7 +51,7 @@ export interface AnalysisInput {
   given?: readonly FieldId[]
   /**
    * Campos rellenados al elegir una raqueta del **catálogo Racqix** (badge
-   * «Del catálogo»). Va aparte de `given`: el dato es real pero no lo tecleó
+   * «De serie»). Va aparte de `given`: el dato es real pero no lo tecleó
    * el usuario. Si después lo cambia a mano, sale de aquí y entra en `given`.
    * Viaja en el QR como el resto (decisión del autor: todo es editable).
    */

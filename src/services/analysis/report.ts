@@ -138,7 +138,7 @@ function provenanceOf(input: AnalysisInput, id: FieldId): Provenance {
     return id === 'sw' || id === 'tw' ? 'estimated' : 'default'
   }
   if (input.given?.includes(id)) return 'introduced'
-  // Relleno al elegir una raqueta del catálogo Racqix (badge «Del catálogo»).
+  // Relleno al elegir una raqueta del catálogo Racqix (badge «De serie»).
   if (input.catalog?.includes(id)) return 'catalog'
   if (id === 'sw' || id === 'tw') return 'estimated'
   return 'default'
@@ -180,7 +180,7 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
   const band = sweetSpotBand(sw, input.weightG, balanceCm)
 
   // SW/TW: si el usuario lo midió, «Introducido»; si salió del catálogo al
-  // elegir la raqueta, «Del catálogo»; si lo dedujo el motor, «Estimado».
+  // elegir la raqueta, «De serie»; si lo dedujo el motor, «Estimado».
   const swProvenance: Provenance =
     swEstimate.source === 'measured'
       ? input.given?.includes('sw')

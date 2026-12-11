@@ -70,7 +70,7 @@ const input = computed(() => props.modelValue)
 function update(partial: Partial<AnalysisInput>, givenId?: FieldId): void {
   const given = input.value.given ?? []
   const nextGiven = givenId !== undefined && !given.includes(givenId) ? [...given, givenId] : given
-  // Lo que se teclea a mano deja de ser «Del catálogo»: manda el usuario.
+  // Lo que se teclea a mano deja de ser «De serie»: manda el usuario.
   const nextCatalog =
     givenId !== undefined
       ? (input.value.catalog ?? []).filter((x) => x !== givenId)
@@ -166,7 +166,7 @@ function toggleMontaje(key: keyof Montaje): void {
   }
 
   // Los campos que desaparecen también dejan de estar «introducidos» o
-  // «del catálogo».
+  // «de serie».
   next.given = (input.value.given ?? []).filter((id) => next[id] !== undefined)
   next.catalog = (input.value.catalog ?? []).filter((id) => next[id] !== undefined)
 

@@ -141,7 +141,7 @@ describe('procedencia — badges introducido / por defecto / estimado', () => {
     expect(r.derived).toBe('introduced')
   })
 
-  it('lo rellenado al elegir una raqueta del catálogo sale como «Del catálogo»', () => {
+  it('lo rellenado al elegir una raqueta del catálogo sale como «De serie»', () => {
     // Así lo rellena el buscador Racqix: dato real, pero no tecleado.
     const r = buildReport({
       ...novato,
