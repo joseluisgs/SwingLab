@@ -741,7 +741,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       3. verificado en Chromium con `emulateMedia('print')`: botón
          **oculto en papel**, informe y escena **visibles**, pestañas fuera,
          **0 errores de página**.
-- [ ] **auditoría de componentes obsoletos y código muerto** (pedido del
+- [x] **auditoría de componentes obsoletos y código muerto** (pedido del
       autor, 11/12/2026): «lo mismo estás usando componentes obsoletos y
       código muerto». Recorrer `src/` y `public/` y entregar una lista de lo
       que **no se usa de verdad**:
