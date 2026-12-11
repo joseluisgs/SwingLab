@@ -40,6 +40,8 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | consejos con mini-raquetas y «aplicar receta» | ⬜ |
 | curva de reparto de masa | ⬜ |
 | escenarios A/B | ⬜ |
+| **los componentes solo en el informe si el montaje los lleva** (bug del autor, 11/12/2026) | ✅ hecha — el informe de análisis sacaba «Peso de las cuerdas/overgrip/antivibrador» sin marcar nada; filtrado por `rule.requires` y verificado en **las dos vistas** (0 filas sin montar, 1 con «Encordada», 2 con overgrip; experimentación no los menciona) |
+| **flaky del e2e bajo carga** | ✅ hecha — eran aserciones sin reintentos midiendo valores en movimiento: `expect.poll` en `learn.spec` y `analysis.spec` + `document.fonts.ready` en E10. Dos pasadas completas en verde |
 | e2e `experiment.spec.ts` | ✅ hecha — 5 tests × 8 proyectos = **40 en verde**: flujo completo, «Nuevo experimento», aviso al recargar, PDF y consejos |
 | capturas finales (escritorio, tablet, móvil) | ⏸ **no ahora**: hechas y **borradas** — mientras el producto siga cambiando se quedan obsoletas; se sacan al cerrar versión (decisión del autor, 11/12/2026) |
 | **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
@@ -555,16 +557,34 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       tenemos — comprobar que cubre los mismos 4 campos — y etiquetar
       siempre el estado (**«323 g encordado»**) para no repetir el lío del
       SW de arriba.
-- [ ] **e2e flaky bajo carga** (detectado 11/12/2026 al ampliar la suite con
+- [x] **los componentes solo en el informe si el montaje los lleva** (bug del
+      autor, 11/12/2026): el informe de **análisis** sacaba siempre las filas
+      «Peso de las cuerdas / del overgrip / del antivibrador / posición del
+      antivibrador» aunque no estuviera marcado nada, dando a entender que
+      esos gramos ya estaban en el peso. **Arreglado en `report.ts`**: la
+      tabla filtra por `rule.requires` (`!requires || montaje[requires]`).
+      **Verificado en las dos vistas** (Chromium):
+      - análisis sin montar → **0** filas de componente (9 filas);
+      - con «Encordada» → **1** (cuerdas) y sigue sin overgrip ni
+        antivibrador; con overgrip marcado → 2;
+      - experimentación → el informe **no menciona** ninguno (y su botón
+        «Guardar en PDF» está).
+      test unitario nuevo en `report.spec.ts` (211 en total).
+- [x] **e2e flaky bajo carga** (detectado 11/12/2026 al ampliar la suite con
       `racqix.spec.ts`): con 6 workers y 8 proyectos, en 2 de 3 pasadas
       completas falló **un test distinto cada vez** —
       `learn.spec.ts:81` y `learn.spec.ts:120` (firefox) y
       `layout.spec.ts:19` «E10 · objetivos táctiles» (mobile-chrome) — y
-      **los tres pasan sueltos**; la tercera pasada salió limpia (279 en
-      verde). Parece **medición antes de que carguen las fuentes** (las
-      cajas se miden pequeñas) y no tiene relación con Racqix: E10 solo
-      mira la home. Pendiente: repetir con `--workers=2` para confirmar y,
-      si se confirma, esperar `document.fonts.ready` antes de medir.
+      **los tres pasaban sueltos**; la tercera pasada salió limpia (279 en
+      verde).
+      **Arreglado (11/12/2026)**: eran **aserciones sin reintentos** midiendo
+      valores que aún se estaban actualizando:
+      - `learn.spec` → las lecturas de peso y de peso+balance pasan a
+        **`expect.poll`** con timeout;
+      - `analysis.spec` → el conteo de `.sl-range` a **`expect.poll`**;
+      - `layout.spec` E10 → **`document.fonts.ready`** antes de medir los
+        objetivos táctiles (las tipografías cambian el tamaño de los botones).
+      **Dos pasadas completas en verde tras el arreglo.**
 - [ ] **«Cordajes»: nueva entrada de menú con la física de los cuerdas**
       (petición del autor) — **analizada como futura mejora, sin implementar**.
       Lo que pide: entrada de menú **Cordajes**; explicar **la física de los
@@ -897,4 +917,14 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       tocar código.
 - [ ] **frase del plomo en 3 y 9** en `docs/estudio-twu/01-FORMULAS.md` §12.6
       y `14-TUTORIALES-APRENDIZAJE.md` §C: pendiente de confirmación (R-12).
-- [ ] **build**: aviso de chunks de más de 320 kB (`index-*.js`).
+- [x] **build: aviso de chunks de más de 320 kB (`index-*.js`)**.
+      **Hecho (11/12/2026)**: el `index` pesaba **359 kB en bruto** (120 kB
+      gzip) y saltaba el aviso de Vite (`chunkSizeWarningLimit: 320`). La
+      solución no era subir el límite sino **partir el ecosistema de Vue a su
+      propio chunk** (`manualChunks` en `vite.config.ts`: `vue`, `@vue/*`,
+      `vue-router`, `pinia`, `vue-i18n`):
+      - **`index`: 359 → 195 kB bruto (62 kB gzip)**;
+      - **`vue`: 166 kB bruto (60 kB gzip)** nuevo;
+      - primera carga igual en gzip (**122 kB** de 180 de presupuesto, doc 15
+        §6) y el vendor se cachea aparte, que cambia mucho menos.
+      el aviso ya no aparece en el build.

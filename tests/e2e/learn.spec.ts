@@ -87,8 +87,9 @@ test('Aprendizaje: BuildLab monta la raqueta y el antivibrador cae sin cuerdas',
   const readout = (k: string) =>
     exp1.locator('.sl-stat', { hasText: k }).locator('.sl-stat__v').innerText()
 
-  // arranca en fábrica, sin nada montado
-  expect(await readout('Peso')).toContain('300')
+  // arranca en fábrica, sin nada montado (con reintentos: si la página
+  // carga bajo carga, la lectura puede llegar tarde)
+  await expect.poll(() => readout('Peso'), { timeout: 3000 }).toContain('300')
 
   const boxes = exp1.locator('input[type=checkbox]')
   await expect(boxes).toHaveCount(3)
@@ -161,10 +162,18 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
     .poll(async () => num((await readouts())[2]?.v), { timeout: 3000 })
     .toBeGreaterThan(swA)
 
+  // peso y balance idénticos… con reintentos: las lecturas pueden seguir
+  // actualizándose justo después del cambio de pestaña
+  await expect
+    .poll(
+      async () => {
+        const tras = await readouts()
+        return [tras[0]?.v, tras[1]?.v]
+      },
+      { timeout: 3000 },
+    )
+    .toEqual([weightA, balanceA])
   const b = await readouts()
-  // peso y balance idénticos…
-  expect(b[0]?.v, 'peso idéntico entre repartos').toBe(weightA)
-  expect(b[1]?.v, 'balance idéntico entre repartos').toBe(balanceA)
   // …y el SW no
   expect(num(b[2]?.v) - swA, 'diferencia de SW').toBeGreaterThan(8)
   // …con lo que MGR/I y retroceso también se despegan, con la ficha igual

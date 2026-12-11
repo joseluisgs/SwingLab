@@ -23,6 +23,8 @@ test('E10 · los objetivos táctiles miden al menos 44 px', async ({ page }, tes
   )
 
   await page.goto('/', { waitUntil: 'networkidle' })
+  // las tipografías cambian el tamaño de los botones: se espera a que carguen
+  await page.evaluate(() => document.fonts.ready)
 
   const tooSmall = await page.evaluate(() => {
     const MIN = 44
