@@ -45,7 +45,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
 | **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
-| **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ⬜ apuntada — el informe de **análisis** sí tiene «Guardar en PDF» (`window.print()`); el de **experimentación** no tiene ninguna acción de impresión, así que no se puede guardar (el CSS de impresión de experimentación ya existe) |
+| **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ✅ hecha — botón «Guardar en PDF» en `ExperimentReport.vue` con `window.print()`; el CSS de papel ya existía; verificado en medio `print` (botón oculto, informe y escena visibles, pestañas fuera) |
 | **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ⬜ apuntada — **medido: 1186 de 1301 fichas (91 %)** traen tokens que solo aparecen en el `slug`. El buscador **sí los encuentra** (el slug está en el índice), pero **la pantalla no los muestra** |
 | **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
@@ -449,6 +449,64 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
          (o el `slug` a modo de referencia);
       d. **medir el resto de casos** (fichas donde ni slug ni model traen
          la variante) para saber el techo real de lo mejorable.
+- [ ] **sanitizar el SW (y el peso) del catálogo: el SW viene CON CUERDAS**
+      (pedido del autor el 11/12/2026, con su Yonex como ejemplo). **Medido**:
+      - **nuestro motor**, base Ezone 100 sin encordar (300 g · 320 mm ·
+        68,58 cm · 100 in²): **SW 286,2** (estimado);
+      - **la base de datos**: peso **300 g** (su documentación dice
+        *unstrung weight*), balance **320 mm**, **SW 320**;
+      - **la ficha de la tienda** (la que cree el autor): SW **315** con
+        peso **318 g encordado** y balance 33,0 cm; otra fuente da 317.
+      **la cuenta cuadra al decimal**: con nuestra propia fórmula
+      `deltaSw(18 g, 50 cm)` → d = 40 cm → **ΔSW = 28,8 kg·cm²**, y
+      **315 − 28,8 = 286,2** = exactamente nuestra base. Es decir: las
+      fichas publican **SW encordado**, nosotros modelamos **sin encordar**,
+      y la diferencia entre fuentes (320 vs 315) es **variación de máquina
+      y de método** (lo que dice el autor). **Hoy el informe coge 320 tal
+      cual con `strung: false`** → un SW ~29 por encima de lo coherente, y
+      **la validación no lo coge** (`validate.ts` hoy **no mira el SW**;
+      `TYPICAL.sw.unstrung` llega hasta 305).
+      **propuestas** (nada hecho, a elegir):
+      a. **normalizar a «sin encordar» al ingerir** (recomendada):
+         `sw_usable = sw_bd − deltaSw(stringWeightG, 50)` → **320 − 28,8 =
+         291,2**; si el usuario marca **Encordada**, se devuelve el 320 y el
+         peso pasa a **318** (300 + 18) y el balance a ~330 (320 + 10, como
+         publica la tienda). Badge con nota «medido con cuerdas»;
+      b. **marcar la raqueta como encordada al elegirla** (porque el SW lo
+         está): peso 300 → 318, balance 320 → 330, SW se queda en 320 —
+         coherente pero cambia el estado de montaje sin que lo pida;
+      c. **no tocar el número y avisar**: badge «De serie (con cuerdas)»
+         con nota visible — honesto pero el informe sigue sin cuadrar con
+         el modelo;
+      d. **sanitizar también en el buscador**: detectar qué SW del catálogo
+         son de encordar (`sw_bd − sw_estimado_sin_encordar > 15`) y
+         normalizarlos en el índice, para que las fichas y las medias del
+         informe (§10) no mezclen bases.
+      - paso previo recomendado: **medir el catálogo completo** con el
+        propio estimador para saber cuántos SW son de encordar y cuánto
+        difieren por marca.
+- [ ] **buscar una base de datos o API alternativa de especificaciones**
+      (pedido del autor el 11/12/2026: «ojalá hubiese otra API»). Buscado:
+      **no existe ninguna API pública JSON de raquetas** aparte de la que
+      ya usamos; sí hay **datos** en HTML scrapeable — el buscador de la
+      tienda que cita el autor (filtro por SW/peso/cabeza) y la **tabla de
+      especificaciones de TWU** (peso, balance, SW, TW, flex RDC, frecuencia,
+      sweet zone, power), que es de donde sale el 315 de la Ezone — y una
+      **base de datos de specs** con sintaxis de consulta
+      (`swingweight>320`). Ojo: **TW publica SW encordado**, así que una
+      segunda fuente no arregla el problema del SW por sí sola; sirve para
+      **contrastar** (la propia app ya cita TWU en los créditos).
+      Pendiente: decidir si merece la pena un scraper de esa tabla (legal:
+      confirmar términos, R-12) o si nos quedamos con una fuente.
+- [ ] **aprender ideas del «mod lab» que pasó el autor** (11/12/2026):
+      simulador de cinta de plomo con **nodos por nombre** (12 en punto,
+      10 y 2, 3 y 9, garganta, tapón del puño) y tabla **base vs
+      modificado** en vivo (peso, balance, SW, TW). Ideas para nuestra
+      Experimentación: **atajos de nodo con nombre** junto al arrastre
+      libre (ya tenemos zonas y lienzo), **tabla base/modificado** ya la
+      tenemos — comprobar que cubre los mismos 4 campos — y etiquetar
+      siempre el estado (**«323 g encordado»**) para no repetir el lío del
+      SW de arriba.
 - [ ] **e2e flaky bajo carga** (detectado 11/12/2026 al ampliar la suite con
       `racqix.spec.ts`): con 6 workers y 8 proyectos, en 2 de 3 pasadas
       completas falló **un test distinto cada vez** —
@@ -624,22 +682,17 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       quepa a 320 px; y `overflow-wrap: anywhere` de refuerzo en el título
       del placeholder.
       - validación: `prettier` · `check` · `build` · **E11 en verde**.
-- [ ] **PDF en Experimentación: falta el botón** (pedido del autor,
-      11/12/2026: «¿por qué la experimentación no guarda las cosas en PDF?»).
-      **por qué**: el informe de análisis tiene el botón «Guardar en PDF»
-      (`AnalysisReport.vue` → `print()` → `window.print()`) y el de
-      experimentación **no tiene ninguna acción de impresión** — solo
-      «Guardar y compartir» (QR). El CSS de papel de experimentación ya
-      existe (tarea de PDFs), así que lo que falta es:
-      1. botón «Guardar en PDF» en la cabecera de `ExperimentReport.vue`,
-         mismo estilo y misma posición que en análisis;
-      2. comprobar en papel que salen lo que debe salir (cabecera con la
-         raqueta elegida, antes/después, pesos colocados y gráfica) y que
-         **no** salen las pestañas ni los controles;
-      3. mismo trato que en análisis con tema oscuro (impresión en claro) y
-         sin transiciones;
-      4. e2e: como el de análisis (`el PDF lleva logo, pie y todas las
-         gráficas`) o al menos comprobar que el botón dispara la impresión.
+- [x] **PDF en Experimentación** (pedido del autor, 11/12/2026: «¿por qué la
+      experimentación no guarda las cosas en PDF?»). **Hecho el mismo día**:
+      1. botón **«Guardar en PDF»** en la cabecera de `ExperimentReport.vue`,
+         mismo estilo y misma posición que en análisis (`window.print()`,
+         clave nueva `experiment.report.print` es/en);
+      2. el **CSS de papel ya existía** (pestañas, pista, controles, chips,
+         lista y `.sl-btn` se van; salen la gráfica y los pesos) — lo que
+         faltaba era el botón que lo dispara;
+      3. verificado en Chromium con `emulateMedia('print')`: botón
+         **oculto en papel**, informe y escena **visibles**, pestañas fuera,
+         **0 errores de página**.
 - [ ] **auditoría de componentes obsoletos y código muerto** (pedido del
       autor, 11/12/2026): «lo mismo estás usando componentes obsoletos y
       código muerto». Recorrer `src/` y `public/` y entregar una lista de lo
