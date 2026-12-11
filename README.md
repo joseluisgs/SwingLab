@@ -106,7 +106,7 @@ Scaffold completo y en verde:
    es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
 2. **Componentes**: specs base de la Ezone 2025 300 g, alta de componentes con
    Δ en vivo y el SVG interactivo de la raqueta.
-3. **PWA**: manifest + iconos rasterizados desde `brand/` (16/32/180/192/512 + maskable).
+3. **PWA**: manifest + iconos rasterizados desde `public/favicon.svg` (16/32/180/192/512 + maskable).
 
 ## Desarrollo
 

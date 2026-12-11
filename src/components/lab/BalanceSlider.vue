@@ -227,52 +227,6 @@ const SCENE = '0 -46 680 396'
   font-weight: var(--sl-weight-bold);
 }
 
-.sl-tilt__readouts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sl-space-3);
-}
-.sl-tilt__stat {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  padding: var(--sl-space-3) var(--sl-space-2);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  text-align: center;
-  min-width: 0;
-}
-.sl-tilt__stat--still {
-  background: var(--sl-accent-soft);
-}
-.sl-tilt__k {
-  font-size: var(--sl-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sl-text-subtle);
-}
-.sl-tilt__v {
-  font-size: var(--sl-text-lg);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text);
-}
-.sl-tilt__stat--still .sl-tilt__v {
-  color: var(--sl-accent);
-}
-.sl-tilt__d {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
-}
-.sl-tilt__stat--still .sl-tilt__d {
-  color: var(--sl-accent);
-}
-
-.sl-tilt__note {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
 @media (max-width: 560px) {
   .sl-tilt__readouts {
     grid-template-columns: minmax(0, 1fr);

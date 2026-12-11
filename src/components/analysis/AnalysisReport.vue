@@ -546,10 +546,6 @@ function print(): void {
   margin: 0;
 }
 
-.sl-table--grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 @media (max-width: 560px) {
   .sl-table--grid {
     grid-template-columns: minmax(0, 1fr);
@@ -603,13 +599,6 @@ function print(): void {
   .sl-report__bars {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* --------------------------- navegación --------------------------- */
-.sl-report__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-3);
 }
 
 /* ------------------------------------------------------------------

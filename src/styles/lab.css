@@ -45,12 +45,6 @@
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
-/* Nota técnica al pie (p. ej. «Base: 300 g · 320 mm · SW 286,2 kg·cm²»). */
-.sl-exp__footNote {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
-}
 
 /* ----------------------------- Lecturas ----------------------------- */
 /* Rejilla fluida: 4 cajas en escritorio, 2 en móvil, sin fijar columnas

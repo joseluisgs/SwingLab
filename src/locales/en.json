@@ -1,18 +1,9 @@
 {
   "app": {
-    "name": "SwingLab Tennis",
-    "description": "Customize your tennis racquet with real calculations, interactive visuals and an analysis that explains why."
+    "name": "SwingLab Tennis"
   },
   "common": {
-    "loading": "Loading…",
     "close": "Close",
-    "back": "Back",
-    "next": "Next",
-    "accept": "Accept",
-    "cancel": "Cancel",
-    "reset": "Reset",
-    "copy": "Copy",
-    "copied": "Copied!",
     "soon": "Under construction",
     "skipContent": "Skip to content",
     "backToTop": "Back to top"
@@ -21,7 +12,6 @@
     "label": "Main navigation",
     "home": "Home",
     "personalizacion": "Customization",
-    "inversa": "Recipe",
     "igualacion": "Matching",
     "analisis": "Analysis",
     "experimentacion": "Experimentation",
@@ -253,7 +243,6 @@
       "mm": "mm",
       "cm": "cm",
       "in2": "in²",
-      "kg": "kg",
       "kgcm2": "kg·cm²",
       "pt": "pt"
     },
@@ -266,7 +255,6 @@
       "damperNeedsStrings": "No strings, no dampener",
       "damperPosition": "The damper position must stay inside the racquet (max {max} cm)",
       "gripLength": "The grip cannot reach where the head starts (max {max} cm)",
-      "ra": "The RA must be between 40 and 90: you entered {value}",
       "frameMass": "At that weight the frame would be {value} g, below the {min} g minimum: it does not add up",
       "balanceLength": "At that length the balance cannot go above {max} mm",
       "version": "This link comes from another version of the app",
@@ -322,22 +310,8 @@
       "colComponent": "Component",
       "colMass": "Mass · position"
     },
-    "zones": {
-      "twelve": "12 (tip)",
-      "tenTwo": "10 and 2",
-      "threeNine": "3 and 9",
-      "throat": "Throat",
-      "handle": "Handle",
-      "butt": "Butt end"
-    },
-    "feel": {
-      "heavy": "Head-heavy: raw power, but it feels long to swing on fast returns.",
-      "stable": "Stable: lots of mass in the hoop; it holds up to heavy hitting but demands timing.",
-      "fast": "Fast: accelerates right away, great if you arrive late, but punishes mistakes less kindly.",
-      "block": "Block-friendly: distributed mass that helps you punch back and control the ball.",
-      "maneuver": "Manoeuvrable: balance toward the hand, sets up quickly, with a bit less plow through.",
-      "balanced": "Balanced: neither too quick nor too heavy; a sensible starting point."
-    },
+    "zones": {},
+    "feel": {},
     "report": {
       "title": "Analysis report",
       "kicker": "Racquet analysis",
@@ -353,9 +327,6 @@
       "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
     },
     "diagram": {
-      "balance": "Balance",
-      "cop": "CoP",
-      "node": "Node",
       "alt": "Racquet diagram with the balance point and the sweet spot band marked",
       "unit": {
         "metric": "cm from the butt end",
@@ -777,17 +748,10 @@
       "bImperial": "Modify your racquet at your own risk. Do not apply weight in unrecommended areas (more than 3 inches from the tip), do not overload the butt without a counterweight and respect the manufacturer's tension limits. When in doubt, ask a professional."
     }
   },
-  "footer": {
-    "note": "Measurements are approximate and do not replace a professional measurement.",
-    "warnings": "Read warnings",
-    "madeBy": "Made by José Luis González Sánchez"
-  },
+  "footer": {},
   "author": {
     "name": "José Luis González Sánchez",
-    "short": "José Luis González",
-    "credentials": "PhD · Software Development Lecturer",
-    "site": "joseluisgs.dev",
-    "visitSite": "Visit joseluisgs.dev"
+    "site": "joseluisgs.dev"
   },
   "social": {
     "label": "Social media of José Luis González Sánchez",

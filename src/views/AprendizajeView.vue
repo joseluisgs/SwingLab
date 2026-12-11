@@ -525,18 +525,6 @@ onBeforeUnmount(() => {
   color: var(--sl-accent);
 }
 
-.sl-exp__extra {
-  display: grid;
-  gap: var(--sl-space-2);
-  padding-top: var(--sl-space-3);
-  border-top: 1px solid var(--sl-divider);
-}
-.sl-exp__extra p {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
 .sl-exp__head {
   display: flex;
   gap: var(--sl-space-3);

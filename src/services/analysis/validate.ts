@@ -250,8 +250,3 @@ export function warnInput(input: AnalysisInput): FieldIssue[] {
   }
   return []
 }
-
-/** ¿La entrada está lista para generar informe? */
-export function isValidInput(input: AnalysisInput): boolean {
-  return validateInput(input).length === 0
-}
