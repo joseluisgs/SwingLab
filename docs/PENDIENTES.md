@@ -46,6 +46,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
 | **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
 | **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ⬜ apuntada — el informe de **análisis** sí tiene «Guardar en PDF» (`window.print()`); el de **experimentación** no tiene ninguna acción de impresión, así que no se puede guardar (el CSS de impresión de experimentación ya existe) |
+| **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ⬜ apuntada — **medido: 1186 de 1301 fichas (91 %)** traen tokens que solo aparecen en el `slug`. El buscador **sí los encuentra** (el slug está en el índice), pero **la pantalla no los muestra** |
 | **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
@@ -395,6 +396,58 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       5. **red caída**: sin copia → aviso honesto y 0 resultados; con copia
          (IndexedDB) → tras recargar y cortar la red **se sigue buscando**;
       6. Experimentación: la raqueta elegida **sigue visible en «Pesos»**.
+- [ ] **motor de búsqueda: la variante que solo está en el `slug`** (caso
+      que planteó el autor el 11/12/2026 con la *Pure Drive VS*).
+      **el hecho, analizado y medido sobre el catálogo real (1301 fichas)**:
+      - **1186 fichas (91 %)** traen al menos un token que **solo aparece en
+        el `slug`** y no en `brand` + `model` + `year`. El `model` de la API
+        viene **incompleto** a menudo. Caso confirmado por el autor:
+        `babolat-aero-pro-drive-gt-plus-2010` → `model: "Aero"`, cuando el
+        modelo real es **«Aero Pro Drive GT Plus»**; igual con
+        `babolat-pure-drive-vs-2019` → `model: "Pure Drive"` cuando es
+        **«Pure Drive VS»** (y así con la Pure Aero en algunos años).
+      - tokens que más veces están **solo** en el slug: `tour` (99),
+        `pro` (91), `plus` (84), `graphene` (67), `team` (60), `lite` (59),
+        `mp` (50), `jr` (35), `l` (32), `midplus` (26)… más los que
+        distinguen tamaño/peso (`100` 128, `98` 63, `300` 53, `16x19` 40).
+      - **el buscador ya los encuentra**: `buildIndex()` indexa
+        `brand + model + slug + year`, por eso «pure drive vs» da con la
+        ficha (**confirmado por el autor**). Ahí no hay fallo.
+      - **no hay base de datos alternativa** (dicho por el autor): hay que
+        trabajar con lo que trae este catálogo.
+      **dónde sí está el problema**:
+      1. **la pantalla no lo muestra**: el resultado pinta
+         `brand + model` → salen varias «Babolat Pure Drive» o «Babolat
+         Aero» **idénticas**, distinguiéndose solo por el año de la línea
+         de specs. El usuario **no sabe qué está eligiendo** y puede
+         equivocarse;
+      2. **sin ranking**: los resultados salen en orden de catálogo, no por
+         relevancia, así que con «pure drive» hay que escanearlos todos;
+      3. **caso límite**: si en alguna ficha ni `model` ni `slug` traen la
+         variante, **no hay forma** de encontrarla ni de mostrarla (y no se
+         debe inventar).
+      **mejoras a valorar** (nada hecho todavía):
+      a. **nombre visible derivado** — con **mucho cuidado**, que es donde
+         insiste el autor: **no todo token del slug forma parte del
+         modelo**. Criterio propuesto (nada implementado):
+         - **se queda** el token si va entre el `model` y el `year` en el
+           slug y **no** lo explica ya un campo conocido (`year`,
+           `head_size`, `weight`, `string_pattern`);
+         - **se descarta** si es año, tamaño de cabeza, peso, patrón de
+           encordado o repetición de la marca;
+         - **ante la duda no se inventa**: se deja el `model` tal cual y, si
+           hace falta distinguir, se muestra el `slug` como referencia.
+         Lo peligroso, con dos casos del propio catálogo:
+         `dunlop-2024-cx-200` → el «200» **sí** es el modelo (CX 200);
+         `babolat-pure-drive-98-2025` → el «98» es la cabeza y **no** es
+         nombre. Y hay que aplicarlo **ficha a ficha**, no con una lista
+         global de palabras prohibidas;
+      b. **ranking** de resultados: coincidencia exacta del modelo →
+         prefijo → el resto, antes que el orden del catálogo;
+      c. **mostrar la variante** en la línea de specs cuando desambigue
+         (o el `slug` a modo de referencia);
+      d. **medir el resto de casos** (fichas donde ni slug ni model traen
+         la variante) para saber el techo real de lo mejorable.
 - [ ] **e2e flaky bajo carga** (detectado 11/12/2026 al ampliar la suite con
       `racqix.spec.ts`): con 6 workers y 8 proyectos, en 2 de 3 pasadas
       completas falló **un test distinto cada vez** —
