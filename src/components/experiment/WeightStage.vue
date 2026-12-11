@@ -32,6 +32,8 @@ const props = defineProps<{
   locale: string
   /** Texto alternativo del dibujo. */
   alt: string
+  /** Solo lectura (p. ej. los consejos): no se arrastra ni se selecciona. */
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -82,6 +84,7 @@ function snap(value: number, rule: { min: number; max: number; step: number }): 
 }
 
 function startDrag(evt: PointerEvent, id: string): void {
+  if (props.readonly) return
   evt.preventDefault()
   const el = evt.currentTarget as Element | null
   el?.setPointerCapture?.(evt.pointerId)

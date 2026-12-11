@@ -37,7 +37,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **maquetación del buscador, la raqueta en grande en el informe y que no se borre la elección** (petición del autor) | ✅ hecha — etiqueta encima del cuadro, tarjeta «Raqueta elegida» debajo, identidad en `input.racquet` (aguanta informe, recarga, guardado y QR) y cabecera con marca · modelo · año a 40 px |
 | **la raqueta en el PDF, visible en Experimentación y maquetación unificada** (petición del autor) | ✅ hecha — foto y nombre en la cabecera de papel, tarjeta visible también en «Pesos»/«Consejos» e idéntico bloque de «cargar datos» en las dos vistas (1180 px en x = 50 en ambas) |
 | **«Cordajes»: nueva entrada de menú con la física de los cuerdas** (petición del autor) | ⬜ **analizada como futura mejora** — sin API de cuerdas; datos solo en páginas HTML (detalle abajo) |
-| consejos con mini-raquetas y «aplicar receta» | ⬜ |
+| **consejos con mini-raquetas** (acordeón) | ✅ hecha — **10 consejos** con textos propios en es/en (fuera `experiment.advice.*`), acordeón con uno abierto a la vez, mini raqueta en solo lectura y gráfico de ΔSW/ΔTW/Δbalance calculado con nuestro motor. Fuentes en `docs/estudio-twu/21-CONSEJOS-PLOMO.md`. **Queda** el botón «aplicar receta» |
 | curva de reparto de masa | ⬜ |
 | escenarios A/B | ⬜ |
 | **los componentes solo en el informe si el montaje los lleva** (bug del autor, 11/12/2026) | ✅ hecha — el informe de análisis sacaba «Peso de las cuerdas/overgrip/antivibrador» sin marcar nada; filtrado por `rule.requires` y verificado en **las dos vistas** (0 filas sin montar, 1 con «Encordada», 2 con overgrip; experimentación no los menciona) |
@@ -686,9 +686,32 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
          `TwinRacquets` ya decía «Base:») → **«Base:»** en las dos
          variantes (métrica e imperial).
       - validación: `prettier` · `check` (162) · `build` ✅.
-- [ ] **consejos con mini-raquetas** + botón «aplicar receta»
-      (`src/services/experiment/recipes.ts` ya está; falta `MiniRacquet.vue` y
-      cablearlo).
+- [x] **consejos con mini-raquetas** — **redefinida por el autor
+      (11/12/2026)**: «al menos 8 consejos de la web de tenis, presentados
+      como acordeón; al abrir, el texto del consejo y la mini raqueta con las
+      mods y su gráfico». **Hecho**:
+      1. **diez consejos** en `services/experiment/tips.ts` (los diez con
+         colocación: `side`, `upper`, `tip`, `throat`, `butt`, `grip`,
+         `small`, `match`, `gentle`, `hoop`);
+      2. **textos propios en es/en** (`experiment.tips.*`): se retiró el
+         bloque entero `experiment.advice.*` (5 objetivos × 2 recetas), que
+         es lo que no le convencía al autor;
+      3. **acordeón** con `aria-expanded`/`aria-controls` y **uno abierto a
+         la vez**; al abrir: texto → **mini raqueta** (`WeightStage` en modo
+         **solo lectura**, prop nueva `readonly`) con las masas en su sitio
+         → **gráfico de tres barras** (ΔSW, ΔTW, Δbalance) calculado por
+         `tipDeltas()` con **nuestro motor** sobre 300 g · 32,0 cm;
+      4. **fuentes** consultadas (Tennis Warehouse, USTA/TENNIS Magazine,
+         The Tennis Index, Tennis Tension Lab, TennCom) anotadas en
+         **`docs/estudio-twu/21-CONSEJOS-PLOMO.md`** (R-12): en la app no
+         hay ni una cita;
+      5. comprobado en Chromium: **10 consejos** cerrados → al abrir, texto +
+         2 bolas en la mini raqueta + 3 barras («Swingweight +6,7 /
+         Twistweight +0,71 / Balance +2,5 mm»), sin desbordes.
+      - validación: `check` (**216 tests**, +5 de `tips.spec`) · `build` ·
+        e2e `experiment` 5/5 · e2e completo.
+      - **queda aparte**: el botón «aplicar receta» (no lo pidió en la
+        definición nueva; `recipes.ts` sigue intacto por si acaso).
 - [ ] **curva de reparto de masa** en el informe.
 - [ ] **escenarios A/B** del experimento.
 - [x] **e2e `experiment.spec.ts`** en los 8 proyectos de Playwright.
