@@ -67,44 +67,79 @@ function num(value: unknown): number | null {
 
 /* ----------------------- sanidad de los datos ----------------------- */
 
+/** Resultado de sanear una ficha: los tres números que usa el formulario. */
+export interface SanitizedSpec {
+  weightG: number
+  balanceMm: number | null
+  swingweight: number | null
+}
+
 /**
- * SW publicado por el catálogo → **SW usable en nuestro estado** (sin
+ * Ficha publicada por el catálogo → **ficha en nuestro estado** (sin
  * encordar, que es como arranca el formulario).
  *
- * Medido sobre las 1301 fichas (11/12/2026):
+ * Medido sobre las 1301 fichas (11/12/2026): 715 traen SW, de las cuales
  *
- * - **577 de 715 (81 %) traen SW = 320 exacto** repartidos en **48 pesos
- *   distintos** (de 255 a 315 g): es un **relleno**, no una medición;
- * - de las 138 restantes, **78** traen SW de encordar con peso de fábrica
- *   (p. ej. SW 320 con 300 g) — el caso que detectó el autor;
- * - **42** son físicamente imposibles para su peso (SW 312 con 255 g…);
- * - solo **18** son pares coherentes (6 sin encordar, 12 encordados).
+ * - **577 (81 %) son SW = 320 exacto** repartidos en **48 pesos distintos**:
+ *   es un **relleno**, no una medición;
+ * - **78** traen SW de encordar con peso de fábrica (320 con 300 g);
+ * - **12** traen **la pareja entera encordada** (317 g + SW 320);
+ * - **42** son físicamente imposibles para su peso;
+ * - solo **18** son pares coherentes (6 sin encordar, 12 encordados ya
+ *   contados).
  *
- * Regla (propuesta **a**, elegida por el autor el 11/12/2026):
+ * Regla (propuesta **a**, elegida por el autor el 11/12/2026), sobre
+ * `d = sw − peso`:
  *
- * 1. `sw − peso` fuera de **[−20, +30]** → **sin SW**: que lo estime el
- *    motor (badge «Estimado»). Aquí cae el 320 de relleno de las raquetas
- *    ligeras y los datos imposibles;
- * 2. `sw − peso` **> +8** → el SW viene **encordado** y el peso no: se le
- *    descuentan las cuerdas con **nuestra propia fórmula**
- *    (`deltaSw(18 g, 50 cm)` = **28,8 kg·cm²**) → 320 − 28,8 = **291,2**;
- * 3. el resto → se queda tal cual.
+ * 1. `d` fuera de **[−20, +30]** → **sin SW** (que lo estime el motor,
+ *    badge «Estimado»): aquí cae el relleno y lo imposible;
+ * 2. **+8 < d ≤ +30** → SW de encordar con peso de fábrica → **−28,8**
+ *    (`deltaSw(18 g, 50 cm)`) → 320 − 28,8 = **291,2**; peso y balance no
+ *    se tocan (ya están sin encordar);
+ * 3. **−8 < d ≤ +8** → **pareja entera encordada** → se le quitan las
+ *    cuerdas a los tres: peso **−18 g**, SW **−28,8** y balance por
+ *    paralelogramo `bal' = (W·bal − 18·500) / (W − 18)` mm →
+ *    317 g/330 mm/320 → **299 g/319,8 mm/291,2**;
+ * 4. el resto (`d ≤ −8`) → pareja sin encordar: **tal cual**.
  *
- * Comprobación: la ficha de la tienda da SW 315 encordado y
- * **315 − 28,8 = 286,2** = exactamente la base de nuestro motor.
+ * Comprobación: la ficha de la tienda da 318 g y 33,0 cm encordados y
+ * **(318·330 − 18·500)/300 = 319,8 mm** = el 32,0 cm que publica sin
+ * encordar; y **315 − 28,8 = 286,2** = la base de nuestro motor.
  *
  * **Todo sigue siendo editable a mano** (sale de `catalog` y pasa a
  * «Introducido»), así que quien desconfíe del número lo corrige.
  */
-export function sanitizeSw(weightG: number, sw: number | null): number | null {
-  if (sw === null || !Number.isFinite(sw)) return null
+export function sanitizeSpec(
+  weightG: number,
+  balanceMm: number | null,
+  sw: number | null,
+): SanitizedSpec {
+  const valido = sw !== null && Number.isFinite(sw)
+  const fuera: SanitizedSpec = { weightG, balanceMm, swingweight: valido ? sw : null }
+  if (!valido) return fuera
+
   const d = sw - weightG
-  if (d < -20 || d > 30) return null
-  if (d > 8) {
-    const cuerdas = deltaSw(COMPONENT_DEFAULT.stringWeightG, COMPONENT_POSITION.stringWeightG)
-    return Math.round((sw - cuerdas) * 10) / 10
+  // relleno o dato imposible: mejor sin SW
+  if (d < -20 || d > 30) return { ...fuera, swingweight: null }
+
+  const m = COMPONENT_DEFAULT.stringWeightG
+  const xMm = COMPONENT_POSITION.stringWeightG * 10
+  const swSinCuerdas = Math.round((sw - deltaSw(m, COMPONENT_POSITION.stringWeightG)) * 10) / 10
+
+  // SW de encordar con peso de fábrica: solo baja el SW
+  if (d > 8) return { ...fuera, swingweight: swSinCuerdas }
+
+  // pareja entera encordada: quitar las cuerdas a los tres
+  if (d > -8) {
+    const sinCuerdas = weightG - m
+    const bal =
+      balanceMm !== null && sinCuerdas > 0
+        ? Math.round(((weightG * balanceMm - m * xMm) / sinCuerdas) * 10) / 10
+        : balanceMm
+    return { weightG: sinCuerdas, balanceMm: bal, swingweight: swSinCuerdas }
   }
-  return sw
+
+  return fuera
 }
 
 /** Convierte un objeto crudo del API en una entrada; `null` si no es usable. */
@@ -113,15 +148,16 @@ export function toEntry(raw: Record<string, unknown>): RacquetEntry | null {
   const weightG = num(raw.weight)
   if (!slug || weightG === null) return null
   const year = Number(raw.year)
+  const spec = sanitizeSpec(weightG, num(raw.balance_mm), num(raw.swingweight))
   return {
     slug,
     brand: typeof raw.brand === 'string' ? raw.brand : '',
     model: typeof raw.model === 'string' ? raw.model : '',
     year: Number.isFinite(year) ? year : 0,
-    weightG,
-    swingweight: sanitizeSw(weightG, num(raw.swingweight)),
+    weightG: spec.weightG,
+    swingweight: spec.swingweight,
     ra: num(raw.ra),
-    balanceMm: num(raw.balance_mm),
+    balanceMm: spec.balanceMm,
     headSizeIn2: num(raw.head_size),
     stringPattern: typeof raw.string_pattern === 'string' ? raw.string_pattern : null,
   }

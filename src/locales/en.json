@@ -213,9 +213,9 @@
   },
   "analysis": {
     "form": {
-      "basics": "Your data",
+      "basics": "Your data as measured",
       "mounted": "Setup state",
-      "mountedHint": "Tick what is mounted right when you weigh it",
+      "mountedHint": "Tick what is mounted right when you measure it (there may be more to weigh)",
       "mount": {
         "strung": "Strung",
         "overgrip": "Overgrip",
@@ -271,6 +271,10 @@
       "balanceLength": "At that length the balance cannot go above {max} mm",
       "version": "This link comes from another version of the app",
       "load": "The analysis in the link could not be read: it is corrupted or belongs to another version of the app"
+    },
+    "warn": {
+      "swUnstrung": "That SW ({value}) looks strung: unstrung it goes up to {max}. If it is your own measurement, keep it; if it comes from the spec sheet, check the mount state.",
+      "swStrung": "That SW ({value}) looks too low for a strung racquet: expect {min} or more."
     },
     "badge": {
       "introduced": "Entered",

@@ -451,7 +451,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
          (o el `slug` a modo de referencia);
       d. **medir el resto de casos** (fichas donde ni slug ni model traen
          la variante) para saber el techo real de lo mejorable.
-- [ ] **sanitizar el SW (y el peso) del catálogo: el SW viene CON CUERDAS**
+- [x] **sanitizar el SW (y el peso) del catálogo: el SW viene CON CUERDAS**
       (pedido del autor el 11/12/2026, con su Yonex como ejemplo).
       **BLOQUE A HECHO (11/12/2026) — propuesta a aplicada** en
       `src/services/racqix.ts`: función **`sanitizeSw(peso, sw)`** llamada
@@ -468,11 +468,19 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       **pierde el SW** y el motor lo estima. validación: `prettier` ·
       `check` (**199 tests**, +4 de `sanitizeSw`) · `build` · e2e `racqix`
       **48/48**.
-      **queda dentro de esta tarea**: (b) normalizar también **peso y
-      balance** cuando la pareja viene encordada (**12 de 715** fichas:
-      p. ej. 317 g + SW 320) y (iv) **rango de SW por estado en
-      `validate.ts`** — hoy el SW solo se valida entre 100 y 380, así que
-      un 320 sin encordar pasaba sin avisar.
+      **(b) y (iv) hechos (11/12/2026)**:
+      - **(b)** `sanitizeSpec()` (antes `sanitizeSw`) normaliza ahora
+        también la **pareja entera encordada**: peso **−18 g**, SW **−28,8**
+        y balance por paralelogramo `bal' = (W·bal − 18·500)/(W − 18)` →
+        301 g · 330,2 mm · SW 306 → **283 g · 319,4 mm · SW 277,2**
+        (verificado en Chromium con la Pure Aero Team 2026 y en unit tests);
+      - **(iv)** `warnInput()` en `validate.ts`, **aparte de `validateInput`
+        para no romper enlaces antiguos**: SW > 305 sin encordar → «parece
+        medido con cuerdas»; SW < 260 encordado → «parece bajo». Se pinta
+        como **aviso en el formulario** y **desaparece al marcar
+        «Encordada»** (verificado en Chromium);
+      - **rótulo**: «Tus datos» → **«Tus datos al medirla»** (es) /
+        **«Your data as measured»** (en), en Análisis y Experimentación.
       **Medido** (contexto del porqué):
       - **nuestro motor**, base Ezone 100 sin encordar (300 g · 320 mm ·
         68,58 cm · 100 in²): **SW 286,2** (estimado);

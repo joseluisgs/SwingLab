@@ -3,7 +3,7 @@ import {
   buildIndex,
   fetchCatalog,
   normalize,
-  sanitizeSw,
+  sanitizeSpec,
   searchRacquets,
   toEntry,
   type RacquetEntry,
@@ -96,6 +96,26 @@ describe('toEntry', () => {
     expect(e?.balanceMm).toBeNull()
   })
 
+  it('la pareja entera encordada entra normalizada (peso, balance y SW)', () => {
+    // 315 g · 330 mm · SW 320 → 297 g · 319,7 mm · 291,2
+    const e = toEntry({
+      slug: 'babolat-pure-drive-2021',
+      brand: 'Babolat',
+      model: 'Pure Drive',
+      year: '2021',
+      weight: 315,
+      swingweight: 320,
+      balance_mm: 330,
+      head_size: 100,
+      string_pattern: '16x19',
+    })
+    expect(e).toMatchObject({
+      weightG: 297,
+      balanceMm: 319.7,
+      swingweight: 291.2,
+    })
+  })
+
   it('descarta lo que no es usable (sin slug o sin peso)', () => {
     expect(toEntry(RAW.racquets[1]!)).toBeNull()
     expect(toEntry({ slug: 'x' })).toBeNull()
@@ -103,29 +123,79 @@ describe('toEntry', () => {
   })
 })
 
-describe('sanitizeSw', () => {
-  it('el SW encordado con peso de fábrica se devuelve a sin encordar', () => {
-    // Ezone 100: la BD publica 320 con 300 g → −28,8 de cuerdas = 291,2
-    expect(sanitizeSw(300, 320)).toBe(291.2)
-    expect(sanitizeSw(300, 318)).toBe(289.2)
+describe('sanitizeSpec', () => {
+  it('el SW encordado con peso de fábrica solo normaliza el SW', () => {
+    // Ezone 100: la BD publica 300 g · 320 mm · SW 320 → −28,8 de cuerdas
+    expect(sanitizeSpec(300, 320, 320)).toEqual({
+      weightG: 300,
+      balanceMm: 320,
+      swingweight: 291.2,
+    })
+    expect(sanitizeSpec(300, 320, 318)).toEqual({
+      weightG: 300,
+      balanceMm: 320,
+      swingweight: 289.2,
+    })
+  })
+
+  it('la pareja entera encordada se le quitan las cuerdas a los tres', () => {
+    // 317 g · 330 mm · SW 320 (todo encordado) → 299 g · 319,8 mm · 291,2
+    expect(sanitizeSpec(317, 330, 320)).toEqual({
+      weightG: 299,
+      balanceMm: 319.8,
+      swingweight: 291.2,
+    })
+    // sin balance no se inventa
+    expect(sanitizeSpec(317, null, 320)).toEqual({
+      weightG: 299,
+      balanceMm: null,
+      swingweight: 291.2,
+    })
   })
 
   it('el relleno y lo imposible se descartan (que lo estime el motor)', () => {
     // 320 con 255 g: el 81 % del catálogo repite 320 sea cual sea el peso
-    expect(sanitizeSw(255, 320)).toBeNull()
-    expect(sanitizeSw(240, 215)).toBeNull() // SW por debajo de lo posible
-    expect(sanitizeSw(300, 400)).toBeNull()
+    expect(sanitizeSpec(255, 335, 320)).toEqual({
+      weightG: 255,
+      balanceMm: 335,
+      swingweight: null,
+    })
+    expect(sanitizeSpec(240, 335, 215)).toEqual({
+      weightG: 240,
+      balanceMm: 335,
+      swingweight: null,
+    })
+    expect(sanitizeSpec(300, 320, 400)).toEqual({
+      weightG: 300,
+      balanceMm: 320,
+      swingweight: null,
+    })
   })
 
-  it('los pares coherentes se quedan tal cual', () => {
-    expect(sanitizeSw(315, 300)).toBe(300) // par sin encordar (−15)
-    expect(sanitizeSw(317, 320)).toBe(320) // par encordado (+3)
-    expect(sanitizeSw(301, 306)).toBe(306) // encordado ligero (+5)
+  it('la pareja sin encordar se queda tal cual', () => {
+    expect(sanitizeSpec(315, 330, 300)).toEqual({
+      weightG: 315,
+      balanceMm: 330,
+      swingweight: 300,
+    })
+    expect(sanitizeSpec(295, 335, 287)).toEqual({
+      weightG: 295,
+      balanceMm: 335,
+      swingweight: 287,
+    })
   })
 
   it('sin SW no hay SW: no inventa', () => {
-    expect(sanitizeSw(300, null)).toBeNull()
-    expect(sanitizeSw(300, Number.NaN)).toBeNull()
+    expect(sanitizeSpec(300, 320, null)).toEqual({
+      weightG: 300,
+      balanceMm: 320,
+      swingweight: null,
+    })
+    expect(sanitizeSpec(300, 320, Number.NaN)).toEqual({
+      weightG: 300,
+      balanceMm: 320,
+      swingweight: null,
+    })
   })
 })
 
