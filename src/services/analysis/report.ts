@@ -231,7 +231,10 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
       unitKey: 'analysis.unit.in2',
       provenance: provenanceOf(input, 'headIn2'),
     },
-    ...FIELDS.map((rule) => {
+    // Los componentes solo aparecen si el montaje los lleva: si no, poner
+    // «Peso de las cuerdas 18 g» en el informe daría a entender que esos
+    // gramos ya están incluidos en el peso (petición del autor, 11/12/2026).
+    ...FIELDS.filter((rule) => !rule.requires || input.montaje?.[rule.requires]).map((rule) => {
       // SW y TW sin dato: en la tabla manda la ESTIMACIÓN del motor, no el
       // valor por defecto del catálogo — si el badge dice «estimado», el
       // número tiene que ser el estimado (coherencia con MGR/I y rangos).

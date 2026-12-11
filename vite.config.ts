@@ -30,6 +30,16 @@ export default defineConfig({
     chunkSizeWarningLimit: 320,
     sourcemap: true,
     reportCompressedSize: true,
+    rollupOptions: {
+      output: {
+        // El ecosistema de Vue va a su propio chunk: el `index` baja de los
+        // 320 kB en bruto que marca el límite de arriba (el presupuesto real
+        // es el de gzip, ≤180 kB) y el vendor se cachea aparte, que cambia
+        // mucho menos que el código de la app.
+        manualChunks: (id: string): string | undefined =>
+          /node_modules\/(vue|@vue\/|vue-router|pinia|vue-i18n)/.test(id) ? 'vue' : undefined,
+      },
+    },
   },
   server: {
     port: 5173,

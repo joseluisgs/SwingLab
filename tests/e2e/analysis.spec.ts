@@ -30,7 +30,7 @@ test('A · el novato rellena lo mínimo y obtiene un informe completo', async ({
   // Datos, masa, rangos, análisis y diagrama: todo presente.
   await expect(report.locator('.sl-table__row').first()).toBeVisible()
   await expect(report.locator('.sl-mass__bar')).toBeVisible()
-  expect(await report.locator('.sl-range').count()).toBeGreaterThanOrEqual(5)
+  await expect.poll(() => report.locator('.sl-range').count()).toBeGreaterThanOrEqual(5)
   await expect(report.locator('.sl-mgr')).toBeVisible()
   await expect(report.locator('.sl-diagram')).toBeVisible()
 
