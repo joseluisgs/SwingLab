@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildIndex,
+  displayName,
   fetchCatalog,
   normalize,
   sanitizeSpec,
   searchRacquets,
   toEntry,
+  variantOf,
   type RacquetEntry,
 } from '@/services/racqix'
 
@@ -240,6 +242,116 @@ describe('searchRacquets', () => {
 
   it('funciona sin índice (modo cómodo para tests)', () => {
     expect(searchRacquets(list, 'ezone')).toHaveLength(1)
+  })
+})
+
+describe('displayName / variantOf — la variante que solo está en el slug', () => {
+  const base = {
+    weightG: 300,
+    swingweight: null,
+    ra: 68,
+    balanceMm: 320,
+    headSizeIn2: 100,
+    stringPattern: '16x19',
+  }
+
+  it('completa el nombre con la variante del slug', () => {
+    expect(
+      displayName({
+        ...base,
+        slug: 'babolat-pure-drive-vs-2019',
+        brand: 'Babolat',
+        model: 'Pure Drive',
+        year: 2019,
+        headSizeIn2: 98,
+      }),
+    ).toBe('Babolat Pure Drive VS')
+    expect(
+      displayName({
+        ...base,
+        slug: 'babolat-aero-pro-drive-gt-plus-2010',
+        brand: 'Babolat',
+        model: 'Aero',
+        year: 2010,
+      }),
+    ).toBe('Babolat Aero Pro Drive GT Plus')
+  })
+
+  it('los números que ya se ven en la línea de specs no entran en el nombre', () => {
+    expect(
+      displayName({
+        ...base,
+        slug: 'babolat-pure-drive-98-2025',
+        brand: 'Babolat',
+        model: 'Pure Drive',
+        year: 2025,
+        headSizeIn2: 98,
+      }),
+    ).toBe('Babolat Pure Drive')
+    expect(
+      displayName({
+        ...base,
+        slug: 'yonex-ezone-100-2022',
+        brand: 'Yonex',
+        model: 'Ezone',
+        year: 2022,
+      }),
+    ).toBe('Yonex Ezone')
+  })
+
+  it('si el modelo ya trae la variante no se repite', () => {
+    expect(
+      displayName({
+        ...base,
+        slug: 'head-speed-mp-2025',
+        brand: 'Head',
+        model: 'Speed MP',
+        year: 2025,
+      }),
+    ).toBe('Head Speed MP')
+  })
+
+  it('si no queda nada, no se inventa nada', () => {
+    expect(
+      variantOf({
+        ...base,
+        slug: 'yonex-ezone-100-2022',
+        brand: 'Yonex',
+        model: 'Ezone',
+        year: 2022,
+      }),
+    ).toBe('')
+  })
+})
+
+describe('searchRacquets — orden por relevancia', () => {
+  it('el modelo va antes que lo que solo está en el slug', () => {
+    const lista = [
+      entry({
+        slug: 'otra-pure-drive-2020',
+        brand: 'Otra',
+        model: 'Thing',
+        year: 2020,
+      }),
+      entry({
+        slug: 'babolat-pure-drive-2019',
+        brand: 'Babolat',
+        model: 'Pure Drive',
+        year: 2019,
+      }),
+    ]
+    expect(searchRacquets(lista, 'pure drive').map((r) => r.slug)).toEqual([
+      'babolat-pure-drive-2019',
+      'otra-pure-drive-2020',
+    ])
+  })
+
+  it('a igualdad de relevancia se conserva el orden del catálogo', () => {
+    const lista = [
+      entry({ slug: 'a-ezone-1', brand: 'X', model: 'Ezone', year: 2020 }),
+      entry({ slug: 'b-ezone-2', brand: 'Y', model: 'Ezone', year: 2021 }),
+    ]
+    expect(searchRacquets(lista, 'ezone').map((r) => r.slug)).toEqual(['a-ezone-1', 'b-ezone-2'])
   })
 })
 

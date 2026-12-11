@@ -48,7 +48,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ✅ hecha — botón «Guardar en PDF» en `ExperimentReport.vue` con `window.print()`; el CSS de papel ya existía; verificado en medio `print` (botón oculto, informe y escena visibles, pestañas fuera) |
 | **experimentación: no se puede empezar uno nuevo y recargar lo borra** (petición del autor, 11/12/2026) | ✅ hecha — botón **«Nuevo experimento»** en la pestaña Pesos (limpia datos, pesos, selección y pestaña) + **aviso al recargar** con «Cargar el último experimento» / «Empezar uno nuevo» (antes se perdía en silencio: `writeLast` guardaba pero nadie leía). Verificado en Chromium |
 | **sanitizar el SW del catálogo (va con cuerdas)** (petición del autor, 11/12/2026) | ✅ hecha — `sanitizeSw()` en `toEntry()`: descarta el SW imposible/relleno (**577 de 715 son el 320 exacto**) y descuenta **28,8** de cuerdas al SW encordado → **Ezone 320 → 291,2**. Queda normalizar peso/balance de las 12 parejas encordadas y el rango de SW en `validate.ts` |
-| **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ⬜ apuntada — **medido: 1186 de 1301 fichas (91 %)** traen tokens que solo aparecen en el `slug`. El buscador **sí los encuentra** (el slug está en el índice), pero **la pantalla no los muestra** |
+| **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ✅ hecha — `variantOf()`/`displayName()` completan el nombre con la variante del slug («Pure Drive VS», «Aero Pro Drive GT Plus») sin repetir lo que ya se ve en la línea de specs, el nombre viaja en `RacquetRef.name` y `searchRacquets()` **ordena por relevancia**. Verificado: «pure drive vs» → una sola ficha y el informe titulado «Babolat Pure Drive VS». **1186 de 1301 fichas (91 %)** afectadas |
 | **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
@@ -399,8 +399,25 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       5. **red caída**: sin copia → aviso honesto y 0 resultados; con copia
          (IndexedDB) → tras recargar y cortar la red **se sigue buscando**;
       6. Experimentación: la raqueta elegida **sigue visible en «Pesos»**.
-- [ ] **motor de búsqueda: la variante que solo está en el `slug`** (caso
-      que planteó el autor el 11/12/2026 con la *Pure Drive VS*).
+- [x] **motor de búsqueda: la variante que solo está en el `slug`** —
+      **HECHO (11/12/2026)**:
+      1. **`variantOf()` + `displayName()`** en `racqix.ts`: se quedan los
+         trozos del `slug` que **no** explican marca, modelo ni un campo
+         conocido (año, cabeza, peso, patrón — esos ya se ven en la línea de
+         specs) y se aplican **ficha a ficha**; si no queda nada, **no se
+         inventa**. Cada trozo con su casing (`gt` → **GT**, `plus` → **Plus**);
+      2. el nombre viaja en **`RacquetRef.name`** (opcional: los enlaces
+         antiguos siguen pintando `brand + model`) y se usa en el buscador,
+         en la tarjeta y en la **cabecera de los dos informes**;
+      3. **`searchRacquets()` ordena por relevancia**: modelo exacto o
+         prefijo → modelo → solo slug; a igualdad, orden del catálogo;
+      4. verificado en Chromium: «pure drive» → **Babolat Pure Drive ·
+         Pure Drive Fsi · Pure Drive GT** (los plainos primero) y
+         «pure drive vs» → **una sola ficha: «Babolat Pure Drive VS 2019»**,
+         con el informe titulado igual.
+      - tests: **6 nuevos** en `racqix.spec.ts` (24/24) y ajustado el de
+        `fromCatalog.spec` (ahora el `racquet` lleva `name`).
+      **el caso que planteó el autor el 11/12/2026 con la *Pure Drive VS*:**
       **el hecho, analizado y medido sobre el catálogo real (1301 fichas)**:
       - **1186 fichas (91 %)** traen al menos un token que **solo aparece en
         el `slug`** y no en `brand` + `model` + `year`. El `model` de la API

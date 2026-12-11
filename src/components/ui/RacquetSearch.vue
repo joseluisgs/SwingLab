@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { racquetImageCandidates, type RacquetEntry } from '@/services/racqix'
+import { displayName, racquetImageCandidates, type RacquetEntry } from '@/services/racqix'
 import { useRacquetsStore } from '@/stores/racquets'
 
 /**
@@ -194,7 +194,7 @@ function specOf(entry: RacquetEntry): string {
               v-if="photoOf(entry) !== null"
               class="sl-search__thumb"
               :src="photoOf(entry) ?? photoSrc(entry)"
-              :alt="`${entry.brand} ${entry.model}`"
+              :alt="displayName(entry)"
               loading="lazy"
               decoding="async"
               width="40"
@@ -203,7 +203,7 @@ function specOf(entry: RacquetEntry): string {
               @load="onPhotoLoad(entry, $event)"
             />
             <span class="sl-search__text">
-              <span class="sl-search__name">{{ entry.brand }} {{ entry.model }}</span>
+              <span class="sl-search__name">{{ displayName(entry) }}</span>
               <span class="sl-search__spec sl-num">{{ specOf(entry) }}</span>
             </span>
           </li>

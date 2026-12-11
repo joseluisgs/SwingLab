@@ -37,7 +37,9 @@ const resolved = ref<string | null | undefined>(undefined)
 
 const candidates = computed(() => (props.entry ? racquetImageCandidates(props.entry) : []))
 const alt = computed(() =>
-  props.entry ? `${props.entry.brand} ${props.entry.model} (${props.entry.year})` : '',
+  props.entry
+    ? `${props.entry.name ?? `${props.entry.brand} ${props.entry.model}`} (${props.entry.year})`
+    : '',
 )
 
 /** URL de la miniatura (o `null` si no hay foto). */
@@ -109,7 +111,9 @@ document.addEventListener('keydown', onKey)
 
     <p v-if="!only" class="sl-photo__text">
       <span class="sl-photo__kicker">{{ t('racqix.picked.kicker') }}</span>
-      <strong class="sl-photo__name">{{ entry.brand }} {{ entry.model }}</strong>
+      <strong class="sl-photo__name">
+        {{ entry.name ?? `${entry.brand} ${entry.model}` }}
+      </strong>
       <span class="sl-photo__year sl-num">{{ entry.year }}</span>
     </p>
 

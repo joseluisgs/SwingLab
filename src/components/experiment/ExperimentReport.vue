@@ -293,7 +293,9 @@ function print(): void {
       <p class="sl-exprep__kicker">{{ t('experiment.report.kicker') }}</p>
       <h2 class="sl-exprep__title">{{ t('experiment.report.title') }}</h2>
       <p v-if="racquet" class="sl-exprep__racquet">
-        <span class="sl-exprep__racquetName">{{ racquet.brand }} {{ racquet.model }}</span>
+        <span class="sl-exprep__racquetName">
+          {{ racquet.name ?? `${racquet.brand} ${racquet.model}` }}
+        </span>
         <span class="sl-exprep__racquetYear sl-num">{{ racquet.year }}</span>
       </p>
       <p class="sl-exprep__sub">{{ t('experiment.report.sub') }}</p>

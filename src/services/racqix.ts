@@ -52,11 +52,23 @@ export interface RacquetRef {
   brand: string
   model: string
   year: number
+  /**
+   * Nombre visible completo (marca + modelo + variante del slug, p. ej.
+   * «Babolat Pure Drive VS»). Opcional: los enlaces antiguos no lo traen y
+   * entonces se pinta `brand + model`.
+   */
+  name?: string
 }
 
 /** Extrae la identidad de una ficha del catálogo. */
 export function racquetRefOf(entry: RacquetEntry): RacquetRef {
-  return { slug: entry.slug, brand: entry.brand, model: entry.model, year: entry.year }
+  return {
+    slug: entry.slug,
+    brand: entry.brand,
+    model: entry.model,
+    year: entry.year,
+    name: displayName(entry),
+  }
 }
 
 const CATALOG_URL = '/api/racqix/racquets?mode=minimal'
@@ -216,6 +228,64 @@ export function racquetImageCandidates(entry: RacquetRef): string[] {
   return [racquetImageUrl(entry, 'slug'), racquetImageUrl(entry, 'brand-year-model')]
 }
 
+/* --------------------- nombre visible (variante) --------------------- */
+
+/** «gt» → «GT», «plus» → «Plus», «a» → «A»: los trozos cortos van en mayúsculas. */
+function variantCase(token: string): string {
+  return token.length <= 2 ? token.toUpperCase() : token[0]!.toUpperCase() + token.slice(1)
+}
+
+/**
+ * La **variante que solo está en el `slug`**: el modelo de la API viene
+ * incompleto en el 91 % de las fichas (medido: 1186 de 1301), así que la
+ * pantalla salía con varias «Babolat Pure Drive» idénticas.
+ *
+ * Regla (propuesta a, 11/12/2026): se quedan los trozos del `slug` que **no
+ * explican ni la marca, ni el modelo, ni un campo conocido** (año, tamaño de
+ * cabeza, peso, patrón) — esos números **ya se muestran en la línea de
+ * specs**, así que no hacen falta en el nombre. Se aplica **ficha a ficha**,
+ * no con una lista global de palabras prohibidas, y **si no queda nada, no
+ * se inventa nada**.
+ *
+ * - `babolat-pure-drive-vs-2019` (model «Pure Drive») → **VS**
+ * - `babolat-aero-pro-drive-gt-plus-2010` (model «Aero») → **Pro Drive GT Plus**
+ * - `babolat-pure-drive-98-2025` (cabeza 98) → **nada** (el 98 ya se ve)
+ */
+export function variantOf(entry: RacquetEntry): string {
+  const conocidos = new Set<string>()
+  const anadir = (texto: string): void => {
+    for (const t of normalize(texto)
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean))
+      conocidos.add(t)
+  }
+  anadir(entry.brand)
+  anadir(entry.model)
+  anadir(String(entry.year))
+  if (entry.headSizeIn2 !== null) {
+    anadir(String(entry.headSizeIn2))
+    anadir('in')
+  }
+  if (entry.weightG) {
+    anadir(String(entry.weightG))
+    anadir('g')
+  }
+  if (entry.stringPattern) anadir(entry.stringPattern.replace(/[x×*]/g, ' '))
+
+  return normalize(entry.slug)
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t && !conocidos.has(t))
+    .map(variantCase)
+    .join(' ')
+}
+
+/** Nombre visible: marca + modelo + variante (si la hay). */
+export function displayName(entry: RacquetEntry): string {
+  const base = `${entry.brand} ${entry.model}`.trim()
+  const variante = variantOf(entry)
+  return variante ? `${base} ${variante}` : base
+}
+
 /**
  * Texto de búsqueda precargado por raqueta (marca + modelo + slug + año).
  * Se calcula UNA vez al cargar el catálogo, no en cada tecla — a esta escala
@@ -229,7 +299,15 @@ export function buildIndex(list: readonly RacquetEntry[]): string[] {
 /**
  * Búsqueda local: TODOS los términos deben aparecer en el texto de la
  * raqueta (búsqueda por tokens, tolerante a acentos y mayúsculas).
- * `index` es el que devuelve `buildIndex` (opcional por comodidad en tests).
+ *
+ * **Orden por relevancia** (no por orden del catálogo):
+ *
+ * 1. el modelo empieza por lo buscado («pure drive» → «Pure Drive»);
+ * 2. el modelo contiene todos los términos;
+ * 3. solo el slug (la variante que el modelo no trae).
+ *
+ * A igualdad se conserva el orden del catálogo. `index` es el que devuelve
+ * `buildIndex` (opcional por comodidad en tests).
  */
 export function searchRacquets(
   list: readonly RacquetEntry[],
@@ -239,15 +317,23 @@ export function searchRacquets(
 ): RacquetEntry[] {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   if (terms.length === 0) return []
-  const out: RacquetEntry[] = []
+  const out: { entry: RacquetEntry; score: number; pos: number }[] = []
   for (let i = 0; i < list.length; i++) {
     const r = list[i]
     if (!r) continue
     const hay = index ? (index[i] ?? '') : normalize(`${r.brand} ${r.model} ${r.slug} ${r.year}`)
-    if (terms.every((t) => hay.includes(t))) {
-      out.push(r)
-      if (out.length >= limit) break
-    }
+    if (!terms.every((t) => hay.includes(t))) continue
+    out.push({ entry: r, score: rankScore(r, terms), pos: i })
   }
-  return out
+  out.sort((a, b) => a.score - b.score || a.pos - b.pos)
+  return out.slice(0, limit).map((x) => x.entry)
+}
+
+/** Puntuación de relevancia: 0 modelo exacto/prefijo · 1 modelo · 2 solo slug. */
+function rankScore(entry: RacquetEntry, terms: string[]): number {
+  const modelo = normalize(entry.model)
+  const frase = terms.join(' ')
+  if (modelo === frase || modelo.startsWith(frase)) return 0
+  if (terms.every((t) => modelo.includes(t))) return 1
+  return 2
 }
