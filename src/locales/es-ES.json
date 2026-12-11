@@ -174,11 +174,11 @@
       },
       "segments": {
         "title": "Reparto de masa (dos segmentos)",
-        "desc": "Modela la raqueta como asa y cabeza: da el balance desde los dos segmentos y la inercia. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
+        "desc": "Modela la raqueta como puño y cabeza: da el balance desde los dos segmentos y la inercia. La masa de la cabeza pesa 7 veces más que la del puño para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
       },
       "ratio": {
         "title": "Reparto desde el balance",
-        "desc": "Deduce cuánto pesa la cabeza respecto al asa a partir del balance medido, sin tener que abrir la raqueta."
+        "desc": "Deduce cuánto pesa la cabeza respecto al puño a partir del balance medido, sin tener que abrir la raqueta."
       },
       "copCross": {
         "title": "Centro de percusión por segmentos",
@@ -508,9 +508,9 @@
         "mgrUp": "El MGR/I sube {value}: mejor mezcla de potencia y maniobra.",
         "mgrDown": "El MGR/I baja {value}: pierdes un poco de empuje y de maniobra.",
         "copUp": "El centro de percusión sube {value}: el punto dulce se desplaza hacia la punta.",
-        "copDown": "El centro de percusión baja {value}: el punto dulce se desplaza hacia el asa.",
+        "copDown": "El centro de percusión baja {value}: el punto dulce se desplaza hacia el puño.",
         "nodeUp": "El nodo de vibración sube {value}: la zona quieta se desplaza hacia la punta.",
-        "nodeDown": "El nodo de vibración baja {value}: la zona quieta se desplaza hacia el asa.",
+        "nodeDown": "El nodo de vibración baja {value}: la zona quieta se desplaza hacia el puño.",
         "none": "Los números apenas se han movido: con esta masa y en esta posición el cambio se nota poco."
       },
       "where": "Dónde va cada peso",

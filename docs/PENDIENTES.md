@@ -45,8 +45,10 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
 | **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
+| **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ⬜ apuntada — el informe de **análisis** sí tiene «Guardar en PDF» (`window.print()`); el de **experimentación** no tiene ninguna acción de impresión, así que no se puede guardar (el CSS de impresión de experimentación ya existe) |
+| **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
-| **PNG/JPG de nuestra imagen a partir del favicon** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ⬜ apuntada — exportar `favicon.svg` a mapa de bits mejorado y añadir `og:image` (hoy no existe) para que salga la foto al pegar el enlace |
+| **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
 | commit de esta tanda | ✅ hecho — permiso del autor (11/12/2026) |
 | mejoras (R-11, frase del plomo, chunks) | ⬜ — los desbordes de 320 px ya están hechos |
 
@@ -511,31 +513,31 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 - [ ] **escenarios A/B** del experimento.
 - [ ] **e2e `experiment.spec.ts`** en los 8 proyectos de Playwright.
 - [ ] **capturas finales**: escritorio, tablet y móvil.
-- [ ] **PNG/JPG de nuestra imagen a partir del favicon** (petición del autor):
+- [x] **PNG/JPG de nuestra imagen + `og:image`** (petición del autor):
       «con ello podemos completar el SEO cuando se pegue enlaces en Twitter o
-      redes sociales o WhatsApp». Hoy `index.html` tiene `og:type`, `og:title`,
-      `og:description`, `og:url` y `twitter:card`, pero **NO `og:image`** → al
-      pegar el enlace **no sale ninguna imagen**. Hecho hasta ahora: nada.
-      Al tocar:
-      1. **exportar `public/favicon.svg` a mapa de bits** (PNG preferible;
-         JPG si se necesita fondo sólido), **mejorado y grande** — nada de
-         reescalado del favicon de 32 px: renderizar el SVG a **1200×630 px**
-         (formato de Open Graph) y, si procede, también **512×512** para
-         usos generales. Nítido, sin artefactos, con margen para que las
-         esquinas redondeadas de las redes no recorten la marca.
-      2. **añadir los metas en `index.html`**: `og:image` (+ `og:image:width`,
-         `og:image:height`, `og:image:alt`) y `twitter:image`, con **URL
-         absoluta** (las redes no aceptan rutas relativas) apuntando al
-         fichero en `public/`.
-      3. **subir la card a `summary_large_image`** (ahora es `summary`):
-         es lo que hace que Twitter/X e Instagram muestren la imagen grande.
-      4. comprobar el resultado con el **validador de Twitter y el
-         Sharing Debugger de Facebook** (pegar la URL y ver la vista previa);
-         WhatsApp lee los `og:` estándar.
-      5. validar con `npm run check` + `npm run build` y revisar la vista
-         previa en un mensaje real.
-      Nota: la URL canónica `og:url` es `https://swinglabtennis.netlify.app/`
-      → la imagen debe vivir en ese dominio para que la cacheen las redes.
+      redes sociales o WhatsApp». **Hecho 11/12/2026**:
+      1. **imagen 1200×630** (`public/og.png`, 94 kB; también `public/og.jpg`,
+         58 kB): **no** es el favicon reescalado sino el **`SwingMark`** del
+         hero (la raqueta diagonal con la pelota) en blanco sobre **azul de
+         Discord `#5865F2`** (color que pidió el autor) + «SwingLab Tennis»
+         en Ubuntu 70 px. Fuente reproducible: **`brand/og-source.html`**
+         (se pinta con Playwright — `deviceScaleFactor` 1, viewport
+         1200×630 — y se guarda en `public/`).
+      2. **recorte del `viewBox`** (`53 80 409 324`): el SVG del hero traía
+         ~56 px de aire por lado; medido sobre el propio PNG, la raqueta
+         pasó de **358×252 a 558×442 px** y el alto ocupado de **40 % a
+         70 %**, con márgenes 94/94 y 32/36.
+      3. **metas en `index.html`**: `og:image` (+ `width`, `height`, `alt`)
+         y `twitter:image` (+ `alt`) con **URL absoluta**
+         (`https://swinglabtennis.netlify.app/og.png`).
+      4. **`twitter:card` → `summary_large_image`** (era `summary`): sin
+         esto X recorta la imagen a miniatura.
+      5. validado: `prettier` · `check` (195) · `build`, y `dist/index.html`
+         + `dist/og.png` comprobados tras el build.
+      - **pendiente**: el paso 4 original — pegar la URL en el **Sharing
+        Debugger de Facebook** y en el validador de Twitter **cuando se
+        despliegue** (ahora no hay deploy nuevo); WhatsApp lee los `og:`
+        estándar.
 - [x] **commit**: permiso explícito del autor → `d16dbd8` en `dev` (sin merge,
       sin push). Todo lo posterior a v0.1.3 queda así versionado.
 
@@ -568,6 +570,42 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       quepa a 320 px; y `overflow-wrap: anywhere` de refuerzo en el título
       del placeholder.
       - validación: `prettier` · `check` · `build` · **E11 en verde**.
+- [ ] **PDF en Experimentación: falta el botón** (pedido del autor,
+      11/12/2026: «¿por qué la experimentación no guarda las cosas en PDF?»).
+      **por qué**: el informe de análisis tiene el botón «Guardar en PDF»
+      (`AnalysisReport.vue` → `print()` → `window.print()`) y el de
+      experimentación **no tiene ninguna acción de impresión** — solo
+      «Guardar y compartir» (QR). El CSS de papel de experimentación ya
+      existe (tarea de PDFs), así que lo que falta es:
+      1. botón «Guardar en PDF» en la cabecera de `ExperimentReport.vue`,
+         mismo estilo y misma posición que en análisis;
+      2. comprobar en papel que salen lo que debe salir (cabecera con la
+         raqueta elegida, antes/después, pesos colocados y gráfica) y que
+         **no** salen las pestañas ni los controles;
+      3. mismo trato que en análisis con tema oscuro (impresión en claro) y
+         sin transiciones;
+      4. e2e: como el de análisis (`el PDF lleva logo, pie y todas las
+         gráficas`) o al menos comprobar que el botón dispara la impresión.
+- [ ] **auditoría de componentes obsoletos y código muerto** (pedido del
+      autor, 11/12/2026): «lo mismo estás usando componentes obsoletos y
+      código muerto». Recorrer `src/` y `public/` y entregar una lista de lo
+      que **no se usa de verdad**:
+      1. **componentes**: qué `src/components/**` no se importa en ninguna
+         vista/ruta (o solo en un sitio que ya no existe) y por qué quedó
+         ahí — con especial ojo a los **dos marcos de logo**
+         (`BrandMark.vue` y `SwingMark.vue`) y a las variantes de `brand/`
+         (¿se usan las cinco?);
+      2. **código muerto**: exports sin consumidores, helpers y constantes
+         sin llamadas, slots/props/events que nadie emite o escucha, estilos
+         CSS de clases que ya no existen en ningún template y claves de
+         i18n sin usar (ni al revés: textos que se piden y no existen);
+      3. **assets**: ficheros de `public/` que nadie enlaza (SVG de
+         `svg-designs/`, galerías de prueba, capturas viejas);
+      4. **dependencias**: paquetes de `package.json` sin import (caso ya
+         visto: `idb` estaba instalado sin usarse).
+      Entrega: lista con **fichero → prueba de que no se usa → borrar o
+      justificar**, para revisar antes de borrar nada (R-0: no se borra sin
+      permiso).
 - [ ] **experiencia de usuario, homogeneidad y producto** (pedido del autor,
       11/12/2026): auditoría honesta de **si estamos creando un buen
       producto**. Recorrer las secciones reales (no las que faltan) y

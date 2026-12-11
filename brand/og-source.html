@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>og source</title>
+    <style>
+      /* Mismas fuentes que la app (Ubuntu), servidas por el preview. */
+      @font-face {
+        font-family: 'Ubuntu';
+        font-style: normal;
+        font-weight: 400;
+        src: url('assets/ubuntu-latin-400-normal-CQJ26Fy6.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Ubuntu';
+        font-style: normal;
+        font-weight: 700;
+        src: url('assets/ubuntu-latin-700-normal-DlYwEzNn.woff2') format('woff2');
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        /* azul de Discord (petición del autor, 11/12/2026) */
+        background: #5865f2;
+        font-family: 'Ubuntu', system-ui, sans-serif;
+        color: #fff;
+      }
+
+      /* SwingMark (la raqueta diagonal del hero), en blanco sobre el azul.
+         El viewBox va recortado a la tinta real de la dibujada (medido en el
+         PNG): así la caja es la raqueta y no su aire, y se nota más grande. */
+      .mark {
+        flex: none;
+        width: 560px;
+        height: 444px;
+        color: #fff;
+      }
+
+      .name {
+        font-size: 70px;
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      class="mark"
+      viewBox="53 80 409 324"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="SwingLab"
+    >
+      <defs>
+        <clipPath id="og-dov"><ellipse cx="496" cy="150" rx="159" ry="116" /></clipPath>
+        <clipPath id="og-gpc"><rect x="44" y="124" width="150" height="52" rx="10" /></clipPath>
+        <clipPath id="og-ball"><circle cx="483" cy="150" r="32" /></clipPath>
+        <linearGradient
+          id="og-grad"
+          gradientUnits="userSpaceOnUse"
+          x1="706"
+          y1="212"
+          x2="476"
+          y2="344"
+        >
+          <stop offset="0" stop-color="#a3b4fc" stop-opacity=".95" />
+          <stop offset="1" stop-color="#a3b4fc" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <g transform="translate(262 263.2) rotate(-40) scale(0.67) translate(-357 -193)">
+        <g fill="none" stroke="url(#og-grad)" stroke-linecap="round" stroke-width="20">
+          <path d="M674 217 A186 159 0 0 1 489 308" stroke-opacity="1" />
+          <path d="M701 230 A216 189 0 0 1 486 338" stroke-opacity=".6" />
+        </g>
+
+        <g fill="none" stroke="currentColor" stroke-linejoin="round">
+          <path
+            d="M30 115H44V124H184A10 10 0 0 1 194 134V166A10 10 0 0 1 184 176H44V185H28A14 14 0 0 1 14 171V129A14 14 0 0 1 28 115Z"
+            stroke-width="9"
+          />
+          <g clip-path="url(#og-gpc)" stroke-width="2.4" stroke-opacity=".5">
+            <path d="M72 124L51 176M96 124L75 176M121 124L100 176M145 124L124 176M170 124L149 176" />
+          </g>
+          <path d="M194 134C260 133 316.1 108.1 359 76.5" stroke-width="11" stroke-linecap="round" />
+          <path d="M194 166C260 167 316.1 191.9 359 223.5" stroke-width="11" stroke-linecap="round" />
+          <ellipse cx="496" cy="150" rx="169" ry="126" stroke-width="11" />
+          <g clip-path="url(#og-dov)" stroke-width="2.4" stroke-opacity=".45">
+            <path
+              d="M330 50H662M330 63.3H662M330 76.7H662M330 90H662M330 103.3H662M330 116.7H662M330 130H662M330 143.3H662M330 156.7H662M330 170H662M330 183.3H662M330 196.7H662M330 210H662M330 223.3H662M330 236.7H662M330 250H662"
+            />
+            <path
+              d="M352 24V276M368 24V276M384 24V276M400 24V276M416 24V276M432 24V276M448 24V276M464 24V276M480 24V276M496 24V276M512 24V276M528 24V276M544 24V276M560 24V276M576 24V276M592 24V276M608 24V276M624 24V276M640 24V276"
+            />
+          </g>
+        </g>
+
+        <g>
+          <circle cx="483" cy="150" r="32" fill="#e6f03b" />
+          <g clip-path="url(#og-ball)" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+            <path d="M461.7 126.2A32 32 0 0 1 461.7 173.8" />
+            <path d="M504.3 126.2A32 32 0 0 0 504.3 173.8" />
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="name">SwingLab Tennis</div>
+  </body>
+</html>
