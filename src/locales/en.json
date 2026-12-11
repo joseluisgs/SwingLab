@@ -388,6 +388,12 @@
   },
   "experiment": {
     "title": "Experimentation",
+    "offer": {
+      "last": "You have an experiment saved on this device",
+      "hint": "Load it or start a new one",
+      "load": "Load the last experiment",
+      "new": "Start a new one"
+    },
     "tabs": {
       "weights": "Weights",
       "advice": "Advice",
@@ -400,6 +406,7 @@
       "stageAlt": "Racquet with the weights placed",
       "add": "Add weight",
       "remove": "Remove this weight",
+      "new": "New experiment",
       "clear": "Clear all",
       "empty": "You have not placed any weight yet: pick a mass and a position and hit «add weight».",
       "dragHint": "Drag the weights to move them: horizontal = position, vertical = side of the racquet. In the throat and the head the mass splits into two symmetric weights (3 and 9); on the handle, on the axis.",

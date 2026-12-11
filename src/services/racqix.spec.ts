@@ -3,6 +3,7 @@ import {
   buildIndex,
   fetchCatalog,
   normalize,
+  sanitizeSw,
   searchRacquets,
   toEntry,
   type RacquetEntry,
@@ -78,7 +79,8 @@ describe('toEntry', () => {
       model: 'Ezone',
       year: 2025,
       weightG: 300,
-      swingweight: 320,
+      // el 320 publicado viene encordado → −28,8 de cuerdas (sanitizeSw)
+      swingweight: 291.2,
       ra: 68,
       balanceMm: 320,
       headSizeIn2: 100,
@@ -98,6 +100,32 @@ describe('toEntry', () => {
     expect(toEntry(RAW.racquets[1]!)).toBeNull()
     expect(toEntry({ slug: 'x' })).toBeNull()
     expect(toEntry({})).toBeNull()
+  })
+})
+
+describe('sanitizeSw', () => {
+  it('el SW encordado con peso de fábrica se devuelve a sin encordar', () => {
+    // Ezone 100: la BD publica 320 con 300 g → −28,8 de cuerdas = 291,2
+    expect(sanitizeSw(300, 320)).toBe(291.2)
+    expect(sanitizeSw(300, 318)).toBe(289.2)
+  })
+
+  it('el relleno y lo imposible se descartan (que lo estime el motor)', () => {
+    // 320 con 255 g: el 81 % del catálogo repite 320 sea cual sea el peso
+    expect(sanitizeSw(255, 320)).toBeNull()
+    expect(sanitizeSw(240, 215)).toBeNull() // SW por debajo de lo posible
+    expect(sanitizeSw(300, 400)).toBeNull()
+  })
+
+  it('los pares coherentes se quedan tal cual', () => {
+    expect(sanitizeSw(315, 300)).toBe(300) // par sin encordar (−15)
+    expect(sanitizeSw(317, 320)).toBe(320) // par encordado (+3)
+    expect(sanitizeSw(301, 306)).toBe(306) // encordado ligero (+5)
+  })
+
+  it('sin SW no hay SW: no inventa', () => {
+    expect(sanitizeSw(300, null)).toBeNull()
+    expect(sanitizeSw(300, Number.NaN)).toBeNull()
   })
 })
 

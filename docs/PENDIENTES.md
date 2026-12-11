@@ -46,6 +46,8 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
 | **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
 | **PDF en Experimentación: no hay botón** (petición del autor, 11/12/2026) | ✅ hecha — botón «Guardar en PDF» en `ExperimentReport.vue` con `window.print()`; el CSS de papel ya existía; verificado en medio `print` (botón oculto, informe y escena visibles, pestañas fuera) |
+| **experimentación: no se puede empezar uno nuevo y recargar lo borra** (petición del autor, 11/12/2026) | ✅ hecha — botón **«Nuevo experimento»** en la pestaña Pesos (limpia datos, pesos, selección y pestaña) + **aviso al recargar** con «Cargar el último experimento» / «Empezar uno nuevo» (antes se perdía en silencio: `writeLast` guardaba pero nadie leía). Verificado en Chromium |
+| **sanitizar el SW del catálogo (va con cuerdas)** (petición del autor, 11/12/2026) | ✅ hecha — `sanitizeSw()` en `toEntry()`: descarta el SW imposible/relleno (**577 de 715 son el 320 exacto**) y descuenta **28,8** de cuerdas al SW encordado → **Ezone 320 → 291,2**. Queda normalizar peso/balance de las 12 parejas encordadas y el rango de SW en `validate.ts` |
 | **mejorar el motor de búsqueda: la variante que solo está en el slug** (petición del autor, 11/12/2026) | ⬜ apuntada — **medido: 1186 de 1301 fichas (91 %)** traen tokens que solo aparecen en el `slug`. El buscador **sí los encuentra** (el slug está en el índice), pero **la pantalla no los muestra** |
 | **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ⬜ apuntada — componentes sin usar, exports y helpers huérfanos, CSS de clases que ya no existen, claves i18n sin uso, assets de `public/` sin enlazar y dependencias sin importar |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
@@ -450,7 +452,28 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       d. **medir el resto de casos** (fichas donde ni slug ni model traen
          la variante) para saber el techo real de lo mejorable.
 - [ ] **sanitizar el SW (y el peso) del catálogo: el SW viene CON CUERDAS**
-      (pedido del autor el 11/12/2026, con su Yonex como ejemplo). **Medido**:
+      (pedido del autor el 11/12/2026, con su Yonex como ejemplo).
+      **BLOQUE A HECHO (11/12/2026) — propuesta a aplicada** en
+      `src/services/racqix.ts`: función **`sanitizeSw(peso, sw)`** llamada
+      dentro de `toEntry()`, así que **limpia el catálogo entero**
+      (búsqueda, fichas y medias de la §10) en un solo sitio. Regla:
+      1. `sw − peso` fuera de **[−20, +30]** → **sin SW** (que lo estime el
+         motor, badge «Estimado»): aquí cae el **320 de relleno** y los
+         datos imposibles;
+      2. `sw − peso` **> +8** → SW encordado con peso de fábrica →
+         **−28,8** (`deltaSw(18 g, 50 cm)`) → **320 − 28,8 = 291,2**;
+      3. el resto → tal cual.
+      **verificado**: en Chromium, la **Ezone 100 de la BD pasa de 320 a
+      291,2** (badge «De serie») y la **Ezone 285 g** (SW 320 imposible)
+      **pierde el SW** y el motor lo estima. validación: `prettier` ·
+      `check` (**199 tests**, +4 de `sanitizeSw`) · `build` · e2e `racqix`
+      **48/48**.
+      **queda dentro de esta tarea**: (b) normalizar también **peso y
+      balance** cuando la pareja viene encordada (**12 de 715** fichas:
+      p. ej. 317 g + SW 320) y (iv) **rango de SW por estado en
+      `validate.ts`** — hoy el SW solo se valida entre 100 y 380, así que
+      un 320 sin encordar pasaba sin avisar.
+      **Medido** (contexto del porqué):
       - **nuestro motor**, base Ezone 100 sin encordar (300 g · 320 mm ·
         68,58 cm · 100 in²): **SW 286,2** (estimado);
       - **la base de datos**: peso **300 g** (su documentación dice

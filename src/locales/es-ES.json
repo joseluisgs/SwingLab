@@ -388,6 +388,12 @@
   },
   "experiment": {
     "title": "Experimentación",
+    "offer": {
+      "last": "Tienes un experimento guardado en este dispositivo",
+      "hint": "Cárgalo o empieza uno nuevo",
+      "load": "Cargar el último experimento",
+      "new": "Empezar uno nuevo"
+    },
     "tabs": {
       "weights": "Pesos",
       "advice": "Consejos",
@@ -400,6 +406,7 @@
       "stageAlt": "Raqueta con los pesos colocados",
       "add": "Añadir peso",
       "remove": "Quitar este peso",
+      "new": "Nuevo experimento",
       "clear": "Limpiar todo",
       "empty": "Aún no has colocado ningún peso: elige masa y posición y pulsa «Añadir peso».",
       "dragHint": "Arrastra los pesos para moverlos: horizontal = posición, vertical = lado de la raqueta. En garganta y cabeza la masa se reparte en dos pesos simétricos (3 y 9); en el mango, sobre el eje.",

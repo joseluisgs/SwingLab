@@ -9,7 +9,7 @@ import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
-import { saveNamed, writeLast } from '@/services/experiment/store'
+import { readLast, saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
 import { zoneAt } from '@/components/lab/racquet'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
@@ -346,6 +346,33 @@ function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
+/** Aviso de que hay un último experimento en el dispositivo (igual que en análisis). */
+const offerSaved = ref(false)
+
+/** Carga el último experimento guardado: raqueta, pesos y pestaña. */
+function loadLast(): void {
+  const last = readLast()
+  if (!last) return
+  base.value = last.base
+  weights.value = last.weights
+  // los ids restaurados no deben chocar con los que salgan del contador
+  seq = last.weights.reduce((max, w) => Math.max(max, Number(w.id.slice(1)) || 0), seq)
+  scanError.value = false
+  offerSaved.value = false
+  tab.value = 'weights'
+  scrollToTop()
+}
+
+/**
+ * «Nuevo experimento» / «Empezar uno nuevo»: reinicia SOLO lo de pantalla
+ * (datos, pesos, selección y pestaña). Lo guardado en el dispositivo sigue
+ * ahí, por si quiere volver atrás.
+ */
+function startNew(): void {
+  resetExperiment()
+  offerSaved.value = false
+}
+
 /**
  * Un enlace/QR de experimentación (`?e=`) manda sobre el estado guardado:
  * se restauran la raqueta Y cada peso en su sitio, tal y como los colocó.
@@ -355,7 +382,11 @@ onMounted(() => {
   void racquets.ensureCatalog()
 
   const payload = experimentPayloadFromSearch(window.location.search)
-  if (payload === null) return
+  if (payload === null) {
+    // sin enlace: se ofrece recuperar el último (no se abre solo, como en análisis)
+    offerSaved.value = readLast() !== null
+    return
+  }
   const decoded = decodeExperiment(payload)
   if (decoded) {
     base.value = decoded.base
@@ -406,6 +437,22 @@ const goal = ref<Goal>('stability')
     <div v-if="tab !== 'data' && picked" class="sl-exp__picked">
       <RacquetPhoto :entry="picked" />
     </div>
+
+    <!-- aviso de último experimento: se indica, no se abre solo (como en análisis) -->
+    <aside v-if="offerSaved" class="sl-exp__offer" role="status">
+      <div class="sl-exp__offerText">
+        <strong>{{ t('experiment.offer.last') }}</strong>
+        <span>{{ t('experiment.offer.hint') }}</span>
+      </div>
+      <div class="sl-exp__offerActions">
+        <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+          {{ t('experiment.offer.load') }}
+        </button>
+        <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+          {{ t('experiment.offer.new') }}
+        </button>
+      </div>
+    </aside>
 
     <!-- ======================= pestaña: datos ======================= -->
     <template v-if="tab === 'data'">
@@ -599,6 +646,10 @@ const goal = ref<Goal>('stability')
             <button type="button" class="sl-btn sl-btn--ghost" @click="clearWeights">
               {{ t('experiment.weights.clear') }}
             </button>
+            <!-- empezar de cero SIN irse a la pestaña de datos -->
+            <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+              {{ t('experiment.weights.new') }}
+            </button>
           </li>
         </ul>
       </div>
@@ -729,6 +780,40 @@ const goal = ref<Goal>('stability')
 .sl-exp__picked {
   display: grid;
   justify-items: start;
+}
+
+/* Aviso de que hay un último experimento guardado en este dispositivo
+   (mismo estilo que el de análisis). */
+.sl-exp__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border: 1px solid var(--sl-accent);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-accent-soft);
+}
+
+.sl-exp__offerText {
+  display: grid;
+  gap: 2px;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-exp__offerText strong {
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-exp__offerText span {
+  color: var(--sl-text-mute);
+}
+
+.sl-exp__offerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
 }
 
 /* Buscador de raquetas reales: por encima del formulario de datos, y
@@ -1014,7 +1099,7 @@ const goal = ref<Goal>('stability')
   .sl-exp__tabs,
   .sl-exp__hint,
   .sl-exp__error,
-  .sl-exp__load,
+  .sl-exp__offer,
   .sl-exp__controls,
   .sl-exp__chips,
   .sl-exp__list,

@@ -10,6 +10,9 @@
  * de texto y las listas de jugadores (el grueso del megabyte) no se bajan.
  */
 
+import { deltaSw } from '@/services/physics/swingweight'
+import { COMPONENT_DEFAULT, COMPONENT_POSITION } from '@/services/analysis/schema'
+
 export interface RacquetEntry {
   slug: string
   brand: string
@@ -62,6 +65,48 @@ function num(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
+/* ----------------------- sanidad de los datos ----------------------- */
+
+/**
+ * SW publicado por el catálogo → **SW usable en nuestro estado** (sin
+ * encordar, que es como arranca el formulario).
+ *
+ * Medido sobre las 1301 fichas (11/12/2026):
+ *
+ * - **577 de 715 (81 %) traen SW = 320 exacto** repartidos en **48 pesos
+ *   distintos** (de 255 a 315 g): es un **relleno**, no una medición;
+ * - de las 138 restantes, **78** traen SW de encordar con peso de fábrica
+ *   (p. ej. SW 320 con 300 g) — el caso que detectó el autor;
+ * - **42** son físicamente imposibles para su peso (SW 312 con 255 g…);
+ * - solo **18** son pares coherentes (6 sin encordar, 12 encordados).
+ *
+ * Regla (propuesta **a**, elegida por el autor el 11/12/2026):
+ *
+ * 1. `sw − peso` fuera de **[−20, +30]** → **sin SW**: que lo estime el
+ *    motor (badge «Estimado»). Aquí cae el 320 de relleno de las raquetas
+ *    ligeras y los datos imposibles;
+ * 2. `sw − peso` **> +8** → el SW viene **encordado** y el peso no: se le
+ *    descuentan las cuerdas con **nuestra propia fórmula**
+ *    (`deltaSw(18 g, 50 cm)` = **28,8 kg·cm²**) → 320 − 28,8 = **291,2**;
+ * 3. el resto → se queda tal cual.
+ *
+ * Comprobación: la ficha de la tienda da SW 315 encordado y
+ * **315 − 28,8 = 286,2** = exactamente la base de nuestro motor.
+ *
+ * **Todo sigue siendo editable a mano** (sale de `catalog` y pasa a
+ * «Introducido»), así que quien desconfíe del número lo corrige.
+ */
+export function sanitizeSw(weightG: number, sw: number | null): number | null {
+  if (sw === null || !Number.isFinite(sw)) return null
+  const d = sw - weightG
+  if (d < -20 || d > 30) return null
+  if (d > 8) {
+    const cuerdas = deltaSw(COMPONENT_DEFAULT.stringWeightG, COMPONENT_POSITION.stringWeightG)
+    return Math.round((sw - cuerdas) * 10) / 10
+  }
+  return sw
+}
+
 /** Convierte un objeto crudo del API en una entrada; `null` si no es usable. */
 export function toEntry(raw: Record<string, unknown>): RacquetEntry | null {
   const slug = typeof raw.slug === 'string' ? raw.slug : ''
@@ -74,7 +119,7 @@ export function toEntry(raw: Record<string, unknown>): RacquetEntry | null {
     model: typeof raw.model === 'string' ? raw.model : '',
     year: Number.isFinite(year) ? year : 0,
     weightG,
-    swingweight: num(raw.swingweight),
+    swingweight: sanitizeSw(weightG, num(raw.swingweight)),
     ra: num(raw.ra),
     balanceMm: num(raw.balance_mm),
     headSizeIn2: num(raw.head_size),
