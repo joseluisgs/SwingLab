@@ -119,20 +119,27 @@ test('X · el informe lleva «Guardar en PDF» y el botón no va al papel', asyn
   await expect(boton).toBeVisible()
 })
 
-test('X · consejos: cambiar el objetivo cambia las recetas', async ({ page }) => {
+test('X · consejos: acordeón con la mini raqueta y su gráfico', async ({ page }) => {
   await preparar(page)
   await page.getByRole('tab', { name: 'Consejos' }).click()
 
-  await expect(page.getByText('¿Qué buscas?')).toBeVisible()
-  await expect(page.locator('.sl-exp__recipe')).toHaveCount(2)
-  await expect(page.locator('.sl-exp__recipeTitle').first()).toHaveText(
-    '2 g a las 3 y 2 g a las 9 (4 g en total)',
-  )
+  await expect(page.getByText('Consejos para ajustar tu raqueta')).toBeVisible()
+  const heads = page.locator('.sl-tips__head')
+  await expect(heads).toHaveCount(10)
 
-  await page.locator('.sl-exp__chip', { hasText: 'Más potencia' }).click()
-  await expect(page.locator('.sl-exp__recipeTitle').first()).toHaveText('4 g a las 12')
-  await expect(page.locator('.sl-exp__chip', { hasText: 'Más potencia' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  // todos cerrados al entrar
+  await expect(page.locator('.sl-tips__body')).toHaveCount(0)
+
+  // al abrir: texto + mini raqueta + gráfico de tres barras
+  await heads.first().click()
+  await expect(page.locator('.sl-tips__body')).toHaveCount(1)
+  await expect(page.locator('.sl-tips__text')).toContainText('twistweight')
+  await expect(page.locator('.sl-tips__stage .sl-stage')).toBeVisible()
+  await expect(page.locator('.sl-tips__bar')).toHaveCount(3)
+
+  // solo uno abierto a la vez
+  await heads.nth(2).click()
+  await expect(page.locator('.sl-tips__body')).toHaveCount(1)
+  await expect(heads.nth(2)).toHaveAttribute('aria-expanded', 'true')
+  await expect(heads.first()).toHaveAttribute('aria-expanded', 'false')
 })

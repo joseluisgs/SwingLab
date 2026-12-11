@@ -32,30 +32,33 @@ export interface Recipe {
   placements: readonly RecipePlacement[]
 }
 
-/**
- * Zonas del reloj sobre la cara, en cm desde la base del puño.
+/** Zonas del reloj sobre la cara, en cm desde la base del puño.
  *
  * Sale de la geometría del dibujo: el aro arranca en 33 cm, su punto más
  * ancho está en 51 cm y la punta en 67 cm.
  */
-const CLOCK = {
+export const CLOCK = {
   /** 12 — punta. */
   tip: 67,
   /** 3 y 9 — lado más ancho de la cabeza. */
   wide: 51,
   /** 2 y 10 — esquina superior. */
   upper: 60,
+  /** 6 — garganta, donde la cabeza se encuentra con el mango. */
+  throat: 35,
+  /** mango / puño. */
+  grip: 12,
   /** base del puño (contrapeso). */
   butt: 2,
 } as const
 
 /** Masa repartida en los dos lados (3 y 9, o 2 y 10). */
-function pair(xCm: number, massG: number): RecipePlacement {
+export function pair(xCm: number, massG: number): RecipePlacement {
   return { xCm, rCm: lateralRAt(xCm), massG }
 }
 
 /** Masa sobre el eje largo (una sola bola). */
-function axis(xCm: number, massG: number): RecipePlacement {
+export function axis(xCm: number, massG: number): RecipePlacement {
   return { xCm, rCm: 0, massG }
 }
 

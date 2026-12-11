@@ -391,79 +391,65 @@
       "twoBalls": "2 × {mass} g",
       "deselect": "Stop editing"
     },
-    "advice": {
-      "question": "What are you after?",
-      "goals": {
-        "stability": "More stability",
-        "power": "More power",
-        "maneuver": "More manoeuvrability",
-        "sweet": "Bigger sweet spot",
-        "arm": "Friendlier on the arm"
+    "tips": {
+      "title": "Tips to tune your racquet",
+      "intro": "Ten tips with a plain explanation and the racquet tuning, to see what each modification adds.",
+      "alt": "Racquet with the tip weights placed",
+      "chart": {
+        "sw": "Swingweight",
+        "tw": "Twistweight",
+        "balance": "Balance",
+        "hint": "Effect on a 300 g, 32.0 cm unstrung racquet"
       },
-      "stability": {
-        "why": "The face twists on off-centre hits.",
-        "r1": {
-          "where": "2 g at 3 and 2 g at 9 (4 g total)",
-          "effect": "Maximum torsional stability: the sweet spot widens (TW +0.68) and the SW only rises 7.6.",
-          "care": "This is not the power recipe: the drive grows less than mass at the tip."
-        },
-        "r2": {
-          "where": "1 g at 10 and 1 g at 2 (2 g total)",
-          "effect": "Stability with more drive: SW +5.2 and the sweet spot rises a little.",
-          "care": "If what you lack is power, better 4 g split across those two zones."
-        }
+      "side": {
+        "title": "Stability on off-centre hits: 3 and 9",
+        "text": "Weight at the sides is what buys the most twistweight per gram: it moves away from the long axis and the racquet resists turning when the ball lands off centre. Split the grams evenly on both sides so the racquet stays level.",
+        "care": "It costs swingweight in return: what the tip charges double, this charges half. If you also miss high on the strings, try 10 and 2 instead."
       },
-      "power": {
-        "why": "The ball comes out short on a full swing.",
-        "r1": {
-          "where": "4 g at 12",
-          "effect": "Maximum power: SW +12.4 and the sweet spot rises ~1 cm.",
-          "care": "It loads the swing the most and delays contact: do not overdo it."
-        },
-        "r2": {
-          "where": "2 g at 10 and 2 g at 2 (4 g total)",
-          "effect": "Power + stability compromise: SW +10.4 and TW +0.24.",
-          "care": "It pays in manoeuvrability: the racquet feels heavier to turn."
-        }
+      "upper": {
+        "title": "Power without penalising the swing: 10 and 2",
+        "text": "The upper corner raises swingweight with fewer grams than the tip and leaves the sweet spot a little higher: it suits players who hit high on the stringbed.",
+        "care": "The balance moves toward the head by a few millimetres per pair of grams: if the racquet feels head-heavy, counterweight in the handle."
       },
-      "maneuver": {
-        "why": "You arrive late and the racquet feels heavy to turn.",
-        "r1": {
-          "where": "1-2 g at the butt end (counterweight)",
-          "effect": "More head-light balance: the racquet turns sooner and the MGR/I rises (a «block» feel).",
-          "care": "It takes plow through away: the ball pushes you back a bit."
-        },
-        "r2": {
-          "where": "Remove mass from the tip if there is any.",
-          "effect": "Lower SW: faster acceleration on short backswings.",
-          "care": "You lose depth: if your swing is long, think twice."
-        }
+      "tip": {
+        "title": "Power and plow-through: 12 o’clock",
+        "text": "The point farthest from the hand and the one that raises SW the most per gram: about 3.2. The fast route to more ball speed and to a racquet that does not give way against heavy ball.",
+        "care": "It is the change you feel the most and the one that costs the most in preparation: start with 2 g and leave it for two sessions before raising it."
       },
-      "sweet": {
-        "why": "You miss more than you should on the edges of the stringbed.",
-        "r1": {
-          "where": "Drop the tension 1-2 kg.",
-          "effect": "The sweet spot grows and the frame flexes more (the RA does not change: what you feel changes).",
-          "care": "If you drop too much the ball sails long and the strings die sooner."
-        },
-        "r2": {
-          "where": "1 g at 3 and 1 g at 9 (2 g total)",
-          "effect": "The sweet spot widens sideways (TW +0.34).",
-          "care": "It adds little power: SW only +3.8."
-        }
+      "throat": {
+        "title": "More weight without touching the balance: the throat",
+        "text": "The throat sits almost on the balance point, so it adds mass while barely moving the balance and only raising SW a little. The way to a heavier racquet without changing its character.",
+        "care": "If you are after power, this is not it: that is what the tip is for."
       },
-      "arm": {
-        "why": "Your elbow or shoulder hurts after playing.",
-        "r1": {
-          "where": "Lower the SW: take mass off the tip and review the total weight.",
-          "effect": "Less inertia to absorb on every hit: less shock.",
-          "care": "You lose stability and depth: compensate with technique, not with more mass."
-        },
-        "r2": {
-          "where": "Pick a RA < 60 frame and do not overload the tension.",
-          "effect": "Less vibration reaching the arm and a longer contact on the ball.",
-          "care": "A soft frame demands more swing for the same power."
-        }
+      "butt": {
+        "title": "Balance back to the hand: the butt cap",
+        "text": "Weight in the butt cap moves the balance toward the hand —millimetres per gram— and barely touches the SW, because it sits close to the axis. It counterweights what you put in the head.",
+        "care": "It does not remove the SW you already gained up top: it only gives the balance back."
+      },
+      "grip": {
+        "title": "More mass in the hand: the handle",
+        "text": "Weight in the handle —undergrip, a leather grip 6 to 11 g heavier, or tungsten inside— raises the total weight with the balance toward the hand and feels steadier in the hand.",
+        "care": "If you are after maneuverability, add handle weight carefully: the frame feels heavier to swing."
+      },
+      "small": {
+        "title": "Start small and check",
+        "text": "Technicians agree: 1 or 2 g at the tip, 3 or 4 at 3 and 9, about 5 in the handle; and two sessions per step before deciding. A gram where the SW barely moves is hard to feel; the same gram at the tip is not.",
+        "care": "Adding too much at once is the common mistake: if your timing slips, remove mass instead of adding."
+      },
+      "match": {
+        "title": "Two matching racquets: throat first",
+        "text": "To match two identical frames, even out weight and balance first and swingweight after: the throat adds the most mass with the smallest change in everything else.",
+        "care": "If the two are strung differently, change the strings before comparing numbers."
+      },
+      "gentle": {
+        "title": "Stability without paying for swing: light 3 and 9",
+        "text": "With half the mass of the full 3 and 9 tip you gain lateral stability at a small SW cost: the starting point for players who cannot afford a heavier racquet.",
+        "care": "Few grams change little: if you feel nothing, try the full 3 and 9 tip."
+      },
+      "hoop": {
+        "title": "Power spread around: 12 and 10-2 together",
+        "text": "Combining the tip with the corners spreads the effort: you raise SW without moving the balance as far, and the sweet spot lifts a little. What players do when they want power without giving up maneuverability.",
+        "care": "That is 5 g in total; if the racquet feels head-heavy, counterweight in the handle."
       }
     },
     "data": {

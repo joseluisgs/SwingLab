@@ -14,6 +14,7 @@ import { formatBalance } from '@/services/physics/units'
 import { zoneAt } from '@/components/lab/racquet'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
+import { TIPS, tipDeltas, tipWeights, type Tip } from '@/services/experiment/tips'
 import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
 import { validateInput } from '@/services/analysis/validate'
 import type { RacquetEntry, RacquetRef } from '@/services/racqix'
@@ -400,10 +401,47 @@ onMounted(() => {
 
 /* ----------------------------- pestaña consejos ---------------------------- */
 
-const GOALS = ['stability', 'power', 'maneuver', 'sweet', 'arm'] as const
-type Goal = (typeof GOALS)[number]
+/** Acordeón: un consejo abierto a la vez (null = ninguno). */
+const abierto = ref<string | null>(null)
 
-const goal = ref<Goal>('stability')
+/** Δ con signo y decimales al locale («+9,8» / «−3,7»). */
+function fmtDelta(value: number, decimals: number): string {
+  const n = new Intl.NumberFormat(settings.locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(Math.abs(value))
+  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${n}`
+}
+
+/** Ancho de barra proporcional a un techo razonable de cada magnitud. */
+function pct(value: number, tope: number): number {
+  return Math.min(100, Math.round((Math.abs(value) / tope) * 100))
+}
+
+/** Las tres barras del gráfico de un consejo (efecto sobre 300 g · 32 cm). */
+function barras(tip: Tip): { id: string; label: string; value: string; pct: number }[] {
+  const d = tipDeltas(tip)
+  return [
+    {
+      id: 'sw',
+      label: t('experiment.tips.chart.sw'),
+      value: fmtDelta(d.sw, 1),
+      pct: pct(d.sw, 12),
+    },
+    {
+      id: 'tw',
+      label: t('experiment.tips.chart.tw'),
+      value: fmtDelta(d.tw, 2),
+      pct: pct(d.tw, 0.6),
+    },
+    {
+      id: 'balance',
+      label: t('experiment.tips.chart.balance'),
+      value: `${fmtDelta(d.balanceMm, 1)} mm`,
+      pct: pct(d.balanceMm, 6),
+    },
+  ]
+}
 </script>
 
 <template>
@@ -668,35 +706,57 @@ const goal = ref<Goal>('stability')
     <!-- ======================= pestaña: consejos ======================= -->
     <template v-else>
       <div class="sl-card">
-        <h2 class="sl-card__title">{{ t('experiment.advice.question') }}</h2>
+        <h2 class="sl-card__title">{{ t('experiment.tips.title') }}</h2>
+        <p class="sl-exp__hint">{{ t('experiment.tips.intro') }}</p>
 
-        <div class="sl-exp__chips sl-exp__chips--wrap">
-          <button
-            v-for="g in GOALS"
-            :key="g"
-            type="button"
-            class="sl-exp__chip"
-            :class="{ 'is-active': goal === g }"
-            :aria-pressed="goal === g"
-            @click="goal = g"
-          >
-            {{ t(`experiment.advice.goals.${g}`) }}
-          </button>
-        </div>
+        <!-- acordeón: uno abierto a la vez; al abrir, texto + mini raqueta + gráfico -->
+        <ul class="sl-tips">
+          <li v-for="tip in TIPS" :key="tip.id" class="sl-tips__item">
+            <button
+              type="button"
+              class="sl-tips__head"
+              :aria-expanded="abierto === tip.id"
+              :aria-controls="`sl-tip-${tip.id}`"
+              @click="abierto = abierto === tip.id ? null : tip.id"
+            >
+              <span class="sl-tips__title">{{ t(`experiment.tips.${tip.id}.title`) }}</span>
+              <span class="sl-tips__mark" aria-hidden="true">{{
+                abierto === tip.id ? '−' : '+'
+              }}</span>
+            </button>
 
-        <p class="sl-exp__why">{{ t(`experiment.advice.${goal}.why`) }}</p>
+            <div v-if="abierto === tip.id" :id="`sl-tip-${tip.id}`" class="sl-tips__body">
+              <p class="sl-tips__text">{{ t(`experiment.tips.${tip.id}.text`) }}</p>
 
-        <div class="sl-exp__recipes">
-          <article v-for="r in ['r1', 'r2']" :key="r" class="sl-exp__recipe">
-            <h3 class="sl-exp__recipeTitle">
-              {{ t(`experiment.advice.${goal}.${r}.where`) }}
-            </h3>
-            <p class="sl-exp__recipeEffect">
-              {{ t(`experiment.advice.${goal}.${r}.effect`) }}
-            </p>
-            <p class="sl-exp__recipeCare">⚠ {{ t(`experiment.advice.${goal}.${r}.care`) }}</p>
-          </article>
-        </div>
+              <div class="sl-tips__grid">
+                <!-- mini raqueta con las mods del consejo -->
+                <div class="sl-tips__stage">
+                  <WeightStage
+                    :weights="tipWeights(tip)"
+                    :selected-id="null"
+                    :locale="settings.locale"
+                    :alt="t('experiment.tips.alt')"
+                    readonly
+                  />
+                </div>
+
+                <!-- gráfico: qué cambia con estos gramos -->
+                <div class="sl-tips__chart">
+                  <p class="sl-tips__chartHint">{{ t('experiment.tips.chart.hint') }}</p>
+                  <div v-for="b in barras(tip)" :key="b.id" class="sl-tips__bar">
+                    <span class="sl-tips__barLabel">{{ b.label }}</span>
+                    <span class="sl-tips__barTrack">
+                      <span class="sl-tips__barFill" :style="{ width: `${b.pct}%` }" />
+                    </span>
+                    <span class="sl-tips__barValue sl-num">{{ b.value }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="sl-tips__care">⚠ {{ t(`experiment.tips.${tip.id}.care`) }}</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </template>
   </section>
@@ -1020,56 +1080,132 @@ const goal = ref<Goal>('stability')
 
 /* --------------------------------- consejos --------------------------------- */
 
-.sl-exp__chips {
-  display: flex;
-  flex-wrap: wrap;
+/* Acordeón: cabecera con el título y, al abrir, texto + mini raqueta + gráfico. */
+.sl-tips {
+  display: grid;
   gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.sl-exp__chip {
+.sl-tips__item {
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+.sl-tips__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  width: 100%;
   min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-4);
-  border: 1px solid var(--sl-line);
-  border-radius: var(--sl-radius-pill);
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border: 0;
+  border-radius: var(--sl-radius-md);
   background: transparent;
-  color: var(--sl-text-mute);
+  color: var(--sl-text);
   font: inherit;
+  font-weight: var(--sl-weight-bold);
+  text-align: left;
   cursor: pointer;
 }
 
-.sl-exp__chip.is-active {
-  border-color: var(--sl-accent);
+.sl-tips__head:hover {
   background: var(--sl-accent-soft);
-  color: var(--sl-accent);
 }
 
-.sl-exp__why {
+.sl-tips__head:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: -2px;
+}
+
+.sl-tips__mark {
+  flex: none;
+  color: var(--sl-accent);
+  font-size: var(--sl-text-xl);
+  line-height: 1;
+}
+
+.sl-tips__body {
+  display: grid;
+  gap: var(--sl-space-3);
+  padding: 0 var(--sl-space-4) var(--sl-space-4);
+}
+
+.sl-tips__text {
   margin: 0;
+  max-width: 70ch;
   color: var(--sl-text-mute);
 }
 
-.sl-exp__recipes {
+.sl-tips__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--sl-space-3);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--sl-space-4);
+  align-items: center;
 }
 
-.sl-exp__recipe {
+@media (max-width: 700px) {
+  .sl-tips__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sl-tips__stage {
+  padding: var(--sl-space-2);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+}
+
+/* Gráfico de efecto: tres barras con su cifra. */
+.sl-tips__chart {
   display: grid;
   gap: var(--sl-space-2);
   align-content: start;
-  padding: var(--sl-space-4);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-control);
 }
 
-.sl-exp__recipeTitle {
+.sl-tips__chartHint {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
 }
 
-.sl-exp__recipeEffect,
-.sl-exp__recipeCare {
+.sl-tips__bar {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: var(--sl-space-2);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-tips__barLabel {
+  color: var(--sl-text-mute);
+}
+
+.sl-tips__barTrack {
+  display: block;
+  height: 8px;
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-control);
+  overflow: hidden;
+}
+
+.sl-tips__barFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-accent);
+}
+
+.sl-tips__barValue {
+  text-align: right;
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-tips__care {
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
@@ -1101,7 +1237,7 @@ const goal = ref<Goal>('stability')
   .sl-exp__error,
   .sl-exp__offer,
   .sl-exp__controls,
-  .sl-exp__chips,
+  .sl-tips,
   .sl-exp__list,
   .sl-btn {
     display: none !important;

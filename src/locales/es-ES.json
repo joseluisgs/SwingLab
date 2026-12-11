@@ -391,79 +391,65 @@
       "twoBalls": "2 × {mass} g",
       "deselect": "Dejar de editar"
     },
-    "advice": {
-      "question": "¿Qué buscas?",
-      "goals": {
-        "stability": "Más estabilidad",
-        "power": "Más potencia",
-        "maneuver": "Más maniobrabilidad",
-        "sweet": "Punto dulce más grande",
-        "arm": "Brazo más cómodo"
+    "tips": {
+      "title": "Consejos para ajustar tu raqueta",
+      "intro": "Diez consejos con una explicación sencilla y el ajuste de la raqueta para ver qué aporta cada modificación.",
+      "alt": "Raqueta con las masas del consejo colocadas",
+      "chart": {
+        "sw": "Swingweight",
+        "tw": "Twistweight",
+        "balance": "Balance",
+        "hint": "Efecto sobre una raqueta de 300 g y 32,0 cm sin encordar"
       },
-      "stability": {
-        "why": "La cara se te tuerce en los golpes descentrados.",
-        "r1": {
-          "where": "2 g a las 3 y 2 g a las 9 (4 g en total)",
-          "effect": "Máxima estabilidad torsional: el punto dulce se ancha (TW +0,68) y el SW sube solo 7,6.",
-          "care": "No es la receta de potencia: el empuje crece menos que con masa en punta."
-        },
-        "r2": {
-          "where": "1 g a las 10 y 1 g a las 2 (2 g en total)",
-          "effect": "Estabilidad con más empuje: SW +5,2 y el punto dulce sube un poco.",
-          "care": "Si lo que te falta es potencia, mejor 4 g repartidos en esas dos zonas."
-        }
+      "side": {
+        "title": "Estabilidad en los golpes descentrados: 3 y 9",
+        "text": "La masa que pongas a los lados es la que más twistweight aporta por gramo: se aleja del eje largo y la raqueta se resiste a girar cuando la bola cae descentrada. Reparte los gramos por igual en los dos lados para no desnivelar la raqueta.",
+        "care": "A cambio sube el swingweight: lo que en la punta cuesta el doble, aquí cuesta la mitad. Si además fallas por la parte alta del cordaje, prueba con las 10 y 2."
       },
-      "power": {
-        "why": "La bola te sale corta con swing completo.",
-        "r1": {
-          "where": "4 g a las 12",
-          "effect": "Máxima potencia: SW +12,4 y el punto dulce sube ~1 cm.",
-          "care": "Es lo que más carga el swing y más tarda el contacto: no te pases."
-        },
-        "r2": {
-          "where": "2 g a las 10 y 2 g a las 2 (4 g en total)",
-          "effect": "Compromiso potencia + estabilidad: SW +10,4 y TW +0,24.",
-          "care": "Paga SW en maniobrabilidad: el marco se siente más pesado de girar."
-        }
+      "upper": {
+        "title": "Potencia sin penalizar tanto el swing: 10 y 2",
+        "text": "La esquina superior sube bastante el swingweight por menos gramos que la punta y deja el punto dulce un poco más arriba: va bien a quien golpea en la zona alta de la cara.",
+        "care": "El balance se va hacia la cabeza unos milímetros por cada par de gramos; si la raqueta te queda cabezona, compensa en el puño."
       },
-      "maneuver": {
-        "why": "Llegas tarde y el marco se te queda pesado de girar.",
-        "r1": {
-          "where": "1-2 g en la base del puño (contrapeso)",
-          "effect": "Balance más HL: el marco gira antes y sube el MGR/I (sensación «bloque»).",
-          "care": "Resta plow through: la bola te empuja un poco más."
-        },
-        "r2": {
-          "where": "Quito masa de punta si la hay.",
-          "effect": "SW más bajo: aceleración más rápida en preparaciones cortas.",
-          "care": "Pierde profundidad: si tu swing es largo, piénsalo dos veces."
-        }
+      "tip": {
+        "title": "Potencia y empuje: 12 en punto",
+        "text": "Es el punto más lejos de la mano y el que más SW sube por gramo: unos 3,2. Es la vía rápida para que la bola salga con más fuerza y para que la raqueta no retroceda ante la bola dura.",
+        "care": "Es el cambio que más se nota y el que más cuesta en la preparación: empieza con 2 g y déjalo dos sesiones antes de subir."
       },
-      "sweet": {
-        "why": "Fallas más de lo que deberías en los bordes del cordaje.",
-        "r1": {
-          "where": "Bajar la tensión 1-2 kg.",
-          "effect": "El punto dulce crece y el marco flexiona más (el RA no cambia: cambia lo que sientes).",
-          "care": "Si bajas mucho, la bola se te va larga y el cordaje dura menos."
-        },
-        "r2": {
-          "where": "1 g a las 3 y 1 g a las 9 (2 g en total)",
-          "effect": "El punto dulce se ancha hacia los lados (TW +0,34).",
-          "care": "Aporta poca potencia: SW solo +3,8."
-        }
+      "throat": {
+        "title": "Más peso sin tocar el balance: la garganta",
+        "text": "La garganta está casi sobre el punto de balance, así que añade masa apenas moviendo el balance y con un aumento pequeño de SW. Es la manera de tener una raqueta más pesada sin cambiar su carácter.",
+        "care": "Si lo que buscas es potencia, esto no la da: para eso está la punta."
       },
-      "arm": {
-        "why": "Te duele el codo o el hombro después de jugar.",
-        "r1": {
-          "where": "Bajar el SW: quita masa de punta y revisa el peso total.",
-          "effect": "Menos inercia que absorber en cada golpe: menos sacudida.",
-          "care": "Pierdes estabilidad y profundidad: compensa con la técnica, no con más peso."
-        },
-        "r2": {
-          "where": "Elige un marco de RA < 60 y no satures la tensión.",
-          "effect": "Menos vibración que llega al brazo y contacto más largo en la bola.",
-          "care": "Un marco blando exige más swing para la misma potencia."
-        }
+      "butt": {
+        "title": "El balance vuelve a la mano: la base del puño",
+        "text": "Peso en la base del puño mueve el balance hacia la mano —milímetros por gramo— y apenas toca el SW, porque está muy cerca del eje. Sirve para contrapesar lo que has puesto en la cabeza.",
+        "care": "No te quita el SW que ya has ganado arriba: solo devuelve el balance."
+      },
+      "grip": {
+        "title": "Más masa en la mano: el mango",
+        "text": "Peso en el mango —undergrip, puño de cuero de 6 a 11 g más, o tungsteno dentro— sube el peso total con el balance hacia la mano y da más sensación de firmeza en la mano.",
+        "care": "Si buscas maniobrabilidad, sube el mango con cuidado: el marco se siente más pesado de girar."
+      },
+      "small": {
+        "title": "Empieza con poco y comprueba",
+        "text": "Los técnicos coinciden: 1 o 2 g en la punta, 3 o 4 en 3 y 9, unos 5 en el mango; y dos sesiones por paso antes de decidir. Un gramo donde el SW apenas se mueve se nota poco; el mismo gramo en la punta, mucho.",
+        "care": "Cargar demasiado de golpe es el error más común: si el golpe llega tarde, quita masa en vez de sumar."
+      },
+      "match": {
+        "title": "Dos raquetas iguales: primero la garganta",
+        "text": "Para emparejar dos marcos iguales, iguala primero el peso y el balance y después el SW: en la garganta se añade más masa con el menor cambio en todo lo demás.",
+        "care": "Si las dos llevan cuerdas distintas, cambia el cordaje antes de comparar números."
+      },
+      "gentle": {
+        "title": "Estabilidad sin encarecer el swing: 3 y 9 con poca masa",
+        "text": "Con la mitad de masa que en el consejo completo de 3 y 9 ganas estabilidad lateral a un coste de SW pequeño: es el punto de partida de quien no puede permitirse una raqueta más pesada.",
+        "care": "Pocos gramos cambian poco: si no notas nada, prueba con el consejo completo de 3 y 9."
+      },
+      "hoop": {
+        "title": "Potencia repartida: 12 y 10-2 a la vez",
+        "text": "Combinar la punta con las esquinas reparte el esfuerzo: subes el SW sin ir tan lejos con el balance y el punto dulce sube un poco. Es lo que hacen quienes quieren potencia sin quedarse sin maniobrabilidad.",
+        "care": "Son 5 g en total; si la raqueta te queda pesada de cabeza, compensa en el puño."
       }
     },
     "data": {
