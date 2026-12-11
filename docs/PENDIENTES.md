@@ -24,7 +24,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | configuración en dos columnas | ✅ hecha |
 | tamaño de los gráficos | ✅ hecha |
 | auditoría de textos (es + en, todas las vistas) | ✅ hecha — 11/11 e2e en verde |
-| lecturas repetidas dos veces | ⏸ apuntada, «no hacerlo aún» |
+| lecturas repetidas dos veces | ✅ hecha — al antes/después del informe de experimentación le faltaban peso, SW y TW; ahora repite **las mismas 6 lecturas del panel en vivo + el nodo**, con valores idénticos (medido en Chromium) |
 | **PDFs** | ✅ hecha — tema oscuro ya imprime en claro, impresión de experimentación y sin transiciones en papel |
 | **tipografías por sección + PDFs** (petición del autor) | 🔄 análisis hecho (comparativa visual entregada); aplicadas las opciones recomendadas — pendiente de confirmación del autor |
 | **sombreado del texto en gráficas y dibujos** (petición del autor) | ✅ hecha — halos quitados del diagrama y de las masas |
@@ -115,21 +115,16 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       (**3,1 → 5,2**, antes no llegaba a 4,5), dibujo técnico `#6d6f7a →
       #63656f` (5,0 → 5,8), bordes `#c2c2c4 → #a3a3a8` y rellenos de
       control algo más marcados. El tema oscuro no se ha tocado.
-- [ ] **lecturas repetidas dos veces** (así lo pide el autor): **todos** los
+- [x] **lecturas repetidas dos veces** (pedido del autor): **todos** los
       datos en los dos sitios, no solo los que sirven para ver el antes y el
-      después:
-      - en la **imagen de pesos** (panel en vivo) salen ya:
-        - peso `302,0 g` · `300,0 g +2,0`
-        - balance `32,2 cm` · `32,0 cm +1,5 mm`
-        - swingweight `290,1` · `286,2 +3,9`
-        - twistweight `6,84` · `6,50 +0,34`
-        - centro de percusión `46,8 cm` · `46,7 cm +1,0 mm`
-        - MGR/I `20,96` · `21,00 −0,04`
-      - en la **imagen de la raqueta con el antes y el después**, los recuadros
-        de abajo deben repetir **todos** esos valores igual (ahora solo saca 4:
-        balance, centro de percusión, nodo de vibración `52,2 cm` · `52,1 cm
-        +1,0 mm` y MGR/I), para que el antes y el después se vean completos.
-      - **no hacerlo aún**: solo apuntado.
+      después. **Hecho (11/12/2026)**: al bloque de **antes/después** del
+      informe de experimentación le faltaban **peso, swingweight y
+      twistweight** (solo tenía balance, centro de percusión, nodo y MGR/I).
+      Ahí abajo salen **las mismas 6 lecturas del panel en vivo + el nodo**,
+      con idénticos valores (medido en Chromium: en vivo `Peso 302,0 g ·
+      300,0 g +2,0`, `Swingweight 290,1 · 286,2 +3,9`, `Twistweight 6,84 ·
+      6,50 +0,34`… y el informe **igual**).
+      - validación: `prettier` · `check` (216 tests) · `build` · e2e.
 - [x] **tamaño de los gráficos** (petición del autor): en un monitor normal
       los gráficos de experimentación y análisis salían **inmensos**. Tope de
       `46rem` (736 px) centrado en `.sl-diagram` (RacquetDiagram) y en
