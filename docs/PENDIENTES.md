@@ -31,7 +31,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **redondeo de masas partidas** (petición del autor): «1,5 no son dos masas de 0,8… los dos decimales son válidos» | ✅ hecha — helper `mass.ts` + test que obliga a que el texto cuadre con la suma; los 4 sitios a 2 decimales; verificado en la app («0,75 g») |
 | **créditos: web de la API de raquetas en «Acerca de»** (petición del autor) | ✅ hecha — Racqix (https://www.racqix.com) añadido a «Créditos y fuentes» en es/en |
 | **análisis de la librería de iconos (¿ayuda a la UX?)** (petición del autor) | ✅ análisis hecho — veredicto: **mantener lo actual y no expandir** (detalle abajo) |
-| **datos reales de raquetas (API Racqix) + buscador en todas las secciones** (nuevo reto) | ✅ estudio (§8-§12) + **opción 3 híbrida** (IndexedDB + `localStorage`) + **interfaz en Análisis y Experimentación** (buscador `RacquetSearch`, badge «Del catálogo», miniaturas, mapeo `fromCatalog`) + **e2e `racqix.spec.ts` (48 en verde)** — verificado en Chromium con datos reales. **No se puede enchufar en Personalización ni Igualación: ambas siguen siendo `SectionPlaceholder`** («próximamente», sin formulario) |
+| **datos reales de raquetas (API Racqix) + buscador en todas las secciones** (nuevo reto) | ✅ estudio (§8-§12) + **opción 3 híbrida** (IndexedDB + `localStorage`) + **interfaz en Análisis y Experimentación** (buscador `RacquetSearch`, badge **«De serie»** — hasta el 11/12/2026 se llamó «Del catálogo» —, miniaturas, mapeo `fromCatalog`) + **e2e `racqix.spec.ts` (48 en verde)** — verificado en Chromium con datos reales. **No se puede enchufar en Personalización ni Igualación: ambas siguen siendo `SectionPlaceholder`** («próximamente», sin formulario) |
 | **bug: «Nuevo análisis» y «Nuevo experimento» no reinician** (petición del autor) | ✅ hecha — reproducido y arreglado: el aviso reaparecía al instante en análisis; en experimentación se quedaban pesos e informe (ahora `reset` limpia todo lo de pantalla) |
 | **miniatura de la raqueta + ver en grande** (petición del autor) | ✅ hecha — `RacquetPhoto.vue`: miniatura + visor modal (Escape/×/clic fuera), sin hueco roto si no hay foto |
 | **maquetación del buscador, la raqueta en grande en el informe y que no se borre la elección** (petición del autor) | ✅ hecha — etiqueta encima del cuadro, tarjeta «Raqueta elegida» debajo, identidad en `input.racquet` (aguanta informe, recarga, guardado y QR) y cabecera con marca · modelo · año a 40 px |
@@ -283,8 +283,9 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       la cobertura medida (89 % de fichas completas; SW en el 55 %;
       longitud, puño, componentes y twistweight **no vienen**).
       **decisiones del autor (11/12/2026) — TOMADAS y aplicadas**:
-      1. **badges de procedencia**: dato real del catálogo → **«Del
-         catálogo»** (4.º nivel, `catalog` en `AnalysisInput`); dato que
+      1. **badges de procedencia**: dato real del catálogo → **«De
+         serie»** (4.º nivel, `catalog` en `AnalysisInput`; **renombrado
+         el 11/12/2026**, hasta entonces «Del catálogo»); dato que
          no trae la base → **«Estimado»**; **todo es editable** — al
          teclear a mano sale de `catalog` y pasa a «Introducido»;
       2. **categoría de comparación: por tamaño de cabeza** (§10);

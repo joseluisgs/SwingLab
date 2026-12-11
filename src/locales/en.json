@@ -198,16 +198,16 @@
     "search": {
       "label": "Find a real racquet",
       "placeholder": "brand or model, e.g. «pure drive»",
-      "loading": "loading catalogue…",
+      "loading": "loading racquets…",
       "empty": "no results: try another brand or model",
-      "offline": "the racquet catalogue could not be loaded: you can still type the data in by hand"
+      "offline": "the racquet list could not be loaded: you can still type the data in by hand"
     },
     "photo": {
       "open": "View the photo of {name} full size",
       "close": "Close the photo"
     },
     "picked": {
-      "label": "Racquet chosen from the catalogue",
+      "label": "Chosen racquet",
       "kicker": "Chosen racquet"
     }
   },
@@ -225,7 +225,7 @@
       "extra": "Whatever else you know",
       "extraHint": "Add only what you really know: the rest comes from the defaults or is estimated, and the report says so",
       "add": "+ Add a value",
-      "addAll": "You have added every field in the catalogue",
+      "addAll": "You have added every field of the spec",
       "remove": "Remove {field}",
       "generate": "See report",
       "reset": "Start over",
@@ -274,7 +274,7 @@
     },
     "badge": {
       "introduced": "Entered",
-      "catalog": "From catalogue",
+      "catalog": "Stock spec",
       "default": "Default",
       "estimated": "Estimated"
     },
@@ -496,6 +496,7 @@
       "kicker": "Experiment report",
       "title": "Before / after",
       "sub": "Your racquet with the weights on and off: what changed and how it looks in the drawing.",
+      "print": "Save as PDF",
       "summary": "What your weights give you",
       "summaryHint": "In plain words: what your racquet changes with these weights, from the same calculations.",
       "effects": {

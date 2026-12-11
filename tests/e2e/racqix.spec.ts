@@ -94,7 +94,7 @@ async function buscar(page: Page, texto: string, resultados: number): Promise<vo
 
 /* -------------------------------- tests -------------------------------- */
 
-test('R · el buscador rellena la ficha y el informe declara «Del catálogo»', async ({ page }) => {
+test('R · el buscador rellena la ficha y el informe declara «De serie»', async ({ page }) => {
   await stubCatalog(page)
   await stubPhotos(page)
   await page.goto('/analisis', { waitUntil: 'networkidle' })
@@ -119,8 +119,8 @@ test('R · el buscador rellena la ficha y el informe declara «Del catálogo»',
   await expect(page.locator('.sl-report__racquet')).toContainText('2025')
 
   // y los números que venían del catálogo, declarados como tales
-  await expect(informe).toContainText('Del catálogo')
-  await expect(page.locator('.sl-report__counts')).toContainText('Del catálogo')
+  await expect(informe).toContainText('De serie')
+  await expect(page.locator('.sl-report__counts')).toContainText('De serie')
 })
 
 test('R · la raqueta elegida se ve en la ficha y su foto se abre en grande', async ({ page }) => {
@@ -208,7 +208,7 @@ test('R · sin red se avisa, y con la copia guardada se sigue buscando', async (
   await page.route('**/api/racqix/**', (route) => route.abort())
   await page.goto('/analisis', { waitUntil: 'networkidle' })
   await page.locator('[data-testid="racqix-search"]').fill('pure drive')
-  await expect(page.getByText('no se pudo cargar el catálogo')).toBeVisible()
+  await expect(page.getByText('no se pudo cargar la lista')).toBeVisible()
   await expect(page.locator('[role="option"]')).toHaveCount(0)
 
   // 2 · primera visita CON red: el catálogo queda en IndexedDB
@@ -222,7 +222,7 @@ test('R · sin red se avisa, y con la copia guardada se sigue buscando', async (
   await cortarRed(page)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await buscar(page, 'pure drive', 1)
-  await expect(page.getByText('no se pudo cargar el catálogo')).toHaveCount(0)
+  await expect(page.getByText('no se pudo cargar la lista')).toHaveCount(0)
 })
 
 test('R · en Experimentación la raqueta elegida no se pierde al pasar a Pesos', async ({

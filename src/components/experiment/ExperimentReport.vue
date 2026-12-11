@@ -278,6 +278,11 @@ const summary = computed<string[]>(() => {
   if (out.length === 0) out.push(t('experiment.report.effects.none'))
   return out
 })
+
+/** Igual que en análisis: el PDF sale del diálogo de imprimir del navegador. */
+function print(): void {
+  window.print()
+}
 </script>
 
 <template>
@@ -292,6 +297,13 @@ const summary = computed<string[]>(() => {
         <span class="sl-exprep__racquetYear sl-num">{{ racquet.year }}</span>
       </p>
       <p class="sl-exprep__sub">{{ t('experiment.report.sub') }}</p>
+
+      <!-- «Guardar en PDF»: mismo sitio y mismo estilo que en análisis -->
+      <div class="sl-exprep__actions no-print">
+        <button type="button" class="sl-btn sl-btn--primary" @click="print">
+          {{ t('experiment.report.print') }}
+        </button>
+      </div>
     </header>
 
     <!-- ============ 0 · qué te ha aportado ============ -->
@@ -442,6 +454,14 @@ const summary = computed<string[]>(() => {
   margin: 0;
   max-width: 68ch;
   color: var(--sl-text-mute);
+}
+
+/* Acciones del informe (aquí solo «Guardar en PDF»). */
+.sl-exprep__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-3);
+  margin-top: var(--sl-space-2);
 }
 
 /* ------------------------------ secciones ------------------------------ */

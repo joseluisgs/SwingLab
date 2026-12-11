@@ -198,16 +198,16 @@
     "search": {
       "label": "Buscar una raqueta real",
       "placeholder": "marca o modelo, p. ej. «pure drive»",
-      "loading": "cargando catálogo…",
+      "loading": "cargando las raquetas…",
       "empty": "sin resultados: prueba con otra marca o modelo",
-      "offline": "no se pudo cargar el catálogo de raquetas: puedes seguir escribiendo los datos a mano"
+      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano"
     },
     "photo": {
       "open": "Ver la foto de {name} en grande",
       "close": "Cerrar la foto"
     },
     "picked": {
-      "label": "Raqueta elegida del catálogo",
+      "label": "Raqueta elegida",
       "kicker": "Raqueta elegida"
     }
   },
@@ -225,7 +225,7 @@
       "extra": "Datos que conozcas",
       "extraHint": "Añade solo lo que sepas de verdad: lo demás sale por defecto o se estima y así se declara en el informe",
       "add": "+ Añadir dato",
-      "addAll": "Has añadido todos los datos del catálogo",
+      "addAll": "Has añadido todos los datos de la ficha",
       "remove": "Quitar {field}",
       "generate": "Ver informe",
       "reset": "Empezar de cero",
@@ -274,7 +274,7 @@
     },
     "badge": {
       "introduced": "Introducido",
-      "catalog": "Del catálogo",
+      "catalog": "De serie",
       "default": "Por defecto",
       "estimated": "Estimado"
     },
@@ -496,6 +496,7 @@
       "kicker": "Informe de experimentación",
       "title": "Antes / después",
       "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
+      "print": "Guardar en PDF",
       "summary": "Qué te ha aportado",
       "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
       "effects": {

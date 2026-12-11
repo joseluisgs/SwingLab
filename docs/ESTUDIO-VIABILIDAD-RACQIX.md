@@ -277,7 +277,8 @@ cambiarlo**: **todos los campos son editables**.
    única completa);
 **decisiones del autor (11/12/2026) — RESUELTAS:**
 
-1. ✅ **badges**: dato real del catálogo → **«Del catálogo»**; dato que no
+1. ✅ **badges**: dato real del catálogo → **«De serie»** (renombrado el
+   11/12/2026; hasta entonces «Del catálogo»); dato que no
    trae la base → **«Estimado»**; «Introducido» queda para lo que teclea
    el usuario; **todo editable**;
 2. ✅ **categoría de comparación: por tamaño de cabeza** (ver §10);

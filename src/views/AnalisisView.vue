@@ -121,8 +121,8 @@ function scrollToTop(): void {
 }
 
 /**
- * Al elegir una raqueta del catálogo se rellena la ficha (badge «Del
- * catálogo»). Lo que el usuario ya haya escrito a mano **no se pisa**.
+ * Al elegir una raqueta del catálogo se rellena la ficha (badge «De
+ * serie»). Lo que el usuario ya haya escrito a mano **no se pisa**.
  */
 function onPickRacquet(entry: RacquetEntry): void {
   // la identidad queda dentro del propio análisis (`input.racquet`)

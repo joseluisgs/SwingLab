@@ -190,7 +190,7 @@ a {
   background: var(--sl-warning-bg);
   color: var(--sl-warning);
 }
-/* Dato real del catálogo de raquetas (Racqix): ni tecleado ni estimado. */
+/* Dato real de la ficha de fábrica (Racqix): ni tecleado ni estimado. */
 .sl-badge--catalog {
   background: var(--sl-info-bg);
   color: var(--sl-info);

@@ -17,7 +17,7 @@ const ENTRY: RacquetEntry = {
 }
 
 describe('racquetPatch — relleno de la ficha desde el catálogo', () => {
-  it('rellena todo lo que el catálogo trae y lo apunta como «Del catálogo»', () => {
+  it('rellena todo lo que el catálogo trae y lo apunta como «De serie»', () => {
     const p = racquetPatch(ENTRY)
     expect(p.weightG).toBe(300)
     expect(p.balanceMm).toBe(320)
