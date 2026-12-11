@@ -35,8 +35,8 @@ test('A · el novato rellena lo mínimo y obtiene un informe completo', async ({
   await expect(report.locator('.sl-diagram')).toBeVisible()
 
   // El novato ve de dónde sale cada número.
-  await expect(report).toContainText('por defecto')
-  await expect(report).toContainText('estimado')
+  await expect(report).toContainText('Por defecto')
+  await expect(report).toContainText('Estimado')
 
   // La polarización sale clasificada.
   await expect(report.locator('.sl-mgr__value')).toHaveText(/^\d+[.,]\d{2}$/)
@@ -50,11 +50,11 @@ test('A · la validación no deja pasar datos imposibles', async ({ page }) => {
   await weight.press('Tab')
 
   // Mensaje en vivo con los límites reales (140-450 g).
-  await expect(page.locator('.sl-field__error').first()).toContainText('entre 140 y 450')
+  await expect(page.locator('.sl-field__error').first()).toContainText('Entre 140 y 450')
 
   // Y el informe no se genera hasta corregirlo.
   await page.locator('form.sl-form').getByRole('button', { name: 'ver informe' }).click()
-  await expect(page.locator('.sl-form__alert')).toContainText('corrige los datos')
+  await expect(page.locator('.sl-form__alert')).toContainText('Corrige los datos')
   await expect(page.locator('article.sl-report')).toHaveCount(0)
 
   await weight.fill('300')
@@ -76,13 +76,13 @@ test('A · «+ añadir dato» sube de novato a avanzado con badges', async ({ pa
   await page.locator('form.sl-form').getByRole('button', { name: 'ver informe' }).click()
   const report = page.locator('article.sl-report')
 
-  // Lo que escribió el usuario sale como «introducido»…
-  const swRow = report.locator('.sl-table__row', { hasText: 'swingweight' })
-  await expect(swRow).toContainText('introducido')
+  // Lo que escribió el usuario sale como «Introducido»…
+  const swRow = report.locator('.sl-table__row', { hasText: 'Swingweight' })
+  await expect(swRow).toContainText('Introducido')
 
-  // …y lo que nunca tocó sigue en «por defecto».
-  const headRow = report.locator('.sl-table__row', { hasText: 'superficie de la cabeza' })
-  await expect(headRow).toContainText('por defecto')
+  // …y lo que nunca tocó sigue en «Por defecto».
+  const headRow = report.locator('.sl-table__row', { hasText: 'Superficie de la cabeza' })
+  await expect(headRow).toContainText('Por defecto')
 })
 
 test('A · el QR recarga el mismo informe en otra visita', async ({ page }) => {
@@ -122,7 +122,7 @@ test('A · «empezar de nuevo» vuelve al formulario y limpia la URL', async ({ 
 test('A · un QR corrupto avisa en vez de inventar un informe', async ({ page }) => {
   await page.goto('/analisis?d=%%%basura%%%', { waitUntil: 'networkidle' })
 
-  await expect(page.locator('.sl-analysis__error')).toContainText('no se pudo leer')
+  await expect(page.locator('.sl-analysis__error')).toContainText('No se pudo leer')
   await expect(page.locator('form.sl-form')).toBeVisible()
   await expect(page.locator('article.sl-report')).toHaveCount(0)
 })
@@ -134,9 +134,9 @@ test('A · el último informe se ofrece al volver (no se abre solo)', async ({ p
   // Se avisa y se dan las dos salidas: cargarlo o empezar uno nuevo.
   const offer = page.locator('.sl-analysis__offer')
   await expect(offer).toBeVisible()
-  await expect(offer).toContainText('tienes un análisis guardado')
+  await expect(offer).toContainText('Tienes un análisis guardado')
 
-  // «nuevo análisis» deja el formulario limpio sin borrar lo guardado.
+  // «Nuevo análisis» deja el formulario limpio sin borrar lo guardado.
   await offer.getByRole('button', { name: 'nuevo análisis' }).click()
   await expect(page.locator('form.sl-form')).toBeVisible()
   await expect(page.locator('article.sl-report')).toHaveCount(0)
@@ -145,17 +145,17 @@ test('A · el último informe se ofrece al volver (no se abre solo)', async ({ p
   await page.reload({ waitUntil: 'networkidle' })
   await page
     .locator('.sl-analysis__offer')
-    .getByRole('button', { name: 'cargar el guardado' })
+    .getByRole('button', { name: 'cargar el análisis guardado' })
     .click()
   await expect(page.locator('article.sl-report')).toBeVisible()
 })
 
-test('A · «salvar como» guarda varios análisis en el dispositivo', async ({ page }) => {
+test('A · «Guardar como» guarda varios análisis en el dispositivo', async ({ page }) => {
   await generarInforme(page)
 
   await page.locator('#sl-save-name').fill('la de club')
-  await page.locator('.sl-qr__save').getByRole('button', { name: 'salvar como' }).click()
-  await expect(page.locator('.sl-qr__ok')).toContainText('guardado en este dispositivo')
+  await page.locator('.sl-qr__save').getByRole('button', { name: 'guardar como' }).click()
+  await expect(page.locator('.sl-qr__ok')).toContainText('Guardado en este dispositivo')
 
   // Vuelve al formulario: la lista muestra el guardado.
   await page.locator('.sl-report__actions').getByRole('button', { name: 'editar datos' }).click()

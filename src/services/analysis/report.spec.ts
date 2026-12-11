@@ -140,6 +140,42 @@ describe('procedencia — badges introducido / por defecto / estimado', () => {
     const r = buildReport(typed({ ...novato, sw: 315 }, 'weightG', 'balanceMm', 'lengthCm', 'sw'))
     expect(r.derived).toBe('introduced')
   })
+
+  it('lo rellenado al elegir una raqueta del catálogo sale como «Del catálogo»', () => {
+    // Así lo rellena el buscador Racqix: dato real, pero no tecleado.
+    const r = buildReport({
+      ...novato,
+      weightG: 300,
+      balanceMm: 320,
+      headIn2: 98,
+      sw: 318,
+      catalog: ['weightG', 'balanceMm', 'headIn2', 'sw'],
+    })
+    const p = metricsByProvenance(r)
+    expect(p.catalog).toEqual(expect.arrayContaining(['weightG', 'balanceMm', 'headIn2', 'sw']))
+    expect(p.introduced).toEqual([])
+    expect(r.sw.provenance).toBe('catalog')
+    // lo derivado (MGR/I…) hereda la peor de sus fuentes: aquí, «catálogo»
+    expect(r.derived).toBe('catalog')
+    expect(isFullyIntroduced(r)).toBe(false)
+  })
+
+  it('si el usuario cambia a mano un dato del catálogo, pasa a «Introducido»', () => {
+    const r = buildReport(
+      typed({ ...novato, weightG: 305, catalog: ['weightG', 'balanceMm'] }, 'weightG'),
+    )
+    const p = metricsByProvenance(r)
+    expect(p.introduced).toContain('weightG')
+    expect(p.catalog).toContain('balanceMm')
+    expect(p.catalog).not.toContain('weightG')
+  })
+
+  it('un dato del catálogo que el usuario quita vuelve a «Por defecto»', () => {
+    const r = buildReport({ ...novato, headIn2: 100, catalog: ['headIn2'] })
+    expect(metricsByProvenance(r).catalog).toContain('headIn2')
+    const sinCatalogo = buildReport({ ...novato, headIn2: 100 })
+    expect(metricsByProvenance(sinCatalogo).default).toContain('headIn2')
+  })
 })
 
 describe('pendingFields — el menú de «+ añadir dato»', () => {

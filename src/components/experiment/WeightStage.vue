@@ -4,6 +4,7 @@ import RacquetArt from '@/components/lab/RacquetArt.vue'
 import MassDot from '@/components/lab/MassDot.vue'
 import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from '@/components/lab/racquet'
 import { expandWeight, isPairZone } from '@/services/experiment/compute'
+import { massText } from '@/services/experiment/mass'
 import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment/schema'
 
 /**
@@ -51,6 +52,15 @@ function fmtMass(grams: number): string {
     maximumFractionDigits: 1,
   }).format(grams)
   return `${n} g`
+}
+
+/**
+ * Etiqueta de una bola: la emparejada va SIEMPRE con dos decimales
+ * («0,75 g»), porque es media masa y a un decimal el texto contradecía la
+ * suma («0,8» + «0,8» ≠ 1,5). La sola sigue con una.
+ */
+function ballLabel(ball: { massG: number; paired?: boolean }): string {
+  return ball.paired ? `${massText(ball.massG, 2, props.locale)} g` : fmtMass(ball.massG)
 }
 
 /** Bolas de una colocación (una, o dos si va emparejada). */
@@ -190,7 +200,7 @@ const ring = computed(() => {
           :key="i"
           :x="cmToX(b.xCm)"
           :y="ballY(b.rCm, b.side)"
-          :label="fmtMass(b.massG)"
+          :label="ballLabel(b)"
           :active="dragging === w.id"
         />
       </g>

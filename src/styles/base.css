@@ -186,6 +186,11 @@ a {
   background: var(--sl-warning-bg);
   color: var(--sl-warning);
 }
+/* Dato real del catálogo de raquetas (Racqix): ni tecleado ni estimado. */
+.sl-badge--catalog {
+  background: var(--sl-info-bg);
+  color: var(--sl-info);
+}
 /* Variante informativa: clasificaciones que no son ni buenas ni malas. */
 .sl-badge--info {
   background: var(--sl-info-bg);
@@ -207,6 +212,21 @@ a {
   .sl-header,
   .sl-footer {
     display: none !important;
+  }
+
+  /* Papel siempre blanco y sin animaciones: al conmutar a `print` el fondo
+     del body cambia de tema (oscuro → claro) y con la transición de 260 ms
+     la impresión puede pillar el color a medias y salir una página gris o
+     navy. En papel no hay transiciones que valgan. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  body {
+    background: #fff !important;
   }
 }
 

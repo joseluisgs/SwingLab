@@ -395,11 +395,8 @@ const blobs = computed(() =>
   font-family: var(--sl-font-mono);
   font-size: 15px;
   font-weight: var(--sl-weight-bold);
-  /* Halo del color del fondo: el número se lee encima de lo que haya */
-  paint-order: stroke fill;
-  stroke: var(--sl-bg-elv);
-  stroke-width: 4px;
-  stroke-linejoin: round;
+  /* SIN halo: el borde blanco de 4 px alrededor del número se veía como
+     sombreado sobre el dibujo y ensuciaba la lectura (petición del autor). */
 }
 
 .sl-lab__caption {

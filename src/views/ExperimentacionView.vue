@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
+import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
+import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
@@ -11,8 +13,11 @@ import { saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
 import { zoneAt } from '@/components/lab/racquet'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
+import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
 import { validateInput } from '@/services/analysis/validate'
+import type { RacquetEntry, RacquetRef } from '@/services/racqix'
+import { useRacquetsStore } from '@/stores/racquets'
 import {
   decodeExperiment,
   payloadFromSearch as experimentPayloadFromSearch,
@@ -32,6 +37,7 @@ import {
   lateralRAt,
   type ExperimentComparison,
 } from '@/services/experiment/compute'
+import { splitMassText } from '@/services/experiment/mass'
 
 /**
  * Experimentación (decisión del autor, 08/12/2026) — tres pestañas:
@@ -49,6 +55,7 @@ import {
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
+const racquets = useRacquetsStore()
 
 type Tab = 'data' | 'weights' | 'advice'
 const tab = ref<Tab>('data')
@@ -59,6 +66,8 @@ const base = ref<AnalysisInput>({
   ...ANALYSIS_INITIAL,
   montaje: { ...ANALYSIS_INITIAL.montaje },
 })
+/** Raqueta elegida: vive dentro de `base.racquet`, no se borra al cambiar de pestaña. */
+const picked = computed<RacquetRef | null>(() => base.value.racquet ?? null)
 const baseIssues = computed(() => validateInput(base.value))
 const baseValid = computed(() => baseIssues.value.length === 0)
 const scanError = ref(false)
@@ -75,6 +84,27 @@ function loadNamed(next: AnalysisInput): void {
   base.value = next
   scanError.value = false
   tab.value = 'weights'
+  scrollToTop()
+}
+
+/** Rellena la ficha con una raqueta del catálogo (badge «Del catálogo»). */
+function onPickRacquet(entry: RacquetEntry): void {
+  base.value = pickRacquet(base.value, entry)
+}
+
+/**
+ * «Empezar de cero» del formulario: reinicia TODO el experimento — datos,
+ * pesos, selección y pestaña — no solo la ficha (bug del autor, 11/12/2026:
+ * el botón dejaba los pesos y el informe en pantalla).
+ */
+function resetExperiment(): void {
+  clearWeights()
+  draft.value = { id: '', massG: 2, xCm: 54, rCm: lateralRAt(54) }
+  scanError.value = false
+  tab.value = 'data'
+  if (window.location.search) {
+    window.history.replaceState({}, '', window.location.pathname)
+  }
   scrollToTop()
 }
 
@@ -321,6 +351,9 @@ function scrollToTop(): void {
  * se restauran la raqueta Y cada peso en su sitio, tal y como los colocó.
  */
 onMounted(() => {
+  // Catálogo de raquetas (perezoso: se descarga una vez y queda en IndexedDB).
+  void racquets.ensureCatalog()
+
   const payload = experimentPayloadFromSearch(window.location.search)
   if (payload === null) return
   const decoded = decodeExperiment(payload)
@@ -368,6 +401,12 @@ const goal = ref<Goal>('stability')
       </div>
     </div>
 
+    <!-- la raqueta elegida: fuera de la pestaña de datos, para que NO se
+         pierda al pasar a pesos o consejos (petición del autor) -->
+    <div v-if="tab !== 'data' && picked" class="sl-exp__picked">
+      <RacquetPhoto :entry="picked" />
+    </div>
+
     <!-- ======================= pestaña: datos ======================= -->
     <template v-if="tab === 'data'">
       <p class="sl-exp__hint">{{ t('experiment.data.hint') }}</p>
@@ -376,18 +415,28 @@ const goal = ref<Goal>('stability')
         {{ t('analysis.error.load') }}
       </p>
 
+      <div class="sl-exp__search">
+        <RacquetSearch @select="onPickRacquet" />
+        <!-- la elegida, marcada debajo: mismo sitio que en análisis -->
+        <RacquetPhoto v-if="picked" :entry="picked" />
+      </div>
+
       <AnalysisForm
         v-model="base"
         :issues="baseIssues"
         generate-label-key="experiment.data.next"
         @generate="goWeights"
+        @reset="resetExperiment"
       />
 
-      <div class="sl-card sl-exp__load">
-        <h2 class="sl-card__title">{{ t('experiment.data.load') }}</h2>
+      <!-- misma maquetación que en análisis: recuadro discontinuo con su
+           título y su pista, y la lista de guardados como tarjeta aparte -->
+      <div class="sl-exp__scan">
+        <h2 class="sl-exp__scanTitle">{{ t('analysis.scan.title') }}</h2>
+        <p class="sl-exp__scanHint">{{ t('analysis.scan.hint') }}</p>
         <QrScanner @scan="onScan" />
-        <SavedList @load="loadNamed" />
       </div>
+      <SavedList @load="loadNamed" />
     </template>
 
     <!-- ======================= pestaña: pesos ======================= -->
@@ -413,7 +462,12 @@ const goal = ref<Goal>('stability')
               {{ t('experiment.weights.mass') }}:
               <strong class="sl-num">{{ fmt(massValue, 1) }} g</strong>
               <span v-if="paired" class="sl-exp__pair">
-                · {{ t('experiment.weights.paired', { mass: fmt(massValue / 2, 1) }) }}
+                ·
+                {{
+                  t('experiment.weights.paired', {
+                    mass: splitMassText(massValue, settings.locale),
+                  })
+                }}
               </span>
             </legend>
             <div class="sl-exp__row">
@@ -521,7 +575,11 @@ const goal = ref<Goal>('stability')
             <button type="button" class="sl-exp__pick" @click="select(w.id)">
               <span class="sl-num">
                 <template v-if="expandWeight(w)[0]?.paired">
-                  {{ t('experiment.weights.twoBalls', { mass: fmt(w.massG / 2, 1) }) }}
+                  {{
+                    t('experiment.weights.twoBalls', {
+                      mass: splitMassText(w.massG, settings.locale),
+                    })
+                  }}
                 </template>
                 <template v-else>{{ fmt(w.massG, 1) }} g</template>
                 · {{ fmt(w.xCm, 1) }} cm · {{ t(`learn.zone.${zoneAt(w.xCm)}`) }} ·
@@ -639,8 +697,44 @@ const goal = ref<Goal>('stability')
   color: var(--sl-danger, var(--sl-accent));
 }
 
-.sl-exp__load {
-  justify-items: center;
+/* Recuadro de «cargar los datos»: MISMA maquetación que en análisis
+   (título, pista y botón a la izquierda sobre fondo discontinuo). */
+.sl-exp__scan {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-4);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+  justify-items: start;
+}
+
+.sl-exp__scanTitle {
+  margin: 0;
+  font-size: var(--sl-text-base);
+}
+
+.sl-exp__scanHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+/* La raqueta elegida, visible también en las pestañas que no son «datos». */
+.sl-exp__picked {
+  display: grid;
+  justify-items: start;
+}
+
+/* Buscador de raquetas reales: por encima del formulario de datos, y
+   debajo la ficha de la raqueta elegida (marca · modelo · año + foto). */
+.sl-exp__search {
+  display: grid;
+  gap: var(--sl-space-4);
+  padding: var(--sl-space-4);
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-elv);
 }
 
 /* Barra de pestañas: centrada y pegajosa bajo la cabecera REAL (token
@@ -889,5 +983,59 @@ const goal = ref<Goal>('stability')
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
+}
+
+/* ------------------------------------------------------------------
+   Impresión: A4 con la escena, las lecturas y el informe. Fuera la
+   navegación (pestañas), los controles de edición y las ayudas de uso:
+   en papel no se arrastra nada. Los colores de la raqueta (azul del
+   «antes», naranja del «después») salen con `print-color-adjust`.
+   ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  .sl-exp {
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Navegación y controles: no van al papel. */
+  .sl-exp__tabs,
+  .sl-exp__hint,
+  .sl-exp__error,
+  .sl-exp__load,
+  .sl-exp__controls,
+  .sl-exp__chips,
+  .sl-exp__list,
+  .sl-btn {
+    display: none !important;
+  }
+
+  .sl-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+    padding: 8px 10px;
+  }
+
+  .sl-exp__intro,
+  .sl-exp__why,
+  .sl-exp__recipeEffect,
+  .sl-exp__recipeCare {
+    color: #333;
+  }
+
+  .sl-exp__recipe {
+    background: #f4f4f4;
+    break-inside: avoid;
+  }
 }
 </style>

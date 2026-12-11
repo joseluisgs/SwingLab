@@ -221,6 +221,11 @@ n &\approx 0{,}314
     margin: 12mm;
   }
 
+  .sl-physics {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .sl-physics__grid {
     /* 1 columna en papel: las fórmulas cogen todo el ancho de la página */
     grid-template-columns: minmax(0, 1fr);
