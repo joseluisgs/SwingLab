@@ -42,9 +42,19 @@
       property="og:description"
       content="Calcula peso, balance, swingweight, twistweight, centro de percusión y punto dulce de tu raqueta. Añade plomo, overgrip o encordado y cuantifica cada cambio. Sin cuentas ni servidores."
     />
+    <!-- Imagen al pegar el enlace (WhatsApp, Telegram, redes): 1200×630,
+         azul de Discord con la raqueta de la marca. Fuente para regenerarla:
+         `brand/og-source.html` (se pinta con Playwright y se guarda en
+         `public/og.png`). -->
+    <meta property="og:image" content="https://swinglabtennis.netlify.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SwingLab Tennis" />
 
     <!-- ========================= Twitter ========================= -->
-    <meta name="twitter:card" content="summary" />
+    <!-- `summary_large_image` para que la og:image salga grande (con
+         `summary` X la recorta a miniatura). -->
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="SwingLab Tennis — la física de tu raqueta, en el bolsillo"
@@ -53,6 +63,8 @@
       name="twitter:description"
       content="Peso, balance, swingweight, twistweight y punto dulce de tu raqueta, con plomo, overgrip y encordado cuantificados antes de tocarla."
     />
+    <meta name="twitter:image" content="https://swinglabtennis.netlify.app/og.png" />
+    <meta name="twitter:image:alt" content="SwingLab Tennis" />
 
     <!-- =================== Datos estructurados =================== -->
     <script type="application/ld+json">
