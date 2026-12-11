@@ -55,7 +55,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
 | commit de esta tanda | ✅ hecho — permiso del autor (11/12/2026) |
-| mejoras (R-11, frase del plomo, chunks) | ⬜ — los desbordes de 320 px ya están hechos |
+| mejoras | ⬜ — R-11 reescrita ✓, desbordes y chunks cerrados; la «frase del plomo» la descartó el autor (11/12/2026) |
 
 ## en curso
 
@@ -758,9 +758,11 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 
 ## mejorar
 
-- [ ] **R-11 del AGENTS.md**: dice «textos en minúscula» y choca con la
-      indicación del autor de que las frases empiecen con mayúscula. Reescribir
-      la regla para que diga «sin mayúsculas de énfasis» y nada más.
+- [x] **R-11 del AGENTS.md** (11/12/2026): la regla decía «textos en
+      minúscula» y chocaban con la indicación del autor de que las frases
+      empiecen con mayúscula. **Reescrita y aprobada por el autor**:
+      *«sin mayúsculas de énfasis (nada de remarcar en mayúsculas); textos
+      con mayúscula inicial, traducidos es/en».*
 - [x] **desbordes a 320 px** (11/12/2026): medido, arreglado y **blindado
       con un e2e nuevo** (`layout.spec.ts` · E11: 10 rutas a 320 px, ninguna
       caja fuera de su padre y sin scroll horizontal).
@@ -938,8 +940,6 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       - **coste**: comprobar que solo se descarga lo que se usa.
       Entrega: lista de **aplicaciones concretas (sí/no y por qué)** antes de
       tocar código.
-- [ ] **frase del plomo en 3 y 9** en `docs/estudio-twu/01-FORMULAS.md` §12.6
-      y `14-TUTORIALES-APRENDIZAJE.md` §C: pendiente de confirmación (R-12).
 - [x] **build: aviso de chunks de más de 320 kB (`index-*.js`)**.
       **Hecho (11/12/2026)**: el `index` pesaba **359 kB en bruto** (120 kB
       gzip) y saltaba el aviso de Vite (`chunkSizeWarningLimit: 320`). La

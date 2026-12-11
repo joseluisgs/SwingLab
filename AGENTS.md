@@ -22,7 +22,7 @@
 ## 2. Reglas fijas del proyecto
 
 - **R-0**: nada de commit sin permiso explícito del autor.
-- **R-11**: sin mayúsculas de énfasis; textos en minúscula, traducidos es/en.
+- **R-11**: sin mayúsculas de énfasis (nada de remarcar en mayúsculas); textos con mayúscula inicial, traducidos es/en.
 - **R-12**: citas de terceros solo en `docs/estudio-twu/*` y «Créditos y fuentes».
 - Validación mínima antes de dar por terminada una tarea:
   `npx prettier --write` de lo tocado → `npm run check` → `npm run build`.
