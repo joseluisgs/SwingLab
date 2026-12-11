@@ -31,7 +31,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **redondeo de masas partidas** (petición del autor): «1,5 no son dos masas de 0,8… los dos decimales son válidos» | ✅ hecha — helper `mass.ts` + test que obliga a que el texto cuadre con la suma; los 4 sitios a 2 decimales; verificado en la app («0,75 g») |
 | **créditos: web de la API de raquetas en «Acerca de»** (petición del autor) | ✅ hecha — Racqix (https://www.racqix.com) añadido a «Créditos y fuentes» en es/en |
 | **análisis de la librería de iconos (¿ayuda a la UX?)** (petición del autor) | ✅ análisis hecho — veredicto: **mantener lo actual y no expandir** (detalle abajo) |
-| **datos reales de raquetas (API Racqix) + buscador en todas las secciones** (nuevo reto) | ✅ estudio (§8-§12) + **opción 3 híbrida** (IndexedDB + `localStorage`) + **interfaz en Análisis y Experimentación** (buscador `RacquetSearch`, badge «Del catálogo», miniaturas, mapeo `fromCatalog`) — verificado en Chromium con datos reales; **falta Personalización e Igualación** |
+| **datos reales de raquetas (API Racqix) + buscador en todas las secciones** (nuevo reto) | ✅ estudio (§8-§12) + **opción 3 híbrida** (IndexedDB + `localStorage`) + **interfaz en Análisis y Experimentación** (buscador `RacquetSearch`, badge «Del catálogo», miniaturas, mapeo `fromCatalog`) + **e2e `racqix.spec.ts` (48 en verde)** — verificado en Chromium con datos reales. **No se puede enchufar en Personalización ni Igualación: ambas siguen siendo `SectionPlaceholder`** («próximamente», sin formulario) |
 | **bug: «Nuevo análisis» y «Nuevo experimento» no reinician** (petición del autor) | ✅ hecha — reproducido y arreglado: el aviso reaparecía al instante en análisis; en experimentación se quedaban pesos e informe (ahora `reset` limpia todo lo de pantalla) |
 | **miniatura de la raqueta + ver en grande** (petición del autor) | ✅ hecha — `RacquetPhoto.vue`: miniatura + visor modal (Escape/×/clic fuera), sin hueco roto si no hay foto |
 | **maquetación del buscador, la raqueta en grande en el informe y que no se borre la elección** (petición del autor) | ✅ hecha — etiqueta encima del cuadro, tarjeta «Raqueta elegida» debajo, identidad en `input.racquet` (aguanta informe, recarga, guardado y QR) y cabecera con marca · modelo · año a 40 px |
@@ -294,8 +294,11 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       (`ensureCatalog()` al montar). **Verificado en Chromium con datos
       reales**: 8 resultados con 8 fotos cargadas (`naturalWidth` 300),
       ficha rellenada, informe con badges «Del catálogo» (5) y, en una
-      junior sin foto, **0 huecos rotos**. Pendiente: Personalización e
-      Igualación.
+      junior sin foto, **0 huecos rotos**. **No hay nada que conectar en
+      Personalización ni Igualación**: las dos vistas son todavía
+      `SectionPlaceholder` («próximamente»), no tienen formulario — cuando
+      tengan, el buscador ya es reutilizable (`RacquetSearch` +
+      `pickRacquet`).
 - [x] **bug: «Nuevo análisis» y «Nuevo experimento» no reinician**
       (petición del autor): «no funcionan, no eliminan lo que hay, empieza
       desde cero». **Reproducido y arreglado (11/12/2026)**:
@@ -370,6 +373,32 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
          `experiment.data.load` eliminada de es/en.
       - validación: `prettier` → `check` (**195 tests**) → `build` →
         **`test:e2e` completo: 231 en verde, 17 omitidos** (los de siempre).
+- [x] **e2e `tests/e2e/racqix.spec.ts`** (paso 7 del §8; petición propia de
+      cierre de fase, 11/12/2026): **6 tests × 8 proyectos = 48 en verde**.
+      el catálogo va en una **ruta interceptada** (fixture de 3 fichas con
+      un modelo sin SW/RA) y las fotos en otra, así el test **no depende de
+      la red de racqix.com** ni del proxy. cubre:
+      1. búsqueda → relleno de la ficha (peso 300, balance 32, cabeza 98) →
+         informe con **«Del catálogo»** y el nombre de la raqueta en grande;
+      2. tarjeta «Raqueta elegida» con foto (alt y `naturalWidth` > 0) y
+         **visor en grande** que se cierra con Escape;
+      3. **teclado y ARIA**: `role="combobox"`, `aria-expanded`,
+         `aria-activedescendant` que sigue a ↑ y **Enter** que elige;
+      4. **sin foto**: silueta neutra, 0 miniaturas y **0 `<img>` rotas**
+         en toda la página;
+      5. **red caída**: sin copia → aviso honesto y 0 resultados; con copia
+         (IndexedDB) → tras recargar y cortar la red **se sigue buscando**;
+      6. Experimentación: la raqueta elegida **sigue visible en «Pesos»**.
+- [ ] **e2e flaky bajo carga** (detectado 11/12/2026 al ampliar la suite con
+      `racqix.spec.ts`): con 6 workers y 8 proyectos, en 2 de 3 pasadas
+      completas falló **un test distinto cada vez** —
+      `learn.spec.ts:81` y `learn.spec.ts:120` (firefox) y
+      `layout.spec.ts:19` «E10 · objetivos táctiles» (mobile-chrome) — y
+      **los tres pasan sueltos**; la tercera pasada salió limpia (279 en
+      verde). Parece **medición antes de que carguen las fuentes** (las
+      cajas se miden pequeñas) y no tiene relación con Racqix: E10 solo
+      mira la home. Pendiente: repetir con `--workers=2` para confirmar y,
+      si se confirma, esperar `document.fonts.ready` antes de medir.
 - [ ] **«Cordajes»: nueva entrada de menú con la física de los cuerdas**
       (petición del autor) — **analizada como futura mejora, sin implementar**.
       Lo que pide: entrada de menú **Cordajes**; explicar **la física de los

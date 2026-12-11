@@ -89,8 +89,8 @@ build (eso es la B) o pasa por un proxy (A).
 
 - `/analisis` y `/experimentación` comparten **`AnalysisForm`** → un único
   componente de búsqueda cubre las dos.
-- `/personalizacion` e `/inversa` tienen formulario propio → mismo
-  componente reutilizable.
+- `/personalizacion` e `/inversa` **hoy son `SectionPlaceholder`** (no
+  tienen formulario): cuando tengan, mismo componente reutilizable.
 - `/igualación` (comparador) → encaje natural a futuro con el endpoint de
   comparación (dos slugs).
 - Store único (Pinia) con el catálogo, búsqueda local con normalización de
@@ -134,7 +134,7 @@ aplicarlo a `/experimentación` y `/analisis`** (después vendrán
 El **service worker** sigue **sin decidir** (explicados sus problemas:
 desactualización y tests flaky; sin él la caché ya funciona en IndexedDB).
 
-## 8 · plan de implementación — pasos 1-5 hechos, 6 fuera, 7-8 pendientes
+## 8 · plan de implementación — pasos 1-5 y 7 (unit + e2e) hechos, 6 fuera, 8 pendiente
 
 orden (aplicado primero a **Experimentación y Análisis**), cada paso con su
 validación (`prettier` → `check` → `build`):
@@ -187,8 +187,11 @@ validación (`prettier` → `check` → `build`):
        (`clamp(1.5rem, 5vw, 2.5rem)`). La tarjeta «Raqueta elegida» va
        debajo del buscador (etiqueta **encima** del cuadro), con foto o
        silueta neutra — nunca un hueco roto.
-   - ⬜ `/personalizacion` e `/inversa`: mismo componente en sus
-     formularios (**siguiente tarea**).
+   - ⛔ `/personalizacion` e `/inversa`: **no procede todavía** — las dos
+     vistas son `SectionPlaceholder` («próximamente») y **no tienen
+     formulario** donde enchufar nada (comprobado 11/12/2026). Cuando lo
+     tengan, el enchufe es el mismo de siempre: `RacquetSearch` +
+     `pickRacquet()`.
 6. **service worker** — **fuera de esta entrega** (decisión del autor,
    11/12/2026): la feature no depende de él; si se pide después,
    `vite-plugin-pwa` con precaché de assets con hash + *stale-while-revalidate*
@@ -198,10 +201,15 @@ validación (`prettier` → `check` → `build`):
      tokens, TTL del store, **badges «Del catálogo»** (4 tests nuevos en
      `report.spec.ts`) y **`fromCatalog.spec.ts`** (6: parche completo,
      nulos, mezcla sin romper el formulario, URLs de foto).
-   - ⬜ e2e nuevo `tests/e2e/racqix.spec.ts`: buscar → rellenar el
-     formulario → informe; y una pasada con la red simulada caída usando la
-     copia cacheada.
-   - `npm run test:e2e` completo + capturas al cerrar la fase.
+   - ✅ e2e `tests/e2e/racqix.spec.ts` (**6 tests × 8 proyectos = 48 en
+     verde**, 11/12/2026): búsqueda → ficha → badge «Del catálogo» en el
+     informe; tarjeta «Raqueta elegida» con foto y visor (Escape); teclado
+     y ARIA del combobox; «sin foto» sin ninguna `<img>` rota; **red
+     caída** — aviso si no hay copia y búsqueda normal con la copia de
+     IndexedDB tras recargar; y la raqueta siguiendo visible en
+     Experimentación. El catálogo va en una **ruta interceptada** (fixture
+     de 3 fichas) para que el test no dependa de la red de racqix.com.
+   - ⬜ `npm run test:e2e` completo + capturas al cerrar la fase.
 8. **legal y créditos**: confirmar términos de uso con Racqix antes de
    publicar y acreditar el dataset en «Créditos y fuentes» (R-12) — el
    crédito ya está escrito; falta la confirmación de términos.
