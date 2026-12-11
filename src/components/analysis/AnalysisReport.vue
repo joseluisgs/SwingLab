@@ -304,7 +304,9 @@ function print(): void {
       <h2 class="sl-report__title">{{ title }}</h2>
       <!-- la raqueta elegida, en letras grandes -->
       <p v-if="racquet" class="sl-report__racquet">
-        <span class="sl-report__racquetName">{{ racquet.brand }} {{ racquet.model }}</span>
+        <span class="sl-report__racquetName">
+          {{ racquet.name ?? `${racquet.brand} ${racquet.model}` }}
+        </span>
         <span class="sl-report__racquetYear sl-num">{{ racquet.year }}</span>
       </p>
       <p class="sl-report__sub">{{ t('analysis.report.sub') }}</p>

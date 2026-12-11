@@ -64,6 +64,7 @@ describe('racquetPatch — relleno de la ficha desde el catálogo', () => {
       brand: 'Babolat',
       model: 'Pure Drive 98',
       year: 2025,
+      name: 'Babolat Pure Drive 98',
     })
 
     const next = pickRacquet(
