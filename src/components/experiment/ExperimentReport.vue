@@ -214,11 +214,32 @@ const diagramReadouts = computed(() => {
   const after = c.value.after
   return [
     {
+      id: 'mass',
+      label: t('learn.metric.weight'),
+      before: `${fmt(before.massG, 1)} g`,
+      after: `${fmt(after.massG, 1)} g`,
+      delta: signed(c.value.delta.massG, 1),
+    },
+    {
       id: 'balance',
       label: t('learn.metric.balance'),
       before: balanceText(before.balanceCm),
       after: balanceText(after.balanceCm),
       delta: `${signed(c.value.delta.balanceMm, 1)} mm`,
+    },
+    {
+      id: 'sw',
+      label: t('learn.metric.sw'),
+      before: fmt(before.sw, 1),
+      after: fmt(after.sw, 1),
+      delta: signed(c.value.delta.sw, 1),
+    },
+    {
+      id: 'tw',
+      label: t('learn.metric.tw'),
+      before: fmt(before.tw, 2),
+      after: fmt(after.tw, 2),
+      delta: signed(c.value.delta.tw, 2),
     },
     {
       id: 'cop',
