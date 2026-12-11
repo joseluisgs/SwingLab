@@ -86,7 +86,11 @@ h4 {
 }
 
 h1 {
-  font-size: var(--sl-text-3xl);
+  /* Fluido: a 320 px una palabra larga («Experimentación»,
+     «Personalización») no cabe a 36 px y empujaba la caja fuera de su
+     contenedor. Baja de tamaño en móvil y se queda en el token desde
+     ~514 px. */
+  font-size: clamp(1.5rem, 7vw, var(--sl-text-3xl));
 }
 h2 {
   font-size: var(--sl-text-2xl);

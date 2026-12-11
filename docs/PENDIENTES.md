@@ -42,9 +42,13 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | escenarios A/B | ⬜ |
 | e2e `experiment.spec.ts` | ⬜ |
 | capturas finales (escritorio, tablet, móvil) | ⬜ |
+| **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
+| **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
+| **experiencia de usuario, homogeneidad y producto** (petición del autor, 11/12/2026) | ⬜ apuntada — auditoría del recorrido, patrones repetidos, estados y respuesta honesta a «¿estamos creando un buen producto?» |
+| desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen a partir del favicon** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ⬜ apuntada — exportar `favicon.svg` a mapa de bits mejorado y añadir `og:image` (hoy no existe) para que salga la foto al pegar el enlace |
-| commit de esta tanda | ⬜ esperando permiso (R-0) |
-| mejoras (R-11, desbordes 320 px, frase del plomo, chunks) | ⬜ |
+| commit de esta tanda | ✅ hecho — permiso del autor (11/12/2026) |
+| mejoras (R-11, frase del plomo, chunks) | ⬜ — los desbordes de 320 px ya están hechos |
 
 ## en curso
 
@@ -540,8 +544,78 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 - [ ] **R-11 del AGENTS.md**: dice «textos en minúscula» y choca con la
       indicación del autor de que las frases empiecen con mayúscula. Reescribir
       la regla para que diga «sin mayúsculas de énfasis» y nada más.
-- [ ] **desbordes a 320 px**: fieldset de `/configuracion`, `sl-placeholder`
-      en `/personalizacion` e `/igualacion`.
+- [x] **desbordes a 320 px** (11/12/2026): medido, arreglado y **blindado
+      con un e2e nuevo** (`layout.spec.ts` · E11: 10 rutas a 320 px, ninguna
+      caja fuera de su padre y sin scroll horizontal).
+      **qué fallaba** (medido con Playwright a 320 px):
+      1. `/configuracion` — el `fieldset` declara `min-width: min-content`
+         (default del navegador) y la pista de la rejilla crecía hasta
+         **291 px en un contenedor de 288** → 3 px fuera en las 4 cajas.
+      2. `/personalizacion` — `SectionPlaceholder` llevaba `sl-container`
+         **anidado dentro de otro** y, como ítem de rejilla, su
+         `min-width: auto` lo dejaba en 281 px (y 313 al quitarlo) → hasta
+         **25 px** fuera y **9 px de scroll** horizontal.
+      3. `/experimentacion` — `.sl-exp` y sus cabeceras crecían hasta el
+         min-content de «Experimentación» → **3 px** en todas las hijas.
+      4. `/igualacion` — sin desborde propio (heredaba el del punto 2).
+      **arreglos**: `grid-template-columns: minmax(0, 1fr)` en `.sl-settings`,
+      `.sl-exp`, `.sl-exp__head`, `.sl-analysis` y `.sl-analysis__head`;
+      `min-width: 0` en los `fieldset`; el segmentado pasó de `flex` a
+      **rejilla `auto-fit`** (a 320 px las 3 opciones van a 2 filas en vez de
+      desbordar, y desde 375 px siguen en una); `sl-container` fuera de la
+      raíz del placeholder (lo pone la vista que lo enmarca); `h1` **fluido**
+      (`clamp(1.5rem, 7vw, var(--sl-text-3xl))`) para que «Experimentación»
+      quepa a 320 px; y `overflow-wrap: anywhere` de refuerzo en el título
+      del placeholder.
+      - validación: `prettier` · `check` · `build` · **E11 en verde**.
+- [ ] **experiencia de usuario, homogeneidad y producto** (pedido del autor,
+      11/12/2026): auditoría honesta de **si estamos creando un buen
+      producto**. Recorrer las secciones reales (no las que faltan) y
+      entregar un informe con hallazgos **ordenados por impacto/esfuerzo**:
+      1. **recorrido del usuario**: qué se puede hacer de verdad hoy en
+         Análisis, Experimentación, Aprendizaje, Física y Ajustes; dónde se
+         atasca o no se entiende el siguiente paso;
+      2. **homogeneidad**: patrones repetidos (botones, tarjetas, pestañas,
+         formularios, avisos, estados vacíos/carga/error) — qué está unificado
+         y qué se sale del molde;
+      3. **coherencia de contenido**: títulos, textos es/en, jerarquía y
+         promesas de cada sección frente a lo que realmente entrega;
+      4. **accesibilidad y percepción**: foco, contraste, objetivos táctiles,
+         carga y sensación de velocidad;
+      5. **veredicto**: qué reforzar, qué aparcar y qué no merece la pena.
+      *(esta es la que pediste con «etc»: se amplía si quieres más frentes)*
+- [ ] **fuentes: ¿estamos usando las mejores?** (pedido del autor,
+      11/12/2026): nivel superior al de «tipografías por sección» (que está
+      en curso y espera tu confirmación). Cuestionar la **familia base
+      (Ubuntu)** con datos, no con gustos:
+      - **legibilidad** a 14-16 px en móvil, en tablas de cifras y en el PDF
+        impreso (mismo texto, mismos tamaños);
+      - **pareamiento**: ¿Ubuntu para texto + Ubuntu Mono para cifras sigue
+        siendo la mejor pareja, o conviene una grotesca distinta (Inter,
+        Source Sans, IBM Plex…) y monoespaciada de verdad (JetBrains Mono…);
+      - **coste**: pesos reales descargados (subset latin, 400/500/700),
+        cuántos bytes ahorra o gana cada alternativa y qué nota de
+        rendimiento se lleva;
+      - **consistencia con la identidad**: el informe y los rótulos técnicos
+        son «voz de anotación»; ¿la familia actual la sostiene?
+      Entrega: **comparativa visual con la misma muestra en cada familia**
+      (como la de tipografías) + recomendación justificada. **No se cambia
+      nada hasta tu visto bueno.**
+- [ ] **iconos de Font Awesome: dónde encajan** (pedido del autor,
+      11/12/2026): el análisis previo (ver tabla) cerró con **«mantener lo
+      actual y no expandir»**; ahora pide concretar **dónde sí encajarían**
+      iconos «si lo veías bien». Revisión por sección con la misma vara:
+      - **dónde aportan de verdad**: estados y acciones del formulario
+        (validación, añadir/quitar dato), botones de compartir/PDF/QR,
+        pestañas, avisos y estados vacíos;
+      - **dónde estorban**: junto a etiquetas que ya se entienden, dentro de
+        tablas densas o en rótulos de gráficas;
+      - **reglas fijas**: un solo estilo (solid), tamaño y alineación
+        coherentes, `aria-hidden` + texto visible, sin icono suelto que
+        sustituya una etiqueta, y **sin meter librerías nuevas**;
+      - **coste**: comprobar que solo se descarga lo que se usa.
+      Entrega: lista de **aplicaciones concretas (sí/no y por qué)** antes de
+      tocar código.
 - [ ] **frase del plomo en 3 y 9** en `docs/estudio-twu/01-FORMULAS.md` §12.6
       y `14-TUTORIALES-APRENDIZAJE.md` §C: pendiente de confirmación (R-12).
 - [ ] **build**: aviso de chunks de más de 320 kB (`index-*.js`).

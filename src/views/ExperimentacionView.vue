@@ -654,6 +654,10 @@ const goal = ref<Goal>('stability')
 <style scoped>
 .sl-exp {
   display: grid;
+  /* Pista con suelo a cero: sin esto la columna crece hasta el min-content
+     de los hijos y todas las cajas se salen 3 px del contenedor a 320 px
+     (mismo fallo que el fieldset de /configuracion, medido 11/12/2026). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-4);
 }
 
@@ -675,6 +679,7 @@ const goal = ref<Goal>('stability')
 
 .sl-exp__head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-2);
 }
 

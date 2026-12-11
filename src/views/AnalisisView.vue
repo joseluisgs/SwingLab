@@ -252,11 +252,15 @@ watch(
 <style scoped>
 .sl-analysis {
   display: grid;
+  /* Suelo a cero en la pista: evita que la columna crezca hasta el
+     min-content de un hijo y las cajas se salgan del contenedor (320 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-5);
 }
 
 .sl-analysis__head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-2);
   max-width: 74ch;
 }
