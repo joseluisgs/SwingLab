@@ -101,6 +101,10 @@ const balancePreview = () =>
 <style scoped>
 .sl-settings {
   display: grid;
+  /* Pista con suelo a cero: sin esto la columna crece hasta el min-content
+     de un fieldset (que el navegador declara con `min-width: min-content`)
+     y las cajas se salen 3 px del contenedor a 320 px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-5);
   justify-items: start;
 }
@@ -144,6 +148,9 @@ const balancePreview = () =>
   padding: var(--sl-space-4) var(--sl-space-5) var(--sl-space-5);
   margin: 0;
   width: min(100%, 460px);
+  /* El fieldset del navegador no baja de su min-content: lo anulamos para
+     que la caja se ajuste al contenedor en pantallas estrechas. */
+  min-width: 0;
 }
 
 .sl-field legend {
@@ -152,8 +159,12 @@ const balancePreview = () =>
   font-size: var(--sl-text-sm);
 }
 
+/* Rejilla con columnas de mínimo 5,5 rem: a 320 px no caben tres
+   opciones en una fila y **pasa a dos** en lugar de desbordar; desde
+   375 px caben las tres, igual que antes. */
 .sl-segmented {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   gap: var(--sl-space-1);
   padding: var(--sl-space-1);
   border-radius: var(--sl-radius-pill);
@@ -161,9 +172,8 @@ const balancePreview = () =>
 }
 
 .sl-segmented__btn {
-  flex: 1;
   min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-4);
+  padding-inline: var(--sl-space-3);
   border-radius: var(--sl-radius-pill);
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-weight-medium);
