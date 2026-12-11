@@ -297,10 +297,10 @@ const balanceDistance = computed(() =>
         </g>
 
         <!-- ============ rótulos: SIEMPRE los últimos ============
-             Elaboran con halo del color del escenario, así que las líneas de
-             detrás cruzan sin empastar la letra (E4-4). El CoP va a la DERECHA
-             de su ○: anclado a la izquierda cruzaba la línea vertical del
-             balance y la letra se leía como si etiquetara el balance. -->
+             Sin halo de fondo (se leía como sombreado y ensuciaba). El CoP va
+             a la DERECHA de su ○: anclado a la izquierda cruzaba la línea
+             vertical del balance y la letra se leía como si etiquetara el
+             balance. -->
         <text :x="copX + 12" :y="copTagY" text-anchor="start" class="sl-diagram__tag">
           {{ t('analysis.derived.cop') }}
         </text>
@@ -428,12 +428,10 @@ const balanceDistance = computed(() =>
   font-family: var(--sl-font-mono);
   font-size: 12px;
   font-weight: var(--sl-weight-bold);
-  /* Halo del color del escenario: la línea de balance pasa por detrás del
-     rótulo sin tacharlo (misma técnica que en Aprendizaje). */
-  paint-order: stroke fill;
-  stroke: var(--sl-control);
-  stroke-width: 4px;
-  stroke-linejoin: round;
+  /* SIN halo: el borde de 4 px alrededor de la letra (paint-order) se leía
+     como una mancha de sombreado y ensuciaba los rótulos (petición del
+     autor). Ninguna línea cruza hoy los rótulos: la de balance empieza
+     debajo del rótulo superior y termina sobre la regla. */
 }
 
 .sl-diagram__balanceLine {

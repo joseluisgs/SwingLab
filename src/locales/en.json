@@ -49,15 +49,15 @@
   },
   "balance": {
     "label": "Balance",
-    "distance": "distance",
-    "points": "points",
-    "both": "both"
+    "distance": "Distance",
+    "points": "Points",
+    "both": "Both"
   },
   "home": {
     "hero": {
       "eyebrow": "Customization lab",
       "title": "The physics of your racquet, in your pocket",
-      "subtitle": "Calculation engine over your racquet's specifications: weight, balance, swingweight, twistweight, centre of percussion and sweet spot. Every modification is quantified before a single strip of lead is applied.",
+      "subtitle": "A calculation engine based on your racquet's specifications: weight, balance, swingweight, twistweight, centre of percussion and sweet spot. Every modification is quantified before a single strip of lead is applied.",
       "ctaPrimary": "Start personalizing",
       "ctaSecondary": "Meet your racquet"
     },
@@ -71,8 +71,8 @@
     "personalizacion": {
       "title": "Customization",
       "text": "Two flows, one view. In the direct tab start from the racquet's specifications and add components —lead, overgrip, stringing—; in the inverse tab start from the result you want and get the masses, in what positions, produce it.",
-      "tabDirect": "direct",
-      "tabInverse": "inverse"
+      "tabDirect": "Direct",
+      "tabInverse": "Inverse"
     },
     "inversa": {
       "title": "Recipe",
@@ -134,7 +134,7 @@
     "repo": "Source code",
     "license": "MIT License",
     "creditsLabel": "Credits and sources",
-    "credits": "Formulas and figures cross-checked against Tennis Warehouse (TWU), Rod Cross's research «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), the work of Brody, Hennig, Li and Choppin on vibration and the sweet spot, and the tools from Matcheur, TennCom and Tier Zero.",
+    "credits": "Formulas and figures cross-checked against Tennis Warehouse (TWU), Rod Cross's research «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), the work of Brody, Hennig, Li and Choppin on vibration and the sweet spot, and the tools from Matcheur, TennCom and Tier Zero. The racquet catalogue in the app comes from the Racqix API (https://www.racqix.com).",
     "avatarAlt": "Portrait of José Luis González Sánchez",
     "web": "Personal website"
   },
@@ -150,7 +150,7 @@
       },
       "swing": {
         "title": "Swingweight",
-        "desc": "The axis sits 10 cm from the butt, where the hand goes: that is why an overgrip, falling right on the axis, does not change SW. Verified: 10 g at the tip add 34.31."
+        "desc": "The axis sits 10 cm from the butt, where the hand goes: that is why an overgrip, falling right on the axis, does not change SW. Verified: 10 g at the tip add 34.31 kg·cm²."
       },
       "twist": {
         "title": "Twistweight",
@@ -190,46 +190,63 @@
       },
       "power": {
         "title": "Serve power",
-        "desc": "On a serve the head speed matters far more than the rebound: +20 % of head speed gives +20 % of serve speed, while +20 % of coefficient of restitution gives only +5,7 %."
+        "desc": "On a serve the head speed matters far more than the rebound: +20 % of head speed gives +20 % of serve speed, while +20 % of coefficient of restitution gives only +5.7 %."
       }
+    }
+  },
+  "racqix": {
+    "search": {
+      "label": "Find a real racquet",
+      "placeholder": "brand or model, e.g. «pure drive»",
+      "loading": "loading catalogue…",
+      "empty": "no results: try another brand or model",
+      "offline": "the racquet catalogue could not be loaded: you can still type the data in by hand"
+    },
+    "photo": {
+      "open": "View the photo of {name} full size",
+      "close": "Close the photo"
+    },
+    "picked": {
+      "label": "Racquet chosen from the catalogue",
+      "kicker": "Chosen racquet"
     }
   },
   "analysis": {
     "form": {
-      "basics": "your data",
-      "mounted": "setup state",
-      "mountedHint": "tick what is mounted right when you weigh it",
+      "basics": "Your data",
+      "mounted": "Setup state",
+      "mountedHint": "Tick what is mounted right when you weigh it",
       "mount": {
-        "strung": "strung",
-        "overgrip": "overgrip",
-        "damper": "dampener"
+        "strung": "Strung",
+        "overgrip": "Overgrip",
+        "damper": "Dampener"
       },
-      "damperNeedsStrings": "the dampener sticks to the strings: no strings, no dampener",
-      "extra": "whatever else you know",
-      "extraHint": "add only what you really know: the rest comes from the defaults or is estimated, and the report says so",
-      "add": "+ add a value",
-      "addAll": "you have added every field in the catalogue",
-      "remove": "remove {field}",
-      "generate": "see report",
-      "reset": "start over",
-      "fix": "fix the marked values to generate the report",
-      "aliasHint": "e.g. my ezone"
+      "damperNeedsStrings": "The dampener sticks to the strings: no strings, no dampener",
+      "extra": "Whatever else you know",
+      "extraHint": "Add only what you really know: the rest comes from the defaults or is estimated, and the report says so",
+      "add": "+ Add a value",
+      "addAll": "You have added every field in the catalogue",
+      "remove": "Remove {field}",
+      "generate": "See report",
+      "reset": "Start over",
+      "fix": "Fix the marked values to generate the report",
+      "aliasHint": "E.g. my ezone"
     },
     "field": {
-      "weight": "weight",
-      "balance": "balance",
-      "alias": "report name",
-      "length": "length",
-      "head": "head size",
-      "gripLen": "grip length",
-      "pattern": "string pattern",
-      "stringWeight": "string weight",
-      "overgripWeight": "overgrip weight",
-      "damperWeight": "damper weight",
-      "damperPosition": "damper position",
-      "sw": "swingweight",
-      "tw": "twistweight",
-      "ra": "stiffness (ra)"
+      "weight": "Weight",
+      "balance": "Balance",
+      "alias": "Report name",
+      "length": "Length",
+      "head": "Head size",
+      "gripLen": "Grip length",
+      "pattern": "String pattern",
+      "stringWeight": "String weight",
+      "overgripWeight": "Overgrip weight",
+      "damperWeight": "Damper weight",
+      "damperPosition": "Damper position",
+      "sw": "Swingweight",
+      "tw": "Twistweight",
+      "ra": "Stiffness (RA)"
     },
     "unit": {
       "g": "g",
@@ -241,131 +258,132 @@
       "pt": "pt"
     },
     "error": {
-      "required": "this value is required",
-      "range": "between {min} and {max}: you entered {value}",
-      "number": "type a number",
-      "pattern": "invalid pattern: use something like 16×19 or 18×20",
+      "required": "This value is required",
+      "range": "Between {min} and {max}: you entered {value}",
+      "number": "Type a number",
+      "pattern": "Invalid pattern: use something like 16×19 or 18×20",
       "alias": "{max} characters maximum",
-      "damperNeedsStrings": "no strings, no dampener",
-      "damperPosition": "the damper position must stay inside the racquet (max {max} cm)",
-      "gripLength": "the grip cannot reach where the head starts (max {max} cm)",
-      "ra": "the ra must be between 40 and 90: you entered {value}",
-      "frameMass": "at that weight the frame would be {value} g, below the {min} g minimum: it does not add up",
-      "balanceLength": "at that length the balance cannot go above {max} mm",
-      "version": "this link comes from another version of the app",
-      "load": "the analysis in the link could not be read: it is corrupted or belongs to another version of the app"
+      "damperNeedsStrings": "No strings, no dampener",
+      "damperPosition": "The damper position must stay inside the racquet (max {max} cm)",
+      "gripLength": "The grip cannot reach where the head starts (max {max} cm)",
+      "ra": "The RA must be between 40 and 90: you entered {value}",
+      "frameMass": "At that weight the frame would be {value} g, below the {min} g minimum: it does not add up",
+      "balanceLength": "At that length the balance cannot go above {max} mm",
+      "version": "This link comes from another version of the app",
+      "load": "The analysis in the link could not be read: it is corrupted or belongs to another version of the app"
     },
     "badge": {
-      "introduced": "entered",
-      "default": "default",
-      "estimated": "estimated"
+      "introduced": "Entered",
+      "catalog": "From catalogue",
+      "default": "Default",
+      "estimated": "Estimated"
     },
     "range": {
-      "typical": "typical"
+      "typical": "Typical"
     },
     "mass": {
-      "frame": "frame",
-      "strings": "strings",
-      "overgrip": "overgrip",
-      "damper": "dampener",
-      "alt": "mass breakdown: {total} g in total"
+      "frame": "Frame",
+      "strings": "Strings",
+      "overgrip": "Overgrip",
+      "damper": "Dampener",
+      "alt": "Mass breakdown: {total} g in total"
     },
     "derived": {
       "mgr": "MGR/I",
-      "recoil": "recoil weight",
-      "cop": "center of percussion",
-      "node": "vibration node",
-      "band": "sweet spot band"
+      "recoil": "Recoil weight",
+      "cop": "Centre of percussion",
+      "node": "Vibration node",
+      "band": "Sweet spot band"
     },
     "polarization": {
-      "polarized": "polarized",
-      "neutral": "neutral zone",
-      "depolarized": "depolarized"
+      "polarized": "Polarized",
+      "neutral": "Neutral zone",
+      "depolarized": "Depolarized"
     },
     "polarizationText": {
-      "polarized": "mass at the ends: whip and more spin",
-      "neutral": "balance zone between drive and control",
-      "depolarized": "mass toward the centre: drive, block and control"
+      "polarized": "Mass at the ends: whip and more spin",
+      "neutral": "Balance zone between drive and control",
+      "depolarized": "Mass toward the centre: drive, block and control"
     },
     "raClass": {
-      "soft": "soft",
-      "medium": "medium",
-      "stiff": "stiff",
-      "veryStiff": "very stiff"
+      "soft": "Soft",
+      "medium": "Medium",
+      "stiff": "Stiff",
+      "veryStiff": "Very stiff"
     },
     "insights": {
-      "title": "what the model says",
-      "componentsNote": "what each mounted part (strings, overgrip, dampener) adds to the racquet's sw and balance.",
-      "componentsEmpty": "no components mounted: the racquet is just the frame.",
-      "colComponent": "component",
-      "colMass": "mass · position"
+      "title": "What the model says",
+      "componentsNote": "What each mounted part (strings, overgrip, dampener) adds to the racquet's SW and balance.",
+      "componentsEmpty": "No components mounted: the racquet is just the frame.",
+      "colComponent": "Component",
+      "colMass": "Mass · position"
     },
     "zones": {
       "twelve": "12 (tip)",
       "tenTwo": "10 and 2",
       "threeNine": "3 and 9",
-      "throat": "throat",
-      "handle": "handle",
-      "butt": "butt end"
+      "throat": "Throat",
+      "handle": "Handle",
+      "butt": "Butt end"
     },
     "feel": {
-      "heavy": "head-heavy: raw power, but it feels long to swing on fast returns.",
-      "stable": "stable: lots of mass in the hoop; it holds up to heavy hitting but demands timing.",
-      "fast": "fast: accelerates right away, great if you arrive late, but punishes mistakes less kindly.",
-      "block": "block-friendly: distributed mass that helps you punch back and control the ball.",
-      "maneuver": "manoeuvrable: balance toward the hand, sets up quickly, with a bit less plow through.",
-      "balanced": "balanced: neither too quick nor too heavy; a sensible starting point."
+      "heavy": "Head-heavy: raw power, but it feels long to swing on fast returns.",
+      "stable": "Stable: lots of mass in the hoop; it holds up to heavy hitting but demands timing.",
+      "fast": "Fast: accelerates right away, great if you arrive late, but punishes mistakes less kindly.",
+      "block": "Block-friendly: distributed mass that helps you punch back and control the ball.",
+      "maneuver": "Manoeuvrable: balance toward the hand, sets up quickly, with a bit less plow through.",
+      "balanced": "Balanced: neither too quick nor too heavy; a sensible starting point."
     },
     "report": {
-      "title": "analysis report",
-      "kicker": "racquet analysis",
+      "title": "Analysis report",
+      "kicker": "Racquet analysis",
       "sub": "Your data, where every number comes from and what it says about how your racquet behaves.",
-      "data": "racquet data",
-      "mass": "how it is set up",
-      "ranges": "your racquet against the average",
-      "derived": "how it behaves",
-      "diagram": "diagram · balance / sweet spot",
-      "print": "save as pdf",
-      "edit": "edit values",
-      "reset": "start over",
-      "foot": "values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
+      "data": "Racquet data",
+      "mass": "How it is set up",
+      "ranges": "Your racquet against the average",
+      "derived": "How it behaves",
+      "diagram": "Diagram · balance / sweet spot",
+      "print": "Save as PDF",
+      "edit": "Edit values",
+      "reset": "Start over",
+      "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
     },
     "diagram": {
-      "balance": "balance",
-      "cop": "cop",
-      "node": "node",
-      "alt": "racquet diagram with the balance point and the sweet spot band marked",
+      "balance": "Balance",
+      "cop": "CoP",
+      "node": "Node",
+      "alt": "Racquet diagram with the balance point and the sweet spot band marked",
       "unit": {
         "metric": "cm from the butt end",
-        "imperial": "inches from the butt end"
+        "imperial": "Inches from the butt end"
       }
     },
     "save": {
-      "title": "save and share",
+      "title": "Save and share",
       "hint": "Download the QR to open this analysis on another phone, or save it by name to get it back whenever you want.",
-      "saveAs": "save as",
-      "loading": "preparing the qr…",
-      "name": "analysis name",
-      "download": "download qr",
-      "copy": "copy link",
-      "copied": "link copied",
-      "saved": "saved on this device",
-      "list": "your saved analyses",
-      "empty": "you have not saved any analysis yet",
-      "load": "load",
-      "delete": "delete",
-      "last": "you have a saved analysis",
-      "lastHint": "you can load it or start a new one",
-      "loadLast": "load the saved one",
-      "new": "new analysis"
+      "saveAs": "Save as",
+      "loading": "Preparing the QR…",
+      "name": "Analysis name",
+      "download": "Download QR",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "saved": "Saved on this device",
+      "list": "Your saved analyses",
+      "empty": "You have not saved any analysis yet",
+      "load": "Load",
+      "delete": "Delete",
+      "last": "You have a saved analysis",
+      "lastHint": "You can load it or start a new one",
+      "loadLast": "Load the saved analysis",
+      "new": "New analysis"
     },
     "scan": {
-      "title": "scan a qr with the camera",
-      "hint": "point at a printed or on-screen qr to load that analysis here",
-      "start": "turn on the camera",
-      "stop": "turn off the camera",
-      "denied": "could not open the camera: check your browser permission",
-      "bad": "that qr is not a valid swinglab analysis"
+      "title": "Scan a QR with the camera",
+      "hint": "Point at a printed or on-screen QR to load that analysis here",
+      "start": "Turn on the camera",
+      "stop": "Turn off the camera",
+      "denied": "Could not open the camera: check your browser permission",
+      "bad": "That QR is not a valid SwingLab analysis"
     }
   },
   "experiment": {
@@ -468,8 +486,7 @@
     },
     "data": {
       "hint": "The same data as analysis: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
-      "next": "Next: weights",
-      "load": "Or load the data another way"
+      "next": "Next: weights"
     },
     "error": {
       "mass": "Weight must be between {min} and {max} g",
@@ -501,7 +518,7 @@
       "total": "Added weight",
       "pairedNote": "In {count} of them the mass splits into two symmetric weights",
       "how": "How it behaves",
-      "howHint": "The blue mark is the previous value and the orange one the current; the band shows what is normal in an adult racquet.",
+      "howHint": "The blue mark is the previous value and the orange one the current; the coloured zone shows the estimated normal values for an adult racquet.",
       "diagram": "Diagram · balance / sweet spot",
       "diagramHint": "In blue, the racquet without the weights and in orange, with them: balance, centre of percussion and node in one single drawing.",
       "save": "Save and share",
@@ -553,9 +570,9 @@
       "retroceso": {
         "title": "Recoil weight",
         "what": "Inertia about the racquet's centre of mass: how much it resists being pushed back when the ball hits it. Typical: 140-180.",
-        "up": "More mass and more balance towards the head → more rw: the racquet stays put on impact and the ball leaves with more body.",
-        "down": "Less rw → quicker to swing, but the shock of the hit displaces it more: less stability on heavy balls.",
-        "changes": "The same as sw: how the mass is spread. Two racquets with the same sw but a different balance do not share the same rw, which is why it is read next to sw instead of replacing it."
+        "up": "More mass and more balance towards the head → more RW: the racquet stays put on impact and the ball leaves with more body.",
+        "down": "Less RW → quicker to swing, but the shock of the hit displaces it more: less stability on heavy balls.",
+        "changes": "The same as SW: how the mass is spread. Two racquets with the same SW but a different balance do not share the same RW, which is why it is read next to SW instead of replacing it."
       },
       "twist": {
         "title": "Twistweight",
@@ -600,10 +617,10 @@
         "changes": "Technique, weight and mass distribution, frame stiffness and string tension."
       },
       "mgr": {
-        "title": "MGR/I and polarisation",
-        "what": "Ratio between the drive the arm gives (weight × balance) and the inertia you have to move (moment of inertia at the butt). It runs from 18 to 24: below 20.5 it is polarised, 20.5-21.5 the neutral zone and above 21.5 depolarised.",
-        "up": "More depolarised (mass towards the centre) → drive, block and control: the ball goes where you point and the shot is stable.",
-        "down": "More polarised (mass at the ends) → whip and more spin, but it is more demanding: you have to swing it fast for it to work.",
+        "title": "MGR/I and polarization",
+        "what": "Ratio between the drive the arm gives (weight × balance) and the inertia you have to move (moment of inertia at the butt). It runs from 18 to 24: below 20.5 it is polarized, 20.5-21.5 the neutral zone and above 21.5 depolarized.",
+        "up": "More polarized (mass towards the centre) → drive, block and control: the ball goes where you point and the shot is stable.",
+        "down": "More polarized (mass at the ends) → whip and more spin, but it is more demanding: you have to swing it fast for it to work.",
         "changes": "How the mass is spread, not the weight: lead at the tip or at the base of the grip lowers it, while lead near the balance point raises it."
       },
       "rigidez": {
@@ -628,7 +645,7 @@
       "mgr": "MGR/I",
       "rw": "Recoil weight"
     },
-    "same": "identical",
+    "same": "Identical",
     "deltaLabel": "Δ from the base",
     "whyTitle": "Why does this happen?",
     "whyText": "Because weight and balance are first-order moments while SW is second-order: two identical first-order values can correspond to a different third number. It is the physical proof of polarization. SW is the measure that rules, but not the only one: with the same weight and the same balance, moving from distribution A to B shifts MGR/I from {mgrA} to {mgrB} and recoil from {rwA} to {rwB} kg·cm² — MGR/I tells you whether you whip or drive, and recoil how much stability the hit gives you.",
@@ -638,8 +655,8 @@
     "feelB": "The SW rises {delta} points, from {base} to {actual} kg·cm²: you clearly feel it on the swing. The racquet has more body when you accelerate and forgives off-centre hits more, but costs more to move. Since the balance does not move, the only thing changing is the inertia.",
     "axisNS": "North ↔ South (tip ↔ base of the grip)",
     "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
-    "axisNSFeel": "\"Arrastrar\" es el modo polarizado (MGR/I por debajo de 20,5): la masa vive en los extremos y la raqueta se viene sola con el brazo, con más látigo, pero hay que llevarla. \"Empujar\" es el modo despolarizado (por encima de 21,5): la masa se concentra hacia el centro y ofrece un bloque sólido y más control. Se nota en el esfuerzo del saque y en los golpes de fondo.",
-    "axisEW": "Este ↔ Oeste (3/9 ↔ 12)",
+    "axisNSFeel": "«Dragging» is the polarized mode (MGR/I below 20.5): the mass lives at the ends and the racquet comes along by itself with the arm, with more whip, but you have to carry it. «Pushing» is the depolarized mode (above 21.5): the mass gathers towards the centre and offers a solid block and more control. You feel it in the effort of the serve and in groundstrokes.",
+    "axisEW": "East ↔ West (3/9 ↔ 12)",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
     "crossLabel": "Three key observations",
@@ -647,13 +664,13 @@
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
     "cross3": "Lead at 3 and 9 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
     "zone": {
-      "butt": "base of the grip",
-      "grip": "grip",
-      "throat": "throat",
-      "head": "head",
+      "butt": "Base of the grip",
+      "grip": "Grip",
+      "throat": "Throat",
+      "head": "Head",
       "threeNine": "3 and 9",
       "tenTwo": "10 and 2",
-      "tip": "tip"
+      "tip": "Tip"
     },
     "clock": {
       "twelve": "12",
@@ -687,7 +704,7 @@
       "a5": "Polarization: MGR/I, RW and the position of the sweet-spot band. It is where you spread the mass along the racquet.",
       "a6": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis).",
       "posLabel": "Mass position",
-      "twNoMove": "unchanged · r = 0",
+      "twNoMove": "Unchanged · r = 0",
       "obs1": "Stringing is the biggest change: 18 g in the head raise the balance by 10 mm and the SW by 28.8 points. The overgrip only lowers the balance and the dampener adds 2.7 SW; neither touches the twistweight, because both sit on the axis.",
       "obs3": "Drag the lead from the butt end to the tip: the balance only travels a few millimetres, but SW shoots up because (x − 10)² grows very fast.",
       "obs4": "Move the lead: the band changes place, but its width stays at 5.4 cm, because the gap between the centre of percussion and the node is a property of the frame. The MGR/I is now {ratio} and the centre of percussion sits at {cop}.",
@@ -706,19 +723,19 @@
         "overgrip": "6 g · 12.7 cm",
         "damper": "3 g · 40 cm"
       },
-      "same": "same",
-      "twNone": "unchanged",
+      "same": "Same",
+      "twNone": "Unchanged",
       "cop": "Sweet spot"
     },
     "ss": {
       "label": "Where to place the lead",
-      "none": "no lead",
-      "cop": "centre of percussion",
-      "node": "vibration node",
+      "none": "No lead",
+      "cop": "Centre of percussion",
+      "node": "Vibration node",
       "width": "Width",
       "shift": "Moves by",
-      "center": "string bed centre",
-      "headStart": "start of the head"
+      "center": "Stringbed centre",
+      "headStart": "Start of the head"
     }
   },
   "notice": {
@@ -736,7 +753,7 @@
     },
     "d2": {
       "t": "They do not replace professional equipment",
-      "b": "For a reliable measurement use a calibrated scale, a balance board and a swingweight pendulum or machine. If you compete or order a serious customisation, measure before and after with specialised instruments."
+      "b": "For a reliable measurement use a calibrated scale, a balance board and a swingweight pendulum or machine. If you compete or order a serious customization, measure before and after with specialised instruments."
     },
     "d3": {
       "t": "Purpose: experiment and learn",

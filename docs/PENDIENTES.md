@@ -7,6 +7,45 @@ cierra.
 apuntan en cuanto las dice y se procesan **cuando toca**, diciendo en todo
 momento qué se está haciendo. Nada se salta el orden.
 
+**Protocolo de trabajo**: antes de **pasar a una tarea nueva** se pide permiso
+al autor y se actualiza la tabla de abajo con cómo vamos.
+
+## tabla de tareas
+
+| tarea | estado |
+| --- | --- |
+| tamaño igual en antes y después | ✅ hecha |
+| pestañas consistentes en toda la app | ✅ hecha |
+| scroll fantasma de 32 px | ✅ hecha |
+| colores: azul antes / naranja después | ✅ hecha |
+| naranja del «después»: elección del autor | ✅ hecha (`#ea580c`) |
+| resumen en palabras «qué te ha aportado» | ✅ hecha |
+| tema claro legible | ✅ hecha |
+| configuración en dos columnas | ✅ hecha |
+| tamaño de los gráficos | ✅ hecha |
+| auditoría de textos (es + en, todas las vistas) | ✅ hecha — 11/11 e2e en verde |
+| lecturas repetidas dos veces | ⏸ apuntada, «no hacerlo aún» |
+| **PDFs** | ✅ hecha — tema oscuro ya imprime en claro, impresión de experimentación y sin transiciones en papel |
+| **tipografías por sección + PDFs** (petición del autor) | 🔄 análisis hecho (comparativa visual entregada); aplicadas las opciones recomendadas — pendiente de confirmación del autor |
+| **sombreado del texto en gráficas y dibujos** (petición del autor) | ✅ hecha — halos quitados del diagrama y de las masas |
+| **redondeo de masas partidas** (petición del autor): «1,5 no son dos masas de 0,8… los dos decimales son válidos» | ✅ hecha — helper `mass.ts` + test que obliga a que el texto cuadre con la suma; los 4 sitios a 2 decimales; verificado en la app («0,75 g») |
+| **créditos: web de la API de raquetas en «Acerca de»** (petición del autor) | ✅ hecha — Racqix (https://www.racqix.com) añadido a «Créditos y fuentes» en es/en |
+| **análisis de la librería de iconos (¿ayuda a la UX?)** (petición del autor) | ✅ análisis hecho — veredicto: **mantener lo actual y no expandir** (detalle abajo) |
+| **datos reales de raquetas (API Racqix) + buscador en todas las secciones** (nuevo reto) | ✅ estudio (§8-§12) + **opción 3 híbrida** (IndexedDB + `localStorage`) + **interfaz en Análisis y Experimentación** (buscador `RacquetSearch`, badge «Del catálogo», miniaturas, mapeo `fromCatalog`) — verificado en Chromium con datos reales; **falta Personalización e Igualación** |
+| **bug: «Nuevo análisis» y «Nuevo experimento» no reinician** (petición del autor) | ✅ hecha — reproducido y arreglado: el aviso reaparecía al instante en análisis; en experimentación se quedaban pesos e informe (ahora `reset` limpia todo lo de pantalla) |
+| **miniatura de la raqueta + ver en grande** (petición del autor) | ✅ hecha — `RacquetPhoto.vue`: miniatura + visor modal (Escape/×/clic fuera), sin hueco roto si no hay foto |
+| **maquetación del buscador, la raqueta en grande en el informe y que no se borre la elección** (petición del autor) | ✅ hecha — etiqueta encima del cuadro, tarjeta «Raqueta elegida» debajo, identidad en `input.racquet` (aguanta informe, recarga, guardado y QR) y cabecera con marca · modelo · año a 40 px |
+| **la raqueta en el PDF, visible en Experimentación y maquetación unificada** (petición del autor) | ✅ hecha — foto y nombre en la cabecera de papel, tarjeta visible también en «Pesos»/«Consejos» e idéntico bloque de «cargar datos» en las dos vistas (1180 px en x = 50 en ambas) |
+| **«Cordajes»: nueva entrada de menú con la física de los cuerdas** (petición del autor) | ⬜ **analizada como futura mejora** — sin API de cuerdas; datos solo en páginas HTML (detalle abajo) |
+| consejos con mini-raquetas y «aplicar receta» | ⬜ |
+| curva de reparto de masa | ⬜ |
+| escenarios A/B | ⬜ |
+| e2e `experiment.spec.ts` | ⬜ |
+| capturas finales (escritorio, tablet, móvil) | ⬜ |
+| **PNG/JPG de nuestra imagen a partir del favicon** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ⬜ apuntada — exportar `favicon.svg` a mapa de bits mejorado y añadir `og:image` (hoy no existe) para que salga la foto al pegar el enlace |
+| commit de esta tanda | ⬜ esperando permiso (R-0) |
+| mejoras (R-11, desbordes 320 px, frase del plomo, chunks) | ⬜ |
+
 ## en curso
 
 - [x] **tamaño igual en antes y después** (petición del autor): los símbolos
@@ -87,38 +126,351 @@ momento qué se está haciendo. Nada se salta el orden.
       480 px** de alto, diagrama del informe **895 → 634 px**. Los rótulos del
       SVG se quedan en su tamaño nominal (12-15 px) en vez de salir a 20-25 px.
       Por debajo de 736 px no cambia nada, así el móvil sigue igual.
-- [ ] **auditoría de textos de toda la app** (así lo pide el autor): revisar
-      **uno a uno** textos, botones, etiquetas y títulos — no con un script a
-      ciegas. Cuatro frentes:
-      1. **expresiones**: hay frases que **no existen en español** o suenan
-         raras, forzadas o traducidas (ej. el botón **«cargar el guardado»**,
-         que no es una forma natural de decirlo). Buscar y reescribir todas
-         las que suenen mal.
-      2. **tono comercial en castellano de España**: nada de traducciones
-         literales del inglés. Frases naturales y directas. Ejemplos que ya ha
-         señalado el autor y que **siguen sin revisar en el resto de la app**:
-         - «La misma raqueta con y sin tus pesos: cada magnitud movida y el
-           dibujo superpuesto» → se ha reescrito.
-         - «dónde queda tu raqueta» sonaba a sitio, no a comparación →
-           «tu raqueta en comparación con la media».
-         - «los datos que has introducido, de dónde sale cada número y cómo se
-           comporta la raqueta» → «horrorosa» según el autor.
-         - «El QR abre este experimento… o sálvalo con nombre para volver a
-           usarlo» → «suena raro».
-         - **«bola» solo cuando sea la bola de tenis**: para lo que se coloca
-           en la raqueta decir **«peso»** o **«masa»** («dos bolas
-           simétricas» → «dos pesos simétricos»).
-         - «en el mismo dibujo» → «en un mismo gráfico».
-      3. **corrección RAE (España)**: auditar ortografía y sintaxis contra la
-         norma — tildes, comas, «sí/no», tiempos verbales, concordancia,
-         registros (revisado también «salvalo» → «sálvalo»).
-      4. **mayúsculas**: mayúscula inicial, mayúscula tras el punto, **botones
-         en mayúscula**, siglas en mayúsculas (QR, SW, TW, RA, MGR/I, HL) y
-         fuera los calcos del inglés («lienzo», «dwell», «timing», «feedback»,
-         «puno» → «puño»).
-- [ ] **PDFs**: revisar **todos** — tipo y color de letra y colores de la
-      raqueta en la impresión están mal. Mirar `@media print` de
-      `src/styles/base.css` y las hojas de cada informe.
+- [x] **auditoría de textos de toda la app** (así lo pide el autor): revisados
+      **uno a uno** los dos ficheros de idioma completos (771 líneas cada uno),
+      `index.html` y los textos literales de las vistas (ninguno: todo pasa por
+      los idiomas). Hecho:
+      1. **expresiones**: «cargar el guardado» → **«Cargar el análisis
+         guardado»** («el guardado» no es sustantivo), «salvar como» →
+         «Guardar como» (consistente con «guardar en PDF»), «sálvalo» →
+         «guárdalo», «pide timing» → **«exige golpear en el momento justo»**,
+         «Motor de cálculo sobre las especificaciones» → «a partir de» (es y
+         en).
+      2. **tono**: frases ya reescritas por el autor verificadas; «bola» solo
+         para la bola de tenis (los pesos se llaman peso/masa en todo el
+         experimento).
+      3. **RAE**: «+5,7 %» → «+5.7 %» en el inglés, «34.31» sin unidad →
+         «34.31 kg·cm²», «p. ej.» inicial → «P. ej.», concordancia del pie
+         del informe («es un cálculo… y no sustituye»).
+      4. **mayúsculas**: mayúscula inicial en **todos** los rótulos, etiquetas,
+         badges y botones de `analysis` y `learn` (es y en) —«Ver informe»,
+         «Guardar como», «Tus datos», «Por defecto»…—, siglas en mayúsculas
+         (RA, SW, RW, QR, PDF, CoP) y calcos fuera («lienzo», «puno»).
+      5. **inglés**: un párrafo entero seguía **en español**
+         (`learn.axisNSFeel`) traducido, «Este ↔ Oeste» → «East ↔ West»,
+         grafías unificadas a Oxford (`-ize` + vocales británicas: centre,
+         behaviour, manoeuvre, specialised) y «string bed» → «stringbed».
+      6. **tests**: `analysis.spec.ts` actualizado a los textos nuevos —
+         **11/11 e2e en verde** (analysis + i18n), `prettier` · `check` (162)
+         · `build` ✅.
+      - **dudas resueltas con el autor**: los 17 rótulos en mayúsculas del CSS
+        (kickers, badges, claves de estadística) **son parte del diseño y se
+        quedan**; «botones en mayúscula» = **mayúscula inicial** (como está,
+        nada que cambiar).
+      - **claves muertas detectadas** (no borradas, R-0/permiso):
+        `analysis.feel.*`, `analysis.zones.*`, `analysis.diagram.balance/cop/node`,
+        `balance.distance/points/both`.
+- [x] **alternativas al naranja del «después»** (pedido del autor): contraste y
+      distinción medidos y **elección del autor: `#ea580c`** en el tema claro
+      (contraste 3,56 sobre blanco, distinción 2,80 contra el azul `#253c8d`;
+      el `#c2410c` anterior apenas se distinguía: 1,92). Relleno suave
+      `#ea580c2e`. El tema **oscuro se queda en `#e08a45`** (contraste 7,39;
+      contra el azul oscuro ningún naranja distingue, solo salva el estilo
+      sólido/discontinuo). Aplicado y verificado con captura.
+- [x] **PDFs**: revisar **todos** — tipo y color de letra y colores de la
+      raqueta en la impresión estaban mal. Hecho:
+      1. **el tema oscuro solo es de pantalla**: el bloque de tokens oscuros
+         de `tokens.css` y las zonas del MGR/I de `MgrBar.vue` van envueltos
+         en `@media screen`, así que **en papel mandan siempre los tokens
+         claros**. Antes, imprimir desde el tema oscuro salía ilegible
+         (títulos claros sobre tarjeta blanca, badges blancos sobre gris y la
+         raqueta en tonos de pantalla). Verificado: la captura del PDF en
+         oscuro sale **idéntica byte a byte** a la del claro.
+      2. **sin transiciones en papel** (`base.css`): al conmutar a `print`
+         el fondo del body cambia de tema con una transición de 260 ms y la
+         impresión podía pillar el color a medias (página gris o navy). En
+         `@media print` se anulan transiciones y animaciones y el `body`
+         queda en blanco.
+      3. **`/experimentación` no tenía ninguna hoja de impresión** y sacaba
+         pestañas, formulario y botones: nuevo `@page` A4, fuera pestañas,
+         controles, ayudas, lista y botones; quedan escena, lecturas,
+         informe antes/después y QR, con `print-color-adjust: exact` para
+         que los colores de la raqueta (azul antes / naranja después) salgan
+         en papel.
+      4. **tipografía del informe**: la Ubuntu **sí carga en impresión**
+         (comprobado: `document.fonts` en `loaded` con `print`, 400/700 y
+         Ubuntu Mono); el título de la cabecera de papel pasa a **negrita**
+         para igualar el de pantalla.
+      5. **física**: `print-color-adjust: exact` para que los fondos de las
+         fórmulas no se pierdan.
+      - Validación: `prettier` · `check` (162) · `build` ✅ · e2e
+        `analysis.spec.ts` **9/9** (incluido «el PDF lleva logo, pie y
+        todas las gráficas») ✅.
+- [x] **sombreado al texto en gráficas y dibujos** (petición del autor): «no
+      entiendo el sombreado al texto en algunas gráficas y dibujos
+      vectoriales, ensucia la lectura». Era el **halo** (`paint-order: stroke
+      fill` + `stroke` de 4 px) alrededor de los rótulos del SVG. Quitado en
+      los dos sitios donde existía: `RacquetDiagram` (`.sl-diagram__tag`, halo
+      en `--sl-control`, el gris translúcido que se veía como mancha sobre el
+      fondo claro) y `TwinRacquets` (`.sl-lab__mass text`, halo blanco sobre
+      el dibujo). Ninguna línea cruza los rótulos en modo normal (la de
+      balance empieza debajo del rótulo superior y termina sobre la regla) y
+      los rótulos se pintan **los últimos**, siempre por encima de las marcas.
+      Verificado en el CSS del build: sin `stroke` ni `paint-order`.
+      `check` (162) ✅ · `build` ✅.
+- [x] **redondeo de masas partidas** (petición del autor): en Experimentación
+      salía «Masa: **1,5 g** · Se reparte en dos pesos de **0,8 g**» — y
+      **0,8 + 0,8 = 1,6 ≠ 1,5**: el fallo era del **texto** (`fmt(x, 1)`),
+      no de la física (el cálculo ya partía con **2 decimales**). Regla
+      aplicada: **los dos decimales son válidos** → «0,75 g». Hecho:
+      - helper nuevo `src/services/experiment/mass.ts` con
+        `splitMassText` (siempre 2 decimales) y **test que obliga a que el
+        texto cuadre con la suma** (dos veces lo mostrado = la masa, en
+        todo el rango del deslizador 0,1-5 g);
+      - los 4 sitios cambiados: `ExperimentacionView` («paired» y «twoBalls»
+        de la lista), `ExperimentReport` («twoBalls» del informe) y
+        `WeightStage` (etiquetas de las bolas emparejadas);
+      - auditados los demás `fmt(masa, 1)`: son **totales** con paso 0,1 →
+        siempre una decimal exacta, sin contradicción; las onzas ya iban a 2.
+      - validación: `prettier` · `check` (**185 tests**) · `build` ✅ ·
+        comprobación en la app: «1,5 g · … dos pesos de **0,75 g**» ✅.
+- [x] **créditos: web de la API de raquetas** (petición del autor): en
+      «Acerca de» → «Créditos y fuentes», añadida la web de la API de
+      raquetas — **https://www.racqix.com** («El catálogo de raquetas de la
+      app procede de la API de Racqix» / «The racquet catalogue in the app
+      comes from the Racqix API»). Es en es/en, en `about.credits`.
+      Validación: `prettier` · `check` · `build`.
+- [x] **análisis de la librería de iconos** (petición del autor): «que como
+      tenemos una librería de iconos si es a nivel de diseño bueno ponerlo
+      si ayuda a la experiencia de usuario si no no». Inventario y veredicto:
+      - **librería**: Font Awesome (ya instalada, `svg-core` +
+        `vue-fontawesome` + sólidos y marcas) — solo se importan **los iconos
+        usados** (tree-shaken), coste ≈1 kB por icono.
+      - **dónde está hoy (15 iconos distintos)**: cabecera (sol/luna del tema, menú,
+        código), cajón (cerrar, flecha de sección), aviso de primera visita
+        (triángulo de aviso), glosario (flechas arriba/abajo y llave como
+        **marcas de campo** «sube/baja/cambia» + flecha rotada 45° en el
+        enlace «fórmula»), redes sociales y créditos (5 logos de marca).
+      - **veredicto: SÍ, está bien puesto — mantener**. Los 15 pasan el
+        criterio de UX: o son **universales** (menú, cerrar, sol/luna,
+        aviso), o son **logos de marca** (el logo es lo reconocible; el
+        botón ya lleva `aria-label`), o **acompañan a un texto** (marcas del
+        glosario). Todos con `aria-hidden`, destinos táctiles ≥44 px y
+        etiqueta accesible donde no hay texto visible.
+      - **NO expandirlo**: no poner iconos en **gráficas, tablas ni
+        etiquetas de formulario** — ahí el texto es más preciso, el icono
+        añade ruido y choca con las siglas (R-11) y con la regla de
+        mayúsculas. Si algún día se añade uno, solo para **acciones
+        universales** (copiar, descargar, buscar, cerrar), siempre con
+        `aria-label` y, si cabe, texto visible.
+      - **único defecto menor encontrado**: ninguno que rompa UX; la flecha
+        del enlace «fórmula» va rotada 45° («↗») y la del cajón se desliza
+        al pasar el cursor — ambos correctos.
+- [x] **datos reales de raquetas + buscador** (nuevo reto del autor): usar
+      datos de verdad de raquetas (API Racqix) y tener **un buscador en todas
+      las secciones de raquetas**. El autor pide **estudiar el problema antes
+      de adoptar la solución dada**: hecho el estudio de viabilidad (medidas
+      reales de los dos endpoints, CORS, calidad de datos, tamaño) en
+      **`docs/ESTUDIO-VIABILIDAD-RACQIX.md`**. Hallazgos clave que cambian el
+      plan: **la API no permite CORS** (el navegador no puede llamarla
+      directamente), **no existe endpoint de búsqueda por marca/modelo**
+      (la búsqueda solo puede ser local) y **el detalle exige dos slugs
+      distintos** (el ejemplo del manual falla con 400). **Implementación
+      interna terminada y verificada SIN interfaz** (autor: «termina su
+      implementación y comprueba internamente que funciona, aunque no lo
+      plasmes en la interfaz»): proxy (Netlify + Vite), servicio
+      `src/services/racqix.ts` (recorte a 10 campos, normalización, índice
+      precargado, búsqueda por tokens) y store `src/stores/racquets.ts`
+      (**ahora en IndexedDB**, opción 3 de §12, TTL 24 h, sigue con copia
+      si cae la red) + **20 tests nuevos**. La **§9 del estudio** recoge
+      la cobertura medida (89 % de fichas completas; SW en el 55 %;
+      longitud, puño, componentes y twistweight **no vienen**).
+      **decisiones del autor (11/12/2026) — TOMADAS y aplicadas**:
+      1. **badges de procedencia**: dato real del catálogo → **«Del
+         catálogo»** (4.º nivel, `catalog` en `AnalysisInput`); dato que
+         no trae la base → **«Estimado»**; **todo es editable** — al
+         teclear a mano sale de `catalog` y pasa a «Introducido»;
+      2. **categoría de comparación: por tamaño de cabeza** (§10);
+      3. **media de SW: solo sobre los que la traen, con aviso visible**
+         («Estimado» cuando no venga);
+      4. **fotos: opción A** (URL derivada con dos candidatas) + **miniatura
+         y visor en grande** → hecho (tarea aparte de abajo).
+      **interfaz en Análisis y Experimentación (11/12/2026, aprobada)**:
+      componente `src/components/ui/RacquetSearch.vue` (debounce 200 ms,
+      teclado ↑ ↓ Enter Escape, ARIA combobox, estados de carga/sin
+      resultados/sin red, es/en), mapeo `src/services/analysis/fromCatalog.ts`
+      (`racquetPatch` + `pickRacquet`, **sin pisar `given`**), miniaturas en
+      la lista, y las vistas `/analisis` y `/experimentación` conectadas
+      (`ensureCatalog()` al montar). **Verificado en Chromium con datos
+      reales**: 8 resultados con 8 fotos cargadas (`naturalWidth` 300),
+      ficha rellenada, informe con badges «Del catálogo» (5) y, en una
+      junior sin foto, **0 huecos rotos**. Pendiente: Personalización e
+      Igualación.
+- [x] **bug: «Nuevo análisis» y «Nuevo experimento» no reinician**
+      (petición del autor): «no funcionan, no eliminan lo que hay, empieza
+      desde cero». **Reproducido y arreglado (11/12/2026)**:
+      - **Análisis**: al pulsar «Nuevo análisis» el aviso de lo guardado
+        reaparecía al instante (`offerSaved = readLast() !== null`), de
+        modo que parecía que no borraba nada. Ahora `startNew()` solo
+        resetea lo de pantalla y **no** vuelve a ofrecer el guardado en
+        esa visita (en la próxima visita se ofrece de nuevo); lo guardado
+        en `localStorage` **no se toca**.
+      - **Experimentación**: «Empezar de cero» del formulario solo
+        reseteaba la ficha y **dejaba los pesos y el informe** (medido:
+        `pesos: 2, informe: 1` tras el clic). `AnalysisForm` emite
+        `reset` y la vista hace `resetExperiment()` → pesos, borrador,
+        selección, pestaña y URL limpios (medido: `pesos: 0, informe: 0`).
+      - verificado en Chromium en las dos rutas, sin errores de página.
+- [x] **miniatura de la raqueta + ver en grande** (petición del autor):
+      «si hay imagen de la raqueta se previsualiza una miniatura de la
+      misma, y si pulsas se ve en grande». **Hecho (opción A, §11)**:
+      `src/components/ui/RacquetPhoto.vue` — miniatura en la ficha (junto
+      al buscador) con `loading="lazy"` y **alt** descriptivo («Babolat
+      Pure Drive (2023)») → clic → **visor en grande** (modal, Escape,
+      × y clic fuera cierran). **Sin hueco roto**: si agota las dos
+      candidatas no se pinta nada (verificado con una junior sin foto:
+      0 miniaturas, 0 botones, 0 `img` con `naturalWidth` 0). También
+      hay miniatura en cada resultado del buscador.
+- [x] **maquetación del buscador + la raqueta en letras grandes en el
+      informe + que la elección no se borre** (petición del autor,
+      11/12/2026, con captura): tres arreglos en la misma entrega.
+      1. **etiquetas pegadas al cuadro**: en `RacquetSearch` la etiqueta y
+         el input iban en la misma línea (los estilos de `.sl-field` eran
+         scoped de `AnalysisForm` y no llegaban). Ahora la etiqueta va
+         **encima**, con su aire, y la lista de resultados se ancla al
+         cuadro (no al bloque) para no abrir huecos con el aviso de carga.
+      2. **«una imagen muy triste al lado»**: la foto suelta a la derecha
+         se ha convertido en una **tarjeta «Raqueta elegida»** debajo del
+         buscador: foto (o silueta neutra si no hay) + marca + modelo + año,
+         con el visor en grande al pulsar.
+      3. **en el informe, en letras grandes**: `AnalysisInput` gana el
+         campo opcional **`racquet`** (`RacquetRef`: slug · marca · modelo
+         · año), que rellena `racquetPatch()` al elegir. Como **vive dentro
+         del análisis**, no es un estado de pantalla: aguanta el paso al
+         informe, la recarga, «salvar como», el QR compartido y el PDF
+         (cabecera con `clamp(1.5rem, 5vw, 2.5rem)`). Verificado en
+         Chromium: etiqueta encima ✅, tarjeta debajo ✅, informe con
+         «Babolat Pure Drive 2023» a **40 px** ✅ y **tras recargar y cargar
+         lo guardado sigue la misma** ✅. Tests: `fromCatalog.spec.ts` 7/7
+         (incluido el redondeo por JSON del QR).
+      - validación: `prettier` → `check` (**195 tests**) → `build` →
+        **`test:e2e` completo: 231 en verde, 17 omitidos** (los de siempre:
+        PDF en firefox/webkit y objetivos táctiles en escritorio).
+- [x] **la raqueta elegida en el PDF, en Experimentación y maquetación
+      unificada** (petición del autor, 11/12/2026, con capturas):
+      1. **PDF**: la foto de la raqueta entra también en el informe
+         impreso — `RacquetPhoto` gana el modo `only` (solo imagen, sin
+         caja ni texto) y la cabecera de papel ya lleva el nombre
+         «marca modelo año». Verificado en **medio `print`** (que es lo
+         que Chromium convierte en PDF): foto visible a 92×128, cargada,
+         cabecera de papel y `Yonex Ezone 2022` presentes.
+      2. **Experimentación no la perdía**: la tarjeta estaba dentro de la
+         pestaña «Datos». Ahora se pinta **también en «Pesos» y
+         «Consejos»** (medido: 1 miniatura + «Babolat Pure Drive» en
+         Pesos), y el informe de experimentación la lleva igual que el de
+         análisis (foto + nombre en grande).
+      3. **maquetación unificada al cargar los datos**: en
+         Experimentación el bloque venía centrado, con título propio
+         («O carga los datos de otra forma») y la lista de guardados
+         metida dentro de la tarjeta. Ahora usa **la misma estructura y
+         los mismos estilos que análisis** — recuadro discontinuo con
+         `analysis.scan.title` / `analysis.scan.hint` a la izquierda y
+         `SavedList` como tarjeta aparte. Medido: **caja de 1180 px en
+         x = 50 en las dos vistas** (idénticas). Clave
+         `experiment.data.load` eliminada de es/en.
+      - validación: `prettier` → `check` (**195 tests**) → `build` →
+        **`test:e2e` completo: 231 en verde, 17 omitidos** (los de siempre).
+- [ ] **«Cordajes»: nueva entrada de menú con la física de los cuerdas**
+      (petición del autor) — **analizada como futura mejora, sin implementar**.
+      Lo que pide: entrada de menú **Cordajes**; explicar **la física de los
+      cuerdas** (materiales que hay y qué aporta cada uno, con **acordeón**);
+      con los conceptos **Comfort, Power, Control, Stiffness Index, Friction
+      Coefficient, Elasticity, Tension Hold y Calibre**; **buscar** la cuerda
+      y sacar su **gráfica de prestaciones y su explicación**; y si se puede,
+      **los mismos datos de la API de Racqix**. *investigación medida
+      (11/12/2026)*:
+      1. **NO existe endpoint de cuerdas.** Probado: `/api/strings`,
+         `/api/strings?mode=minimal`, `/api/string`, `/api/tennis-strings`,
+         `/api/cordajes`, `/api/docs`, `/api/openapi.json` → **404**; y en
+         el host de API nueva, `api.racqix.com/api/v3/public-facing/strings*`
+         → **404**. El único endpoint que existe sigue siendo el de raquetas
+         (`/api/racquets` y `/api/compare`).
+      2. **los datos sí están, pero en HTML servido por servidor** (medido):
+         - hub `/en/tennis-strings` → **485 kB**;
+         - páginas de marca `/en/tennis-strings/<marca>` → p. ej. Solinco
+           con **98 fichas** de cuerda enlazadas (hay unas ~15 marcas);
+         - ficha `/en/tennis-strings/<marca>/<slug>` → **1,5 MB** con todo
+           **renderizado en el servidor**.
+      3. **métricas que trae la ficha** (medidas en *Weiss Cannon Ultra Cable
+         17 / 1.23*): barras 0-100 → **Comfort 45 · Power · Control 91 ·
+         Spin 91 · Ball Pocketing 61 · Responsiveness 61 · Stability 73**;
+         tarjetas → **Stiffness Index 174,9 · Friction Coefficient 0,065 ·
+         Elasticity 82,8 · Tension Hold 52,3**; **calibre** en el subtítulo
+         (**17 / 1,23 mm**), tipo de sección («Square») y recomendaciones
+         («Avoid if: Needs Power») + descripción de la cuerda. *Falta
+         confirmar si «Calibre» aparece como etiqueta propia en otras
+         fichas (en esta no está literal).*
+      4. **imágenes de cuerda**: `img.racqix.com/strings/<marca>/<nombre del
+         producto>.webp` — **otro patrón distinto** al de raquetas (nombre
+         de producto, no slug).
+      5. **hay comparador propio** de cuerdas
+         (`/en/tennis-strings/<marca>/compare-…`).
+      **dos caminos posibles** (decisión del autor al retomarlo):
+      - **A · catálogo propio por scraping** (recomendado): script
+        pre-build que barre las ~15 páginas de marca → N fichas, recorta a
+        las métricas útiles y lo sirve **con el mismo patrón ya aprobado
+        para raquetas** (proxy + recorte + caché TTL + búsqueda local).
+        Coste: depende del HTML de ellos (frágil) y 1,5 MB por ficha.
+      - **B · pedir a Racqix** un `/api/strings?mode=minimal` como el de
+        raquetas: solución limpia, pero **depende de ellos**.
+      - la parte de **física y materiales es contenido nuestro** (texto
+        propio en el acordeón; R-12: las citas solo en `docs/estudio-twu/*`
+        y «Créditos y fuentes»).
+      **estructura prevista del módulo** (cuando se apruebe): entrada de
+      menú → `/cordajes`; acordeón de materiales (poliéster, multifilamento,
+      gut natural, híbrido…) con lo que aporta cada uno; **buscador** con el
+      mismo patrón que el de raquetas; ficha con **gráfica de barras de las
+      7 prestaciones** + 4 tarjetas de métricas + calibre + explicación;
+      tests unitarios y e2e. **estado: ⬜ futura mejora, nada escrito en
+      código.**
+- [x] **¿por qué no IndexedDB?** (pregunta del autor, previa a la
+      implementación de la interfaz): **medido en Chromium real** (§12 del
+      estudio, `bench-storage.cjs`, payloads de 243 kB y 1.224 kB): a
+      nuestro tamaño **no hay diferencia de rendimiento** (todo entre 0,3 y
+      5,5 ms, <1 % de un frame) y en lectura pura `localStorage` es hasta
+      **más rápido** (0,3 vs 1,0 ms) **pero bloquea el hilo principal**
+      (0,6-5,5 ms); IndexedDB **no bloquea** y gana en **capacidades**
+      (5 MB vs GB, consultas, transacciones, Blob). **Decisión del autor:
+      opción 3 (híbrida) → YA IMPLEMENTADA**: `services/storage/idb.ts`
+      (`idbGet`/`idbSet`/`idbDel`, nunca explota) + catálogo de raquetas
+      migrado a IndexedDB (hidratación asíncrona, TTL 24 h, copia previa
+      si cae la red) + `fake-indexeddb` en los tests. Ajustes y avisos
+      siguen en `localStorage`. Validación: `prettier` · `check` (**185
+      tests**, store 8/8) · `build` ✅ · **verificado en Chromium real**
+      (esquema, escritura/lectura de 1301 y borrado).
+- [x] **`idb` del `package.json`**: estaba instalado sin usarse; ahora
+      **ya se usa** (`services/storage/idb.ts`) — no hay nada que quitar.
+- [ ] **tipografías por sección** (petición del autor): buscar y ajustar
+      **distintos tipos de letra** para la app — «no siempre la Ubuntu es la
+      mejor para todo; quizás en gráficas o reglas o dibujos haya que usar
+      otra». Análisis como **experto en diseño** de alternativas tipográficas
+      para cada sección (texto corrido, cifras de las tablas, rótulos de
+      gráficas y reglas, SVG del diagrama, fórmulas), con propuesta
+      justificada antes de cambiar nada. **Incluye la tipografía de los
+      PDFs** («incluso tipografía para PDFs»): letra del informe impreso.
+      *(en curso)* — hecho hasta ahora:
+      1. **inventario por sección**: texto Ubuntu 400/500/700 · cifras y
+         rótulos «Ubuntu Mono» con `tabular-nums` · fórmulas KaTeX
+         (Computer Modern) · PDFs con las mismas familias (verificado en la
+         tarea de PDFs).
+      2. **bug encontrado**: el token declara `'Ubuntu Mono'` pero
+         **`@fontsource/ubuntu-mono` no estaba instalado** → todas las cifras
+         y rótulos «mono» salían en la **mono del sistema** (Cascadia/
+         Consolas), distinta en cada máquina. **Arreglado**: instalado e
+         importado `@fontsource/ubuntu-mono` (400/700, subset latin).
+      3. **limpieza**: Ubuntu **300** e **itálica 400** se importaban y no
+         se usan en ningún sitio → quitadas (`main.ts`).
+      4. **comparativa visual entregada** (4 familias × regla, etiquetas de
+         diagrama, lecturas y cifra de tabla): recomendación **mantener
+         Ubuntu Mono en los rótulos** de gráficas/reglas/dibujos (voz de
+         anotación técnica, coherente con las cifras, sin peso extra);
+         **texto en Ubuntu** y **fórmulas en KaTeX** sin cambios. Falta la
+         confirmación del autor.
+      5. **mayúscula suelta**: la nota al pie de `BuildLab` decía
+         «base: 300 g · 320 mm · SW 286,2» en minúscula (la de
+         `TwinRacquets` ya decía «Base:») → **«Base:»** en las dos
+         variantes (métrica e imperial).
+      - validación: `prettier` · `check` (162) · `build` ✅.
 - [ ] **consejos con mini-raquetas** + botón «aplicar receta»
       (`src/services/experiment/recipes.ts` ya está; falta `MiniRacquet.vue` y
       cablearlo).
@@ -126,7 +478,33 @@ momento qué se está haciendo. Nada se salta el orden.
 - [ ] **escenarios A/B** del experimento.
 - [ ] **e2e `experiment.spec.ts`** en los 8 proyectos de Playwright.
 - [ ] **capturas finales**: escritorio, tablet y móvil.
-- [ ] **commit**: esperando permiso explícito (R-0).
+- [ ] **PNG/JPG de nuestra imagen a partir del favicon** (petición del autor):
+      «con ello podemos completar el SEO cuando se pegue enlaces en Twitter o
+      redes sociales o WhatsApp». Hoy `index.html` tiene `og:type`, `og:title`,
+      `og:description`, `og:url` y `twitter:card`, pero **NO `og:image`** → al
+      pegar el enlace **no sale ninguna imagen**. Hecho hasta ahora: nada.
+      Al tocar:
+      1. **exportar `public/favicon.svg` a mapa de bits** (PNG preferible;
+         JPG si se necesita fondo sólido), **mejorado y grande** — nada de
+         reescalado del favicon de 32 px: renderizar el SVG a **1200×630 px**
+         (formato de Open Graph) y, si procede, también **512×512** para
+         usos generales. Nítido, sin artefactos, con margen para que las
+         esquinas redondeadas de las redes no recorten la marca.
+      2. **añadir los metas en `index.html`**: `og:image` (+ `og:image:width`,
+         `og:image:height`, `og:image:alt`) y `twitter:image`, con **URL
+         absoluta** (las redes no aceptan rutas relativas) apuntando al
+         fichero en `public/`.
+      3. **subir la card a `summary_large_image`** (ahora es `summary`):
+         es lo que hace que Twitter/X e Instagram muestren la imagen grande.
+      4. comprobar el resultado con el **validador de Twitter y el
+         Sharing Debugger de Facebook** (pegar la URL y ver la vista previa);
+         WhatsApp lee los `og:` estándar.
+      5. validar con `npm run check` + `npm run build` y revisar la vista
+         previa en un mensaje real.
+      Nota: la URL canónica `og:url` es `https://swinglabtennis.netlify.app/`
+      → la imagen debe vivir en ese dominio para que la cacheen las redes.
+- [x] **commit**: permiso explícito del autor → `d16dbd8` en `dev` (sin merge,
+      sin push). Todo lo posterior a v0.1.3 queda así versionado.
 
 ## mejorar
 

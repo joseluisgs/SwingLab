@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import {
   BALANCE_RULE,
   HEAD_RULE,
@@ -43,7 +44,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ edit: []; reset: []; save: [name: string] }>()
 
-const PROVENANCES: readonly Provenance[] = ['introduced', 'default', 'estimated']
+const PROVENANCES: readonly Provenance[] = ['introduced', 'catalog', 'default', 'estimated']
 
 const counts = computed(() => {
   const by = metricsByProvenance(props.report)
@@ -262,6 +263,14 @@ const derived = computed(() => {
 
 const title = computed(() => props.report.alias || t('analysis.report.title'))
 
+/**
+ * Raqueta elegida en el catálogo (marca · modelo · año): se remarca en
+ * letras grandes en la cabecera del informe, que es lo que el autor pide
+ * ver de un vistazo (11/12/2026). Viaja en el análisis, así que también
+ * sale en el PDF y en el QR compartido.
+ */
+const racquet = computed(() => props.report.input.racquet ?? null)
+
 /* --------------------------- acciones --------------------------- */
 
 function print(): void {
@@ -280,13 +289,24 @@ function print(): void {
         <p class="sl-report__brandName">SwingLab Tennis</p>
         <p class="sl-report__printKicker">{{ t('analysis.report.kicker') }}</p>
         <p class="sl-report__printTitle">{{ title }}</p>
+        <p v-if="racquet" class="sl-report__printRacquet">
+          {{ racquet.brand }} {{ racquet.model }}
+          <span class="sl-num">{{ racquet.year }}</span>
+        </p>
       </div>
     </header>
 
     <!-- ==================== cabecera ==================== -->
     <header class="sl-report__head">
+      <!-- la raqueta elegida, a la vista también dentro del informe -->
+      <RacquetPhoto v-if="racquet" class="sl-report__photo" :entry="racquet" only />
       <p class="sl-report__kicker">{{ t('analysis.report.kicker') }}</p>
       <h2 class="sl-report__title">{{ title }}</h2>
+      <!-- la raqueta elegida, en letras grandes -->
+      <p v-if="racquet" class="sl-report__racquet">
+        <span class="sl-report__racquetName">{{ racquet.brand }} {{ racquet.model }}</span>
+        <span class="sl-report__racquetYear sl-num">{{ racquet.year }}</span>
+      </p>
       <p class="sl-report__sub">{{ t('analysis.report.sub') }}</p>
 
       <ul class="sl-report__counts">
@@ -417,6 +437,17 @@ function print(): void {
   text-align: center;
 }
 
+/* Foto de la raqueta elegida: más grande que en el buscador y sin caja. */
+.sl-report__photo {
+  margin-bottom: var(--sl-space-2);
+}
+
+.sl-report__photo :deep(.sl-photo__thumb),
+.sl-report__photo :deep(.sl-photo__ph) {
+  width: 92px;
+  height: 128px;
+}
+
 .sl-report__kicker {
   margin: 0;
   font-size: var(--sl-text-xs);
@@ -428,6 +459,25 @@ function print(): void {
 .sl-report__title {
   margin: 0;
   font-size: var(--sl-text-2xl);
+}
+
+/* La raqueta elegida (marca · modelo · año) en letras grandes: es lo que
+   hay que identificar de un vistazo al abrir el informe. */
+.sl-report__racquet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--sl-space-3);
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: var(--sl-weight-bold, 700);
+  line-height: 1.1;
+}
+
+.sl-report__racquetYear {
+  color: var(--sl-accent);
+  font-size: 0.6em;
 }
 
 .sl-report__sub {
@@ -613,7 +663,16 @@ function print(): void {
   .sl-report__printTitle {
     margin: 0;
     font-size: 16pt;
+    font-weight: 700;
     color: #000;
+  }
+
+  /* La raqueta elegida, también en letras grandes en papel. */
+  .sl-report__printRacquet {
+    margin: 0;
+    font-size: 14pt;
+    font-weight: 700;
+    color: #253c8d;
   }
 
   .sl-report__printFoot {
@@ -648,8 +707,10 @@ function print(): void {
     break-after: avoid;
   }
 
-  /* El rótulo y el título ya van en la cabecera de papel: no se repiten. */
+  /* El rótulo, el título y la raqueta ya van en la cabecera de papel:
+     no se repiten. */
   .sl-report__kicker,
+  .sl-report__racquet,
   .sl-report__title {
     display: none;
   }

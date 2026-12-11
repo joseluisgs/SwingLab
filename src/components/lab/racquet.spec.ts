@@ -126,7 +126,7 @@ describe('posiciones del aro (reloj)', () => {
 
   it('«3 y 9» sigue en los ≈13 cm del doc 04 (tiras de plomo)', () => {
     expect(CLOCK.threeNine.r).toBeCloseTo(13, 0)
-    // y el12 va sobre el eje, como el «sin plomo»
+    // y el 12 va sobre el eje, como el «sin plomo»
     expect(CLOCK.twelve.r).toBe(0)
     expect(CLOCK.none.r).toBe(0)
   })

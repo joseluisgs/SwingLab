@@ -49,6 +49,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: AnalysisInput]
   generate: []
+  /** El usuario ha pulsado «Empezar de cero»: la vista puede reiniciar más. */
+  reset: []
 }>()
 
 /** Campos que el usuario ya tocó (o que se han forzado al intentar generar). */
@@ -68,12 +70,20 @@ const input = computed(() => props.modelValue)
 function update(partial: Partial<AnalysisInput>, givenId?: FieldId): void {
   const given = input.value.given ?? []
   const nextGiven = givenId !== undefined && !given.includes(givenId) ? [...given, givenId] : given
-  emit('update:modelValue', { ...input.value, ...partial, given: nextGiven })
+  // Lo que se teclea a mano deja de ser «Del catálogo»: manda el usuario.
+  const nextCatalog =
+    givenId !== undefined
+      ? (input.value.catalog ?? []).filter((x) => x !== givenId)
+      : input.value.catalog
+  emit('update:modelValue', { ...input.value, ...partial, given: nextGiven, catalog: nextCatalog })
 }
 
 /** Marca un campo como escrito a mano (base de los badges del informe). */
 function unmarkGiven(id: FieldId): void {
-  update({ given: (input.value.given ?? []).filter((x) => x !== id) })
+  update({
+    given: (input.value.given ?? []).filter((x) => x !== id),
+    catalog: (input.value.catalog ?? []).filter((x) => x !== id),
+  })
 }
 
 function onText(id: 'alias', event: Event): void {
@@ -155,8 +165,10 @@ function toggleMontaje(key: keyof Montaje): void {
     delete next.overgripWeightG
   }
 
-  // Los campos que desaparecen también dejan de estar «introducidos».
+  // Los campos que desaparecen también dejan de estar «introducidos» o
+  // «del catálogo».
   next.given = (input.value.given ?? []).filter((id) => next[id] !== undefined)
+  next.catalog = (input.value.catalog ?? []).filter((id) => next[id] !== undefined)
 
   emit('update:modelValue', next as unknown as AnalysisInput)
 }
@@ -207,6 +219,9 @@ function removeField(id: OptionalFieldId): void {
 function dropField(id: OptionalFieldId): void {
   const next = { ...input.value } as Record<string, unknown>
   delete next[id]
+  // El campo ya no existe: su procedencia tampoco.
+  next.given = (input.value.given ?? []).filter((x) => x !== id)
+  next.catalog = (input.value.catalog ?? []).filter((x) => x !== id)
   emit('update:modelValue', next as unknown as AnalysisInput)
 }
 
@@ -270,7 +285,10 @@ function reset(): void {
     ...ANALYSIS_INITIAL,
     montaje: { ...ANALYSIS_INITIAL.montaje },
     given: [],
+    catalog: [],
   })
+  // Avisa a la vista: en Experimentación hay que borrar también los pesos.
+  emit('reset')
 }
 </script>
 

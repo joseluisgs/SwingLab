@@ -3,12 +3,14 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import QrPanel from '@/components/analysis/QrPanel.vue'
+import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetDiagram from '@/components/analysis/RacquetDiagram.vue'
 import RangeBar from '@/components/analysis/RangeBar.vue'
 import { experimentUrl } from '@/services/experiment/codec'
 import type { ExperimentInput } from '@/services/experiment/schema'
 import type { ExperimentComparison } from '@/services/experiment/compute'
 import { expandWeight } from '@/services/experiment/compute'
+import { splitMassText } from '@/services/experiment/mass'
 import { BALANCE_RULE, TYPICAL, WEIGHT_RULE } from '@/services/analysis/schema'
 import { zoneAt } from '@/components/lab/racquet'
 import { balanceMmToPoints, formatBalance, roundTo } from '@/services/physics/units'
@@ -43,6 +45,13 @@ const props = defineProps<{
 const emit = defineEmits<{ save: [name: string] }>()
 
 const c = computed(() => props.comparison)
+
+/**
+ * Raqueta elegida en el catálogo: se pinta también en la cabecera del
+ * informe de experimentación, para que **no desaparezca** al generar
+ * (petición del autor, 11/12/2026).
+ */
+const racquet = computed(() => props.input.base.racquet ?? null)
 
 /* ------------------------------- formato ------------------------------- */
 
@@ -82,7 +91,7 @@ const placements = computed(() =>
       balls,
       label:
         balls.length > 1
-          ? t('experiment.weights.twoBalls', { mass: fmt(w.massG / 2, 1) })
+          ? t('experiment.weights.twoBalls', { mass: splitMassText(w.massG, settings.locale) })
           : `${fmt(w.massG, 1)} g`,
       position: `${fmt(w.xCm, 1)} cm`,
       zone: t(`learn.zone.${zoneAt(w.xCm)}`),
@@ -274,8 +283,14 @@ const summary = computed<string[]>(() => {
 <template>
   <article class="sl-exprep">
     <header class="sl-exprep__head">
+      <!-- la raqueta elegida, a la vista también dentro del informe -->
+      <RacquetPhoto v-if="racquet" class="sl-exprep__photo" :entry="racquet" only />
       <p class="sl-exprep__kicker">{{ t('experiment.report.kicker') }}</p>
       <h2 class="sl-exprep__title">{{ t('experiment.report.title') }}</h2>
+      <p v-if="racquet" class="sl-exprep__racquet">
+        <span class="sl-exprep__racquetName">{{ racquet.brand }} {{ racquet.model }}</span>
+        <span class="sl-exprep__racquetYear sl-num">{{ racquet.year }}</span>
+      </p>
       <p class="sl-exprep__sub">{{ t('experiment.report.sub') }}</p>
     </header>
 
@@ -392,6 +407,35 @@ const summary = computed<string[]>(() => {
 .sl-exprep__title {
   margin: 0;
   font-size: var(--sl-text-xl);
+}
+
+/* La raqueta elegida, en letras grandes (igual que en el análisis). */
+.sl-exprep__racquet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sl-space-3);
+  margin: 0;
+  font-size: clamp(1.4rem, 4.5vw, 2.25rem);
+  font-weight: var(--sl-weight-bold, 700);
+  line-height: 1.1;
+}
+
+.sl-exprep__racquetYear {
+  color: var(--sl-accent);
+  font-size: 0.6em;
+}
+
+/* Foto de la raqueta elegida: más grande que en el buscador y sin caja.
+   La cabecera de este informe va a la izquierda: la foto también. */
+.sl-exprep__head .sl-exprep__photo {
+  justify-content: flex-start;
+}
+
+.sl-exprep__photo :deep(.sl-photo__thumb),
+.sl-exprep__photo :deep(.sl-photo__ph) {
+  width: 92px;
+  height: 128px;
 }
 
 .sl-exprep__sub {
