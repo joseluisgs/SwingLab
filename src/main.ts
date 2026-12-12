@@ -8,13 +8,19 @@ import { useSettingsStore } from './stores/settings'
 // Tipografía auto-alojada (sin CDN): Ubuntu 400/500/700 + Ubuntu Mono
 // 400/700 (doc 03 §1). Sin 300 ni itálica: no se usan en ningún sitio.
 // Solo subsets latin/latin-ext: el español no necesita cirílico ni griego.
-import '@fontsource/ubuntu/latin-400.css'
-import '@fontsource/ubuntu/latin-500.css'
-import '@fontsource/ubuntu/latin-700.css'
-import '@fontsource/ubuntu/latin-ext-400.css'
-import '@fontsource/ubuntu/latin-ext-700.css'
-import '@fontsource/ubuntu-mono/latin-400.css'
-import '@fontsource/ubuntu-mono/latin-700.css'
+//
+// Se importan los ficheros AGREGADOS (`400.css`), no los por-subconjunto
+// (`latin-400.css`): los agregados declaran `unicode-range` por subset y el
+// navegador solo baja el que toca. Los por-subconjunto NO llevan rango, así
+// que latin y latin-ext quedan como dos declaraciones idénticas (familia,
+// peso, estilo) y Chrome bajaba AMBAS: 83 KB de latin-ext en una visita en
+// español, donde no hay ni un carácter de ese rango (medido 12/12/2026).
+// Δ (U+0394) sí está en el subset greek y se descarga solo en su página.
+import '@fontsource/ubuntu/400.css'
+import '@fontsource/ubuntu/500.css'
+import '@fontsource/ubuntu/700.css'
+import '@fontsource/ubuntu-mono/400.css'
+import '@fontsource/ubuntu-mono/700.css'
 
 import './styles/tokens.css'
 import './styles/base.css'
