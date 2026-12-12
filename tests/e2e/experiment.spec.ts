@@ -143,3 +143,71 @@ test('X · consejos: acordeón con la mini raqueta y su gráfico', async ({ page
   await expect(heads.nth(2)).toHaveAttribute('aria-expanded', 'true')
   await expect(heads.first()).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('X · las píldoras de posición mandan y «Posición libre» activa los deslizadores', async ({
+  page,
+}) => {
+  await preparar(page)
+  await aPesos(page)
+
+  const nodos = page.locator('.sl-exp__node')
+  await expect(nodos).toHaveCount(6) // cinco píldoras + «Posición libre»
+  await expect(page.locator('.sl-exp__state')).toContainText('sin encordar')
+
+  // los deslizadores NO desaparecen nunca (si se ocultan, el arrastre se
+  // corta a mitad y el ratón se queda sin control): son DOS —posición y
+  // lateral—, porque la masa ya es un campo con botones ± (autor, 11/12/2026)
+  const rangos = page.locator('.sl-exp__group input[type="range"]')
+  await expect(rangos).toHaveCount(2)
+  await expect(rangos.first()).toBeEnabled()
+  await expect(rangos.nth(1)).toBeEnabled()
+
+  await nodos.filter({ hasText: '9/3' }).click()
+  await expect(nodos.filter({ hasText: '9/3' })).toHaveAttribute('aria-pressed', 'true')
+  // la píldora fija la posición y apaga los deslizadores (siguen en su sitio)
+  await expect(page.locator('.sl-exp__posValue')).toHaveText('51,0 cm · Cabeza')
+  await expect(rangos).toHaveCount(2)
+  await expect(rangos.first()).toBeDisabled()
+
+  await nodos.filter({ hasText: 'Posición libre' }).click()
+  await expect(nodos.filter({ hasText: 'Posición libre' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(rangos).toHaveCount(2)
+  await expect(rangos.first()).toBeEnabled()
+
+  // la posición llega hasta el FINAL de la raqueta (68,5 cm); ahí el aro ya
+  // no da para las dos bolas, así que la masa se queda sobre el eje
+  await rangos.first().evaluate((el) => {
+    const input = el as HTMLInputElement
+    input.value = input.max
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await expect(page.locator('.sl-exp__group').nth(1)).toContainText('68,5 cm')
+  await expect(page.locator('.sl-exp__group').nth(2)).toContainText('Sobre el eje')
+})
+
+test('X · los experimentos guardados se listan y se cargan, como en Análisis', async ({ page }) => {
+  await preparar(page)
+  await aPesos(page)
+
+  // la lista está SIEMPRE en la pestaña, con el mismo texto que en Análisis
+  await expect(page.locator('.sl-saved__title')).toHaveText('Tus experimentos guardados')
+  await expect(page.locator('.sl-saved__empty')).toHaveText(
+    'Aún no has guardado ningún experimento',
+  )
+
+  await page.locator('button:has-text("Añadir peso")').click()
+  await expect(pesos(page)).toHaveCount(1)
+
+  // «Guardar como» del informe la rellena sin cambiar de pestaña
+  await page.locator('input.sl-qr__input').fill('mi prueba')
+  await page.locator('form:has(input.sl-qr__input) button[type="submit"]').click()
+  await expect(page.locator('.sl-saved__item')).toHaveCount(1)
+  await expect(page.locator('.sl-saved__name')).toHaveText('mi prueba')
+
+  // borrar los pesos y volver a cargar el guardado
+  await page.locator('button:has-text("Limpiar todo")').click()
+  await expect(pesos(page)).toHaveCount(0)
+  await page.locator('.sl-saved__actions button:has-text("Cargar")').click()
+  await expect(pesos(page)).toHaveCount(1)
+  await expect(page.locator('.sl-exp__item .sl-num')).toContainText('54,0 cm')
+})

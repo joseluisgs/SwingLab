@@ -3,25 +3,71 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import type { AnalysisInput } from '@/services/analysis/schema'
-import { loadSaved, readSaved, removeSaved, type SavedAnalysis } from '@/services/analysis/store'
+import {
+  loadSaved as loadAnalysis,
+  readSaved as readAnalysis,
+  removeSaved as removeAnalysis,
+  type SavedAnalysis,
+} from '@/services/analysis/store'
+import type { ExperimentInput } from '@/services/experiment/schema'
+import {
+  loadSaved as loadExperiment,
+  readSaved as readExperiment,
+  removeSaved as removeExperiment,
+  type SavedExperiment,
+} from '@/services/experiment/store'
 
 /**
- * Lista de los análisis guardados con «salvar como» en este dispositivo.
- * Cargar uno vuelve a la pinta del informe; borrar no toca el último.
+ * Lista de lo guardado con «salvar como» en este dispositivo.
+ *
+ * **Una sola pieza para las dos listas** (petición del autor, 12/12/2026:
+ * «debes unificar la experiencia de usuario y la funcionalidad»): Análisis
+ * y Experimentación pintan exactamente lo mismo, con su almacén y sus
+ * rótulos. `SavedAnalysis` y `SavedExperiment` tienen la misma forma
+ * (`id`, `name`, `payload`, `at`), así que no hace falta duplicar nada.
+ *
+ * Cargar uno vuelve a la pinta; borrar no toca el último.
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 
-const emit = defineEmits<{ load: [input: AnalysisInput] }>()
+const props = withDefaults(
+  defineProps<{
+    /** Cuál de las dos listas es. */
+    kind?: 'analysis' | 'experiment'
+    /** Clave del título. */
+    titleKey?: string
+    /** Clave del texto cuando la lista está vacía. */
+    emptyKey?: string
+  }>(),
+  {
+    kind: 'analysis',
+    titleKey: 'analysis.save.list',
+    emptyKey: 'analysis.save.empty',
+  },
+)
 
-const items = ref<SavedAnalysis[]>(readSaved())
+/** Carga con la lista que corresponde a `kind`. */
+const emit = defineEmits<{
+  load: [input: AnalysisInput]
+  loadExperiment: [input: ExperimentInput]
+}>()
+
+type Item = SavedAnalysis | SavedExperiment
+
+const items = ref<Item[]>(props.kind === 'experiment' ? readExperiment() : readAnalysis())
 
 function remove(id: string): void {
-  items.value = removeSaved(id)
+  items.value = props.kind === 'experiment' ? removeExperiment(id) : removeAnalysis(id)
 }
 
-function load(item: SavedAnalysis): void {
-  const input = loadSaved(item)
+function load(item: Item): void {
+  if (props.kind === 'experiment') {
+    const input = loadExperiment(item)
+    if (input) emit('loadExperiment', input)
+    return
+  }
+  const input = loadAnalysis(item)
   if (input) emit('load', input)
 }
 
@@ -39,10 +85,10 @@ function formatDate(iso: string): string {
 
 <template>
   <section class="sl-saved">
-    <h3 class="sl-saved__title">{{ t('analysis.save.list') }}</h3>
+    <h3 class="sl-saved__title">{{ t(props.titleKey) }}</h3>
 
     <p v-if="items.length === 0" class="sl-saved__empty">
-      {{ t('analysis.save.empty') }}
+      {{ t(props.emptyKey) }}
     </p>
 
     <ul v-else class="sl-saved__list">

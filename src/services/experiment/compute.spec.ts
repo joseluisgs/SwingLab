@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ANALYSIS_PRESET } from '@/services/analysis/schema'
-import { compareExperiment, expandWeight, isPaired, lateralRAt, type MassBall } from './compute'
+import {
+  canPair,
+  compareExperiment,
+  expandWeight,
+  isPaired,
+  lateralRAt,
+  type MassBall,
+} from './compute'
 import { MASS_RULE, POS_RULE, emptyExperiment, normalizeWeights, type PlacedWeight } from './schema'
 
 function weight(partial: Partial<PlacedWeight> = {}): PlacedWeight {
@@ -19,11 +26,28 @@ describe('regla de simetría (garganta y cabeza)', () => {
   })
 
   it('parte la garganta también (confirmado por el autor)', () => {
-    const balls = expandWeight(weight({ xCm: 26, rCm: 2 }))
+    // garganta ancha: el brazo del dibujo todavía da para las dos bolas
+    const balls = expandWeight(weight({ xCm: 30, rCm: 4 }))
     const [a, b] = balls
     expect(balls).toHaveLength(2)
     expect(a?.massG).toBe(1.5)
     expect(b?.massG).toBe(1.5)
+  })
+
+  it('donde el brazo no da para las dos bolas, la masa va sobre el eje', () => {
+    // saliendo del mango el brazo mide 1,72 cm y las dos bolas (4 cm) no caben
+    expect(canPair(20)).toBe(false)
+    expect(lateralRAt(20)).toBe(0)
+    expect(expandWeight(weight({ xCm: 20, rCm: 2 }))).toHaveLength(1)
+  })
+
+  it('desde 22,8 cm la garganta entera sí empareja', () => {
+    // el brazo crece con el dibujo: 2,00 cm a 22,8 → 5,1 cm donde empieza el aro
+    expect(canPair(22.8)).toBe(true)
+    expect(canPair(26)).toBe(true)
+    expect(canPair(32)).toBe(true)
+    expect(lateralRAt(26)).toBeGreaterThan(0)
+    expect(lateralRAt(32)).toBeGreaterThan(lateralRAt(26))
   })
 
   it('sobre el eje (r = 0) deja una sola bola con toda la masa', () => {
@@ -43,6 +67,17 @@ describe('regla de simetría (garganta y cabeza)', () => {
   it('en el tope (fin de la cabeza) también se empareja', () => {
     expect(isPaired(weight({ xCm: 67, rCm: 5 }))).toBe(true)
   })
+
+  it('en la punta, donde el aro ya no da para las dos bolas, va sobre el eje', () => {
+    // la posición llega hasta el final (68,5 cm): lo que cambia es el reparto.
+    // umbral del aro: 3 cm → las dos bolas fusionan desde 68,2 cm
+    expect(canPair(68.1)).toBe(true)
+    expect(canPair(68.2)).toBe(false)
+    expect(canPair(68.5)).toBe(false)
+    expect(lateralRAt(68.5)).toBe(0)
+    expect(isPaired(weight({ xCm: 68.5, rCm: 5 }))).toBe(false)
+    expect(expandWeight(weight({ xCm: 68.5, rCm: 5 }))).toHaveLength(1)
+  })
 })
 
 describe('distancia lateral por defecto', () => {
@@ -57,12 +92,14 @@ describe('distancia lateral por defecto', () => {
     expect(lateralRAt(2)).toBe(0)
   })
 
-  it('en la garganta estrecha desde el mango hasta 0 al empezar el aro', () => {
-    const cerca = lateralRAt(20)
+  it('en la garganta el brazo se abre desde el mango hasta el aro', () => {
+    // el brazo del dibujo crece: 1,69 cm saliendo del mango → 7,7 cm al aro.
+    // por debajo de 2 cm no caben las dos bolas y va al eje.
+    expect(lateralRAt(20)).toBe(0)
+    const cerca = lateralRAt(23)
     const lejos = lateralRAt(32)
-    expect(cerca).toBeGreaterThan(lejos)
-    expect(lejos).toBeGreaterThanOrEqual(0)
-    expect(cerca).toBeLessThanOrEqual(3)
+    expect(cerca).toBeGreaterThan(0)
+    expect(lejos).toBeGreaterThan(cerca)
   })
 })
 

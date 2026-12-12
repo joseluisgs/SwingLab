@@ -46,6 +46,9 @@ const emit = defineEmits<{ save: [name: string] }>()
 
 const c = computed(() => props.comparison)
 
+/** Sin pesos no hay «antes» que tachar: los deltas no se muestran. */
+const hayPesos = computed(() => props.input.weights.length > 0)
+
 /**
  * Raqueta elegida en el catálogo: se pinta también en la cabecera del
  * informe de experimentación, para que **no desaparezca** al generar
@@ -76,6 +79,8 @@ function balanceText(cm: number): string {
     mode: settings.balance,
     units: settings.units,
     locale: settings.locale,
+    // dos decimales para que el antes y el después cuadren con el delta
+    decimals: 2,
   })
 }
 
@@ -400,7 +405,7 @@ function print(): void {
         <div v-for="r in diagramReadouts" :key="r.id" class="sl-stat">
           <span class="sl-stat__k">{{ r.label }}</span>
           <span class="sl-stat__v sl-num">{{ r.after }}</span>
-          <span class="sl-stat__d sl-num">
+          <span v-if="hayPesos" class="sl-stat__d sl-num">
             <span class="sl-stat__before">{{ r.before }}</span>
             {{ r.delta }}
           </span>

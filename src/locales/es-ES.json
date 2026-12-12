@@ -369,6 +369,10 @@
       "load": "Cargar el último experimento",
       "new": "Empezar uno nuevo"
     },
+    "save": {
+      "list": "Tus experimentos guardados",
+      "empty": "Aún no has guardado ningún experimento"
+    },
     "tabs": {
       "weights": "Pesos",
       "advice": "Consejos",
@@ -377,14 +381,28 @@
     "weights": {
       "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
       "mass": "Masa",
+      "stepDown": "Quitar 0,1 g",
+      "stepUp": "Añadir 0,1 g",
       "position": "Posición en la raqueta",
       "stageAlt": "Raqueta con los pesos colocados",
       "add": "Añadir peso",
       "remove": "Quitar este peso",
       "new": "Nuevo experimento",
+      "positionLabel": "Posición",
+      "nodesLabel": "Posición",
+      "nodes": {
+        "tip": "12",
+        "upper": "10/2",
+        "wide": "9/3",
+        "throat": "Garganta",
+        "butt": "Tapón del puño",
+        "free": "Posición libre"
+      },
+      "state": "Raqueta de partida: {mass} g {state}",
+      "stateStrung": "encordado",
+      "stateUnstrung": "sin encordar",
       "clear": "Limpiar todo",
       "empty": "Aún no has colocado ningún peso: elige masa y posición y pulsa «Añadir peso».",
-      "dragHint": "Arrastra los pesos para moverlos: horizontal = posición, vertical = lado de la raqueta. En garganta y cabeza la masa se reparte en dos pesos simétricos (3 y 9); en el mango, sobre el eje.",
       "lateral": "Desplazamiento lateral",
       "axis": "Sobre el eje",
       "paired": "Se reparte en dos pesos de {mass} g (3 y 9)",
