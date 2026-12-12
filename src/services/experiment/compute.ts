@@ -13,7 +13,7 @@ import {
   type SweetSpotBand,
 } from '@/services/physics/polarization'
 import { roundTo } from '@/services/physics/units'
-import { GRIP, SVG_PER_CM, ZONE, hoopRAt, zoneAt, type ZoneId } from '@/components/lab/racquet'
+import { armRAt, SVG_PER_CM, hoopRAt, zoneAt } from '@/components/lab/racquet'
 import { PAIR_ZONES, type ExperimentInput, type PlacedWeight } from './schema'
 
 /**
@@ -60,9 +60,54 @@ export function isPairZone(xCm: number): boolean {
   return (PAIR_ZONES as readonly string[]).includes(zoneAt(xCm))
 }
 
+/**
+ * Ancho de la posición, en cm: mediaanchura del **marco** que hay que pintar
+ * en ese punto. Es lo que tiene que dar para que quepan las dos bolas de una
+ * colocación pareja.
+ *
+ *  · **garganta** → los brazos del dibujo (`armRAt`): estrechos en la salida
+ *    del mango (1,69 cm) y abriéndose hasta 7,74 cm donde se enganchan en el
+ *    aro. Antes estaba invertido —un triángulo que cerraba a 0 justo donde la
+ *    garganta es más ancha— y por eso la masa se fusionaba en medio de la
+ *    garganta y las bolas se salían del brazo (autor, 12/12/2026);
+ *  · **aro** (cabeza y punta) → la elipse del marco (`hoopRAt`).
+ */
+function widthAt(xCm: number): number {
+  const arm = armRAt(xCm)
+  return arm > 0 ? arm : hoopRAt(xCm)
+}
+
+/**
+ * Ancho mínimo, en cm, para que quepan las **dos bolas** sin tocarse ni verse
+ * apretadas. La bola mide 38 px de radio 19 (`MassDot`), que a 9,49 px/cm son
+ * 4,0 cm de diámetro, así que las dos necesitan 2 cm de mediaanchura.
+ *
+ *  · **aro** (cabeza y punta) → **3 cm**, decisión del autor (11/12/2026): así
+ *    las dos bolas nunca se juntan en la punta, donde el marco se cierra;
+ *  · **garganta** → **2 cm** (lo justo para que no se toquen): con el brazo
+ *    del dibujo se cumple desde 19,9 cm, casi al salir del mango.
+ *
+ * Por debajo del mínimo la colocación va **sobre el eje**, en una sola bola.
+ */
+const R_MIN_ARO = 3
+const R_MIN_GARGANTA = 19 / SVG_PER_CM
+
+/**
+ * ¿Esta posición **admite** la colocación pareja?
+ *
+ * Garganta, cabeza y punta, pero solo donde el marco todavía da para las dos
+ * bolas. **La posición no se recorta** — la raqueta llega hasta el final
+ * (68,5 cm) —, lo que cambia es cómo se reparte la masa.
+ */
+export function canPair(xCm: number): boolean {
+  if (!isPairZone(xCm)) return false
+  const min = zoneAt(xCm) === 'throat' ? R_MIN_GARGANTA : R_MIN_ARO
+  return widthAt(xCm) >= min
+}
+
 /** ¿Esta colocación se parte en dos bolas simétricas? */
 export function isPaired(weight: Pick<PlacedWeight, 'xCm' | 'rCm'>): boolean {
-  return isPairZone(weight.xCm) && weight.rCm > 0
+  return canPair(weight.xCm) && weight.rCm > 0
 }
 
 /**
@@ -70,24 +115,16 @@ export function isPaired(weight: Pick<PlacedWeight, 'xCm' | 'rCm'>): boolean {
  *
  * Sale de la geometría del dibujo, no de un número escrito a mano:
  *
- *  · **aro** (cabeza y punta) → `hoopRAt`, la elipse del marco: la bola queda
- *    pegada al aro en vez de flotando sobre las cuerdas;
- *  · **garganta** → media anchura del marco, que estrecha en línea recta desde
- *    la base del mango (`GRIP.h / 2`) hasta 0 justo donde empieza el aro;
- *  · **mango y tope** → 0, sobre el eje largo.
+ *  · **garganta** → el brazo del dibujo (`armRAt`): la bola se pega al brazo
+ *    en vez de flotar sobre el eje;
+ *  · **aro** (cabeza y punta) → la elipse del marco: la bola queda pegada al
+ *    aro en vez de flotando sobre las cuerdas;
+ *  · **mango y tope** → 0, sobre el eje largo;
+ *  · **donde no caben las dos bolas** (`canPair` es falso: punta cerrada,
+ *    mango estrecho) → 0: una sola bola sobre el eje.
  */
 export function lateralRAt(xCm: number): number {
-  const hoop = hoopRAt(xCm)
-  if (hoop > 0) return roundTo(hoop, 1)
-
-  const zone: ZoneId = zoneAt(xCm)
-  if (zone !== 'throat') return 0
-
-  const halfGrip = GRIP.h / 2 / SVG_PER_CM
-  const span = ZONE.headStart - ZONE.gripEnd
-  if (span <= 0) return 0
-  const k = (ZONE.headStart - xCm) / span
-  return roundTo(halfGrip * Math.min(1, Math.max(0, k)), 1)
+  return canPair(xCm) ? roundTo(widthAt(xCm), 1) : 0
 }
 
 /**

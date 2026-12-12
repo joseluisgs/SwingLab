@@ -369,6 +369,10 @@
       "load": "Load the last experiment",
       "new": "Start a new one"
     },
+    "save": {
+      "list": "Your saved experiments",
+      "empty": "You haven't saved any experiments yet"
+    },
     "tabs": {
       "weights": "Weights",
       "advice": "Advice",
@@ -377,14 +381,28 @@
     "weights": {
       "hint": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung).",
       "mass": "Mass",
+      "stepDown": "Remove 0.1 g",
+      "stepUp": "Add 0.1 g",
       "position": "Position on the racquet",
       "stageAlt": "Racquet with the weights placed",
       "add": "Add weight",
       "remove": "Remove this weight",
       "new": "New experiment",
+      "positionLabel": "Position",
+      "nodesLabel": "Position",
+      "nodes": {
+        "tip": "12",
+        "upper": "10/2",
+        "wide": "9/3",
+        "throat": "Throat",
+        "butt": "Butt cap",
+        "free": "Free position"
+      },
+      "state": "Starting racquet: {mass} g {state}",
+      "stateStrung": "strung",
+      "stateUnstrung": "unstrung",
       "clear": "Clear all",
       "empty": "You have not placed any weight yet: pick a mass and a position and hit «add weight».",
-      "dragHint": "Drag the weights to move them: horizontal = position, vertical = side of the racquet. In the throat and the head the mass splits into two symmetric weights (3 and 9); on the handle, on the axis.",
       "lateral": "Lateral offset",
       "axis": "On the axis",
       "paired": "Splits into two weights of {mass} g (3 and 9)",

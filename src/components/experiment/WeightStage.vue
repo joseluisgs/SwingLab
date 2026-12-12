@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
 import MassDot from '@/components/lab/MassDot.vue'
 import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from '@/components/lab/racquet'
-import { expandWeight, isPairZone } from '@/services/experiment/compute'
+import { canPair, expandWeight } from '@/services/experiment/compute'
 import { massText } from '@/services/experiment/mass'
 import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment/schema'
 
@@ -98,8 +98,9 @@ function onDrag(evt: PointerEvent, id: string): void {
   const p = svgPoint(evt)
   if (!p) return
   const xCm = snap((p.x - RACQUET.buttX) / SVG_PER_CM, POS_RULE)
-  // Mango y tope van sobre el eje: fuera de la garganta/cabeza no hay aro.
-  const rCm = isPairZone(xCm) ? snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE) : 0
+  // Solo donde el aro da para las dos bolas; en la punta estrecha y en mango
+  // y tope la masa se queda sobre el eje.
+  const rCm = canPair(xCm) ? snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE) : 0
   emit('move', id, xCm, rCm)
 }
 
@@ -136,7 +137,7 @@ function onKey(evt: KeyboardEvent, id: string): void {
   }
   evt.preventDefault()
   const nextX = snap(xCm, POS_RULE)
-  emit('move', id, nextX, isPairZone(nextX) ? snap(rCm, LATERAL_RULE) : 0)
+  emit('move', id, nextX, canPair(nextX) ? snap(rCm, LATERAL_RULE) : 0)
 }
 
 /** Y de una bola según su lado (0 = sobre el eje). */
@@ -145,15 +146,6 @@ function ballY(rCm: number, side: 0 | 1 | -1): number {
 }
 
 const selected = computed(() => props.selectedId ?? null)
-
-/** Aro de selección: se dibuja sobre la PRIMERA bola de la colocación elegida. */
-const ring = computed(() => {
-  const w = props.weights.find((item) => item.id === props.selectedId)
-  if (!w) return null
-  const b = expandWeight(w)[0]
-  if (!b) return null
-  return { x: cmToX(b.xCm), y: ballY(b.rCm, b.side) }
-})
 </script>
 
 <template>
@@ -191,25 +183,27 @@ const ring = computed(() => {
         @pointercancel="endDrag($event)"
         @keydown="onKey($event, w.id)"
       >
-        <circle
-          v-if="selected === w.id && ring"
-          class="sl-stage__ring"
-          :cx="ring.x"
-          :cy="ring.y"
-          :r="27"
-        />
-        <MassDot
-          v-for="(b, i) in ballsOf(w)"
-          :key="i"
-          :x="cmToX(b.xCm)"
-          :y="ballY(b.rCm, b.side)"
-          :label="ballLabel(b)"
-          :active="dragging === w.id"
-        />
+        <template v-for="(b, i) in ballsOf(w)" :key="i">
+          <!-- aro en las DOS bolas de la colocación: antes solo lo llevaba
+               una y la otra quedaba sin ninguna marca -->
+          <circle
+            class="sl-stage__ring"
+            :class="{ 'is-on': selected === w.id }"
+            :cx="cmToX(b.xCm)"
+            :cy="ballY(b.rCm, b.side)"
+            :r="27"
+          />
+          <MassDot
+            :x="cmToX(b.xCm)"
+            :y="ballY(b.rCm, b.side)"
+            :label="ballLabel(b)"
+            :active="dragging === w.id"
+          />
+        </template>
       </g>
     </svg>
 
-    <p class="sl-stage__hint">
+    <p v-if="$slots.hint" class="sl-stage__hint">
       <slot name="hint" />
     </p>
   </div>
@@ -250,18 +244,37 @@ const ring = computed(() => {
 .sl-stage__weight.is-dragging {
   cursor: grabbing;
 }
-.sl-stage__weight:focus-visible .sl-stage__ring {
-  stroke-dasharray: 4 4;
-}
 
-/* Aro de selección: se pinta SOLO alrededor de la bola de arriba (lado +1),
-   que es donde el usuario mira; la de abajo queda cubierta por el aro. */
+/* Aro de la colocación: en LAS DOS bolas, y invisible hasta que el peso se
+   señala — selección, arrastre o paso del ratón. Antes solo lo llevaba una
+   bola y la otra se quedaba sin ninguna marca («feedback visual ninguno»). */
 .sl-stage__ring {
   fill: none;
   stroke: var(--sl-accent);
   stroke-width: 2.5;
   stroke-dasharray: 5 5;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--sl-dur-base) var(--sl-ease-out);
+}
+
+.sl-stage__ring.is-on,
+.sl-stage__weight.is-dragging .sl-stage__ring {
+  opacity: 1;
+}
+
+/* Arrastrando el aro se cierra: trazo continuo, se ve que va con la bola. */
+.sl-stage__weight.is-dragging .sl-stage__ring {
+  stroke-dasharray: none;
+}
+
+.sl-stage__weight:hover .sl-stage__ring {
+  opacity: 0.6;
+}
+
+.sl-stage__weight:focus-visible .sl-stage__ring {
+  opacity: 1;
+  stroke-dasharray: 4 4;
 }
 
 .sl-stage__hint {

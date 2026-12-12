@@ -25,6 +25,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | tamaño de los gráficos | ✅ hecha |
 | auditoría de textos (es + en, todas las vistas) | ✅ hecha — 11/11 e2e en verde |
 | lecturas repetidas dos veces | ✅ hecha — al antes/después del informe de experimentación le faltaban peso, SW y TW; ahora repite **las mismas 6 lecturas del panel en vivo + el nodo**, con valores idénticos (medido en Chromium) |
+| **remaquetado de la pestaña Pesos** (pedido del autor, 11/12/2026) | ✅ hecha — **píldoras** de posición (6, con «Posición libre») como **tabs** (`.sl-tablist`, mismos que Aprendizaje), **lista de pesos antes que los cuadros**, controles **centrados** y, **por debajo de 879 px, las tres cajas apiladas con los deslizadores del mismo ancho** (medido: 2+1 entre 760-860 antes; ahora 3 filas, 576/696/704/764 iguales), **masa centrada** (152/152 a 640, 15/15 dentro de la caja), **garganta corregida** (`widthAt` sigue los brazos: 1 bola hasta 22,7 cm, pareja hasta 68,1), **lista de experimentos guardados** (`SavedList` unificado `kind`), **balance a dos decimales**, **4 bordes que no se pintaban** y caja de error con `--sl-danger-bg`. Deslizadores **siempre visibles** (nunca ocultos). Informe: `docs/INFORME-EXPERIMENTACION-PESOS.md` |
 | **PDFs** | ✅ hecha — tema oscuro ya imprime en claro, impresión de experimentación y sin transiciones en papel |
 | **tipografías por sección + PDFs** (petición del autor) | 🔄 análisis hecho (comparativa visual entregada); aplicadas las opciones recomendadas — pendiente de confirmación del autor |
 | **sombreado del texto en gráficas y dibujos** (petición del autor) | ✅ hecha — halos quitados del diagrama y de las masas |
@@ -42,7 +43,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | escenarios A/B | ⬜ |
 | **los componentes solo en el informe si el montaje los lleva** (bug del autor, 11/12/2026) | ✅ hecha — el informe de análisis sacaba «Peso de las cuerdas/overgrip/antivibrador» sin marcar nada; filtrado por `rule.requires` y verificado en **las dos vistas** (0 filas sin montar, 1 con «Encordada», 2 con overgrip; experimentación no los menciona) |
 | **flaky del e2e bajo carga** | ✅ hecha — eran aserciones sin reintentos midiendo valores en movimiento: `expect.poll` en `learn.spec` y `analysis.spec` + `document.fonts.ready` en E10. Dos pasadas completas en verde |
-| e2e `experiment.spec.ts` | ✅ hecha — 5 tests × 8 proyectos = **40 en verde**: flujo completo, «Nuevo experimento», aviso al recargar, PDF y consejos |
+| e2e `experiment.spec.ts` | ✅ hecha — 6 tests × 8 proyectos: flujo completo, «Nuevo experimento», aviso al recargar, PDF, consejos, píldoras/deslizadores y **lista de guardados**. Última pasada completa: **335 passed / 17 skipped / 0 failed** |
 | capturas finales (escritorio, tablet, móvil) | ⏸ **no ahora**: hechas y **borradas** — mientras el producto siga cambiando se quedan obsoletas; se sacan al cerrar versión (decisión del autor, 11/12/2026) |
 | **iconos de Font Awesome: dónde encajan** (petición del autor, 11/12/2026) | ⬜ apuntada — el análisis previo (arriba) decía «mantener y no expandir»; ahora pide concretar **dónde sí encajarían** iconos sin romper la coherencia |
 | **fuentes: ¿estamos usando las mejores?** (petición del autor, 11/12/2026) | ⬜ apuntada — auditar la familia base (Ubuntu) frente a alternativas: legibilidad en pantalla y PDF, pareamiento de familias y coste de descarga |
@@ -54,7 +55,7 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
 | **auditoría de componentes obsoletos y código muerto** (petición del autor, 11/12/2026) | ✅ **hecha y borrado** — 0 componentes sin usar; fuera `gsap` + `@vueuse/core`, `og.jpg`, **33 claves i18n** (es/en), **reglas CSS muertas en 9 ficheros** y **7 exports muertos**. Se conservan `RECIPES` (tarea pendiente), los exports solo-de-tests y las páginas de referencia |
 | desbordes a 320 px | ✅ hecha — ver «mejorar» abajo (nuevo e2e E11) |
 | **PNG/JPG de nuestra imagen + `og:image`** (petición del autor): «completar el SEO cuando se pegue enlaces en Twitter o redes sociales o WhatsApp» | ✅ hecha — `public/og.png` 1200×630 (SwingMark en blanco sobre azul Discord `#5865F2`, viewBox recortado: raqueta 358×252 → 558×442), metas `og:image` + `twitter:image` con URL absoluta y `twitter:card` a `summary_large_image`. Fuente: `brand/og-source.html`. **Falta** pegarla en los validadores de FB/X cuando se despliegue |
-| commit de esta tanda | ✅ hecho — permiso del autor (11/12/2026) |
+| commit de esta tanda | ✅ hecho — `6d2968f` (permiso del autor, 12/12/2026); el anterior, `311fe92` |
 | mejoras | ⬜ — R-11 reescrita ✓, desbordes y chunks cerrados; la «frase del plomo» la descartó el autor (11/12/2026) |
 
 ## en curso
@@ -543,15 +544,29 @@ al autor y se actualiza la tabla de abajo con cómo vamos.
       **contrastar** (la propia app ya cita TWU en los créditos).
       Pendiente: decidir si merece la pena un scraper de esa tabla (legal:
       confirmar términos, R-12) o si nos quedamos con una fuente.
-- [ ] **aprender ideas del «mod lab» que pasó el autor** (11/12/2026):
+- [x] **aprender ideas del «mod lab» que pasó el autor** (11/12/2026):
       simulador de cinta de plomo con **nodos por nombre** (12 en punto,
       10 y 2, 3 y 9, garganta, tapón del puño) y tabla **base vs
-      modificado** en vivo (peso, balance, SW, TW). Ideas para nuestra
-      Experimentación: **atajos de nodo con nombre** junto al arrastre
-      libre (ya tenemos zonas y lienzo), **tabla base/modificado** ya la
-      tenemos — comprobar que cubre los mismos 4 campos — y etiquetar
-      siempre el estado (**«323 g encordado»**) para no repetir el lío del
-      SW de arriba.
+      modificado** en vivo (peso, balance, SW, TW). **Hecho (11/12/2026)**:
+      1. **atajos de nodo** en la pestaña Pesos (`NODOS` + `aplicarNodo`):
+         cinco botones («12 en punto», «10 y 2», «3 y 9», «Garganta»,
+         «Tapón del puño») que preseleccionan posición y lateral sin
+         arrastrar; el activo se marca con `aria-pressed`;
+      2. **tabla base/modificado**: ya existía y ya cubre lo que pide —
+         panel en vivo con **6 lecturas** y antes/después con **7** (peso,
+         balance, SW, TW, CoP, nodo y MGR/I);
+      3. **etiqueta de estado**: línea **«Raqueta de partida: 300,0 g sin
+         encordar»** (o «encordado») sobre los controles, para que el peso
+         de la ficha no se lea como si incluyera lo que no está montado;
+      4. **bug encontrado y arreglado**: en la punta las **dos bolas de una
+         colocación pareja se montaban una encima de otra** →
+         `X_MAX_PAREJA` en `compute.ts` recorta la posición hasta donde caben
+         (medido: en la punta las bolas quedan a **47 px** en vez de ~15);
+      5. **alineación de los controles**: las tres cajas ahora tienen la
+         **misma altura (111 px)** y los controles **la misma base** — antes
+         cada una llevaba la suya;
+      6. **fuera el aviso de arrastre** («Arrastra los pesos…»): sobraba.
+      - validación: `prettier` · `check` (216 tests) · `build` · e2e.
 - [x] **los componentes solo en el informe si el montaje los lleva** (bug del
       autor, 11/12/2026): el informe de **análisis** sacaba siempre las filas
       «Peso de las cuerdas / del overgrip / del antivibrador / posición del
