@@ -11,7 +11,7 @@
  */
 
 import { deltaSw } from '@/services/physics/swingweight'
-import { COMPONENT_DEFAULT, COMPONENT_POSITION } from '@/services/analysis/schema'
+import { COMPONENT_DEFAULT, COMPONENT_POSITION, WEIGHT_RULE } from '@/services/analysis/schema'
 
 export interface RacquetEntry {
   slug: string
@@ -144,6 +144,11 @@ export function sanitizeSpec(
   // pareja entera encordada: quitar las cuerdas a los tres
   if (d > -8) {
     const sinCuerdas = weightG - m
+    // Si quitar las cuerdas deja el marco por debajo del mínimo de la app,
+    // la ficha no es una pareja encordada de adulta (medido con el catálogo
+    // real, 12/12/2026: la junior B-Fly de 155 g habría salido a 137 g y
+    // con un balance de 196,8 mm, ambos fuera de rango) → se queda tal cual.
+    if (sinCuerdas < WEIGHT_RULE.min) return fuera
     const bal =
       balanceMm !== null && sinCuerdas > 0
         ? Math.round(((weightG * balanceMm - m * xMm) / sinCuerdas) * 10) / 10

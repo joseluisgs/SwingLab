@@ -155,6 +155,22 @@ describe('sanitizeSpec', () => {
     })
   })
 
+  it('una junior no se normaliza hasta quedarse por debajo del mínimo', () => {
+    // B-Fly 19" de 155 g (d = −5): quitarle las cuerdas la dejaría en 137 g
+    // y balance 196,8 mm, ambos fuera de rango de la app → se queda tal cual.
+    expect(sanitizeSpec(155, 232, 155 - 5)).toEqual({
+      weightG: 155,
+      balanceMm: 232,
+      swingweight: 150,
+    })
+    // una de 240 g sí cabe: 222 g siguen siendo una raqueta válida
+    expect(sanitizeSpec(240, 320, 235)).toEqual({
+      weightG: 222,
+      balanceMm: 305.4,
+      swingweight: 206.2,
+    })
+  })
+
   it('el relleno y lo imposible se descartan (que lo estime el motor)', () => {
     // 320 con 255 g: el 81 % del catálogo repite 320 sea cual sea el peso
     expect(sanitizeSpec(255, 335, 320)).toEqual({

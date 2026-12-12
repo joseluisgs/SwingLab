@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faFilePdf } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import QrPanel from '@/components/analysis/QrPanel.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
@@ -306,11 +304,6 @@ const summary = computed<string[]>(() => {
   if (out.length === 0) out.push(t('experiment.report.effects.none'))
   return out
 })
-
-/** Igual que en análisis: el PDF sale del diálogo de imprimir del navegador. */
-function print(): void {
-  window.print()
-}
 </script>
 
 <template>
@@ -327,14 +320,6 @@ function print(): void {
         <span class="sl-exprep__racquetYear sl-num">{{ racquet.year }}</span>
       </p>
       <p class="sl-exprep__sub">{{ t('experiment.report.sub') }}</p>
-
-      <!-- «Guardar en PDF»: mismo sitio y mismo estilo que en análisis -->
-      <div class="sl-exprep__actions no-print">
-        <button type="button" class="sl-btn sl-btn--primary" @click="print">
-          <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
-          {{ t('experiment.report.print') }}
-        </button>
-      </div>
     </header>
 
     <!-- ============ 0 · qué te ha aportado ============ -->
@@ -485,14 +470,6 @@ function print(): void {
   margin: 0;
   max-width: 68ch;
   color: var(--sl-text-mute);
-}
-
-/* Acciones del informe (aquí solo «Guardar en PDF»). */
-.sl-exprep__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-3);
-  margin-top: var(--sl-space-2);
 }
 
 /* ------------------------------ secciones ------------------------------ */

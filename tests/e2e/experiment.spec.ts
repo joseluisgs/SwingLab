@@ -95,20 +95,24 @@ test('X · al recargar se ofrece cargar el último experimento', async ({ page }
   await expect(aviso).toBeVisible()
   await expect(aviso).toContainText('Tienes un experimento guardado')
 
-  await aviso.locator('button').first().click() // «Cargar el último experimento»
+  await aviso.locator('button').first().click() // «Cargar el experimento guardado»
   await expect(pesos(page)).toHaveCount(1)
   await expect(page.locator('.sl-exprep')).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Pesos', selected: true })).toBeVisible()
   await expect(aviso).toHaveCount(0)
 })
 
-test('X · el informe lleva «Guardar en PDF» y el botón no va al papel', async ({ page }) => {
+test('X · el informe lleva «Descargar PDF» junto al QR y el botón no va al papel', async ({
+  page,
+}) => {
   await preparar(page)
   await aPesos(page)
   await page.locator('button:has-text("Añadir peso")').click()
 
-  const boton = page.locator('.sl-exprep__actions .sl-btn')
-  await expect(boton).toHaveText('Guardar en PDF')
+  // el PDF vive con «Descargar QR» y «Copiar enlace», en azul
+  const boton = page.locator('.sl-qr__buttons .sl-btn--primary')
+  await expect(boton).toHaveText('Descargar PDF')
+  await expect(page.locator('.sl-qr__buttons .sl-btn')).toHaveCount(3)
 
   await page.emulateMedia({ media: 'print' })
   await expect(boton).toBeHidden()
@@ -117,6 +121,22 @@ test('X · el informe lleva «Guardar en PDF» y el botón no va al papel', asyn
 
   await page.emulateMedia({ media: 'screen' })
   await expect(boton).toBeVisible()
+})
+
+test('X · «Aplicar receta» lleva los pesos del consejo a Pesos', async ({ page }) => {
+  await preparar(page)
+  await aPesos(page)
+  await expect(pesos(page)).toHaveCount(0)
+
+  await page.getByRole('tab', { name: 'Consejos' }).click()
+  await page.locator('.sl-tips__head').first().click()
+  await page.locator('button:has-text("Aplicar receta")').click()
+
+  // salta a Pesos con la receta colocada (el primer consejo es 3 y 9: una
+  // colocación) y el informe sale solo
+  await expect(page.getByRole('tab', { name: 'Pesos', selected: true })).toBeVisible()
+  await expect(pesos(page)).toHaveCount(1)
+  await expect(page.locator('.sl-exprep')).toBeVisible()
 })
 
 test('X · consejos: acordeón con la mini raqueta y su gráfico', async ({ page }) => {

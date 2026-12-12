@@ -323,7 +323,7 @@
       "diagram": "Diagram · balance / sweet spot",
       "print": "Save as PDF",
       "edit": "Edit values",
-      "reset": "Start over",
+      "reset": "New analysis",
       "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
     },
     "diagram": {
@@ -340,6 +340,7 @@
       "loading": "Preparing the QR…",
       "name": "Analysis name",
       "download": "Download QR",
+      "pdf": "Download PDF",
       "copy": "Copy link",
       "copied": "Link copied",
       "saved": "Saved on this device",
@@ -364,10 +365,10 @@
   "experiment": {
     "title": "Experimentation",
     "offer": {
-      "last": "You have an experiment saved on this device",
-      "hint": "Load it or start a new one",
-      "load": "Load the last experiment",
-      "new": "Start a new one"
+      "last": "You have a saved experiment",
+      "hint": "You can load it or start a new one",
+      "load": "Load the saved experiment",
+      "new": "New experiment"
     },
     "save": {
       "list": "Your saved experiments",
@@ -413,6 +414,7 @@
       "title": "Tips to tune your racquet",
       "intro": "Ten tips with a plain explanation and the racquet tuning, to see what each modification adds.",
       "alt": "Racquet with the tip weights placed",
+      "apply": "Apply recipe",
       "chart": {
         "sw": "Swingweight",
         "tw": "Twistweight",

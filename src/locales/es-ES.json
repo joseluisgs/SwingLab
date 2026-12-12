@@ -323,7 +323,7 @@
       "diagram": "Diagrama · balance / punto dulce",
       "print": "Guardar en PDF",
       "edit": "Editar datos",
-      "reset": "Empezar de nuevo",
+      "reset": "Nuevo análisis",
       "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
     },
     "diagram": {
@@ -340,6 +340,7 @@
       "loading": "Preparando el QR…",
       "name": "Nombre del análisis",
       "download": "Descargar QR",
+      "pdf": "Descargar PDF",
       "copy": "Copiar enlace",
       "copied": "Enlace copiado",
       "saved": "Guardado en este dispositivo",
@@ -364,10 +365,10 @@
   "experiment": {
     "title": "Experimentación",
     "offer": {
-      "last": "Tienes un experimento guardado en este dispositivo",
-      "hint": "Cárgalo o empieza uno nuevo",
-      "load": "Cargar el último experimento",
-      "new": "Empezar uno nuevo"
+      "last": "Tienes un experimento guardado",
+      "hint": "Puedes cargarlo o empezar uno nuevo",
+      "load": "Cargar el experimento guardado",
+      "new": "Nuevo experimento"
     },
     "save": {
       "list": "Tus experimentos guardados",
@@ -413,6 +414,7 @@
       "title": "Consejos para ajustar tu raqueta",
       "intro": "Diez consejos con una explicación sencilla y el ajuste de la raqueta para ver qué aporta cada modificación.",
       "alt": "Raqueta con las masas del consejo colocadas",
+      "apply": "Aplicar receta",
       "chart": {
         "sw": "Swingweight",
         "tw": "Twistweight",

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faMinus, faPlus, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
+import { faMinus, faPlus, faTrash, faUpload, faWrench } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
@@ -78,6 +78,9 @@ const scanError = ref(false)
 /** Pasa a la pestaña de pesos con los datos ya validados. */
 function goWeights(): void {
   if (!baseValid.value) return
+  // quien pulsa «Siguiente» sigue con el experimento actual: la oferta de
+  // recuperar el último se descarta (así no quedan dos «Nuevo experimento»)
+  offerSaved.value = false
   tab.value = 'weights'
   scrollToTop()
 }
@@ -170,6 +173,18 @@ function removeWeight(id: string): void {
 function clearWeights(): void {
   weights.value = []
   selectedId.value = null
+}
+
+/**
+ * «Aplicar receta» (consejos): coloca en la escena los pesos del consejo —
+ * reemplazando los que hubiera, porque la receta es el conjunto completo —
+ * y salta a la pestaña «Pesos» para verlo y seguir editándolo.
+ */
+function aplicarReceta(tip: Tip): void {
+  weights.value = tipWeights(tip).map((w) => ({ ...w }))
+  selectedId.value = null
+  posicionForzada.value = null
+  tab.value = 'weights'
 }
 
 /** Mueve una colocación arrastrándola en el lienzo. */
@@ -470,9 +485,10 @@ function loadExperiment(next: ExperimentInput): void {
 }
 
 /**
- * «Nuevo experimento» / «Empezar uno nuevo»: reinicia SOLO lo de pantalla
- * (datos, pesos, selección y pestaña). Lo guardado en el dispositivo sigue
- * ahí, por si quiere volver atrás.
+ * «Nuevo experimento»: reinicia SOLO lo de pantalla (datos, pesos, selección
+ * y pestaña) — el mismo rótulo que en la oferta, como «Nuevo análisis» en
+ * Análisis. Lo guardado en el dispositivo sigue ahí, por si quiere volver
+ * atrás.
  */
 function startNew(): void {
   resetExperiment()
@@ -946,6 +962,13 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
               </div>
 
               <p class="sl-tips__care">⚠ {{ t(`experiment.tips.${tip.id}.care`) }}</p>
+
+              <div class="sl-tips__apply">
+                <button type="button" class="sl-btn sl-btn--primary" @click="aplicarReceta(tip)">
+                  <FontAwesomeIcon :icon="faWrench" aria-hidden="true" />
+                  {{ t('experiment.tips.apply') }}
+                </button>
+              </div>
             </div>
           </li>
         </ul>
@@ -1407,6 +1430,11 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
   color: var(--sl-accent);
   font-size: var(--sl-text-xl);
   line-height: 1;
+}
+
+.sl-tips__apply {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .sl-tips__body {
