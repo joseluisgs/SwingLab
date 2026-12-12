@@ -66,7 +66,7 @@ test('A · la validación no deja pasar datos imposibles', async ({ page }) => {
 test('A · «+ añadir dato» sube de novato a avanzado con badges', async ({ page }) => {
   await page.goto('/analisis', { waitUntil: 'networkidle' })
 
-  await page.getByRole('button', { name: '+ añadir dato' }).click()
+  await page.getByRole('button', { name: 'añadir dato' }).click()
   const menu = page.locator('.sl-form__menu')
   await expect(menu).toBeVisible()
   await menu.getByRole('button', { name: 'swingweight' }).click()

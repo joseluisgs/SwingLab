@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faMinus, faPlus, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
@@ -587,9 +589,11 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
       </div>
       <div class="sl-exp__offerActions">
         <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+          <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
           {{ t('experiment.offer.load') }}
         </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
           {{ t('experiment.offer.new') }}
         </button>
       </div>
@@ -706,7 +710,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
                 :aria-label="t('experiment.weights.stepDown')"
                 @click="pasoMasa(-1)"
               >
-                −
+                <FontAwesomeIcon :icon="faMinus" aria-hidden="true" />
               </button>
               <input
                 :value="massValue"
@@ -728,7 +732,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
                 :aria-label="t('experiment.weights.stepUp')"
                 @click="pasoMasa(1)"
               >
-                +
+                <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
               </button>
             </div>
           </fieldset>
@@ -794,9 +798,11 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
             class="sl-btn sl-btn--ghost"
             @click="removeWeight(editing.id)"
           >
+            <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
             {{ t('experiment.weights.remove') }}
           </button>
           <button v-else type="button" class="sl-btn sl-btn--primary" @click="addWeight">
+            <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
             {{ t('experiment.weights.add') }}
           </button>
         </div>
@@ -832,15 +838,17 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
               :aria-label="t('experiment.weights.remove')"
               @click="removeWeight(w.id)"
             >
-              ×
+              <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
             </button>
           </li>
           <li class="sl-exp__item sl-exp__item--clear">
             <button type="button" class="sl-btn sl-btn--ghost" @click="clearWeights">
+              <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
               {{ t('experiment.weights.clear') }}
             </button>
             <!-- empezar de cero SIN irse a la pestaña de datos -->
             <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+              <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
               {{ t('experiment.weights.new') }}
             </button>
           </li>
@@ -904,9 +912,9 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
               @click="abierto = abierto === tip.id ? null : tip.id"
             >
               <span class="sl-tips__title">{{ t(`experiment.tips.${tip.id}.title`) }}</span>
-              <span class="sl-tips__mark" aria-hidden="true">{{
-                abierto === tip.id ? '−' : '+'
-              }}</span>
+              <span class="sl-tips__mark" aria-hidden="true">
+                <FontAwesomeIcon :icon="abierto === tip.id ? faMinus : faPlus" />
+              </span>
             </button>
 
             <div v-if="abierto === tip.id" :id="`sl-tip-${tip.id}`" class="sl-tips__body">
@@ -968,7 +976,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 
 .sl-card__title {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
   text-align: center;
 }
 
@@ -1013,7 +1021,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 
 .sl-exp__scanTitle {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-exp__scanHint {
@@ -1197,6 +1205,8 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 
 /* botones ± del campo de masa: 44 px, toque cómodo en móvil */
 .sl-exp__step {
+  display: inline-grid;
+  place-items: center;
   width: var(--sl-tap);
   height: var(--sl-tap);
   flex: 0 0 auto;
@@ -1294,6 +1304,8 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 }
 
 .sl-exp__remove {
+  display: inline-grid;
+  place-items: center;
   width: var(--sl-tap);
   height: var(--sl-tap);
   border: none;

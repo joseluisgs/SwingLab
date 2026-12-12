@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { racquetImageCandidates, type RacquetRef } from '@/services/racqix'
 
 /**
@@ -135,7 +137,7 @@ document.addEventListener('keydown', onKey)
           :aria-label="t('racqix.photo.close')"
           @click="close"
         >
-          ×
+          <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
         </button>
       </figure>
     </div>
@@ -276,6 +278,8 @@ document.addEventListener('keydown', onKey)
   position: absolute;
   top: -8px;
   right: -8px;
+  display: inline-grid;
+  place-items: center;
   width: var(--sl-tap);
   height: var(--sl-tap);
   border: none;

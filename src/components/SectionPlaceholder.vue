@@ -77,6 +77,12 @@ const text = computed(() => t(`sections.${props.section}.text`))
 }
 
 .sl-placeholder__link {
+  display: inline-flex;
+  align-items: center;
+  /* Objetivo táctil mínimo (44 px): medido 58×25 px antes del arreglo
+     (12/12/2026), por debajo del mínimo propio `--sl-tap`. */
+  min-height: var(--sl-tap);
+  padding-inline: var(--sl-space-2);
   font-weight: var(--sl-weight-medium);
   text-decoration: none;
 }

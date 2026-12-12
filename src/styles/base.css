@@ -93,10 +93,10 @@ h1 {
   font-size: clamp(1.5rem, 7vw, var(--sl-text-3xl));
 }
 h2 {
-  font-size: var(--sl-text-2xl);
+  font-size: var(--sl-text-h2);
 }
 h3 {
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-h3);
 }
 
 a {
@@ -130,6 +130,8 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Hueco entre el icono FA y el texto (solo se nota con hijos extra). */
+  gap: var(--sl-space-2);
   min-height: var(--sl-tap);
   padding: 0 var(--sl-space-5);
   border-radius: var(--sl-radius-pill);

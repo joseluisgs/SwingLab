@@ -214,7 +214,7 @@
       "damperNeedsStrings": "The dampener sticks to the strings: no strings, no dampener",
       "extra": "Whatever else you know",
       "extraHint": "Add only what you really know: the rest comes from the defaults or is estimated, and the report says so",
-      "add": "+ Add a value",
+      "add": "Add a value",
       "addAll": "You have added every field of the spec",
       "remove": "Remove {field}",
       "generate": "See report",

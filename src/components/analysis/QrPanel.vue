@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faDownload, faFloppyDisk, faShareNodes } from '@fortawesome/free-solid-svg-icons'
 import { analysisUrl } from '@/services/analysis/codec'
 import type { AnalysisInput } from '@/services/analysis/schema'
 
@@ -122,9 +124,11 @@ watch(shareUrl, render)
 
         <div class="sl-qr__buttons no-print">
           <button type="button" class="sl-btn sl-btn--ghost" :disabled="!dataUrl" @click="download">
+            <FontAwesomeIcon :icon="faDownload" aria-hidden="true" />
             {{ t('analysis.save.download') }}
           </button>
           <button type="button" class="sl-btn sl-btn--ghost" @click="copy">
+            <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
             {{ copied ? t('analysis.save.copied') : t('analysis.save.copy') }}
           </button>
         </div>
@@ -143,6 +147,7 @@ watch(shareUrl, render)
               :placeholder="input.alias || t('analysis.save.saveAs')"
             />
             <button type="submit" class="sl-btn sl-btn--primary">
+              <FontAwesomeIcon :icon="faFloppyDisk" aria-hidden="true" />
               {{ t('analysis.save.saveAs') }}
             </button>
           </div>

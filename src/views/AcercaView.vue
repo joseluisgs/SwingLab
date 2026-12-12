@@ -225,9 +225,7 @@ const THANKS = [
 
 .sl-about__block h2 {
   margin: 0;
-  font-size: var(--sl-text-base);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: var(--sl-text-h2);
   color: var(--sl-text-subtle);
 }
 

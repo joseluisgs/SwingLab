@@ -214,7 +214,7 @@
       "damperNeedsStrings": "El antivibrador se pega al cordaje: sin cuerdas no se monta",
       "extra": "Datos que conozcas",
       "extraHint": "Añade solo lo que sepas de verdad: lo demás sale por defecto o se estima y así se declara en el informe",
-      "add": "+ Añadir dato",
+      "add": "Añadir dato",
       "addAll": "Has añadido todos los datos de la ficha",
       "remove": "Quitar {field}",
       "generate": "Ver informe",

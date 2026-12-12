@@ -204,7 +204,7 @@ n &\approx 0{,}314
 
 .sl-physics__title {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-physics__desc {
