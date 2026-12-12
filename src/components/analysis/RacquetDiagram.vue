@@ -87,6 +87,9 @@ const bandWidthCm = computed(() => Math.max(props.nodeCm - props.copCm, 0))
 const beforeBalanceX = computed(() => cmToX((props.before?.balanceMm ?? 0) / 10))
 const beforeCopX = computed(() => cmToX(props.before?.copCm ?? 0))
 const beforeNodeX = computed(() => cmToX(props.before?.nodeCm ?? 0))
+/** Ancho de la banda del «antes» en unidades del SVG (como el después);
+ *  `beforeBandW` está en cm y es solo para el halo. */
+const beforeBandWX = computed(() => Math.max(beforeNodeX.value - beforeCopX.value, 2))
 const beforeBandW = computed(() =>
   Math.max((props.before?.nodeCm ?? 0) - (props.before?.copCm ?? 0), 2),
 )
@@ -211,6 +214,41 @@ const balanceDistance = computed(() =>
           :ry="haloRy"
           class="sl-diagram__haloBefore"
         />
+
+        <!-- ============ ANTES (azul): sin las masas añadidas ============
+             Pinta PRIMERO, debajo del «después» (petición del autor,
+             12/12/2026: «primero el azul y luego el naranja encima»). Son
+             casi coincidentes (2 g mueven el balance 1 o 2 mm), así que el
+             naranja tapa lo suyo y el azul asoma por los bordes. Todo lo del
+             antes va hueco o discontinuo. -->
+        <g v-if="before" class="sl-diagram__before">
+          <rect
+            :x="beforeCopX"
+            :y="RACQUET.axisY - 9"
+            :width="beforeBandWX"
+            height="18"
+            rx="4"
+            class="sl-diagram__bandBefore"
+          />
+          <!-- Mismo RADIO que el estado actual (9): si el «antes» fuese más
+               grande, el círculo azul envolvería al naranja y parecería que
+               uno queda dentro del otro. Lo único que cambia es la posición
+               (y el relleno: lo suyo va hueco o discontinuo). -->
+          <circle :cx="beforeCopX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
+          <circle :cx="beforeNodeX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
+          <line
+            :x1="beforeBalanceX"
+            y1="34"
+            :x2="beforeBalanceX"
+            :y2="GROUND_Y - FULCRUM_H"
+            class="sl-diagram__balanceLineBefore"
+          />
+          <path
+            :d="`M${beforeBalanceX} ${GROUND_Y - FULCRUM_H} L${beforeBalanceX + 26} ${GROUND_Y} L${beforeBalanceX - 26} ${GROUND_Y} Z`"
+            class="sl-diagram__fulcrumBefore"
+          />
+        </g>
+
         <ellipse
           :cx="bandCx"
           :cy="RACQUET.axisY"
@@ -263,39 +301,6 @@ const balanceDistance = computed(() =>
           class="sl-diagram__fulcrum"
         />
 
-        <!-- ============ ANTES (azul): sin las masas añadidas ============
-             Va el ÚLTIMO de los marcadores: son casi coincidentes (2 g mueven
-             el balance 1 o 2 mm), así que se pinta encima del estado actual
-             para que el recorrido se lea. Todo lo suyo va hueco o discontinuo,
-             para que el naranja del «después» siga asomando por debajo. -->
-        <g v-if="before" class="sl-diagram__before">
-          <rect
-            :x="beforeCopX"
-            :y="RACQUET.axisY - 9"
-            :width="beforeBandW"
-            height="18"
-            rx="4"
-            class="sl-diagram__bandBefore"
-          />
-          <!-- Mismo RADIO que el estado actual (9): si el «antes» fuese más
-               grande, el círculo azul envolvería al naranja y parecería que
-               uno queda dentro del otro. Lo único que cambia es la posición
-               (y el relleno: lo suyo va hueco o discontinuo). -->
-          <circle :cx="beforeCopX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
-          <circle :cx="beforeNodeX" :cy="RACQUET.axisY" r="9" class="sl-diagram__markRingBefore" />
-          <line
-            :x1="beforeBalanceX"
-            y1="34"
-            :x2="beforeBalanceX"
-            :y2="GROUND_Y - FULCRUM_H"
-            class="sl-diagram__balanceLineBefore"
-          />
-          <path
-            :d="`M${beforeBalanceX} ${GROUND_Y - FULCRUM_H} L${beforeBalanceX + 26} ${GROUND_Y} L${beforeBalanceX - 26} ${GROUND_Y} Z`"
-            class="sl-diagram__fulcrumBefore"
-          />
-        </g>
-
         <!-- ============ rótulos: SIEMPRE los últimos ============
              Sin halo de fondo (se leía como sombreado y ensuciaba). El CoP va
              a la DERECHA de su ○: anclado a la izquierda cruzaba la línea
@@ -321,7 +326,19 @@ const balanceDistance = computed(() =>
         fill="none"
         role="presentation"
       >
-        <!-- banda CoP → nodo, a la MISMA escala que la raqueta de arriba -->
+        <!-- banda del ANTES: azul discontinuo y sin relleno, al estilo de la
+             marca de balance del antes. Pinta PRIMERO, debajo del naranja
+             («primero el azul y luego el naranja encima», 12/12/2026). -->
+        <rect
+          v-if="before"
+          :x="beforeCopX"
+          y="14"
+          :width="beforeBandWX"
+          height="40"
+          class="sl-diagram__ruleBandBefore"
+        />
+
+        <!-- banda CoP → nodo («después»), a la MISMA escala que la raqueta -->
         <rect
           :x="copX"
           y="14"
@@ -565,9 +582,21 @@ const balanceDistance = computed(() =>
   overflow: visible;
 }
 
+/* La banda del «después» se queda rellena (como siempre); el «antes» se
+   añade encima en azul discontinuo y sin relleno. */
 .sl-diagram__ruleBand {
   fill: var(--sl-mark);
   fill-opacity: 0.55;
+}
+
+/* Banda del «antes» en la regla: solo trazo discontinuo, sin relleno —
+   al estilo de la marca de balance del antes (petición del autor,
+   12/12/2026). */
+.sl-diagram__ruleBandBefore {
+  fill: none;
+  stroke: var(--sl-accent);
+  stroke-width: 3;
+  stroke-dasharray: 4 5;
 }
 
 .sl-diagram__ruleBalance {

@@ -121,7 +121,7 @@ sitios»)**, en una segunda tanda:
 | «Guardar como» (QR) | `faFloppyDisk` |
 | «Encender/apagar la cámara» (escáner) | `faQrcode` / `faXmark` |
 | «Cargar el análisis/último experimento guardado» | `faUpload` |
-| «Nuevo análisis» / «Empezar uno nuevo» / «Nuevo experimento» | `faPlus` |
+| «Nuevo análisis» / «Nuevo experimento» | `faPlus` |
 | «Quitar este peso», `×` de la fila y «Limpiar todo» | `faTrash` |
 | Acordeón de consejos: `−`/`+` textual | `faMinus` / `faPlus` |
 | «Empezar a personalizar» (hero) | `faWrench` |

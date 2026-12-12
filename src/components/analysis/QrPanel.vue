@@ -2,7 +2,12 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload, faFloppyDisk, faShareNodes } from '@fortawesome/free-solid-svg-icons'
+import {
+  faDownload,
+  faFilePdf,
+  faFloppyDisk,
+  faShareNodes,
+} from '@fortawesome/free-solid-svg-icons'
 import { analysisUrl } from '@/services/analysis/codec'
 import type { AnalysisInput } from '@/services/analysis/schema'
 
@@ -95,6 +100,11 @@ function save(): void {
   window.setTimeout(() => (savedOk.value = false), 2500)
 }
 
+/** «Descargar PDF»: la impresión del informe que enmarca este panel. */
+function printReport(): void {
+  window.print()
+}
+
 onMounted(render)
 watch(shareUrl, render)
 </script>
@@ -130,6 +140,10 @@ watch(shareUrl, render)
           <button type="button" class="sl-btn sl-btn--ghost" @click="copy">
             <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
             {{ copied ? t('analysis.save.copied') : t('analysis.save.copy') }}
+          </button>
+          <button type="button" class="sl-btn sl-btn--primary" @click="printReport">
+            <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
+            {{ t('analysis.save.pdf') }}
           </button>
         </div>
 

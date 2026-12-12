@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faFilePdf, faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
+import { faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import {
   BALANCE_RULE,
@@ -34,8 +34,9 @@ import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/service
  * barras de rango, el análisis (MGR/I, RW, punto dulce) y el diagrama.
  *
  * Sin animaciones (decisión del autor) y con estilos de impresión propios:
- * el botón «guardar en pdf» es `window.print()` y la hoja A4 sale con la
- * identidad de la app (tokens, Ubuntu, fondo claro).
+ * la impresión sale de «Descargar PDF» en el bloque del QR (`window.print()`)
+ * y la hoja A4 sale con la identidad de la app (tokens, Ubuntu, fondo
+ * claro).
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
@@ -274,10 +275,6 @@ const title = computed(() => props.report.alias || t('analysis.report.title'))
 const racquet = computed(() => props.report.input.racquet ?? null)
 
 /* --------------------------- acciones --------------------------- */
-
-function print(): void {
-  window.print()
-}
 </script>
 
 <template>
@@ -321,10 +318,6 @@ function print(): void {
       </ul>
 
       <div class="sl-report__actions no-print">
-        <button type="button" class="sl-btn sl-btn--primary" @click="print">
-          <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
-          {{ t('analysis.report.print') }}
-        </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="emit('edit')">
           <FontAwesomeIcon :icon="faPencil" aria-hidden="true" />
           {{ t('analysis.report.edit') }}
