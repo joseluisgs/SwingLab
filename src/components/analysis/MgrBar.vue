@@ -143,15 +143,18 @@ const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
 }
 
 /* En oscuro el fondo es casi negro: al 50 % los tonos se apagan, así que
-   suben a 70 % para que las tres zonas se distingan igual que en claro. */
-:root[data-theme='dark'] .sl-mgr__zone--polarized {
-  background: color-mix(in srgb, var(--sl-info) 70%, transparent);
-}
-:root[data-theme='dark'] .sl-mgr__zone--neutral {
-  background: color-mix(in srgb, var(--sl-success) 70%, transparent);
-}
-:root[data-theme='dark'] .sl-mgr__zone--depolarized {
-  background: color-mix(in srgb, var(--sl-warning) 70%, transparent);
+   suben a 70 % para que las tres zonas se distingan igual que en claro.
+   Solo en pantalla: en papel mandan los tonos del tema claro. */
+@media screen {
+  :root[data-theme='dark'] .sl-mgr__zone--polarized {
+    background: color-mix(in srgb, var(--sl-info) 70%, transparent);
+  }
+  :root[data-theme='dark'] .sl-mgr__zone--neutral {
+    background: color-mix(in srgb, var(--sl-success) 70%, transparent);
+  }
+  :root[data-theme='dark'] .sl-mgr__zone--depolarized {
+    background: color-mix(in srgb, var(--sl-warning) 70%, transparent);
+  }
 }
 
 .sl-mgr__marker {

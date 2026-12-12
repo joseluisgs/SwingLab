@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faQrcode, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 /**
  * Escáner de QR con la cámara (objetivo obligatorio del autor): abre el
@@ -87,12 +89,14 @@ onBeforeUnmount(stop)
       data-testid="scan-start"
       @click="start"
     >
+      <FontAwesomeIcon :icon="faQrcode" aria-hidden="true" />
       {{ t('analysis.scan.start') }}
     </button>
 
     <div v-else class="sl-scan__view">
       <video ref="video" class="sl-scan__video" playsinline muted />
       <button type="button" class="sl-btn sl-btn--ghost" data-testid="scan-stop" @click="stop">
+        <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
         {{ t('analysis.scan.stop') }}
       </button>
     </div>

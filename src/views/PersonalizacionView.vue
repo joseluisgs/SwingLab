@@ -46,12 +46,14 @@ const section = computed(() => (flow.value === 'direct' ? 'personalizacion' : 'i
 
 <template>
   <div class="sl-container sl-rise sl-flow">
-    <div class="sl-flow__switch" role="tablist" :aria-label="t('sections.personalizacion.title')">
+    <!-- misma píldora que el resto de la app: .sl-tablist / .sl-tab de
+         lab.css. -->
+    <div class="sl-tablist" role="tablist" :aria-label="t('sections.personalizacion.title')">
       <button
         v-for="tab in TABS"
         :key="tab.id"
         type="button"
-        class="sl-flow__btn"
+        class="sl-tab"
         :class="{ 'is-active': flow === tab.id }"
         :aria-selected="flow === tab.id"
         role="tab"
@@ -69,41 +71,5 @@ const section = computed(() => (flow.value === 'direct' ? 'personalizacion' : 'i
 .sl-flow {
   display: grid;
   gap: var(--sl-space-4);
-}
-
-/* Interruptor de pestañas: mismo patrón segmentado que Configuración. */
-.sl-flow__switch {
-  display: flex;
-  gap: var(--sl-space-1);
-  padding: var(--sl-space-1);
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-control);
-  justify-self: start;
-}
-
-.sl-flow__btn {
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-5);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
-  color: var(--sl-text-mute);
-  font: inherit;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--sl-dur-fast) var(--sl-ease-out),
-    color var(--sl-dur-fast) var(--sl-ease-out);
-}
-
-.sl-flow__btn:hover {
-  color: var(--sl-text);
-}
-
-.sl-flow__btn.is-active {
-  background: var(--sl-bg-elv);
-  color: var(--sl-accent);
-  box-shadow: var(--sl-elev-1);
 }
 </style>

@@ -76,6 +76,11 @@ export type BalanceDisplay = 'distance' | 'points' | 'both'
  *
  * El locale solo afecta al separador decimal; las unidades son iguales en
  * ambos idiomas (cm/in/pts/HL/HH son convención de la materia).
+ *
+ * `decimals` (por defecto 1) sube la precisión del modo `distance` en métrico:
+ * la experimentación pide 2, porque con 1 el antes y el después no cuadran con
+ * el delta en milímetros (32,0 → 32,2 con +2,4 mm; con 2 decimales,
+ * 32,00 → 32,24 y +2,4 mm cierran).
  */
 export function formatBalance(opts: {
   lengthMm: number
@@ -83,16 +88,18 @@ export function formatBalance(opts: {
   mode: BalanceDisplay
   units: 'metric' | 'imperial'
   locale: string
+  decimals?: number
 }): string {
   const { lengthMm, balanceMm, mode, units, locale } = opts
-  const num = (value: number, decimals: number): string =>
+  const decimals = opts.decimals ?? 1
+  const num = (value: number, places: number): string =>
     new Intl.NumberFormat(locale, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
+      minimumFractionDigits: places,
+      maximumFractionDigits: places,
     }).format(value)
 
   const distance =
-    units === 'metric' ? `${num(balanceMm / 10, 1)} cm` : `${num(balanceMm / 25.4, 2)} in`
+    units === 'metric' ? `${num(balanceMm / 10, decimals)} cm` : `${num(balanceMm / 25.4, 2)} in`
 
   const points = balanceMmToPoints(lengthMm, balanceMm)
   const pointsAbs = num(Math.abs(roundTo(points, 1)), 1)

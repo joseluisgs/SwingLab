@@ -374,7 +374,7 @@ onBeforeUnmount(() => {
 
 .sl-learn__h2 {
   margin: 0;
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-learn__lead {
@@ -523,18 +523,6 @@ onBeforeUnmount(() => {
   font-size: var(--sl-text-base);
   font-weight: var(--sl-weight-bold);
   color: var(--sl-accent);
-}
-
-.sl-exp__extra {
-  display: grid;
-  gap: var(--sl-space-2);
-  padding-top: var(--sl-space-3);
-  border-top: 1px solid var(--sl-divider);
-}
-.sl-exp__extra p {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
 }
 
 .sl-exp__head {

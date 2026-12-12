@@ -119,6 +119,60 @@ export function hoopRAt(xCm: number): number {
   return k <= 0 ? 0 : (RACQUET.headRy * Math.sqrt(k)) / SVG_PER_CM
 }
 
+/* --------------------- brazos de la garganta --------------------- */
+
+/**
+ * Brazos de la garganta, en unidades SVG: la curva que sale del mango y se
+ * engancha en la elipse. Es el `path` de `RacquetArt.vue`
+ *
+ * ```text
+ * M194 134C260 133 316.1 108.1 359 76.5   ← arriba; el de abajo es su espejo
+ * ```
+ *
+ * Igual que `GRIP`: **si cambia el dibujo, cambian estas cifras**. Medido en
+ * el dibujo, la garganta estrecha en la salida del mango (±16 unidades =
+ * 1,69 cm) y se abre hasta ±73,5 unidades = 7,74 cm donde se engancha en el
+ * aro (36,3 cm desde la base del puño).
+ */
+export const ARM = {
+  /** Salida del mango. */
+  from: { x: 194, y: 134 },
+  /** Punto de control 1. */
+  c1: { x: 260, y: 133 },
+  /** Punto de control 2. */
+  c2: { x: 316.1, y: 108.1 },
+  /** Enganche en la elipse. */
+  to: { x: 359, y: 76.5 },
+} as const
+
+/** Valor de una cúbica de Bézier en `t` (0..1). */
+function bezier(p0: number, p1: number, p2: number, p3: number, t: number): number {
+  const u = 1 - t
+  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3
+}
+
+/**
+ * Media anchura del brazo de la garganta, en cm desde el eje largo.
+ *
+ * La `x` de la curva es monótona (194 < 260 < 316,1 < 359), así que se
+ * resuelve por bisección. Fuera del tramo devuelve 0: el mango no hereda el
+ * ancho del brazo.
+ */
+export function armRAt(xCm: number): number {
+  const x = cmToX(xCm)
+  if (x < ARM.from.x || x > ARM.to.x) return 0
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 32; i++) {
+    const t = (lo + hi) / 2
+    if (bezier(ARM.from.x, ARM.c1.x, ARM.c2.x, ARM.to.x, t) < x) lo = t
+    else hi = t
+  }
+  const t = (lo + hi) / 2
+  const y = bezier(ARM.from.y, ARM.c1.y, ARM.c2.y, ARM.to.y, t)
+  return Math.max(0, (RACQUET.axisY - y) / SVG_PER_CM)
+}
+
 /** Claves de las posiciones del reloj del aro. */
 export type ClockId = 'none' | 'twelve' | 'elevenOne' | 'tenTwo' | 'threeNine'
 

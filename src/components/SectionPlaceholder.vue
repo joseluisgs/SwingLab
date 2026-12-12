@@ -14,6 +14,11 @@ import type { SectionId } from '@/types/sections'
  * están guardadas para cuando la página vuelva a necesitarlas. Si se vuelven a
  * usar, hay que recuperar aquí la rama por `settings.units` y las aserciones
  * de `/igualacion` que había en `tests/e2e/units.spec.ts`.
+ *
+ * **No lleva `sl-container` en la raíz**: quien lo enmarca decide. En
+ * `/igualacion` e `/inversa` lo añade la vista (es hijo directo de `main`);
+ * en `/personalizacion` el contenedor ya está arriba y anidar otro hacía que
+ * la caja se saliera del suyo a 320 px (bug medido 11/12/2026).
  */
 const props = defineProps<{ section: SectionId }>()
 
@@ -24,7 +29,7 @@ const text = computed(() => t(`sections.${props.section}.text`))
 </script>
 
 <template>
-  <section class="sl-placeholder sl-container sl-rise">
+  <section class="sl-placeholder sl-rise">
     <p class="sl-placeholder__badge">{{ t('common.soon') }}</p>
     <h1 class="sl-placeholder__title">{{ title }}</h1>
     <p class="sl-placeholder__text">{{ text }}</p>
@@ -59,6 +64,9 @@ const text = computed(() => t(`sections.${props.section}.text`))
 
 .sl-placeholder__title {
   margin: 0;
+  /* Si aun así faltara sitio, se parte la palabra antes que desbordar
+     (el tamaño ya lo pone el `h1` fluido de `base.css`). */
+  overflow-wrap: anywhere;
 }
 
 .sl-placeholder__text {
@@ -69,6 +77,12 @@ const text = computed(() => t(`sections.${props.section}.text`))
 }
 
 .sl-placeholder__link {
+  display: inline-flex;
+  align-items: center;
+  /* Objetivo táctil mínimo (44 px): medido 58×25 px antes del arreglo
+     (12/12/2026), por debajo del mínimo propio `--sl-tap`. */
+  min-height: var(--sl-tap);
+  padding-inline: var(--sl-space-2);
   font-weight: var(--sl-weight-medium);
   text-decoration: none;
 }

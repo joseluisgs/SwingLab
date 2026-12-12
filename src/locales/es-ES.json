@@ -1,18 +1,9 @@
 {
   "app": {
-    "name": "SwingLab Tennis",
-    "description": "Personaliza tu raqueta de tenis con cálculos reales, visualización interactiva y un análisis que razona por qué."
+    "name": "SwingLab Tennis"
   },
   "common": {
-    "loading": "Cargando…",
     "close": "Cerrar",
-    "back": "Volver",
-    "next": "Siguiente",
-    "accept": "Aceptar",
-    "cancel": "Cancelar",
-    "reset": "Restablecer",
-    "copy": "Copiar",
-    "copied": "¡Copiado!",
     "soon": "En construcción",
     "skipContent": "Saltar al contenido",
     "backToTop": "Volver arriba"
@@ -21,7 +12,6 @@
     "label": "Navegación principal",
     "home": "Inicio",
     "personalizacion": "Personalización",
-    "inversa": "Receta",
     "igualacion": "Igualación",
     "analisis": "Análisis",
     "experimentacion": "Experimentación",
@@ -49,15 +39,15 @@
   },
   "balance": {
     "label": "Balance",
-    "distance": "distancia",
-    "points": "puntos",
-    "both": "ambos"
+    "distance": "Distancia",
+    "points": "Puntos",
+    "both": "Ambos"
   },
   "home": {
     "hero": {
       "eyebrow": "Laboratorio de personalización",
       "title": "La física de tu raqueta, en el bolsillo",
-      "subtitle": "Motor de cálculo sobre las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
+      "subtitle": "Motor de cálculo a partir de las especificaciones de tu raqueta: peso, balance, swingweight, twistweight, centro de percusión y punto dulce. Cada modificación se cuantifica antes de colocar una sola tira de plomo.",
       "ctaPrimary": "Empezar a personalizar",
       "ctaSecondary": "Conoce tu raqueta"
     },
@@ -71,8 +61,8 @@
     "personalizacion": {
       "title": "Personalización",
       "text": "Dos flujos, una sola vista. En la pestaña directa parte de las especificaciones de la raqueta y añade componentes —plomo, overgrip, encordado—; en la inversa parte del resultado buscado y obtén qué masas, en qué posiciones, producen el resultado deseado.",
-      "tabDirect": "directa",
-      "tabInverse": "inversa"
+      "tabDirect": "Directa",
+      "tabInverse": "Inversa"
     },
     "inversa": {
       "title": "Receta",
@@ -134,7 +124,7 @@
     "repo": "Código fuente",
     "license": "Licencia MIT",
     "creditsLabel": "Créditos y fuentes",
-    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero.",
+    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero. El catálogo de raquetas de la app procede de la API de Racqix (https://www.racqix.com).",
     "avatarAlt": "Retrato de José Luis González Sánchez",
     "web": "Web personal"
   },
@@ -174,11 +164,11 @@
       },
       "segments": {
         "title": "Reparto de masa (dos segmentos)",
-        "desc": "Modela la raqueta como asa y cabeza: da el balance desde los dos segmentos y la inercia. La masa de la cabeza pesa 7 veces más que la del asa para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
+        "desc": "Modela la raqueta como puño y cabeza: da el balance desde los dos segmentos y la inercia. La masa de la cabeza pesa 7 veces más que la del puño para determinar el swingweight: por eso el plomo de la cabeza se nota y el de la base del puño casi no."
       },
       "ratio": {
         "title": "Reparto desde el balance",
-        "desc": "Deduce cuánto pesa la cabeza respecto al asa a partir del balance medido, sin tener que abrir la raqueta."
+        "desc": "Deduce cuánto pesa la cabeza respecto al puño a partir del balance medido, sin tener que abrir la raqueta."
       },
       "copCross": {
         "title": "Centro de percusión por segmentos",
@@ -194,270 +184,336 @@
       }
     }
   },
+  "racqix": {
+    "search": {
+      "label": "Buscar una raqueta real",
+      "placeholder": "marca o modelo, p. ej. «pure drive»",
+      "loading": "cargando las raquetas…",
+      "empty": "sin resultados: prueba con otra marca o modelo",
+      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano"
+    },
+    "photo": {
+      "open": "Ver la foto de {name} en grande",
+      "close": "Cerrar la foto"
+    },
+    "picked": {
+      "label": "Raqueta elegida",
+      "kicker": "Raqueta elegida"
+    }
+  },
   "analysis": {
     "form": {
-      "basics": "tus datos",
-      "mounted": "estado de montaje",
-      "mountedHint": "marca lo que lleva montado justo cuando la pesas",
+      "basics": "Tus datos al medirla",
+      "mounted": "Estado de montaje",
+      "mountedHint": "Marca lo que lleva montado justo cuando la mides (porque lo mismo hay más que pesar)",
       "mount": {
-        "strung": "encordada",
-        "overgrip": "overgrip",
-        "damper": "antivibrador"
+        "strung": "Encordada",
+        "overgrip": "Overgrip",
+        "damper": "Antivibrador"
       },
-      "damperNeedsStrings": "el antivibrador se pega al cordaje: sin cuerdas no se monta",
-      "extra": "datos que conozcas",
-      "extraHint": "añade solo lo que sepas de verdad: lo demás sale por defecto o se estima y así se declara en el informe",
-      "add": "+ añadir dato",
-      "addAll": "has añadido todos los datos del catálogo",
-      "remove": "quitar {field}",
-      "generate": "ver informe",
-      "reset": "empezar de cero",
-      "fix": "corrige los datos marcados para generar el informe",
-      "aliasHint": "p. ej. mi ezone"
+      "damperNeedsStrings": "El antivibrador se pega al cordaje: sin cuerdas no se monta",
+      "extra": "Datos que conozcas",
+      "extraHint": "Añade solo lo que sepas de verdad: lo demás sale por defecto o se estima y así se declara en el informe",
+      "add": "Añadir dato",
+      "addAll": "Has añadido todos los datos de la ficha",
+      "remove": "Quitar {field}",
+      "generate": "Ver informe",
+      "reset": "Empezar de cero",
+      "fix": "Corrige los datos marcados para generar el informe",
+      "aliasHint": "P. ej. mi ezone"
     },
     "field": {
-      "weight": "peso",
-      "balance": "balance",
-      "alias": "nombre del informe",
-      "length": "longitud",
-      "head": "superficie de la cabeza",
-      "gripLen": "longitud del puño",
-      "pattern": "patrón de encordado",
-      "stringWeight": "peso de las cuerdas",
-      "overgripWeight": "peso del overgrip",
-      "damperWeight": "peso del antivibrador",
-      "damperPosition": "posición del antivibrador",
-      "sw": "swingweight",
-      "tw": "twistweight",
-      "ra": "rigidez (ra)"
+      "weight": "Peso",
+      "balance": "Balance",
+      "alias": "Nombre del informe",
+      "length": "Longitud",
+      "head": "Superficie de la cabeza",
+      "gripLen": "Longitud del puño",
+      "pattern": "Patrón de encordado",
+      "stringWeight": "Peso de las cuerdas",
+      "overgripWeight": "Peso del overgrip",
+      "damperWeight": "Peso del antivibrador",
+      "damperPosition": "Posición del antivibrador",
+      "sw": "Swingweight",
+      "tw": "Twistweight",
+      "ra": "Rigidez (RA)"
     },
     "unit": {
       "g": "g",
       "mm": "mm",
       "cm": "cm",
       "in2": "in²",
-      "kg": "kg",
       "kgcm2": "kg·cm²",
       "pt": "pt"
     },
     "error": {
-      "required": "este dato hace falta",
-      "range": "entre {min} y {max}: has puesto {value}",
-      "number": "escribe un número",
-      "pattern": "patrón no válido: usa algo como 16×19 o 18×20",
-      "alias": "máximo {max} caracteres",
-      "damperNeedsStrings": "sin cuerdas no hay antivibrador",
-      "damperPosition": "la posición del antivibrador tiene que quedar dentro de la raqueta (máx. {max} cm)",
-      "gripLength": "el puño no puede llegar hasta donde empieza la cabeza (máx. {max} cm)",
-      "ra": "el ra tiene que estar entre 40 y 90: has puesto {value}",
-      "frameMass": "con ese peso el marco quedaría en {value} g, por debajo del mínimo de {min} g: no cuadra",
-      "balanceLength": "con esa longitud el balance no puede pasar de {max} mm",
-      "version": "este enlace es de otra versión de la app",
-      "load": "no se pudo leer el análisis del enlace: está corrupto o pertenece a otra versión de la app"
+      "required": "Este dato hace falta",
+      "range": "Entre {min} y {max}: has puesto {value}",
+      "number": "Escribe un número",
+      "pattern": "Patrón no válido: usa algo como 16×19 o 18×20",
+      "alias": "Máximo {max} caracteres",
+      "damperNeedsStrings": "Sin cuerdas no hay antivibrador",
+      "damperPosition": "La posición del antivibrador tiene que quedar dentro de la raqueta (máx. {max} cm)",
+      "gripLength": "El puño no puede llegar hasta donde empieza la cabeza (máx. {max} cm)",
+      "frameMass": "Con ese peso el marco quedaría en {value} g, por debajo del mínimo de {min} g: no cuadra",
+      "balanceLength": "Con esa longitud el balance no puede pasar de {max} mm",
+      "version": "Este enlace es de otra versión de la app",
+      "load": "No se pudo leer el análisis del enlace: está corrupto o pertenece a otra versión de la app"
+    },
+    "warn": {
+      "swUnstrung": "Ese SW ({value}) parece medido con cuerdas: sin encordar se llega hasta {max}. Si es tu medición, déjalo; si viene de la ficha, revisa el estado de montaje.",
+      "swStrung": "Ese SW ({value}) parece bajo para ir encordado: con cuerdas se espera {min} o más."
     },
     "badge": {
-      "introduced": "introducido",
-      "default": "por defecto",
-      "estimated": "estimado"
+      "introduced": "Introducido",
+      "catalog": "De serie",
+      "default": "Por defecto",
+      "estimated": "Estimado"
     },
     "range": {
-      "typical": "típico"
+      "typical": "Típico"
     },
     "mass": {
-      "frame": "marco",
-      "strings": "cuerdas",
-      "overgrip": "overgrip",
-      "damper": "antivibrador",
-      "alt": "reparto de la masa: {total} g en total"
+      "frame": "Marco",
+      "strings": "Cuerdas",
+      "overgrip": "Overgrip",
+      "damper": "Antivibrador",
+      "alt": "Reparto de la masa: {total} g en total"
     },
     "derived": {
       "mgr": "MGR/I",
-      "recoil": "inercia de retroceso",
-      "cop": "centro de percusión",
-      "node": "nodo de vibración",
-      "band": "banda del punto dulce"
+      "recoil": "Inercia de retroceso",
+      "cop": "Centro de percusión",
+      "node": "Nodo de vibración",
+      "band": "Banda del punto dulce"
     },
     "polarization": {
-      "polarized": "polarizada",
-      "neutral": "zona normal",
-      "depolarized": "despolarizada"
+      "polarized": "Polarizada",
+      "neutral": "Zona normal",
+      "depolarized": "Despolarizada"
     },
     "polarizationText": {
-      "polarized": "masa en los extremos: látigo y más spin",
-      "neutral": "zona de equilibrio entre empuje y control",
-      "depolarized": "masa hacia el centro: empuje, bloque y control"
+      "polarized": "Masa en los extremos: látigo y más spin",
+      "neutral": "Zona de equilibrio entre empuje y control",
+      "depolarized": "Masa hacia el centro: empuje, bloque y control"
     },
     "raClass": {
-      "soft": "blando",
-      "medium": "medio",
-      "stiff": "rígido",
-      "veryStiff": "muy rígido"
+      "soft": "Blando",
+      "medium": "Medio",
+      "stiff": "Rígido",
+      "veryStiff": "Muy rígido"
     },
     "insights": {
-      "title": "lo que dice el modelo",
-      "componentsNote": "lo que suma cada pieza montada (cuerdas, overgrip, antivibrador) al sw y al balance de la raqueta.",
-      "componentsEmpty": "sin componentes montados: la raqueta es solo el marco.",
-      "colComponent": "componente",
-      "colMass": "masa · posición"
+      "title": "Lo que dice el modelo",
+      "componentsNote": "Lo que suma cada pieza montada (cuerdas, overgrip, antivibrador) al SW y al balance de la raqueta.",
+      "componentsEmpty": "Sin componentes montados: la raqueta es solo el marco.",
+      "colComponent": "Componente",
+      "colMass": "Masa · posición"
     },
-    "zones": {
-      "twelve": "12 (punta)",
-      "tenTwo": "10 y 2",
-      "threeNine": "3 y 9",
-      "throat": "garganta",
-      "handle": "mango",
-      "butt": "base del puño"
-    },
-    "feel": {
-      "heavy": "cabezota: potencia cruda, pero se hace larga de mover en devoluciones rápidas.",
-      "stable": "estable: mucha masa en el aro; aguanta el golpe fuerte pero pide timing.",
-      "fast": "rápida: acelera enseguida, ideal si llegas tarde, pero perdona menos los errores.",
-      "block": "de bloque: masa repartida que ayuda a devolver con el golpe corto y a controlar.",
-      "maneuver": "maniobra: balance hacia el mango, se coloca enseguida, con algo menos de plow through.",
-      "balanced": "equilibrada: ni se te va de las manos ni te falta masa; un punto de partida sensato."
-    },
+    "zones": {},
+    "feel": {},
     "report": {
-      "title": "informe de análisis",
-      "kicker": "análisis de raqueta",
-      "sub": "los datos que has introducido, de dónde sale cada número y cómo se comporta la raqueta",
-      "data": "datos de la raqueta",
-      "mass": "cómo está configurada",
-      "ranges": "dónde queda tu raqueta",
-      "derived": "cómo se comporta",
-      "diagram": "diagrama · balance / punto dulce",
-      "print": "guardar en pdf",
-      "edit": "editar datos",
-      "reset": "empezar de nuevo",
-      "foot": "las medidas son orientativas: cálculo teórico sobre los datos introducidos, no sustituye a una medición en máquina"
+      "title": "Informe de análisis",
+      "kicker": "Análisis de raqueta",
+      "sub": "Tus datos, de dónde sale cada número y qué dicen de cómo se comporta tu raqueta.",
+      "data": "Datos de la raqueta",
+      "mass": "Cómo está configurada",
+      "ranges": "Tu raqueta en comparación con la media",
+      "derived": "Cómo se comporta",
+      "diagram": "Diagrama · balance / punto dulce",
+      "print": "Guardar en PDF",
+      "edit": "Editar datos",
+      "reset": "Nuevo análisis",
+      "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
     },
     "diagram": {
-      "balance": "balance",
-      "cop": "cop",
-      "node": "nodo",
-      "alt": "diagrama de la raqueta con el punto de balance y la banda del punto dulce marcados",
+      "alt": "Diagrama de la raqueta con el punto de balance y la banda del punto dulce marcados",
       "unit": {
         "metric": "cm desde la base del puño",
-        "imperial": "pulgadas desde la base del puño"
+        "imperial": "Pulgadas desde la base del puño"
       }
     },
     "save": {
-      "title": "guardar y compartir",
-      "hint": "descarga el qr para abrir este análisis en otro móvil, o salvalo con nombre para volver a usarlo cuando quieras",
-      "saveAs": "salvar como",
-      "loading": "preparando el qr…",
-      "name": "nombre del análisis",
-      "download": "descargar qr",
-      "copy": "copiar enlace",
-      "copied": "enlace copiado",
-      "saved": "guardado en este dispositivo",
-      "list": "tus análisis guardados",
-      "empty": "aún no has guardado ningún análisis",
-      "load": "cargar",
-      "delete": "borrar",
-      "last": "tienes un análisis guardado",
-      "lastHint": "puedes cargarlo o empezar uno nuevo",
-      "loadLast": "cargar el guardado",
-      "new": "nuevo análisis"
+      "title": "Guardar y compartir",
+      "hint": "Descarga el QR para abrir este análisis en otro móvil, o guárdalo con nombre para recuperarlo cuando quieras.",
+      "saveAs": "Guardar como",
+      "loading": "Preparando el QR…",
+      "name": "Nombre del análisis",
+      "download": "Descargar QR",
+      "pdf": "Descargar PDF",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "saved": "Guardado en este dispositivo",
+      "list": "Tus análisis guardados",
+      "empty": "Aún no has guardado ningún análisis",
+      "load": "Cargar",
+      "delete": "Borrar",
+      "last": "Tienes un análisis guardado",
+      "lastHint": "Puedes cargarlo o empezar uno nuevo",
+      "loadLast": "Cargar el análisis guardado",
+      "new": "Nuevo análisis"
     },
     "scan": {
-      "title": "escanear un qr con la cámara",
-      "hint": "apunta a un qr impreso o en pantalla para cargar ese análisis aquí",
-      "start": "encender la cámara",
-      "stop": "apagar la cámara",
-      "denied": "no se pudo abrir la cámara: revisa el permiso del navegador",
-      "bad": "ese qr no es un análisis válido de swinglab"
+      "title": "Escanear un QR con la cámara",
+      "hint": "Apunta a un QR impreso o en pantalla para cargar ese análisis aquí",
+      "start": "Encender la cámara",
+      "stop": "Apagar la cámara",
+      "denied": "No se pudo abrir la cámara: revisa el permiso del navegador",
+      "bad": "Ese QR no es un análisis válido de SwingLab"
     }
   },
   "experiment": {
-    "title": "experimentación",
+    "title": "Experimentación",
+    "offer": {
+      "last": "Tienes un experimento guardado",
+      "hint": "Puedes cargarlo o empezar uno nuevo",
+      "load": "Cargar el experimento guardado",
+      "new": "Nuevo experimento"
+    },
+    "save": {
+      "list": "Tus experimentos guardados",
+      "empty": "Aún no has guardado ningún experimento"
+    },
     "tabs": {
-      "weights": "pesos",
-      "advice": "consejos"
+      "weights": "Pesos",
+      "advice": "Consejos",
+      "data": "Datos"
     },
     "weights": {
-      "hint": "elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar)",
-      "mass": "masa",
-      "position": "posición en la raqueta",
-      "stageAlt": "raqueta con los pesos colocados",
-      "add": "añadir peso",
-      "remove": "quitar este peso",
-      "clear": "vaciar todos",
-      "empty": "aún no has colocado ningún peso: elige masa y posición y pulsa «añadir peso»"
+      "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
+      "mass": "Masa",
+      "stepDown": "Quitar 0,1 g",
+      "stepUp": "Añadir 0,1 g",
+      "position": "Posición en la raqueta",
+      "stageAlt": "Raqueta con los pesos colocados",
+      "add": "Añadir peso",
+      "remove": "Quitar este peso",
+      "new": "Nuevo experimento",
+      "positionLabel": "Posición",
+      "nodesLabel": "Posición",
+      "nodes": {
+        "tip": "12",
+        "upper": "10/2",
+        "wide": "9/3",
+        "throat": "Garganta",
+        "butt": "Tapón del puño",
+        "free": "Posición libre"
+      },
+      "state": "Raqueta de partida: {mass} g {state}",
+      "stateStrung": "encordado",
+      "stateUnstrung": "sin encordar",
+      "clear": "Limpiar todo",
+      "empty": "Aún no has colocado ningún peso: elige masa y posición y pulsa «Añadir peso».",
+      "lateral": "Desplazamiento lateral",
+      "axis": "Sobre el eje",
+      "paired": "Se reparte en dos pesos de {mass} g (3 y 9)",
+      "twoBalls": "2 × {mass} g",
+      "deselect": "Dejar de editar"
     },
-    "advice": {
-      "question": "¿qué buscas?",
-      "goals": {
-        "stability": "más estabilidad",
-        "power": "más potencia",
-        "maneuver": "más maniobrabilidad",
-        "sweet": "punto dulce más grande",
-        "arm": "brazo más cómodo"
+    "tips": {
+      "title": "Consejos para ajustar tu raqueta",
+      "intro": "Diez consejos con una explicación sencilla y el ajuste de la raqueta para ver qué aporta cada modificación.",
+      "alt": "Raqueta con las masas del consejo colocadas",
+      "apply": "Aplicar receta",
+      "chart": {
+        "sw": "Swingweight",
+        "tw": "Twistweight",
+        "balance": "Balance",
+        "hint": "Efecto sobre una raqueta de 300 g y 32,0 cm sin encordar"
       },
-      "stability": {
-        "why": "la cara se te tuerce en los golpes descentrados",
-        "r1": {
-          "where": "2 g a las 3 y 2 g a las 9 (4 g en total)",
-          "effect": "máxima estabilidad torsional: el punto dulce se ancha (tw +0,68) y el sw sube solo 7,6",
-          "care": "no es la receta de potencia: el empuje crece menos que con masa en punta"
-        },
-        "r2": {
-          "where": "1 g a las 10 y 1 g a las 2 (2 g en total)",
-          "effect": "estabilidad con más empuje: sw +5,2 y el punto dulce sube un poco",
-          "care": "si lo que te falta es potencia, mejor 4 g repartidos en esas dos zonas"
-        }
+      "side": {
+        "title": "Estabilidad en los golpes descentrados: 3 y 9",
+        "text": "La masa que pongas a los lados es la que más twistweight aporta por gramo: se aleja del eje largo y la raqueta se resiste a girar cuando la bola cae descentrada. Reparte los gramos por igual en los dos lados para no desnivelar la raqueta.",
+        "care": "A cambio sube el swingweight: lo que en la punta cuesta el doble, aquí cuesta la mitad. Si además fallas por la parte alta del cordaje, prueba con las 10 y 2."
       },
-      "power": {
-        "why": "la bola te sale corta con swing completo",
-        "r1": {
-          "where": "4 g a las 12",
-          "effect": "máxima potencia: sw +12,4 y el punto dulce sube ~1 cm",
-          "care": "es lo que más carga el swing y más tarda el contacto: no te pases"
-        },
-        "r2": {
-          "where": "2 g a las 10 y 2 g a las 2 (4 g en total)",
-          "effect": "compromiso potencia + estabilidad: sw +10,4 y tw +0,24",
-          "care": "paga sw en maniobrabilidad: el marco se siente más pesado de girar"
-        }
+      "upper": {
+        "title": "Potencia sin penalizar tanto el swing: 10 y 2",
+        "text": "La esquina superior sube bastante el swingweight por menos gramos que la punta y deja el punto dulce un poco más arriba: va bien a quien golpea en la zona alta de la cara.",
+        "care": "El balance se va hacia la cabeza unos milímetros por cada par de gramos; si la raqueta te queda cabezona, compensa en el puño."
       },
-      "maneuver": {
-        "why": "llegas tarde y el marco se te queda pesado de girar",
-        "r1": {
-          "where": "1-2 g en la base del puño (contrapeso)",
-          "effect": "balance más hl: el marco gira antes y sube el mgr/i (sensación «bloque»)",
-          "care": "resta plow through: la bola te empuja un poco más"
-        },
-        "r2": {
-          "where": "quito masa de punta si la hay",
-          "effect": "sw más bajo: aceleración más rápida en preparaciones cortas",
-          "care": "pierde profundidad: si tu swing es largo, piénsalo dos veces"
-        }
+      "tip": {
+        "title": "Potencia y empuje: 12 en punto",
+        "text": "Es el punto más lejos de la mano y el que más SW sube por gramo: unos 3,2. Es la vía rápida para que la bola salga con más fuerza y para que la raqueta no retroceda ante la bola dura.",
+        "care": "Es el cambio que más se nota y el que más cuesta en la preparación: empieza con 2 g y déjalo dos sesiones antes de subir."
       },
-      "sweet": {
-        "why": "fallas más de lo que deberías en los bordes del cordaje",
-        "r1": {
-          "where": "bajar la tensión 1-2 kg",
-          "effect": "el punto dulce crece y el marco flexiona más (el ra no cambia: cambia lo que sientes)",
-          "care": "si bajas mucho, la bola se te va larga y el cordaje dura menos"
-        },
-        "r2": {
-          "where": "1 g a las 3 y 1 g a las 9 (2 g en total)",
-          "effect": "el punto dulce se ancha hacia los lados (tw +0,34)",
-          "care": "aporta poca potencia: sw solo +3,8"
-        }
+      "throat": {
+        "title": "Más peso sin tocar el balance: la garganta",
+        "text": "La garganta está casi sobre el punto de balance, así que añade masa apenas moviendo el balance y con un aumento pequeño de SW. Es la manera de tener una raqueta más pesada sin cambiar su carácter.",
+        "care": "Si lo que buscas es potencia, esto no la da: para eso está la punta."
       },
-      "arm": {
-        "why": "te duele el codo o el hombro después de jugar",
-        "r1": {
-          "where": "bajar el sw: quita masa de punta y revisa el peso total",
-          "effect": "menos inercia que absorber en cada golpe: menos sacudida",
-          "care": "pierdes estabilidad y profundidad: compensa con la técnica, no con más peso"
-        },
-        "r2": {
-          "where": "elige un marco de ra < 60 y no satures la tensión",
-          "effect": "menos vibración que llega al brazo y contacto más largo en la bola",
-          "care": "un marco blando exige más swing para la misma potencia"
-        }
+      "butt": {
+        "title": "El balance vuelve a la mano: la base del puño",
+        "text": "Peso en la base del puño mueve el balance hacia la mano —milímetros por gramo— y apenas toca el SW, porque está muy cerca del eje. Sirve para contrapesar lo que has puesto en la cabeza.",
+        "care": "No te quita el SW que ya has ganado arriba: solo devuelve el balance."
+      },
+      "grip": {
+        "title": "Más masa en la mano: el mango",
+        "text": "Peso en el mango —undergrip, puño de cuero de 6 a 11 g más, o tungsteno dentro— sube el peso total con el balance hacia la mano y da más sensación de firmeza en la mano.",
+        "care": "Si buscas maniobrabilidad, sube el mango con cuidado: el marco se siente más pesado de girar."
+      },
+      "small": {
+        "title": "Empieza con poco y comprueba",
+        "text": "Los técnicos coinciden: 1 o 2 g en la punta, 3 o 4 en 3 y 9, unos 5 en el mango; y dos sesiones por paso antes de decidir. Un gramo donde el SW apenas se mueve se nota poco; el mismo gramo en la punta, mucho.",
+        "care": "Cargar demasiado de golpe es el error más común: si el golpe llega tarde, quita masa en vez de sumar."
+      },
+      "match": {
+        "title": "Dos raquetas iguales: primero la garganta",
+        "text": "Para emparejar dos marcos iguales, iguala primero el peso y el balance y después el SW: en la garganta se añade más masa con el menor cambio en todo lo demás.",
+        "care": "Si las dos llevan cuerdas distintas, cambia el cordaje antes de comparar números."
+      },
+      "gentle": {
+        "title": "Estabilidad sin encarecer el swing: 3 y 9 con poca masa",
+        "text": "Con la mitad de masa que en el consejo completo de 3 y 9 ganas estabilidad lateral a un coste de SW pequeño: es el punto de partida de quien no puede permitirse una raqueta más pesada.",
+        "care": "Pocos gramos cambian poco: si no notas nada, prueba con el consejo completo de 3 y 9."
+      },
+      "hoop": {
+        "title": "Potencia repartida: 12 y 10-2 a la vez",
+        "text": "Combinar la punta con las esquinas reparte el esfuerzo: subes el SW sin ir tan lejos con el balance y el punto dulce sube un poco. Es lo que hacen quienes quieren potencia sin quedarse sin maniobrabilidad.",
+        "care": "Son 5 g en total; si la raqueta te queda pesada de cabeza, compensa en el puño."
       }
+    },
+    "data": {
+      "hint": "Los mismos datos que en análisis: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
+      "next": "Siguiente: pesos"
+    },
+    "error": {
+      "mass": "La masa debe estar entre {min} y {max} g",
+      "position": "La posición debe estar entre {min} y {max} cm"
+    },
+    "report": {
+      "kicker": "Informe de experimentación",
+      "title": "Antes / después",
+      "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
+      "print": "Guardar en PDF",
+      "summary": "Qué te ha aportado",
+      "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
+      "effects": {
+        "swUp": "El swingweight sube {value}: la bola sale con más fuerza, pero el marco te cuesta más de acelerar.",
+        "swDown": "El swingweight baja {value}: aceleras antes y llegas antes a la bola, a costa de profundidad.",
+        "twUp": "El twistweight sube {value}: el punto dulce se ensancha y la cara se tuerce menos en los golpes descentrados.",
+        "twDown": "El twistweight baja {value}: el punto dulce se estrecha y la cara se te tuerce más en los golpes descentrados.",
+        "balanceUp": "El balance sube {value}: más masa en la cabeza, con más empuje y menos maniobra.",
+        "balanceDown": "El balance baja {value}: la cabeza se aligera, el marco gira antes y pierdes un poco de empuje.",
+        "mgrUp": "El MGR/I sube {value}: mejor mezcla de potencia y maniobra.",
+        "mgrDown": "El MGR/I baja {value}: pierdes un poco de empuje y de maniobra.",
+        "copUp": "El centro de percusión sube {value}: el punto dulce se desplaza hacia la punta.",
+        "copDown": "El centro de percusión baja {value}: el punto dulce se desplaza hacia el puño.",
+        "nodeUp": "El nodo de vibración sube {value}: la zona quieta se desplaza hacia la punta.",
+        "nodeDown": "El nodo de vibración baja {value}: la zona quieta se desplaza hacia el puño.",
+        "none": "Los números apenas se han movido: con esta masa y en esta posición el cambio se nota poco."
+      },
+      "where": "Dónde va cada peso",
+      "whereHint": "Cada peso colocado y cómo se reparte en la raqueta.",
+      "total": "Masa añadida",
+      "pairedNote": "En {count} de ellos la masa se reparte en dos pesos simétricos",
+      "how": "Cómo se comporta",
+      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la zona en color marca los valores estimados normales en una raqueta adulta.",
+      "diagram": "Diagrama · balance / punto dulce",
+      "diagramHint": "En azul, la raqueta sin los pesos y en naranja, con ellos: balance, centro de percusión y nodo en un mismo gráfico.",
+      "save": "Guardar y compartir",
+      "saveHint": "Usa el QR para volver a recuperar esta configuración, o sálvalo con nombre para continuar experimentando con él.",
+      "before": "Antes",
+      "after": "Después"
     }
   },
   "learn": {
@@ -503,9 +559,9 @@
       "retroceso": {
         "title": "Inercia de retroceso",
         "what": "Inercia respecto al centro de masas de la raqueta: mide cuánto resiste a ser empujada hacia atrás cuando la bola la golpea. Típico: 140-180.",
-        "up": "Más masa y más balance hacia la cabeza → más rw: la raqueta se queda quieta al impacto y la bola sale con más cuerpo.",
-        "down": "Menos rw → más ligera de mover, pero la sacudida del golpe la desplaza más: menos estabilidad en bolas duras.",
-        "changes": "Lo mismo que el sw: el reparto de la masa. Dos raquetas con el mismo sw pero distinto balance no tienen el mismo rw, por eso se mira junto al sw y no en su lugar."
+        "up": "Más masa y más balance hacia la cabeza → más RW: la raqueta se queda quieta al impacto y la bola sale con más cuerpo.",
+        "down": "Menos RW → más ligera de mover, pero la sacudida del golpe la desplaza más: menos estabilidad en bolas duras.",
+        "changes": "Lo mismo que el SW: el reparto de la masa. Dos raquetas con el mismo SW pero distinto balance no tienen el mismo RW, por eso se mira junto al SW y no en su lugar."
       },
       "twist": {
         "title": "Twistweight",
@@ -578,7 +634,7 @@
       "mgr": "MGR/I",
       "rw": "Inercia de retroceso"
     },
-    "same": "idéntico",
+    "same": "Idéntico",
     "deltaLabel": "Δ sobre la base",
     "whyTitle": "¿Por qué ocurre?",
     "whyText": "Porque el peso y el balance son momentos de primer orden y el SW es de segundo orden: a los mismos dos primeros les corresponde un tercer número distinto. Es la prueba física de la polarización. El SW es la medida que manda, pero no es la única: con el mismo peso y el mismo balance, pasar del reparto A al B mueve el MGR/I de {mgrA} a {mgrB} y el retroceso de {rwA} a {rwB} kg·cm² — el MGR/I te dice si tiras o empujas y el retroceso cuánta estabilidad te da el golpe.",
@@ -597,13 +653,13 @@
     "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
     "cross3": "El plomo en 3 y 9 es la zona más eficiente para la estabilidad: sube el twistweight sin apenas tocar el balance y ensancha el punto dulce en el otro eje, así que aguanta mejor los golpes descentrados.",
     "zone": {
-      "butt": "base del puño",
-      "grip": "mango",
-      "throat": "garganta",
-      "head": "cabeza",
+      "butt": "Base del puño",
+      "grip": "Mango",
+      "throat": "Garganta",
+      "head": "Cabeza",
       "threeNine": "3 y 9",
       "tenTwo": "10 y 2",
-      "tip": "punta"
+      "tip": "Punta"
     },
     "clock": {
       "twelve": "12",
@@ -637,7 +693,7 @@
       "a5": "Polarización: MGR/I, RW y la posición de la banda del punto dulce. Es dónde repartes la masa a lo largo de la raqueta.",
       "a6": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje).",
       "posLabel": "Posición de la masa",
-      "twNoMove": "no cambia · r = 0",
+      "twNoMove": "No cambia · r = 0",
       "obs1": "El encordado es el mayor cambio: 18 g en la cabeza suben el balance 10 mm y el SW 28,8 puntos. El overgrip solo quita balance y el antivibrador suma 2,7 de SW; ninguno de los dos toca el twistweight, porque van sobre el eje.",
       "obs3": "Arrastra el plomo de la base del puño a la punta: el balance recorre solo unos milímetros, pero el SW se dispara porque (x − 10)² crece muy rápido.",
       "obs4": "Mueve el plomo: la banda cambia de sitio, pero su anchura se mantiene en 5,4 cm, porque la separación entre el centro de percusión y el nodo es un dato del marco. El MGR/I ahora es {ratio} y el centro de percusión está a {cop}.",
@@ -656,19 +712,19 @@
         "overgrip": "6 g · 12,7 cm",
         "damper": "3 g · 40 cm"
       },
-      "same": "igual",
-      "twNone": "sin cambios",
+      "same": "Igual",
+      "twNone": "Sin cambios",
       "cop": "Punto dulce"
     },
     "ss": {
       "label": "Dónde colocar el plomo",
-      "none": "sin plomo",
+      "none": "Sin plomo",
       "cop": "Centro de percusión",
-      "node": "Nodo",
+      "node": "Nodo de vibración",
       "width": "Anchura",
       "shift": "Se mueve",
-      "center": "centro del cordaje",
-      "headStart": "boca de la cabeza"
+      "center": "Centro del cordaje",
+      "headStart": "Boca de la cabeza"
     }
   },
   "notice": {
@@ -698,17 +754,10 @@
       "bImperial": "Modifica tu raqueta bajo tu responsabilidad. No pegues peso en zonas no recomendadas (más de 3 pulgadas desde la punta), no sobrecargues la base del puño sin contrapeso y respeta los límites de tensión del fabricante. Ante dudas, consulta a un profesional."
     }
   },
-  "footer": {
-    "note": "Las medidas son orientativas y no sustituyen a una medida profesional.",
-    "warnings": "Leer advertencias",
-    "madeBy": "Hecho por José Luis González Sánchez"
-  },
+  "footer": {},
   "author": {
     "name": "José Luis González Sánchez",
-    "short": "José Luis González",
-    "credentials": "PhD · Profesor de Desarrollo de Software",
-    "site": "joseluisgs.dev",
-    "visitSite": "Visitar joseluisgs.dev"
+    "site": "joseluisgs.dev"
   },
   "social": {
     "label": "Redes sociales de José Luis González Sánchez",

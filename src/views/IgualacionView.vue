@@ -3,5 +3,5 @@ import SectionPlaceholder from '@/components/SectionPlaceholder.vue'
 </script>
 
 <template>
-  <SectionPlaceholder section="igualacion" />
+  <SectionPlaceholder section="igualacion" class="sl-container" />
 </template>

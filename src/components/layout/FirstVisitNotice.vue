@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { useI18n } from 'vue-i18n'
 import { readSetting, writeSetting } from '@/services/storage/local'
 
@@ -80,6 +80,7 @@ if (readSetting(ACK_KEY) === null) {
               {{ t('notice.more') }}
             </RouterLink>
             <button type="button" class="sl-btn sl-btn--primary" @click="acknowledge">
+              <FontAwesomeIcon :icon="faCheck" aria-hidden="true" />
               {{ t('notice.accept') }}
             </button>
           </div>
@@ -136,7 +137,7 @@ if (readSetting(ACK_KEY) === null) {
 
 .sl-notice__title {
   margin: 0;
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-notice__body {

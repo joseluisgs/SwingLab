@@ -49,26 +49,6 @@
   animation: sl-rise var(--sl-dur-slow) var(--sl-ease-out) both;
 }
 
-/* Brillo que recorre el haz de swing del icono (sutil, una sola vez) */
-@keyframes sl-swing-pulse {
-  0% {
-    opacity: 0.35;
-    transform: rotate(0deg);
-  }
-  60% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.35;
-    transform: rotate(8deg);
-  }
-}
-
-.sl-swing-pulse {
-  transform-origin: 222px 191px;
-  animation: sl-swing-pulse 2.6s var(--sl-ease-in-out) infinite;
-}
-
 /* Número que cuenta hacia arriba (usado por CountUp) */
 @media (prefers-reduced-motion: reduce) {
   .sl-rise,

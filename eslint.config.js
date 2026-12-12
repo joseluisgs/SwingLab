@@ -12,6 +12,9 @@ export default tseslint.config(
       'public/**',
       'brand/**',
       'docs/**',
+      // artefactos de Playwright, no código del proyecto
+      'playwright-report/**',
+      'test-results/**',
       '*.config.ts',
     ],
   },

@@ -45,12 +45,6 @@
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
-/* Nota técnica al pie (p. ej. «Base: 300 g · 320 mm · SW 286,2 kg·cm²»). */
-.sl-exp__footNote {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
-}
 
 /* ----------------------------- Lecturas ----------------------------- */
 /* Rejilla fluida: 4 cajas en escritorio, 2 en móvil, sin fijar columnas
@@ -134,10 +128,15 @@
 .sl-tab:hover {
   color: var(--sl-text);
 }
+/* Activo en acento sólido + el MISMO sombreado que sube la pestaña del
+   resto de la app (petición del autor: «la activa debe ser azul» y estilo
+   consistente en toda la app). El sombreado es lo que diferencia la activa
+   de las inactivas, que se quedan planas sobre la píldora gris. */
 .sl-tab[aria-selected='true'],
 .sl-tab.is-active {
   background: var(--sl-accent);
   color: var(--sl-accent-contrast);
+  box-shadow: var(--sl-elev-1);
 }
 .sl-tab:focus-visible {
   outline: 2px solid var(--sl-accent);

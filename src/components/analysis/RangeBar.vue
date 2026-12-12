@@ -31,8 +31,13 @@ const props = withDefaults(
     /** Decimales del valor mostrado. */
     decimals?: number
     provenance?: Provenance
+    /**
+     * Valor ANTERIOR (Exp 5): se dibuja como marca hueca detrás de la actual,
+     * para ver de un vistazo cuánto se ha movido la magnitud.
+     */
+    ghost?: number | undefined
   }>(),
-  { unit: '', decimals: 0, typical: undefined, provenance: undefined },
+  { unit: '', decimals: 0, typical: undefined, provenance: undefined, ghost: undefined },
 )
 
 /** % de la escala (0-100) de un valor, recortado a los extremos. */
@@ -44,6 +49,20 @@ function pct(value: number): number {
 }
 
 const markerPct = computed(() => pct(props.value))
+const ghostPct = computed(() => (props.ghost === undefined ? null : pct(props.ghost)))
+/** ¿Se ha movido lo suficiente como para que las dos marcas no se solapen? */
+const moved = computed(
+  () => ghostPct.value !== null && Math.abs(ghostPct.value - markerPct.value) > 0.6,
+)
+
+const shownGhost = computed(() =>
+  props.ghost === undefined
+    ? ''
+    : new Intl.NumberFormat(settings.locale, {
+        minimumFractionDigits: props.decimals,
+        maximumFractionDigits: props.decimals,
+      }).format(props.ghost),
+)
 const typicalLeft = computed(() => (props.typical ? pct(props.typical[0]) : 0))
 const typicalWidth = computed(() =>
   props.typical ? Math.max(0, pct(props.typical[1]) - pct(props.typical[0])) : 0,
@@ -58,11 +77,15 @@ const shown = computed(() =>
 </script>
 
 <template>
-  <div class="sl-range">
+  <div class="sl-range" :class="{ 'is-compare': moved }">
     <div class="sl-range__head">
       <span class="sl-range__label">{{ label }}</span>
       <span class="sl-range__value sl-num">
         {{ shown }}<span v-if="unit" class="sl-range__unit"> {{ unit }}</span>
+      </span>
+      <!-- valor anterior (Exp 5): solo si las dos marcas no se solapan -->
+      <span v-if="ghostPct !== null && moved" class="sl-range__prev sl-num">
+        {{ shownGhost }}<span v-if="unit" class="sl-range__unit"> {{ unit }}</span>
       </span>
       <span v-if="provenance" class="sl-badge" :class="`sl-badge--${provenance}`">
         {{ t(`analysis.badge.${provenance}`) }}
@@ -74,6 +97,13 @@ const shown = computed(() =>
         v-if="typical"
         class="sl-range__typical"
         :style="{ left: `${typicalLeft}%`, width: `${typicalWidth}%` }"
+      />
+      <!-- marca hueca = donde estaba antes de los pesos -->
+      <span
+        v-if="ghostPct !== null"
+        class="sl-range__ghost"
+        :class="{ 'is-moved': moved }"
+        :style="{ left: `${ghostPct}%` }"
       />
       <span class="sl-range__marker" :style="{ left: `${markerPct}%` }" />
     </div>
@@ -140,6 +170,35 @@ const shown = computed(() =>
   border-radius: var(--sl-radius-xs);
   background: var(--sl-accent);
   transform: translate(-50%, -50%);
+}
+/* Al comparar, la marca ACTUAL pasa a naranja (Exp 5) y la anterior se
+   queda en el azul de siempre. Sin comparación no cambia ni un pixel. */
+.sl-range.is-compare .sl-range__marker {
+  background: var(--sl-after);
+}
+
+/* Marca del valor ANTES de las masas añadidas (Exp 5): MISMO tamaño que la
+   marca actual (4 px) y en azul, «como estábamos». Si fuera más ancha o
+   hueca envolvería a la naranja y parecería que una queda dentro de otra:
+   aquí solo cambia el color y la posición, que es lo que hay que comparar.
+   Si no se ha movido lo suficiente, se queda oculta detrás de la actual. */
+.sl-range__ghost {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 18px;
+  border-radius: var(--sl-radius-xs);
+  background: var(--sl-accent);
+  transform: translate(-50%, -50%);
+}
+.sl-range__ghost:not(.is-moved) {
+  opacity: 0;
+}
+
+.sl-range__prev {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-subtle);
+  text-decoration: line-through;
 }
 
 .sl-range__scale {

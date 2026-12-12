@@ -1,5 +1,6 @@
 import { BUILD_BASE, BUILD_PARTS } from '@/components/lab/build'
 import { INCH_TO_CM, STANDARD_LENGTH_IN } from '@/services/physics/constants'
+import type { RacquetRef } from '@/services/racqix'
 
 /**
  * Esquema del análisis de raqueta — fuente única de verdad de los datos que
@@ -48,6 +49,20 @@ export interface AnalysisInput {
    * compartido sea honesto en el móvil de quien lo escanea.
    */
   given?: readonly FieldId[]
+  /**
+   * Campos rellenados al elegir una raqueta del **catálogo Racqix** (badge
+   * «De serie»). Va aparte de `given`: el dato es real pero no lo tecleó
+   * el usuario. Si después lo cambia a mano, sale de aquí y entra en `given`.
+   * Viaja en el QR como el resto (decisión del autor: todo es editable).
+   */
+  catalog?: readonly FieldId[]
+  /**
+   * Raqueta elegida en el buscador del catálogo (marca · modelo · año). No
+   * entra en ningún cálculo: sirve para **no perder la selección** (se pinta
+   * en la ficha, en grande en la cabecera del informe y viaja en el QR) y
+   * para derivar su foto (§11). Si el usuario borra la ficha, desaparece.
+   */
+  racquet?: RacquetRef
   /** Peso medido en el estado de montaje, en gramos. */
   weightG: number
   /** Balance en mm desde la base del puño. */
@@ -74,6 +89,8 @@ export interface AnalysisInput {
   /** Medición de tienda en kg·cm². Si falta, se estima. */
   sw?: number
   tw?: number
+  /** Rigidez de flexión (RA), dato de ficha constante. */
+  ra?: number
 }
 
 /** Tipo de dato de un campo opcional. */
