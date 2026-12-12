@@ -321,7 +321,6 @@
       "ranges": "Your racquet against the average",
       "derived": "How it behaves",
       "diagram": "Diagram · balance / sweet spot",
-      "print": "Save as PDF",
       "edit": "Edit values",
       "reset": "New analysis",
       "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
@@ -484,7 +483,6 @@
       "kicker": "Experiment report",
       "title": "Before / after",
       "sub": "Your racquet with the weights on and off: what changed and how it looks in the drawing.",
-      "print": "Save as PDF",
       "summary": "What your weights give you",
       "summaryHint": "In plain words: what your racquet changes with these weights, from the same calculations.",
       "effects": {

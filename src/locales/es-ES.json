@@ -321,7 +321,6 @@
       "ranges": "Tu raqueta en comparación con la media",
       "derived": "Cómo se comporta",
       "diagram": "Diagrama · balance / punto dulce",
-      "print": "Guardar en PDF",
       "edit": "Editar datos",
       "reset": "Nuevo análisis",
       "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
@@ -484,7 +483,6 @@
       "kicker": "Informe de experimentación",
       "title": "Antes / después",
       "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
-      "print": "Guardar en PDF",
       "summary": "Qué te ha aportado",
       "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
       "effects": {

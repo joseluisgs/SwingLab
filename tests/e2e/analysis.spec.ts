@@ -157,6 +157,11 @@ test('A · «Guardar como» guarda varios análisis en el dispositivo', async ({
   await page.locator('.sl-qr__save').getByRole('button', { name: 'guardar como' }).click()
   await expect(page.locator('.sl-qr__ok')).toContainText('Guardado en este dispositivo')
 
+  // La lista aparece JUNTO AL INFORME, sin volver al formulario ni recargar
+  // (igual que en experimentación — 12/12/2026).
+  const itemInforme = page.locator('.sl-saved__item', { hasText: 'la de club' })
+  await expect(itemInforme).toBeVisible()
+
   // Vuelve al formulario: la lista muestra el guardado.
   await page.locator('.sl-report__actions').getByRole('button', { name: 'editar datos' }).click()
   const item = page.locator('.sl-saved__item', { hasText: 'la de club' })
