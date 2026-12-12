@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faFilePdf } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import QrPanel from '@/components/analysis/QrPanel.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
@@ -329,6 +331,7 @@ function print(): void {
       <!-- «Guardar en PDF»: mismo sitio y mismo estilo que en análisis -->
       <div class="sl-exprep__actions no-print">
         <button type="button" class="sl-btn sl-btn--primary" @click="print">
+          <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
           {{ t('experiment.report.print') }}
         </button>
       </div>
@@ -446,7 +449,7 @@ function print(): void {
 
 .sl-exprep__title {
   margin: 0;
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-h2);
 }
 
 /* La raqueta elegida, en letras grandes (igual que en el análisis). */

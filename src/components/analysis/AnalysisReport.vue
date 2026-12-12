@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faFilePdf, faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import {
   BALANCE_RULE,
@@ -320,9 +322,11 @@ function print(): void {
 
       <div class="sl-report__actions no-print">
         <button type="button" class="sl-btn sl-btn--primary" @click="print">
+          <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
           {{ t('analysis.report.print') }}
         </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="emit('edit')">
+          <FontAwesomeIcon :icon="faPencil" aria-hidden="true" />
           {{ t('analysis.report.edit') }}
         </button>
         <button
@@ -331,6 +335,7 @@ function print(): void {
           data-testid="report-reset"
           @click="emit('reset')"
         >
+          <FontAwesomeIcon :icon="faRotateLeft" aria-hidden="true" />
           {{ t('analysis.report.reset') }}
         </button>
       </div>
@@ -460,7 +465,7 @@ function print(): void {
 
 .sl-report__title {
   margin: 0;
-  font-size: var(--sl-text-2xl);
+  font-size: var(--sl-text-h2);
 }
 
 /* La raqueta elegida (marca · modelo · año) en letras grandes: es lo que

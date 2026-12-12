@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faPlus, faUpload } from '@fortawesome/free-solid-svg-icons'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import AnalysisReport from '@/components/analysis/AnalysisReport.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
@@ -212,9 +214,11 @@ watch(
       </div>
       <div class="sl-analysis__offerActions">
         <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+          <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
           {{ t('analysis.save.loadLast') }}
         </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
           {{ t('analysis.save.new') }}
         </button>
       </div>
@@ -298,7 +302,7 @@ watch(
 
 .sl-analysis__scanTitle {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-analysis__scanHint {

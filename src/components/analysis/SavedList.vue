@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faBoxOpen, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import type { AnalysisInput } from '@/services/analysis/schema'
 import {
@@ -88,6 +90,7 @@ function formatDate(iso: string): string {
     <h3 class="sl-saved__title">{{ t(props.titleKey) }}</h3>
 
     <p v-if="items.length === 0" class="sl-saved__empty">
+      <FontAwesomeIcon :icon="faBoxOpen" aria-hidden="true" />
       {{ t(props.emptyKey) }}
     </p>
 
@@ -97,6 +100,7 @@ function formatDate(iso: string): string {
         <span class="sl-saved__date sl-num">{{ formatDate(item.at) }}</span>
         <span class="sl-saved__actions">
           <button type="button" class="sl-btn sl-btn--ghost" @click="load(item)">
+            <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
             {{ t('analysis.save.load') }}
           </button>
           <button
@@ -105,7 +109,7 @@ function formatDate(iso: string): string {
             :aria-label="`${t('analysis.save.delete')}: ${item.name}`"
             @click="remove(item.id)"
           >
-            ×
+            <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
           </button>
         </span>
       </li>
@@ -129,6 +133,9 @@ function formatDate(iso: string): string {
 }
 
 .sl-saved__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-subtle);
@@ -183,13 +190,15 @@ function formatDate(iso: string): string {
 }
 
 .sl-saved__delete {
+  display: inline-grid;
+  place-items: center;
   width: 36px;
   height: 36px;
   border: none;
   border-radius: var(--sl-radius-sm);
   background: var(--sl-control);
   color: var(--sl-text-mute);
-  font-size: var(--sl-text-lg);
+  font-size: var(--sl-text-base);
   line-height: 1;
   cursor: pointer;
 }

@@ -374,7 +374,7 @@ onBeforeUnmount(() => {
 
 .sl-learn__h2 {
   margin: 0;
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-learn__lead {

@@ -112,7 +112,7 @@ function body(id: BlockId): string {
 
 .sl-disclaimer__text h2 {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-disclaimer__text p {

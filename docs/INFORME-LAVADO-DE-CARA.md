@@ -109,6 +109,26 @@ Ahí no hay nada que optimizar.
 | «Añadir peso» y los `±` de masa | `faPlus`, `faMinus` | ya van con texto; el signo refuerza |
 | Aviso de primera visita y errores | `faTriangleExclamation` | **ya está así** — correcto, no tocar |
 
+**Aplicado el 12/12/2026 tras el visto bueno del autor («busca más
+sitios»)**, en una segunda tanda:
+
+| sitio | icono |
+| --- | --- |
+| «Ver informe» (análisis) / «Siguiente: pesos» (experimentación) | `faFileLines` / `faArrowRight` |
+| «Añadir dato» (el «+» textual pasa a icono) | `faPlus` |
+| «Empezar de cero» / «Empezar de nuevo» | `faRotateLeft` |
+| «Editar datos» | `faPencil` |
+| «Guardar como» (QR) | `faFloppyDisk` |
+| «Encender/apagar la cámara» (escáner) | `faQrcode` / `faXmark` |
+| «Cargar el análisis/último experimento guardado» | `faUpload` |
+| «Nuevo análisis» / «Empezar uno nuevo» / «Nuevo experimento» | `faPlus` |
+| «Quitar este peso», `×` de la fila y «Limpiar todo» | `faTrash` |
+| Acordeón de consejos: `−`/`+` textual | `faMinus` / `faPlus` |
+| «Empezar a personalizar» (hero) | `faWrench` |
+| Flecha `→` de las tarjetas de Inicio | `faArrowRight` |
+| `×` del visor de foto y del campo añadido | `faXmark` / `faTrash` |
+| «Entendido» (aviso de primera visita) | `faCheck` |
+
 ### no encajan
 
 - **Tablas densas y rótulos de gráficas**: estorban y ya tienen `sl-num`.

@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import {
+  faArrowRight,
+  faFileLines,
+  faPlus,
+  faRotateLeft,
+  faTrash,
+} from '@fortawesome/free-solid-svg-icons'
 import {
   ANALYSIS_INITIAL,
   BALANCE_RULE,
@@ -52,6 +60,9 @@ const emit = defineEmits<{
   /** El usuario ha pulsado «Empezar de cero»: la vista puede reiniciar más. */
   reset: []
 }>()
+
+/** Icono del botón principal: avanzar (experimentación) o informe (análisis). */
+const submitIcon = computed(() => (props.generateLabelKey ? faArrowRight : faFileLines))
 
 /** Campos que el usuario ya tocó (o que se han forzado al intentar generar). */
 const touched = ref<Set<string>>(new Set())
@@ -488,7 +499,7 @@ function reset(): void {
           :aria-label="t('analysis.form.remove', { field: t(rule.labelKey) })"
           @click="removeField(rule.id)"
         >
-          ×
+          <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
         </button>
         <span v-if="showError(rule.id)" class="sl-field__error sl-field--wide">
           {{ messageFor(rule.id) }}
@@ -503,6 +514,7 @@ function reset(): void {
           :aria-expanded="adding"
           @click="adding = !adding"
         >
+          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
           {{ t('analysis.form.add') }}
         </button>
         <span v-else class="sl-form__hint">{{ t('analysis.form.addAll') }}</span>
@@ -531,9 +543,11 @@ function reset(): void {
 
     <div class="sl-form__actions">
       <button type="submit" class="sl-btn sl-btn--primary">
+        <FontAwesomeIcon :icon="submitIcon" aria-hidden="true" />
         {{ t(generateLabelKey ?? 'analysis.form.generate') }}
       </button>
       <button type="button" class="sl-btn sl-btn--ghost" @click="reset">
+        <FontAwesomeIcon :icon="faRotateLeft" aria-hidden="true" />
         {{ t('analysis.form.reset') }}
       </button>
     </div>
@@ -685,6 +699,8 @@ function reset(): void {
 }
 
 .sl-added__remove {
+  display: inline-grid;
+  place-items: center;
   width: var(--sl-tap);
   height: var(--sl-tap);
   border: none;
