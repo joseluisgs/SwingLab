@@ -219,7 +219,7 @@ interface FrameModel {
   alpha: number
   handle: { centroidCm: number; s2: number }
   hoopS2: number
-  /** Momento del marco respecto al asa y su balance (cm). */
+  /** Momento del marco respecto al puño y su balance (cm). */
   frameMomentGcm: number
   frameBalanceCm: number
 }

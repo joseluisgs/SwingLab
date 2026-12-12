@@ -204,7 +204,7 @@ n &\approx 0{,}314
 
 .sl-physics__title {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-physics__desc {
@@ -219,6 +219,11 @@ n &\approx 0{,}314
 @media print {
   @page {
     margin: 12mm;
+  }
+
+  .sl-physics {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .sl-physics__grid {

@@ -12,25 +12,28 @@
   --sl-bg-elv: #fff;
   --sl-bg-soft: #ffffffe6;
 
-  /* --- Texto --- */
+  /* --- Texto ---
+     Tono más oscuro en el tema claro (petición del autor: «en claro todo está
+     demasiado claro y cuesta leer»). Contraste sobre blanco: texto 10,9 ·
+     tenue 7,6 · sutil 5,2 (antes 5,6 y 3,1, el sutil no llegaba a 4,5). */
   --sl-text: #3c3c43;
-  --sl-text-mute: #3c3c43c7;
-  --sl-text-subtle: #3c3c438f;
+  --sl-text-mute: #3c3c43e0;
+  --sl-text-subtle: #3c3c43bf;
 
   /* Dibujo técnico (raqueta, ejes, fulcro). OPACO a propósito: los trazos se
      solapan en garganta↔puño y garganta↔cabeza, y con alfa la transparencia
      se compone (0,376 → 0,611) y deja una costura más clara en la unión. */
-  --sl-art: #6d6f7a;
+  --sl-art: #63656f;
 
   /* --- Bordes --- */
-  --sl-border: #c2c2c4;
-  --sl-border-hard: #b8b8ba;
-  --sl-divider: #e2e2e3;
+  --sl-border: #a3a3a8;
+  --sl-border-hard: #8f8f95;
+  --sl-divider: #d0d0d3;
 
   /* --- Sombra / controles --- */
   --sl-shadow: #00000026;
-  --sl-control: #8e96aa1a;
-  --sl-control-hover: #8e96aa29;
+  --sl-control: #8e96aa26;
+  --sl-control-hover: #8e96aa33;
 
   /* --- Acento (marca) — paleta exacta de joseluisgs.dev --- */
   --sl-accent: #253c8d;
@@ -53,7 +56,18 @@
   /* --- Delta (flechas de resultados) --- */
   --sl-delta-up: #b3261e;
   --sl-delta-down: #2f7d4f;
-  --sl-delta-flat: #3c3c438f;
+  --sl-delta-flat: #3c3c43bf;
+
+  /* Estado «después» del informe de experimentación (Exp 5): naranja, para
+     que lo nuevo se distinga de un vistazo. El «antes» se queda en el azul
+     propio de la app («como estábamos»). Solo se usa al comparar. */
+  /* Naranja del «después»: elección del autor sobre las medidas de contraste.
+     `#ea580c` — contraste 3,56 sobre blanco y distinción 2,80 contra el azul
+     `#253c8d`, el mejor equilibrio (el `#c2410c` anterior apenas se distinguía
+     del azul: 1,92). El alfa sube de 0x24 a 0x2e para que el relleno suave
+     mantenga el mismo peso al ser el tono más claro. */
+  --sl-after: #ea580c;
+  --sl-after-soft: #ea580c2e;
 
   /* --- Radios (tu web: 3px badges · 6-8px tarjetas y botones · 50% círculos) --- */
   --sl-radius-xs: 3px;
@@ -85,6 +99,13 @@
   --sl-text-2xl: 1.75rem;
   --sl-text-3xl: 2.25rem;
   --sl-text-4xl: 3rem;
+
+  /* Escalera de encabezados única (informe de lavado de cara, 12/12/2026):
+     antes cada vista se inventaba el tamaño del h2 (16, 18 o 22 px). Con h2
+     fijo en 22 y h3 en 18 la jerarquía queda 36 > 22 > 18 > 16 en todas las
+     vistas, y ningún h3 empatado ni invertido con su h2. */
+  --sl-text-h2: 1.375rem;
+  --sl-text-h3: 1.125rem;
 
   --sl-leading-tight: 1.15;
   --sl-leading-normal: 1.55;
@@ -124,56 +145,70 @@
   --sl-tap: 44px; /* objetivo táctil mínimo (doc 03 §5) */
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
+/* El tema oscuro es SOLO de pantalla. Envuelto en `@media screen` para que
+   al imprimir (papel o «Guardar en PDF») vuelvan a mandar los tokens
+   claros: con el tema oscuro el informe salía ilegible (títulos claros
+   sobre tarjeta blanca, badges blancos sobre gris y la raqueta en tonos
+   de pantalla). El papel es blanco: siempre tema claro. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
 
-  /* --- Superficies --- */
-  --sl-bg: #010c18;
-  /* Navy en lugar del gris neutro de la web (#161618): con el fondo navy
+    /* --- Superficies --- */
+    --sl-bg: #010c18;
+    /* Navy en lugar del gris neutro de la web (#161618): con el fondo navy
      (#010c18) y las tarjetas (#011221), un gris cálido destonaba. */
-  --sl-bg-alt: #010f1a;
-  --sl-bg-elv: #011221;
-  --sl-bg-soft: #011221;
+    --sl-bg-alt: #010f1a;
+    --sl-bg-elv: #011221;
+    --sl-bg-soft: #011221;
 
-  /* --- Texto --- */
-  --sl-text: #ebebf5db;
-  --sl-text-mute: #ebebf59a;
-  --sl-text-subtle: #ebebf560;
+    /* --- Texto --- */
+    --sl-text: #ebebf5db;
+    --sl-text-mute: #ebebf59a;
+    --sl-text-subtle: #ebebf560;
 
-  /* Dibujo técnico: OPACO (ver nota en :root). Sólido y legible sobre navy. */
-  --sl-art: #949aab;
+    /* Dibujo técnico: OPACO (ver nota en :root). Sólido y legible sobre navy. */
+    --sl-art: #949aab;
 
-  /* --- Bordes --- */
-  --sl-border: #0a1826;
-  --sl-border-hard: #45484e;
-  --sl-divider: #2e2e32;
+    /* --- Bordes --- */
+    --sl-border: #0a1826;
+    --sl-border-hard: #45484e;
+    --sl-divider: #2e2e32;
 
-  /* --- Sombra / controles --- */
-  --sl-shadow: #000000b3;
-  --sl-control: #6575851f;
-  --sl-control-hover: #6575852e;
+    /* --- Sombra / controles --- */
+    --sl-shadow: #000000b3;
+    --sl-control: #6575851f;
+    --sl-control-hover: #6575852e;
 
-  /* En oscuro la web usa el blurple de Discord con !important (#7289da) */
-  --sl-accent: #7289da;
-  --sl-accent-bg: #3252c0;
-  --sl-accent-hover: #304db6;
-  --sl-accent-soft: #1438b829;
-  --sl-accent-contrast: #ffffff;
+    /* En oscuro la web usa el blurple de Discord con !important (#7289da) */
+    --sl-accent: #7289da;
+    --sl-accent-bg: #3252c0;
+    --sl-accent-hover: #304db6;
+    --sl-accent-soft: #1438b829;
+    --sl-accent-contrast: #ffffff;
 
-  --sl-success: #6fcf97;
-  --sl-success-bg: #6fcf971f;
-  --sl-warning: #e0b458;
-  --sl-warning-bg: #e0b4581f;
-  --sl-danger: #f2b8b5;
-  --sl-danger-bg: #f2b8b51f;
-  --sl-info: #8ea8f0;
-  --sl-info-bg: #8ea8f014;
+    --sl-success: #6fcf97;
+    --sl-success-bg: #6fcf971f;
+    --sl-warning: #e0b458;
+    --sl-warning-bg: #e0b4581f;
+    --sl-danger: #f2b8b5;
+    --sl-danger-bg: #f2b8b51f;
+    --sl-info: #8ea8f0;
+    --sl-info-bg: #8ea8f014;
 
-  --sl-delta-up: #f2b8b5;
-  --sl-delta-down: #6fcf97;
-  --sl-delta-subtle: #ebebf560;
-  --sl-delta-flat: #ebebf560;
+    --sl-delta-up: #f2b8b5;
+    --sl-delta-down: #6fcf97;
+    --sl-delta-subtle: #ebebf560;
+    --sl-delta-flat: #ebebf560;
 
-  /* Las elevaciones NO se redefinen aquí: --sl-elev-* ya referencian
+    /* Estado «después» del informe de experimentación (Exp 5): naranja, para
+     que lo nuevo se distinga de un vistazo. El «antes» se queda en el azul
+     propio de la app («como estábamos»). Bajado respecto al naranja de
+     pantalla: sobre el fondo navy el naranja vivo relamía. */
+    --sl-after: #e08a45;
+    --sl-after-soft: #e08a452e;
+
+    /* Las elevaciones NO se redefinen aquí: --sl-elev-* ya referencian
      var(--sl-shadow), que en oscuro vale #000000b3. */
+  }
 }

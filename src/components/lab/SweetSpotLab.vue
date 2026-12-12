@@ -466,35 +466,6 @@ function cmLabel(cm: number): string {
   gap: var(--sl-space-4);
 }
 
-.sl-ss__switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-1);
-  padding: var(--sl-space-1);
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-control);
-  justify-self: center;
-}
-.sl-ss__btn {
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-4);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--sl-dur-fast) var(--sl-ease-out),
-    color var(--sl-dur-fast) var(--sl-ease-out);
-}
-.sl-ss__btn.is-active {
-  background: var(--sl-bg-elv);
-  color: var(--sl-accent);
-  box-shadow: var(--sl-elev-1);
-}
-
 .sl-ss__svg {
   width: 100%;
   height: auto;
@@ -620,46 +591,6 @@ function cmLabel(cm: number): string {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
   font-size: 12px;
-}
-
-/* ---------------------- lecturas ---------------------- */
-.sl-ss__readouts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sl-space-3);
-}
-.sl-ss__stat {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  padding: var(--sl-space-3) var(--sl-space-2);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  text-align: center;
-  min-width: 0;
-}
-.sl-ss__stat--shift {
-  background: var(--sl-accent-soft);
-}
-.sl-ss__k {
-  font-size: var(--sl-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sl-text-subtle);
-}
-.sl-ss__v {
-  font-size: var(--sl-text-lg);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text);
-}
-.sl-ss__stat--shift .sl-ss__v {
-  color: var(--sl-accent);
-}
-
-.sl-ss__note {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
 }
 
 @media (max-width: 640px) {

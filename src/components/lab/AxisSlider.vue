@@ -302,13 +302,6 @@ const leadDots = computed(() => {
   display: grid;
   gap: var(--sl-space-2);
 }
-.sl-axislab__control--buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  justify-self: center;
-  gap: var(--sl-space-1);
-}
 
 .sl-axislab__label {
   font-size: var(--sl-text-sm);
@@ -325,24 +318,6 @@ const leadDots = computed(() => {
   cursor: pointer;
 }
 
-.sl-axislab__btn {
-  min-height: var(--sl-tap);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-bg-elv);
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--sl-dur-fast) var(--sl-ease-out),
-    color var(--sl-dur-fast) var(--sl-ease-out);
-}
-.sl-axislab__btn.is-active {
-  background: var(--sl-accent);
-  color: var(--sl-accent-contrast);
-}
-
 .sl-axislab__svg {
   width: 100%;
   height: auto;
@@ -357,37 +332,5 @@ const leadDots = computed(() => {
 }
 .sl-axislab__mark.is-active circle {
   fill: var(--sl-accent);
-}
-
-.sl-axislab__readouts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sl-space-2);
-}
-.sl-axislab__stat {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: var(--sl-space-2);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-bg-elv);
-  text-align: center;
-  min-width: 0;
-}
-.sl-axislab__k {
-  font-size: var(--sl-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sl-text-subtle);
-}
-.sl-axislab__v {
-  font-size: var(--sl-text-lg);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-accent);
-}
-.sl-axislab__u {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
 }
 </style>

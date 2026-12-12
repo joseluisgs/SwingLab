@@ -147,8 +147,8 @@ const dots = computed(() =>
 
 const baseNote = computed(() =>
   isMetric.value
-    ? `base: ${fmt(BUILD_BASE.massG, 0)} g · ${fmt(BUILD_BASE.balanceCm * 10, 0)} mm · SW ${fmt(BUILD_BASE.sw, 1)}`
-    : `base: ${fmt(gToOz(BUILD_BASE.massG), 2)} oz · ${fmt(cmToInches(BUILD_BASE.balanceCm), 2)} in · SW ${fmt(BUILD_BASE.sw, 1)}`,
+    ? `Base: ${fmt(BUILD_BASE.massG, 0)} g · ${fmt(BUILD_BASE.balanceCm * 10, 0)} mm · SW ${fmt(BUILD_BASE.sw, 1)}`
+    : `Base: ${fmt(gToOz(BUILD_BASE.massG), 2)} oz · ${fmt(cmToInches(BUILD_BASE.balanceCm), 2)} in · SW ${fmt(BUILD_BASE.sw, 1)}`,
 )
 </script>
 

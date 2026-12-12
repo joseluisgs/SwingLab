@@ -8,6 +8,14 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# API Racqix en MISMO ORIGEN (evita el CORS: el navegador solo habla con
+# Netlify). Ver docs/ESTUDIO-VIABILIDAD-RACQIX.md — decisión A.
+# Debe ir ANTES del fallback de SPA.
+[[redirects]]
+  from = "/api/racqix/*"
+  to = "https://www.racqix.com/api/:splat"
+  status = 200
+
 # SPA: todas las rutas internas caen en index.html
 [[redirects]]
   from = "/*"

@@ -22,14 +22,39 @@ function typed(input: AnalysisInput, ...ids: FieldId[]): AnalysisInput {
 describe('buildReport — métricas', () => {
   it('el novato obtiene un informe completo aunque solo pese y equilibre', () => {
     const r = buildReport(novato)
-    // Entradas: 4 datos básicos (peso, balance, longitud, cabeza) + catálogo.
-    expect(r.metrics).toHaveLength(4 + FIELDS.length)
+    // Entradas: 4 datos básicos (peso, balance, longitud, cabeza) + los
+    // campos del catálogo que el montaje permite ver.
+    const visibles = FIELDS.filter((f) => !f.requires || novato.montaje[f.requires]).length
+    expect(r.metrics).toHaveLength(4 + visibles)
     expect(r.sw.value).toBeGreaterThan(0)
     expect(r.tw.value).toBeGreaterThan(0)
     expect(r.mgrI).toBeGreaterThan(15)
     expect(r.mgrI).toBeLessThan(30)
     expect(r.band.copCm).toBeGreaterThan(30)
     expect(r.band.nodeCm).toBeGreaterThan(r.band.copCm)
+  })
+
+  it('los componentes solo salen en la tabla si el montaje los lleva', () => {
+    // Petición del autor (11/12/2026): sin marcar «Encordada», no puede
+    // aparecer «Peso de las cuerdas 18 g» — daría a entender que esos
+    // gramos ya están en el peso.
+    const ids = (montaje: AnalysisInput['montaje']) =>
+      buildReport({ ...novato, montaje }).metrics.map((m) => m.id)
+
+    const sinNada = ids({ strung: false, overgrip: false, damper: false })
+    expect(sinNada).not.toContain('stringWeightG')
+    expect(sinNada).not.toContain('overgripWeightG')
+    expect(sinNada).not.toContain('damperWeightG')
+    expect(sinNada).not.toContain('damperPositionCm')
+
+    const conCuerdas = ids({ strung: true, overgrip: false, damper: false })
+    expect(conCuerdas).toContain('stringWeightG')
+    expect(conCuerdas).not.toContain('overgripWeightG')
+
+    const todoMontado = ids({ strung: true, overgrip: true, damper: true })
+    expect(todoMontado).toContain('overgripWeightG')
+    expect(todoMontado).toContain('damperWeightG')
+    expect(todoMontado).toContain('damperPositionCm')
   })
 
   it('los datos del catálogo ausentes salen con el valor por defecto Ezone', () => {
@@ -139,6 +164,42 @@ describe('procedencia — badges introducido / por defecto / estimado', () => {
   it('si el usuario mide SW y peso, lo derivado sale como introducido', () => {
     const r = buildReport(typed({ ...novato, sw: 315 }, 'weightG', 'balanceMm', 'lengthCm', 'sw'))
     expect(r.derived).toBe('introduced')
+  })
+
+  it('lo rellenado al elegir una raqueta del catálogo sale como «De serie»', () => {
+    // Así lo rellena el buscador Racqix: dato real, pero no tecleado.
+    const r = buildReport({
+      ...novato,
+      weightG: 300,
+      balanceMm: 320,
+      headIn2: 98,
+      sw: 318,
+      catalog: ['weightG', 'balanceMm', 'headIn2', 'sw'],
+    })
+    const p = metricsByProvenance(r)
+    expect(p.catalog).toEqual(expect.arrayContaining(['weightG', 'balanceMm', 'headIn2', 'sw']))
+    expect(p.introduced).toEqual([])
+    expect(r.sw.provenance).toBe('catalog')
+    // lo derivado (MGR/I…) hereda la peor de sus fuentes: aquí, «catálogo»
+    expect(r.derived).toBe('catalog')
+    expect(isFullyIntroduced(r)).toBe(false)
+  })
+
+  it('si el usuario cambia a mano un dato del catálogo, pasa a «Introducido»', () => {
+    const r = buildReport(
+      typed({ ...novato, weightG: 305, catalog: ['weightG', 'balanceMm'] }, 'weightG'),
+    )
+    const p = metricsByProvenance(r)
+    expect(p.introduced).toContain('weightG')
+    expect(p.catalog).toContain('balanceMm')
+    expect(p.catalog).not.toContain('weightG')
+  })
+
+  it('un dato del catálogo que el usuario quita vuelve a «Por defecto»', () => {
+    const r = buildReport({ ...novato, headIn2: 100, catalog: ['headIn2'] })
+    expect(metricsByProvenance(r).catalog).toContain('headIn2')
+    const sinCatalogo = buildReport({ ...novato, headIn2: 100 })
+    expect(metricsByProvenance(sinCatalogo).default).toContain('headIn2')
   })
 })
 

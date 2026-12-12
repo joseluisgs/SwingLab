@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import {
+  faArrowRight,
+  faFileLines,
+  faPlus,
+  faRotateLeft,
+  faTrash,
+} from '@fortawesome/free-solid-svg-icons'
 import {
   ANALYSIS_INITIAL,
   BALANCE_RULE,
@@ -15,7 +23,7 @@ import {
   type OptionalFieldId,
 } from '@/services/analysis/schema'
 import { pendingFields } from '@/services/analysis/report'
-import { normalizePattern, type FieldIssue } from '@/services/analysis/validate'
+import { normalizePattern, warnInput, type FieldIssue } from '@/services/analysis/validate'
 import { useSettingsStore } from '@/stores/settings'
 import { balanceMmToPoints, pointsToBalanceMm, roundTo } from '@/services/physics/units'
 
@@ -38,12 +46,23 @@ const settings = useSettingsStore()
 const props = defineProps<{
   modelValue: AnalysisInput
   issues: readonly FieldIssue[]
+  /**
+   * Clave i18n del botón principal. Por defecto es la del análisis
+   * («generar informe»); la experimentación lo reutiliza para pasar a la
+   * siguiente pestaña («siguiente: pesos»).
+   */
+  generateLabelKey?: string
 }>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: AnalysisInput]
   generate: []
+  /** El usuario ha pulsado «Empezar de cero»: la vista puede reiniciar más. */
+  reset: []
 }>()
+
+/** Icono del botón principal: avanzar (experimentación) o informe (análisis). */
+const submitIcon = computed(() => (props.generateLabelKey ? faArrowRight : faFileLines))
 
 /** Campos que el usuario ya tocó (o que se han forzado al intentar generar). */
 const touched = ref<Set<string>>(new Set())
@@ -62,12 +81,20 @@ const input = computed(() => props.modelValue)
 function update(partial: Partial<AnalysisInput>, givenId?: FieldId): void {
   const given = input.value.given ?? []
   const nextGiven = givenId !== undefined && !given.includes(givenId) ? [...given, givenId] : given
-  emit('update:modelValue', { ...input.value, ...partial, given: nextGiven })
+  // Lo que se teclea a mano deja de ser «De serie»: manda el usuario.
+  const nextCatalog =
+    givenId !== undefined
+      ? (input.value.catalog ?? []).filter((x) => x !== givenId)
+      : input.value.catalog
+  emit('update:modelValue', { ...input.value, ...partial, given: nextGiven, catalog: nextCatalog })
 }
 
 /** Marca un campo como escrito a mano (base de los badges del informe). */
 function unmarkGiven(id: FieldId): void {
-  update({ given: (input.value.given ?? []).filter((x) => x !== id) })
+  update({
+    given: (input.value.given ?? []).filter((x) => x !== id),
+    catalog: (input.value.catalog ?? []).filter((x) => x !== id),
+  })
 }
 
 function onText(id: 'alias', event: Event): void {
@@ -149,8 +176,10 @@ function toggleMontaje(key: keyof Montaje): void {
     delete next.overgripWeightG
   }
 
-  // Los campos que desaparecen también dejan de estar «introducidos».
+  // Los campos que desaparecen también dejan de estar «introducidos» o
+  // «de serie».
   next.given = (input.value.given ?? []).filter((id) => next[id] !== undefined)
+  next.catalog = (input.value.catalog ?? []).filter((id) => next[id] !== undefined)
 
   emit('update:modelValue', next as unknown as AnalysisInput)
 }
@@ -201,6 +230,9 @@ function removeField(id: OptionalFieldId): void {
 function dropField(id: OptionalFieldId): void {
   const next = { ...input.value } as Record<string, unknown>
   delete next[id]
+  // El campo ya no existe: su procedencia tampoco.
+  next.given = (input.value.given ?? []).filter((x) => x !== id)
+  next.catalog = (input.value.catalog ?? []).filter((x) => x !== id)
   emit('update:modelValue', next as unknown as AnalysisInput)
 }
 
@@ -215,6 +247,9 @@ function showError(field: string): boolean {
 }
 
 const montajeIssues = computed(() => issuesFor('montaje'))
+
+/** Avisos suaves (no bloquean): p. ej. un SW que no cuadra con el montaje. */
+const warnings = computed(() => warnInput(input.value))
 const showMontajeError = computed(
   () => touched.value.has('montaje') && montajeIssues.value.length > 0,
 )
@@ -264,7 +299,10 @@ function reset(): void {
     ...ANALYSIS_INITIAL,
     montaje: { ...ANALYSIS_INITIAL.montaje },
     given: [],
+    catalog: [],
   })
+  // Avisa a la vista: en Experimentación hay que borrar también los pesos.
+  emit('reset')
 }
 </script>
 
@@ -423,6 +461,10 @@ function reset(): void {
       <p v-else-if="!input.montaje.strung" class="sl-form__hint">
         {{ t('analysis.form.damperNeedsStrings') }}
       </p>
+      <!-- SW que no cuadra con el estado de montaje: aviso suave, no bloquea -->
+      <p v-for="w in warnings" :key="w.key" class="sl-form__hint" role="status">
+        {{ t(w.key, w.params) }}
+      </p>
     </fieldset>
 
     <!-- ==================== + añadir dato ==================== -->
@@ -457,7 +499,7 @@ function reset(): void {
           :aria-label="t('analysis.form.remove', { field: t(rule.labelKey) })"
           @click="removeField(rule.id)"
         >
-          ×
+          <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
         </button>
         <span v-if="showError(rule.id)" class="sl-field__error sl-field--wide">
           {{ messageFor(rule.id) }}
@@ -472,6 +514,7 @@ function reset(): void {
           :aria-expanded="adding"
           @click="adding = !adding"
         >
+          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
           {{ t('analysis.form.add') }}
         </button>
         <span v-else class="sl-form__hint">{{ t('analysis.form.addAll') }}</span>
@@ -500,9 +543,11 @@ function reset(): void {
 
     <div class="sl-form__actions">
       <button type="submit" class="sl-btn sl-btn--primary">
-        {{ t('analysis.form.generate') }}
+        <FontAwesomeIcon :icon="submitIcon" aria-hidden="true" />
+        {{ t(generateLabelKey ?? 'analysis.form.generate') }}
       </button>
       <button type="button" class="sl-btn sl-btn--ghost" @click="reset">
+        <FontAwesomeIcon :icon="faRotateLeft" aria-hidden="true" />
         {{ t('analysis.form.reset') }}
       </button>
     </div>
@@ -654,6 +699,8 @@ function reset(): void {
 }
 
 .sl-added__remove {
+  display: inline-grid;
+  place-items: center;
   width: var(--sl-tap);
   height: var(--sl-tap);
   border: none;

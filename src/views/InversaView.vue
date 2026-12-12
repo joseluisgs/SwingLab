@@ -3,5 +3,5 @@ import SectionPlaceholder from '@/components/SectionPlaceholder.vue'
 </script>
 
 <template>
-  <SectionPlaceholder section="inversa" />
+  <SectionPlaceholder section="inversa" class="sl-container" />
 </template>

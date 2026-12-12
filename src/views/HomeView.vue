@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faArrowRight, faWrench } from '@fortawesome/free-solid-svg-icons'
 import SwingMark from '@/components/ui/SwingMark.vue'
 import type { SectionId } from '@/types/sections'
 
@@ -26,6 +28,7 @@ const CARDS: SectionId[] = [
 
         <div class="sl-hero__cta">
           <RouterLink class="sl-btn sl-btn--primary" :to="{ name: 'personalizacion' }">
+            <FontAwesomeIcon :icon="faWrench" aria-hidden="true" />
             {{ t('home.hero.ctaPrimary') }}
           </RouterLink>
           <RouterLink class="sl-btn sl-btn--ghost" :to="{ name: 'aprendizaje' }">
@@ -55,7 +58,9 @@ const CARDS: SectionId[] = [
       >
         <h2 class="sl-card__title">{{ t(`sections.${card}.title`) }}</h2>
         <p class="sl-card__text">{{ t(`sections.${card}.text`) }}</p>
-        <span class="sl-card__arrow" aria-hidden="true">→</span>
+        <span class="sl-card__arrow" aria-hidden="true">
+          <FontAwesomeIcon :icon="faArrowRight" />
+        </span>
       </RouterLink>
     </section>
   </div>
@@ -171,7 +176,7 @@ const CARDS: SectionId[] = [
 
 .sl-card__title {
   margin: 0;
-  font-size: var(--sl-text-lg);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-card__text {
@@ -181,6 +186,7 @@ const CARDS: SectionId[] = [
 }
 
 .sl-card__arrow {
+  display: inline-flex;
   justify-self: end;
   color: var(--sl-accent);
   font-size: var(--sl-text-xl);

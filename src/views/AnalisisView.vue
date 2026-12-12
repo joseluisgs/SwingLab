@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faPlus, faUpload } from '@fortawesome/free-solid-svg-icons'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import AnalysisReport from '@/components/analysis/AnalysisReport.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
+import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
+import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
+import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { buildReport } from '@/services/analysis/report'
 import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
 import { readLast, saveNamed, writeLast } from '@/services/analysis/store'
 import { validateInput } from '@/services/analysis/validate'
+import type { RacquetEntry, RacquetRef } from '@/services/racqix'
+import { useRacquetsStore } from '@/stores/racquets'
 
 /**
  * Vista Análisis — formulario → informe estático.
@@ -25,12 +32,19 @@ import { validateInput } from '@/services/analysis/validate'
  * error limpio y se continúa con el formulario.
  */
 const { t } = useI18n({ useScope: 'global' })
+const racquets = useRacquetsStore()
 
 const input = ref<AnalysisInput>({
   ...ANALYSIS_INITIAL,
   montaje: { ...ANALYSIS_INITIAL.montaje },
 })
 const mode = ref<'form' | 'report'>('form')
+/**
+ * Raqueta elegida: **no es un estado aparte**, vive dentro del propio
+ * análisis (`input.racquet`), así que no se borra al generar el informe, al
+ * editar, al recargar ni al escanear el QR (petición del autor, 11/12/2026).
+ */
+const picked = computed<RacquetRef | null>(() => input.value.racquet ?? null)
 const loadError = ref(false)
 /** Hay un informe guardado y aún no se ha ofrecido cargarlo en esta visita. */
 const offerSaved = ref(false)
@@ -65,7 +79,12 @@ function loadLast(): void {
 
 /** Reinicio completo: al formulario con los datos por defecto, sin heredar nada. */
 function resetAll(): void {
-  input.value = { ...ANALYSIS_INITIAL, montaje: { ...ANALYSIS_INITIAL.montaje }, given: [] }
+  input.value = {
+    ...ANALYSIS_INITIAL,
+    montaje: { ...ANALYSIS_INITIAL.montaje },
+    given: [],
+    catalog: [],
+  }
   mode.value = 'form'
   offerSaved.value = false
   loadError.value = false
@@ -79,8 +98,12 @@ function resetAll(): void {
 
 /** Empieza un informe nuevo sin tocar lo que había guardado. */
 function startNew(): void {
+  // Solo resetea lo de pantalla: el guardado sigue en el dispositivo (y en
+  // la lista «salvar como»). El aviso NO vuelve a aparecer en esta visita —
+  // si reapareciera al instante, parecería que el botón no borra nada
+  // (bug confirmado por el autor, 11/12/2026). En la próxima visita se
+  // volverá a ofrecer.
   resetAll()
-  offerSaved.value = readLast() !== null
 }
 
 /** Carga uno de los guardados con nombre (lista «salvar como»). */
@@ -97,6 +120,15 @@ function saveAs(name: string): void {
 
 function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+/**
+ * Al elegir una raqueta del catálogo se rellena la ficha (badge «De
+ * serie»). Lo que el usuario ya haya escrito a mano **no se pisa**.
+ */
+function onPickRacquet(entry: RacquetEntry): void {
+  // la identidad queda dentro del propio análisis (`input.racquet`)
+  input.value = pickRacquet(input.value, entry)
 }
 
 /* --------------------------- escáner de cámara --------------------------- */
@@ -127,6 +159,10 @@ function onScan(text: string): void {
 }
 
 onMounted(() => {
+  // Catálogo de raquetas (perezoso: la primera visita lo descarga y lo
+  // guarda en IndexedDB; después busca en memoria sin red).
+  void racquets.ensureCatalog()
+
   // 1. QR / enlace compartido.
   const payload = payloadFromSearch(window.location.search)
   if (payload !== null) {
@@ -178,13 +214,21 @@ watch(
       </div>
       <div class="sl-analysis__offerActions">
         <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+          <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
           {{ t('analysis.save.loadLast') }}
         </button>
         <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
           {{ t('analysis.save.new') }}
         </button>
       </div>
     </aside>
+
+    <div v-if="mode === 'form'" class="sl-analysis__search">
+      <RacquetSearch @select="onPickRacquet" />
+      <!-- la elegida, marcada debajo: no se pierde al informe ni al recargar -->
+      <RacquetPhoto v-if="picked" :entry="picked" />
+    </div>
 
     <AnalysisForm v-if="mode === 'form'" v-model="input" :issues="issues" @generate="generate" />
 
@@ -212,11 +256,15 @@ watch(
 <style scoped>
 .sl-analysis {
   display: grid;
+  /* Suelo a cero en la pista: evita que la columna crezca hasta el
+     min-content de un hijo y las cajas se salgan del contenedor (320 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-5);
 }
 
 .sl-analysis__head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-2);
   max-width: 74ch;
 }
@@ -231,6 +279,17 @@ watch(
   color: var(--sl-text-mute);
 }
 
+/* Buscador de raquetas reales: por encima del formulario, y debajo la
+   ficha de la raqueta elegida (marca · modelo · año + foto). */
+.sl-analysis__search {
+  display: grid;
+  gap: var(--sl-space-4);
+  padding: var(--sl-space-4);
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-elv);
+}
+
 .sl-analysis__scan {
   display: grid;
   gap: var(--sl-space-2);
@@ -243,7 +302,7 @@ watch(
 
 .sl-analysis__scanTitle {
   margin: 0;
-  font-size: var(--sl-text-base);
+  font-size: var(--sl-text-h2);
 }
 
 .sl-analysis__scanHint {
@@ -314,7 +373,8 @@ watch(
 
   .sl-analysis__head,
   .sl-analysis__error,
-  .sl-analysis__offer {
+  .sl-analysis__offer,
+  .sl-analysis__search {
     display: none;
   }
 }

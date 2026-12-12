@@ -315,35 +315,6 @@ const blobs = computed(() =>
   gap: var(--sl-space-4);
 }
 
-.sl-lab__switch {
-  display: flex;
-  gap: var(--sl-space-1);
-  padding: var(--sl-space-1);
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-control);
-  justify-self: center;
-}
-
-.sl-lab__btn {
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-4);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--sl-dur-fast) var(--sl-ease-out),
-    color var(--sl-dur-fast) var(--sl-ease-out);
-}
-.sl-lab__btn.is-active {
-  background: var(--sl-bg-elv);
-  color: var(--sl-accent);
-  box-shadow: var(--sl-elev-1);
-}
-
 .sl-lab__desc {
   margin: 0;
   color: var(--sl-text-mute);
@@ -395,11 +366,8 @@ const blobs = computed(() =>
   font-family: var(--sl-font-mono);
   font-size: 15px;
   font-weight: var(--sl-weight-bold);
-  /* Halo del color del fondo: el número se lee encima de lo que haya */
-  paint-order: stroke fill;
-  stroke: var(--sl-bg-elv);
-  stroke-width: 4px;
-  stroke-linejoin: round;
+  /* SIN halo: el borde blanco de 4 px alrededor del número se veía como
+     sombreado sobre el dibujo y ensuciaba la lectura (petición del autor). */
 }
 
 .sl-lab__caption {
@@ -412,74 +380,6 @@ const blobs = computed(() =>
 /* la raqueta de abajo: mismo tono tenue que la línea, para no competir */
 .sl-lab__racquet {
   color: var(--sl-art);
-}
-
-.sl-lab__readouts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sl-space-3);
-}
-
-.sl-lab__stat {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  padding: var(--sl-space-3) var(--sl-space-2);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  text-align: center;
-}
-
-.sl-lab__stat--diff {
-  background: var(--sl-accent-soft);
-}
-
-.sl-lab__k {
-  font-size: var(--sl-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--sl-text-subtle);
-}
-
-.sl-lab__v {
-  font-size: var(--sl-text-xl);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text);
-}
-
-.sl-lab__stat--diff .sl-lab__v {
-  color: var(--sl-accent);
-}
-
-.sl-lab__same {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
-}
-
-.sl-lab__delta {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-accent);
-}
-
-.sl-lab__why {
-  display: grid;
-  gap: var(--sl-space-2);
-  padding-top: var(--sl-space-3);
-  border-top: 1px solid var(--sl-divider);
-}
-.sl-lab__why h3 {
-  margin: 0;
-  font-size: var(--sl-text-base);
-}
-.sl-lab__why p {
-  margin: 0;
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-sm);
-}
-.sl-lab__note {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs) !important;
-  color: var(--sl-text-subtle) !important;
 }
 
 @media (max-width: 560px) {

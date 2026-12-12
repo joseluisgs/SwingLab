@@ -37,6 +37,7 @@ import { normalizePattern } from './validate'
  * vea de dónde sale cada número sin entender nada de física:
  *
  * - `introduced` — lo escribió el usuario;
+ * - `catalog` — lo rellenó al elegir una raqueta del catálogo Racqix;
  * - `default` — valor por defecto del preset Ezone 100 (2025);
  * - `estimated` — lo dedujo el motor (SW/TW de un novato).
  *
@@ -45,10 +46,15 @@ import { normalizePattern } from './validate'
  */
 
 /** Procedencia de un valor del informe. */
-export type Provenance = 'introduced' | 'default' | 'estimated'
+export type Provenance = 'introduced' | 'catalog' | 'default' | 'estimated'
 
-/** Menor fidelidad gana: introduced < default < estimated. */
-const RANK: Record<Provenance, number> = { introduced: 0, default: 1, estimated: 2 }
+/** Menor fidelidad gana: introduced < catalog < default < estimated. */
+const RANK: Record<Provenance, number> = {
+  introduced: 0,
+  catalog: 1,
+  default: 2,
+  estimated: 3,
+}
 
 function worst(a: Provenance, b: Provenance): Provenance {
   return RANK[a] >= RANK[b] ? a : b
@@ -132,6 +138,8 @@ function provenanceOf(input: AnalysisInput, id: FieldId): Provenance {
     return id === 'sw' || id === 'tw' ? 'estimated' : 'default'
   }
   if (input.given?.includes(id)) return 'introduced'
+  // Relleno al elegir una raqueta del catálogo Racqix (badge «De serie»).
+  if (input.catalog?.includes(id)) return 'catalog'
   if (id === 'sw' || id === 'tw') return 'estimated'
   return 'default'
 }
@@ -171,8 +179,24 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
   const ratio = mgrI(sw, input.weightG, balanceCm)
   const band = sweetSpotBand(sw, input.weightG, balanceCm)
 
-  const swProvenance: Provenance = swEstimate.source === 'measured' ? 'introduced' : 'estimated'
-  const twProvenance: Provenance = twEstimate.source === 'measured' ? 'introduced' : 'estimated'
+  // SW/TW: si el usuario lo midió, «Introducido»; si salió del catálogo al
+  // elegir la raqueta, «De serie»; si lo dedujo el motor, «Estimado».
+  const swProvenance: Provenance =
+    swEstimate.source === 'measured'
+      ? input.given?.includes('sw')
+        ? 'introduced'
+        : input.catalog?.includes('sw')
+          ? 'catalog'
+          : 'introduced'
+      : 'estimated'
+  const twProvenance: Provenance =
+    twEstimate.source === 'measured'
+      ? input.given?.includes('tw')
+        ? 'introduced'
+        : input.catalog?.includes('tw')
+          ? 'catalog'
+          : 'introduced'
+      : 'estimated'
   // Magnitud derivada: la menos fiable de sus fuentes (peso, balance, SW).
   const derived: Provenance = [
     provenanceOf(input, 'weightG'),
@@ -207,7 +231,10 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
       unitKey: 'analysis.unit.in2',
       provenance: provenanceOf(input, 'headIn2'),
     },
-    ...FIELDS.map((rule) => {
+    // Los componentes solo aparecen si el montaje los lleva: si no, poner
+    // «Peso de las cuerdas 18 g» en el informe daría a entender que esos
+    // gramos ya están incluidos en el peso (petición del autor, 11/12/2026).
+    ...FIELDS.filter((rule) => !rule.requires || input.montaje?.[rule.requires]).map((rule) => {
       // SW y TW sin dato: en la tabla manda la ESTIMACIÓN del motor, no el
       // valor por defecto del catálogo — si el badge dice «estimado», el
       // número tiene que ser el estimado (coherencia con MGR/I y rangos).
@@ -326,7 +353,12 @@ function componentDeltasOf(input: AnalysisInput): ComponentDelta[] {
 }
 
 export function metricsByProvenance(report: AnalysisReport): Record<Provenance, string[]> {
-  const out: Record<Provenance, string[]> = { introduced: [], default: [], estimated: [] }
+  const out: Record<Provenance, string[]> = {
+    introduced: [],
+    catalog: [],
+    default: [],
+    estimated: [],
+  }
   for (const m of report.metrics) out[m.provenance].push(String(m.id))
   return out
 }
@@ -334,7 +366,7 @@ export function metricsByProvenance(report: AnalysisReport): Record<Provenance, 
 /** ¿Todo lo del informe lo introdujo el usuario (perfil avanzado)? */
 export function isFullyIntroduced(report: AnalysisReport): boolean {
   const p = metricsByProvenance(report)
-  return p.default.length === 0 && p.estimated.length === 0
+  return p.default.length === 0 && p.estimated.length === 0 && p.catalog.length === 0
 }
 
 /** Campos del catálogo que el usuario aún no ha añadido. */
