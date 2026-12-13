@@ -217,6 +217,13 @@
     },
     "refresh": "Refresh data",
     "refreshing": "refreshing…",
+    "step": {
+      "racqix": "Downloading the Racqix catalogue…",
+      "twu": "Downloading the Racquetfinder.com dump…",
+      "fusion": "Merging the two sources…"
+    },
+    "toastOk": "Data refreshed on {date} · {count} entries",
+    "toastFail": "Not all data could be refreshed: {msg}",
     "updated": "Updated on {date}",
     "never": "not downloaded yet",
     "count": "{count} entries",

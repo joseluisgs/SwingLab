@@ -217,6 +217,13 @@
     },
     "refresh": "Actualizar datos",
     "refreshing": "actualizando…",
+    "step": {
+      "racqix": "Descargando el catálogo de Racqix…",
+      "twu": "Descargando el volcado de Racquetfinder.com…",
+      "fusion": "Fusionando las dos fuentes…"
+    },
+    "toastOk": "Datos actualizados el {date} · {count} fichas",
+    "toastFail": "No se han podido actualizar todos los datos: {msg}",
     "updated": "Actualizado el {date}",
     "never": "todavía sin descargar",
     "count": "{count} fichas",

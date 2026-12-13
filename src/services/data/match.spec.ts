@@ -44,6 +44,236 @@ const entrada = (o: Partial<RacquetEntry>): RacquetEntry => ({
   ...o,
 })
 
+/**
+ * Reglas añadidas el 13/12/2026 tras el fallo que señaló el autor («Head
+ * Graphene Touch Radical Pro» salía con los datos de un «Radical MP»):
+ * peso, año, números y letras del slug, y la cuarta vía de candidatas.
+ */
+describe('matcher TWU ↔ Racqix — reglas de solidez', () => {
+  const idx = (...fichas: TwuRacquet[]) => buildTwuIndex(fichas)
+
+  it('4.ª vía: el modelo de Racqix aparece DENTRO del nombre de TWU', () => {
+    // Racqix solo dice «Radical»; TWU lo llama «Head Graphene Touch Radical Pro»
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-gtrp',
+          brand: 'Head',
+          model: 'Radical Pro',
+          name: 'Head Graphene Touch Radical Pro - 2018',
+          year: 2018,
+          weightG: 326,
+          headSizeIn2: 98,
+        }),
+        ficha({
+          slug: 'twu-hrrmp',
+          brand: 'Head',
+          model: 'Radical MP',
+          name: 'Head Radical MP - 2021',
+          year: 2021,
+          weightG: 318,
+          headSizeIn2: 98,
+        }),
+      ),
+      entrada({
+        slug: 'head-graphene-touch-radical-pro-2018',
+        brand: 'Head',
+        model: 'Radical',
+        year: 2018,
+        weightG: 310,
+        headSizeIn2: 98,
+      }),
+    )
+    expect(t?.slug).toBe('twu-gtrp')
+  })
+
+  it('más de 20 g de diferencia de peso = otra raqueta (sin pareja)', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-100',
+          brand: 'Babolat',
+          model: 'Pure Strike 100',
+          name: 'Babolat Pure Strike 100 - 2019',
+          year: 2019,
+          weightG: 315,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'babolat-pure-strike-lite-2020',
+        brand: 'Babolat',
+        model: 'Pure Strike',
+        year: 2020,
+        weightG: 265,
+        headSizeIn2: 100,
+      }),
+    )
+    // 315 − 18 = 297 g contra 265 g → Δ32: no es la misma raqueta
+    expect(t).toBeNull()
+  })
+
+  it('el peso desempata: MP con MP y no con MP Lite', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-mp',
+          brand: 'Head',
+          model: 'Speed MP',
+          name: 'Head Speed MP - 2020',
+          year: 2020,
+          weightG: 318,
+          headSizeIn2: 100,
+        }),
+        ficha({
+          slug: 'twu-mpl',
+          brand: 'Head',
+          model: 'Speed MP Lite',
+          name: 'Head Speed MP Lite - 2020',
+          year: 2020,
+          weightG: 310,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'head-speed-mp-2020',
+        brand: 'Head',
+        model: 'Speed',
+        year: 2020,
+        weightG: 300,
+        headSizeIn2: 100,
+      }),
+    )
+    expect(t?.slug).toBe('twu-mp')
+  })
+
+  it('un junior (jnr en el slug) no empareja con el adulto', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-fx500',
+          brand: 'Dunlop',
+          model: 'FX 500',
+          name: 'Dunlop FX 500 - 2023',
+          year: 2023,
+          weightG: 320,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'dunlop-fx-500-jnr-25-2023',
+        brand: 'Dunlop',
+        model: 'FX 500',
+        year: 2023,
+        weightG: 240,
+        headSizeIn2: 100,
+      }),
+    )
+    expect(t).toBeNull()
+  })
+
+  it('el número del slug («25») tiene que estar en el nombre de TWU', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-feel',
+          brand: 'Yonex',
+          model: 'VCORE Feel',
+          name: 'Yonex VCORE Feel - 2020',
+          year: 2020,
+          weightG: 258,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'yonex-vcore-25-2023',
+        brand: 'Yonex',
+        model: 'VCORE',
+        year: 2023,
+        weightG: 240,
+        headSizeIn2: 100,
+      }),
+    )
+    // el peso cuadra (258 − 18 = 240), pero «25» no aparece en el nombre
+    expect(t).toBeNull()
+  })
+
+  it('la letra suelta de variante («l») tiene que estar en el nombre', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-shift300',
+          brand: 'Wilson',
+          model: 'Shift 99 300g',
+          name: 'Wilson Labs Project Shift 99 300g - 2023',
+          year: 2023,
+          weightG: 318,
+          headSizeIn2: 99,
+        }),
+      ),
+      entrada({
+        slug: 'wilson-shift-99-l-2023',
+        brand: 'Wilson',
+        model: 'Shift 99',
+        year: 2023,
+        weightG: 285,
+        headSizeIn2: 99,
+      }),
+    )
+    expect(t).toBeNull()
+  })
+
+  it('años separados más de 4 = otra generación (sin pareja)', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-pa',
+          brand: 'Babolat',
+          model: 'Pure Aero',
+          name: 'Babolat Pure Aero - 2019',
+          year: 2019,
+          weightG: 318,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'babolat-aero-2010',
+        brand: 'Babolat',
+        model: 'Aero',
+        year: 2010,
+        weightG: 300,
+        headSizeIn2: 100,
+      }),
+    )
+    expect(t).toBeNull()
+  })
+
+  it('un model basura («Mantis None 2009») se limpia y encuentra su pareja', () => {
+    const t = findTwuMatch(
+      idx(
+        ficha({
+          slug: 'twu-m285',
+          brand: 'Mantis',
+          model: '285',
+          name: 'Mantis 285',
+          year: 0,
+          weightG: 300,
+          headSizeIn2: 100,
+        }),
+      ),
+      entrada({
+        slug: 'mantis-285-2009',
+        brand: 'Mantis',
+        model: 'Mantis None 2009',
+        year: 2009,
+        weightG: 285,
+        headSizeIn2: 100,
+      }),
+    )
+    expect(t?.slug).toBe('twu-m285')
+  })
+})
+
 describe('matcher TWU ↔ Racqix', () => {
   const idx = (...fichas: TwuRacquet[]) => buildTwuIndex(fichas)
 

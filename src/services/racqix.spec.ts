@@ -259,6 +259,58 @@ describe('searchRacquets', () => {
   it('funciona sin índice (modo cómodo para tests)', () => {
     expect(searchRacquets(list, 'ezone')).toHaveLength(1)
   })
+
+  it('interpreta los números: cabeza (in²), gramos y año', () => {
+    const lista = [
+      entry({
+        slug: 'babolat-pure-strike-100-pro-2020',
+        brand: 'Babolat',
+        model: 'Pure Strike',
+        year: 2020,
+        weightG: 305,
+        headSizeIn2: 98,
+      }),
+      entry({
+        slug: 'babolat-pure-strike-100-2020',
+        brand: 'Babolat',
+        model: 'Pure Strike',
+        year: 2020,
+        weightG: 305,
+        headSizeIn2: 100,
+      }),
+      entry({
+        slug: 'babolat-pure-strike-98-2019',
+        brand: 'Babolat',
+        model: 'Pure Strike',
+        year: 2019,
+        weightG: 285,
+        headSizeIn2: 98,
+      }),
+    ]
+    const i = buildIndex(lista)
+
+    // cabeza: el de 100 in² el primero — el otro solo entra porque su slug
+    // también trae «100», pero su cabeza es 98 y va detrás
+    expect(searchRacquets(lista, 'pure strike 100', 10, i)[0]?.slug).toBe(
+      'babolat-pure-strike-100-2020',
+    )
+
+    // gramos: el de 285 g, aunque ni su slug ni su modelo lo digan
+    expect(searchRacquets(lista, 'pure strike 285', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-strike-98-2019',
+    ])
+
+    // el peso de al lado también cuenta (305 g con «300» en la consulta)
+    expect(searchRacquets(lista, 'pure strike 300', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-strike-100-pro-2020',
+      'babolat-pure-strike-100-2020',
+    ])
+
+    // año
+    expect(searchRacquets(lista, 'pure strike 2019', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-strike-98-2019',
+    ])
+  })
 })
 
 describe('displayName / variantOf — la variante que solo está en el slug', () => {
@@ -362,12 +414,77 @@ describe('searchRacquets — orden por relevancia', () => {
     ])
   })
 
-  it('a igualdad de relevancia se conserva el orden del catálogo', () => {
+  it('a igualdad de relevancia manda el año: el más reciente primero', () => {
     const lista = [
       entry({ slug: 'a-ezone-1', brand: 'X', model: 'Ezone', year: 2020 }),
       entry({ slug: 'b-ezone-2', brand: 'Y', model: 'Ezone', year: 2021 }),
     ]
+    expect(searchRacquets(lista, 'ezone').map((r) => r.slug)).toEqual(['b-ezone-2', 'a-ezone-1'])
+  })
+
+  it('y a igualdad de año se conserva el orden del catálogo', () => {
+    const lista = [
+      entry({ slug: 'a-ezone-1', brand: 'X', model: 'Ezone', year: 2021 }),
+      entry({ slug: 'b-ezone-2', brand: 'Y', model: 'Ezone', year: 2021 }),
+    ]
     expect(searchRacquets(lista, 'ezone').map((r) => r.slug)).toEqual(['a-ezone-1', 'b-ezone-2'])
+  })
+
+  it('busca por patrón (16x19), por SW y por RA', () => {
+    const lista = [
+      entry({
+        slug: 'babolat-pure-drive-98-2025',
+        brand: 'Babolat',
+        model: 'Pure Drive 98',
+        year: 2025,
+        stringPattern: '16x19',
+        swingweight: 318,
+        ra: 65,
+        headSizeIn2: 98,
+        weightG: 305,
+      }),
+      entry({
+        slug: 'babolat-pure-drive-98-18x20-2025',
+        brand: 'Babolat',
+        model: 'Pure Drive 98',
+        year: 2025,
+        stringPattern: '18x20',
+        swingweight: 330,
+        ra: 67,
+        headSizeIn2: 98,
+        weightG: 310,
+      }),
+    ]
+    const i = buildIndex(lista)
+
+    expect(searchRacquets(lista, 'pure drive 16x19', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-drive-98-2025',
+    ])
+    // «sw 318» (±5) y «ra 67» (±2) van con su prefijo: con RA admitido de
+    // 2 en 2 pasan los dos, y manda el que encaja exacto
+    expect(searchRacquets(lista, 'sw 318', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-drive-98-2025',
+    ])
+    expect(searchRacquets(lista, 'ra 67', 10, i).map((r) => r.slug)).toEqual([
+      'babolat-pure-drive-98-18x20-2025',
+      'babolat-pure-drive-98-2025',
+    ])
+  })
+
+  it('tolera una errata en los términos de 4 letras o más', () => {
+    const lista = [
+      entry({ slug: 'yonex-ezone-100-2025', brand: 'Yonex', model: 'Ezone', year: 2025 }),
+      entry({ slug: 'head-speed-mp-2025', brand: 'Head', model: 'Speed MP', year: 2025 }),
+    ]
+    const i = buildIndex(lista)
+    expect(searchRacquets(lista, 'ezon', 10, i).map((r) => r.slug)).toEqual([
+      'yonex-ezone-100-2025',
+    ])
+    expect(searchRacquets(lista, 'sped mp', 10, i).map((r) => r.slug)).toEqual([
+      'head-speed-mp-2025',
+    ])
+    // las erratas no se aplican a números: «2026» no encuentra nada
+    expect(searchRacquets(lista, 'ezone 2026', 10, i)).toEqual([])
   })
 
   it('las fichas con foto (Racqix) van antes que las que solo vienen de TWU', () => {

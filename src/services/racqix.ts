@@ -52,6 +52,13 @@ export interface TwuExtras {
   tipShaft: string | null
   /** Balance en puntos tal cual lo publica TWU (HL positivo, HH negativo). */
   balancePts: number | null
+  /**
+   * El año que publica TWU. Puede diferir del de Racqix porque **son la
+   * misma raqueta con dos datas** (medido: la «Pure Strike 16x19 3rd Gen»
+   * es 2019 en TWU y 2020 en Racqix). Se guarda para indexarlo también:
+   * así «pure strike 2019» la encuentra.
+   */
+  yearTwu?: number
 }
 
 export interface RacquetCatalog {
@@ -355,8 +362,21 @@ export function displayName(entry: RacquetEntry): string {
  * (1301 raquetas) una búsqueda lineal tarda < 1 ms y no compensa un índice
  * invertido; esto elimina el único coste real (normalizar).
  */
+/**
+ * Texto de búsqueda de una ficha: marca · modelo · slug · **los dos años**
+ * (el de Racqix y el de TWU, que a veces difieren: 2019 vs 2020) ·
+ * **cabeza** y **peso**, para que «pure strike 100» (in²),
+ * «pure strike 300» (gramos) y «pure strike 2020» (año) encuentren lo que
+ * el usuario busca.
+ */
+function textoDe(r: RacquetEntry): string {
+  return normalize(
+    `${r.brand} ${r.model} ${r.slug} ${r.year} ${r.twu?.yearTwu ?? ''} ${r.headSizeIn2 ?? ''} ${r.weightG} ${r.stringPattern ?? ''}`,
+  )
+}
+
 export function buildIndex(list: readonly RacquetEntry[]): string[] {
-  return list.map((r) => normalize(`${r.brand} ${r.model} ${r.slug} ${r.year}`))
+  return list.map(textoDe)
 }
 
 /**
@@ -370,10 +390,16 @@ export function buildIndex(list: readonly RacquetEntry[]): string[] {
  *    medido: con «ezone 100» salían 18 seguidas de TWU y la de Racqix la 19;
  * 1. el modelo empieza por lo buscado («pure drive» → «Pure Drive»);
  * 2. el modelo contiene todos los términos;
- * 3. solo el slug (la variante que el modelo no trae).
+ * 3. solo el slug (la variante que el modelo no trae);
+ * 4. los **números** se interpretan: 2020 = año, 300 = gramos, 100 = in²
+ *    (ver `bonusNumero`), y «sw 286» / «ra 66» van con su prefijo;
+ * 5. a igualdad, **el más reciente primero**.
  *
- * A igualdad se conserva el orden del catálogo. `index` es el que devuelve
- * `buildIndex` (opcional por comodidad en tests).
+ * Además tolera **una errata** en los términos de 4 letras o más («ezon»,
+ * «pure drv»): se compara a distancia 1, nunca en números.
+ *
+ * A igualdad total se conserva el orden del catálogo. `index` es el que
+ * devuelve `buildIndex` (opcional por comodidad en tests).
  */
 export function searchRacquets(
   list: readonly RacquetEntry[],
@@ -383,16 +409,147 @@ export function searchRacquets(
 ): RacquetEntry[] {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   if (terms.length === 0) return []
+  const { sueltos, restricciones } = leerConsulta(terms)
+  const numeros = sueltos
+    .map((t) => (/^\d{2,4}$/.test(t) ? Number(t) : null))
+    .filter((n): n is number => n !== null)
+
   const out: { entry: RacquetEntry; score: number; pos: number; prio: number }[] = []
   for (let i = 0; i < list.length; i++) {
     const r = list[i]
     if (!r) continue
-    const hay = index ? (index[i] ?? '') : normalize(`${r.brand} ${r.model} ${r.slug} ${r.year}`)
-    if (!terms.every((t) => hay.includes(t))) continue
-    out.push({ entry: r, score: rankScore(r, terms), pos: i, prio: esTwuSolo(r) ? 1 : 0 })
+    const hay = index ? (index[i] ?? '') : textoDe(r)
+    if (!sueltos.every((t) => cumpleTermino(r, hay, t))) continue
+    if (!restricciones.every((c) => cumpleRestriccion(r, c))) continue
+    let score = rankScore(r, sueltos)
+    for (const n of numeros) score -= bonusNumero(r, n)
+    for (const c of restricciones) score -= bonusRestriccion(r, c)
+    out.push({ entry: r, score, pos: i, prio: esTwuSolo(r) ? 1 : 0 })
   }
-  out.sort((a, b) => a.prio - b.prio || a.score - b.score || a.pos - b.pos)
+  out.sort(
+    (a, b) => a.prio - b.prio || a.score - b.score || b.entry.year - a.entry.year || a.pos - b.pos,
+  )
   return out.slice(0, limit).map((x) => x.entry)
+}
+
+/** «sw 286» / «ra 66»: el prefijo dice qué número viene después. */
+type Restriccion = { tipo: 'sw' | 'ra'; n: number | null }
+
+function leerConsulta(terms: readonly string[]): {
+  sueltos: string[]
+  restricciones: Restriccion[]
+} {
+  const sueltos: string[] = []
+  const restricciones: Restriccion[] = []
+  for (let i = 0; i < terms.length; i++) {
+    const t = terms[i]!
+    const sig = terms[i + 1]
+    if (t === 'sw' || t === 'ra') {
+      const numero = sig && /^\d{2,3}$/.test(sig) ? Number(sig) : null
+      restricciones.push({ tipo: t, n: numero })
+      if (numero !== null) i++ // el número ya está consumido
+      continue
+    }
+    sueltos.push(t)
+  }
+  return { sueltos, restricciones }
+}
+
+function cumpleRestriccion(r: RacquetEntry, c: Restriccion): boolean {
+  const valor = c.tipo === 'sw' ? r.swingweight : r.ra
+  if (valor === null) return false
+  if (c.n === null) return true
+  return Math.abs(valor - c.n) <= (c.tipo === 'sw' ? 5 : 2)
+}
+
+function bonusRestriccion(r: RacquetEntry, c: Restriccion): number {
+  const valor = c.tipo === 'sw' ? r.swingweight : r.ra
+  if (valor === null || c.n === null) return 0
+  const d = Math.abs(valor - c.n)
+  const tope = c.tipo === 'sw' ? 5 : 2
+  return d === 0 ? 6 : d <= tope ? 2 : -5
+}
+
+/**
+ * ¿Encaja el término en la ficha? Lo normal es que esté en el texto
+ * (marca, modelo, slug, años, cabeza, peso y patrón van en el índice). Dos
+ * excepciones: el **peso** admite ±5 g («pure strike 300» debe encontrar
+ * el de 305 g) y los **términos de 4 letras** admiten una errata.
+ */
+function cumpleTermino(r: RacquetEntry, hay: string, termino: string): boolean {
+  if (hay.includes(termino)) return true
+  if (/^\d/.test(termino)) {
+    if (!/^\d{2,4}$/.test(termino)) return false
+    const n = Number(termino)
+    return tipoNumero(n) === 'peso' && r.weightG !== null && Math.abs(r.weightG - n) <= 5
+  }
+  if (termino.length < 4) return false
+  for (const palabra of hay.split(/[^a-z0-9]+/)) {
+    if (Math.abs(palabra.length - termino.length) <= 1 && distancia1(palabra, termino)) return true
+  }
+  return false
+}
+
+/** ¿Una errata? (distancia de edición 1: una letra cambiada, de más o de menos). */
+function distancia1(a: string, b: string): boolean {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > 1) return false
+  if (a.length === b.length) {
+    let dif = 0
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i] && ++dif > 1) return false
+    }
+    return dif === 1
+  }
+  const [corto, largo] = a.length < b.length ? [a, b] : [b, a]
+  let i = 0
+  let j = 0
+  let saltos = 0
+  while (i < corto.length && j < largo.length) {
+    if (corto[i] === largo[j]) {
+      i++
+      j++
+    } else {
+      j++
+      if (++saltos > 1) return false
+    }
+  }
+  return true
+}
+
+/**
+ * Los números de la consulta que encajan en esta ficha, en texto para
+ * pintarlos junto al resultado («100 in²», «300 g», «SW 286»): el usuario
+ * ve **por qué** ha salido esa raqueta.
+ */
+export function pistasDe(entry: RacquetEntry, query: string): string[] {
+  const terms = normalize(query).split(/\s+/).filter(Boolean)
+  const { sueltos, restricciones } = leerConsulta(terms)
+  const out: string[] = []
+
+  for (const c of restricciones) {
+    const valor = c.tipo === 'sw' ? entry.swingweight : entry.ra
+    if (valor !== null && cumpleRestriccion(entry, c)) out.push(`${c.tipo.toUpperCase()} ${valor}`)
+  }
+  for (const t of sueltos) {
+    if (!/^\d{2,4}$/.test(t)) continue
+    const n = Number(t)
+    switch (tipoNumero(n)) {
+      case 'anio':
+        if (entry.year === n || entry.twu?.yearTwu === n) out.push(String(n))
+        break
+      case 'cabeza':
+        if (entry.headSizeIn2 === n) out.push(`${n} in²`)
+        break
+      case 'peso':
+        if (entry.weightG !== null && Math.abs(entry.weightG - n) <= 5)
+          out.push(`${entry.weightG} g`)
+        break
+      default:
+        break
+    }
+  }
+  return [...new Set(out)]
 }
 
 /** Ficha que entra sola desde TWU: sin contrapartida en Racqix (sin foto). */
@@ -407,4 +564,34 @@ function rankScore(entry: RacquetEntry, terms: string[]): number {
   if (modelo === frase || modelo.startsWith(frase)) return 0
   if (terms.every((t) => modelo.includes(t))) return 1
   return 2
+}
+
+/** Un número de la consulta, según el rango en el que cae. */
+function tipoNumero(n: number): 'anio' | 'cabeza' | 'peso' | null {
+  if (n >= 1990 && n <= 2035) return 'anio'
+  if (n >= 85 && n <= 135) return 'cabeza' // pulgadas de cabeza
+  if (n >= 150 && n <= 400) return 'peso' // gramos
+  return null
+}
+
+/**
+ * Cuánto gana (o resta) una ficha por encajar con el número que ha
+ * escrito el usuario. **No filtra: ordena** — «pure strike 100» pone los
+ * de 100 in² delante sin sacar de la lista los demás.
+ */
+function bonusNumero(entry: RacquetEntry, n: number): number {
+  switch (tipoNumero(n)) {
+    case 'anio':
+      return entry.year === n || entry.twu?.yearTwu === n ? 6 : -3
+    case 'cabeza':
+      if (entry.headSizeIn2 === null) return 0
+      return entry.headSizeIn2 === n ? 6 : -5
+    case 'peso': {
+      if (entry.weightG === null) return 0
+      const d = Math.abs(entry.weightG - n)
+      return d === 0 ? 6 : d <= 5 ? 2 : -5
+    }
+    default:
+      return 0
+  }
 }

@@ -90,6 +90,7 @@ function extras(t: TwuRacquet): TwuExtras {
     tension: t.tension ?? null,
     tipShaft: t.tipShaft ?? null,
     balancePts: t.balancePts ?? null,
+    yearTwu: t.year || undefined,
   }
 }
 

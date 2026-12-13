@@ -39,18 +39,60 @@ const balancePreview = () =>
 
 /* ------------------------ fuentes de datos (TWU) ------------------------ */
 
-/** Fecha legible en el idioma de la app (mismo formato que los guardados). */
+/** Fecha y hora de la última actualización (13/12/2026 15:32:10). */
 function formatDate(ts: number): string {
   if (!ts) return ''
   return new Intl.DateTimeFormat(settings.locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
   }).format(new Date(ts))
 }
 
+/** Aviso emergente al terminar de actualizar (se va solo a los 6 s). */
+const aviso = ref<{ ok: boolean; texto: string } | null>(null)
+let avisoTimer: ReturnType<typeof setTimeout> | null = null
+
+function mostrarAviso(ok: boolean, texto: string): void {
+  if (avisoTimer) clearTimeout(avisoTimer)
+  aviso.value = { ok, texto }
+  avisoTimer = setTimeout(() => {
+    aviso.value = null
+  }, 6000)
+}
+
+/**
+ * Actualiza las dos fuentes y **comprueba que de verdad ha pasado**: mira
+ * si las marcas de tiempo de cada fuente han avanzado. Si alguna no avanza
+ * (la red falló), el aviso lo dice con el motivo — no basta con que el
+ * botón deje de girar.
+ */
 async function refresh(): Promise<void> {
+  const rAntes = racquets.fuentes.racqix.actualizado
+  const tAntes = racquets.fuentes.twu.actualizado
+
   await racquets.ensureCatalog({ force: true })
+
+  const rOk = racquets.fuentes.racqix.actualizado > rAntes
+  const tOk = racquets.fuentes.twu.actualizado > tAntes
+
+  if (rOk && tOk) {
+    mostrarAviso(
+      true,
+      t('sources.toastOk', {
+        date: formatDate(racquets.fuentes.racqix.actualizado),
+        count: racquets.fuentes.total,
+      }),
+    )
+    return
+  }
+  const motivos = [rOk ? null : racquets.error, tOk ? null : racquets.twuError]
+    .filter(Boolean)
+    .join(' · ')
+  mostrarAviso(false, t('sources.toastFail', { msg: motivos || t('sources.never') }))
 }
 
 // el catálogo solo se pide al abrir su pestaña (las vistas de cálculo ya lo
@@ -244,8 +286,27 @@ watch(
         >
           {{ racquets.loading ? t('sources.refreshing') : t('sources.refresh') }}
         </button>
+
+        <!-- qué se está descargando mientras dura (petición del autor) -->
+        <p v-if="racquets.paso" class="sl-settings__step" role="status" data-testid="refresh-step">
+          {{ t(`sources.step.${racquets.paso}`) }}
+        </p>
       </fieldset>
     </template>
+
+    <!-- resultado de la actualización: fecha, hora y fichas — o el motivo
+         por el que no ha pasado. Se va solo a los 6 s. -->
+    <Transition name="sl-toast">
+      <p
+        v-if="aviso"
+        class="sl-toast"
+        :class="{ 'sl-toast--error': !aviso.ok }"
+        role="status"
+        data-testid="refresh-toast"
+      >
+        {{ aviso.texto }}
+      </p>
+    </Transition>
   </section>
 </template>
 
@@ -257,7 +318,10 @@ watch(
      y las cajas se salen 3 px del contenedor a 320 px. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-5);
-  justify-items: start;
+  /* Centra las cajas cuando solo hay una columna (petición del autor:
+     «centra el contenido de las pestañas»). En dos columnas manda el
+     `stretch` del media query de más abajo. */
+  justify-items: center;
 }
 
 /* Título, entradilla y pestañas ocupan las dos columnas cuando las hay. */
@@ -265,6 +329,13 @@ watch(
 .sl-settings__intro,
 .sl-settings__tabs {
   grid-column: 1 / -1;
+}
+
+/* …pero título y entradilla siguen pegados a la izquierda: son texto de
+   página, no una caja centrada. */
+.sl-settings > h1,
+.sl-settings__intro {
+  justify-self: stretch;
 }
 
 /* Barra de pestañas centrada (mismo aspecto que Aprendizaje y
@@ -444,5 +515,49 @@ watch(
 
 .sl-segmented--centered .sl-segmented__btn {
   flex: 0 1 auto;
+}
+
+/* Paso que se está ejecutando: se ve qué se está descargando. */
+.sl-settings__step {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-accent);
+}
+
+/* Aviso del resultado de la actualización: centrado abajo y se va solo. */
+.sl-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sl-space-6);
+  z-index: var(--sl-z-toast);
+  max-width: min(92vw, 34rem);
+  margin: 0;
+  padding: var(--sl-space-3) var(--sl-space-5);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-success-bg);
+  color: var(--sl-success);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-medium);
+  text-align: center;
+  box-shadow: var(--sl-elev-3);
+  transform: translateX(-50%);
+}
+
+.sl-toast--error {
+  background: var(--sl-warning-bg);
+  color: var(--sl-warning);
+}
+
+.sl-toast-enter-active,
+.sl-toast-leave-active {
+  transition:
+    opacity var(--sl-dur-base) var(--sl-ease-out),
+    transform var(--sl-dur-base) var(--sl-ease-out);
+}
+
+.sl-toast-enter-from,
+.sl-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 8px);
 }
 </style>
