@@ -73,7 +73,7 @@ function load(item: Item): void {
   if (input) emit('load', input)
 }
 
-/** Fecha legible en el idioma de la app. */
+/** Fecha y hora legibles en el idioma de la app (13/12/2026, 16:48). */
 function formatDate(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
@@ -81,6 +81,8 @@ function formatDate(iso: string): string {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   }).format(date)
 }
 </script>
