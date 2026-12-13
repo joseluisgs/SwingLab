@@ -100,7 +100,7 @@
     },
     "configuracion": {
       "title": "Configuración",
-      "text": "Tema, idioma y sistema de unidades."
+      "text": "Tema, idioma, unidades y las fuentes de datos de la app."
     },
     "notFound": {
       "title": "Esta página no existe",
@@ -124,7 +124,7 @@
     "repo": "Código fuente",
     "license": "Licencia MIT",
     "creditsLabel": "Créditos y fuentes",
-    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero. El catálogo de raquetas de la app procede de la API de Racqix (https://www.racqix.com).",
+    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero. El catálogo de raquetas de la app procede de {racqix} y de {twu}.",
     "avatarAlt": "Retrato de José Luis González Sánchez",
     "web": "Web personal"
   },
@@ -190,7 +190,8 @@
       "placeholder": "marca o modelo, p. ej. «pure drive»",
       "loading": "cargando las raquetas…",
       "empty": "sin resultados: prueba con otra marca o modelo",
-      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano"
+      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano",
+      "origenTwu": "TWU"
     },
     "photo": {
       "open": "Ver la foto de {name} en grande",
@@ -198,7 +199,40 @@
     },
     "picked": {
       "label": "Raqueta elegida",
-      "kicker": "Raqueta elegida"
+      "kicker": "Raqueta elegida",
+      "origenTwu": "TWU",
+      "origenTwuHint": "Los datos de esta ficha vienen de TWU",
+      "origenRacqix": "datos de Racqix"
+    }
+  },
+  "sources": {
+    "label": "Fuentes de datos",
+    "ttlLabel": "Caducidad de los datos",
+    "ttlHint": "Cada cuánto se vuelven a descargar los catálogos.",
+    "ttl": {
+      "1": "1 día",
+      "7": "7 días",
+      "15": "15 días",
+      "30": "30 días"
+    },
+    "refresh": "Actualizar datos",
+    "refreshing": "actualizando…",
+    "updated": "Actualizado el {date}",
+    "never": "todavía sin descargar",
+    "count": "{count} fichas",
+    "total": "Catálogo fusionado",
+    "error": "No se pudo actualizar: {msg}",
+    "twuError": "El volcado de TWU no se pudo descargar: {msg}",
+    "fetched": {
+      "racqix": "Racqix",
+      "twu": "TWU"
+    }
+  },
+  "settings": {
+    "tabs": {
+      "general": "General",
+      "unidades": "Unidades",
+      "fuentes": "Fuentes de datos"
     }
   },
   "analysis": {

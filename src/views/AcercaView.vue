@@ -117,7 +117,19 @@ const THANKS = [
 
     <section class="sl-about__block sl-about__block--muted">
       <h2>{{ t('about.creditsLabel') }}</h2>
-      <p>{{ t('about.credits') }}</p>
+      <!-- Los enlaces van AQUÍ y no en el mensaje: la clave solo nombra los
+           sitios. `scope="global"` porque la app trabaja con ámbito global:
+           sin él, vue-i18n busca un ámbito de componente y avisa en consola. -->
+      <i18n-t keypath="about.credits" tag="p" scope="global">
+        <template #racqix>
+          <a href="https://www.racqix.com" target="_blank" rel="noopener noreferrer">Racqix</a>
+        </template>
+        <template #twu>
+          <a href="https://racquetfinder.com" target="_blank" rel="noopener noreferrer"
+            >Racquetfinder.com</a
+          >
+        </template>
+      </i18n-t>
     </section>
   </article>
 </template>

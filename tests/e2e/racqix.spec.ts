@@ -66,6 +66,48 @@ const PNG = Buffer.from(
   'base64',
 )
 
+/**
+ * Volcado de TWU (`/data/twu.json`) con **una** ficha que no se cruza con
+ * ninguna de la fixture: así se ejercita la fusión (el catálogo de la app
+ * son DOS fuentes, 13/12/2026) sin cambiar el número de resultados de los
+ * tests. Sin interceptarlo entraría el volcado real (2731 fichas) y los
+ * recuentos se disparaban.
+ */
+const TWU = {
+  version: 'e2e',
+  generatedAt: '2026-12-13',
+  count: 1,
+  racquets: [
+    {
+      slug: 'twu-prostaff97',
+      pcode: null,
+      brand: 'Wilson',
+      model: 'Pro Staff 97',
+      year: 0,
+      name: 'Wilson Pro Staff 97',
+      weightG: 316,
+      balancePts: 6,
+      balanceMm: 323.8,
+      swingweight: 320,
+      ra: 66,
+      headSizeIn2: 97,
+      lengthIn: 27,
+      beamMm: 21.5,
+      stringPattern: '16x19',
+      mainSkip: null,
+      tension: null,
+      composition: null,
+      powerLevel: null,
+      tipShaft: null,
+    },
+  ],
+}
+
+/** Intercepta el volcado de TWU con la fixture de arriba. */
+async function stubTwu(page: Page): Promise<void> {
+  await page.route('**/data/twu.json', (route) => route.fulfill({ json: TWU }))
+}
+
 /** Intercepta el catálogo (proxy `/api/racqix/*`) con la fixture. */
 async function stubCatalog(page: Page): Promise<void> {
   await page.route('**/api/racqix/**', (route) => route.fulfill({ json: CATALOG }))
@@ -96,6 +138,7 @@ async function buscar(page: Page, texto: string, resultados: number): Promise<vo
 
 test('R · el buscador rellena la ficha y el informe declara «De serie»', async ({ page }) => {
   await stubCatalog(page)
+  await stubTwu(page)
   await stubPhotos(page)
   await page.goto('/analisis', { waitUntil: 'networkidle' })
 
@@ -125,6 +168,7 @@ test('R · el buscador rellena la ficha y el informe declara «De serie»', asyn
 
 test('R · la raqueta elegida se ve en la ficha y su foto se abre en grande', async ({ page }) => {
   await stubCatalog(page)
+  await stubTwu(page)
   await stubPhotos(page)
   await page.goto('/analisis', { waitUntil: 'networkidle' })
 
@@ -156,6 +200,7 @@ test('R · la raqueta elegida se ve en la ficha y su foto se abre en grande', as
 
 test('R · teclado y ARIA: flechas, Enter y Escape en el combobox', async ({ page }) => {
   await stubCatalog(page)
+  await stubTwu(page)
   await stubPhotos(page)
   await page.goto('/analisis', { waitUntil: 'networkidle' })
 
@@ -183,6 +228,7 @@ test('R · teclado y ARIA: flechas, Enter y Escape en el combobox', async ({ pag
 
 test('R · si una raqueta no tiene foto no queda ningún hueco roto', async ({ page }) => {
   await stubCatalog(page)
+  await stubTwu(page)
   await page.route('https://img.racqix.com/**', (route) =>
     route.fulfill({ status: 404, contentType: 'text/plain', body: 'sin foto' }),
   )
@@ -214,6 +260,7 @@ test('R · sin red se avisa, y con la copia guardada se sigue buscando', async (
   // 2 · primera visita CON red: el catálogo queda en IndexedDB
   await page.unroute('**/api/racqix/**')
   await stubCatalog(page)
+  await stubTwu(page)
   await stubPhotos(page)
   await page.goto('/analisis', { waitUntil: 'networkidle' })
   await buscar(page, 'pure drive', 1)
@@ -229,6 +276,7 @@ test('R · en Experimentación la raqueta elegida no se pierde al pasar a Pesos'
   page,
 }) => {
   await stubCatalog(page)
+  await stubTwu(page)
   await stubPhotos(page)
   await page.goto('/experimentacion', { waitUntil: 'networkidle' })
 

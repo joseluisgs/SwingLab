@@ -45,11 +45,12 @@ watch(open, (v) => {
 })
 
 const candidates = computed(() => (props.entry ? racquetImageCandidates(props.entry) : []))
-const alt = computed(() =>
-  props.entry
-    ? `${props.entry.name ?? `${props.entry.brand} ${props.entry.model}`} (${props.entry.year})`
-    : '',
-)
+const alt = computed(() => {
+  if (!props.entry) return ''
+  const name = props.entry.name ?? `${props.entry.brand} ${props.entry.model}`
+  // el año 0 = TWU no lo publica: no sale un cero inventado
+  return props.entry.year ? `${name} (${props.entry.year})` : name
+})
 
 /** URL de la miniatura (o `null` si no hay foto). */
 const thumbUrl = computed(() => {
@@ -126,7 +127,12 @@ document.addEventListener('keydown', onKey)
       <strong class="sl-photo__name">
         {{ entry.name ?? `${entry.brand} ${entry.model}` }}
       </strong>
-      <span class="sl-photo__year sl-num">{{ entry.year }}</span>
+      <span v-if="entry.year" class="sl-photo__year sl-num">{{ entry.year }}</span>
+      <!-- Procedencia de la ficha: si las medidas vienen del volcado de
+           banco, se dice (los análisis guardados antiguos no lo traen). -->
+      <span v-if="entry.origen === 'twu'" class="sl-badge sl-badge--catalog sl-photo__origen">
+        {{ t('racqix.picked.origenTwu') }}
+      </span>
     </p>
 
     <!-- visor en grande: TELEPORT al body — así el diálogo es hijo directo del
@@ -240,6 +246,11 @@ document.addEventListener('keydown', onKey)
 .sl-photo__year {
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
+}
+
+/* Hijo de una rejilla: sin esto la pastilla del badge se estira. */
+.sl-photo__origen {
+  justify-self: start;
 }
 
 /* Modo «solo imagen» (informe): sin caja ni texto, centrada. */

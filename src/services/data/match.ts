@@ -171,29 +171,36 @@ export function findTwuMatch(index: TwuIndex, e: Matchable): TwuRacquet | null {
   const bRQ = normalize(`${e.brand} ${e.model}`)
   if (!bRQ) return null
 
-  // 1) exacta · 2) sin el token numérico final · 3) prefijo
-  let cands: TwuRacquet[] = index.byKey.get(bRQ) ?? []
-  let via = cands.length ? 3 : 0
-  if (!cands.length) {
-    const trozos = e.model.trim().split(/\s+/)
-    const ultimo = trozos[trozos.length - 1] ?? ''
-    if (/^\d{2,3}$/.test(ultimo)) {
-      const sinFinal = normalize(`${e.brand} ${trozos.slice(0, -1).join(' ')}`)
-      const arr = index.byKey.get(sinFinal) ?? []
-      if (arr.length) {
-        cands = arr
-        via = 2
-      }
+  // 1) exacta · 2) sin el token numérico final · 3) prefijo: se recogen LAS
+  //    TRES y se filtran después. Antes, si la exacta encontraba algo (p. ej.
+  //    «Babolat Pure Drive» de 2012) no se miraba el prefijo, y la ficha de
+  //    Racqix «Pure Drive 107» se quedaba sin pareja aunque TWU tuviera
+  //    «Pure Drive 107 - 2021» — era uno de los 372 sin pareja (medido).
+  const cands: { t: TwuRacquet; via: number }[] = []
+  const vistos = new Set<TwuRacquet>()
+  const anadir = (arr: readonly TwuRacquet[], via: number): void => {
+    for (const t of arr) {
+      if (vistos.has(t)) continue
+      vistos.add(t)
+      cands.push({ t, via })
     }
   }
-  if (!cands.length) {
-    for (let i = inicioDe(index.keys, bRQ + ' '); i < index.keys.length; i++) {
-      const k = index.keys[i] ?? ''
-      if (!k.startsWith(bRQ + ' ')) break
-      cands = cands.concat(index.byKey.get(k) ?? [])
-    }
-    if (cands.length) via = 1
+
+  anadir(index.byKey.get(bRQ) ?? [], 3)
+
+  const trozos = e.model.trim().split(/\s+/)
+  const ultimo = trozos[trozos.length - 1] ?? ''
+  if (/^\d{2,3}$/.test(ultimo)) {
+    const sinFinal = normalize(`${e.brand} ${trozos.slice(0, -1).join(' ')}`)
+    anadir(index.byKey.get(sinFinal) ?? [], 2)
   }
+
+  for (let i = inicioDe(index.keys, bRQ + ' '); i < index.keys.length; i++) {
+    const k = index.keys[i] ?? ''
+    if (!k.startsWith(bRQ + ' ')) break
+    anadir(index.byKey.get(k) ?? [], 1)
+  }
+
   if (!cands.length) return null
 
   // la variante que el modelo no dice (solo está en el slug) y la regla de
@@ -204,7 +211,7 @@ export function findTwuMatch(index: TwuIndex, e: Matchable): TwuRacquet | null {
   // filtro duro por cabeza: si todas las candidatas la contradicen, no hay
   // pareja (mejor quedarse con el dato de Racqix que coger un SW de otra
   // cabeza); las fichas de TWU sin cabeza publicada pasan sin filtrar
-  const lista = cands.filter((t) => {
+  const lista = cands.filter(({ t }) => {
     if (headSize(t) !== null && e.headSizeIn2 !== null && headSize(t) !== e.headSizeIn2) {
       return false
     }
@@ -220,7 +227,7 @@ export function findTwuMatch(index: TwuIndex, e: Matchable): TwuRacquet | null {
 
   let mejor: TwuRacquet | null = null
   let mejorPts = -Infinity
-  for (const t of lista) {
+  for (const { t, via } of lista) {
     const pts = puntuar(t, via, e, index.anioMax, disc)
     if (pts > mejorPts) {
       mejorPts = pts

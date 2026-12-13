@@ -136,7 +136,9 @@ onBeforeUnmount(() => {
 /* --------------------------- etiquetas --------------------------- */
 
 function specOf(entry: RacquetEntry): string {
-  const parts = [`${entry.year}`]
+  const parts: string[] = []
+  // el año 0 = TWU no lo publica: no se pinta un cero inventado
+  if (entry.year) parts.push(`${entry.year}`)
   parts.push(`${entry.weightG} g`)
   if (entry.balanceMm !== null) parts.push(`${entry.balanceMm} mm`)
   if (entry.headSizeIn2 !== null) parts.push(`${entry.headSizeIn2} in²`)
@@ -205,6 +207,14 @@ function specOf(entry: RacquetEntry): string {
             <span class="sl-search__text">
               <span class="sl-search__name">{{ displayName(entry) }}</span>
               <span class="sl-search__spec sl-num">{{ specOf(entry) }}</span>
+              <!-- Procedencia: la ficha de TWU trae las medidas de banco -->
+              <span
+                v-if="entry.origen === 'twu'"
+                class="sl-badge sl-badge--catalog sl-search__origen"
+                :title="t('racqix.picked.origenTwuHint')"
+              >
+                {{ t('racqix.search.origenTwu') }}
+              </span>
             </span>
           </li>
         </ul>
@@ -329,5 +339,11 @@ function specOf(entry: RacquetEntry): string {
 .sl-search__spec {
   font-size: var(--sl-text-xs);
   color: var(--sl-text-subtle);
+}
+
+/* El badge es un hijo de una rejilla: sin esto se estira a todo el ancho
+   de la fila y la pastilla queda enorme. */
+.sl-search__origen {
+  justify-self: start;
 }
 </style>

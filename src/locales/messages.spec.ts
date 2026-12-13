@@ -34,7 +34,9 @@ function valueAt(obj: { [k: string]: Node }, path: string): string {
 function paramsFor(msg: string): Record<string, string> | string[] {
   if (/\{\d+\}/.test(msg)) return ['X']
   const named: Record<string, string> = {}
-  for (const m of msg.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)) named[m[1]!] = 'X'
+  // doble llave = interpolación normal; llave simple = hueco de `i18n-t`
+  // (los enlaces de «Créditos y fuentes»), que también hay que rellenar
+  for (const m of msg.matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)) named[m[1]!] = 'X'
   return named
 }
 

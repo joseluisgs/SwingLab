@@ -290,7 +290,7 @@ const racquet = computed(() => props.report.input.racquet ?? null)
         <p class="sl-report__printTitle">{{ title }}</p>
         <p v-if="racquet" class="sl-report__printRacquet">
           {{ racquet.brand }} {{ racquet.model }}
-          <span class="sl-num">{{ racquet.year }}</span>
+          <span v-if="racquet.year" class="sl-num">{{ racquet.year }}</span>
         </p>
       </div>
     </header>
@@ -306,7 +306,9 @@ const racquet = computed(() => props.report.input.racquet ?? null)
         <span class="sl-report__racquetName">
           {{ racquet.name ?? `${racquet.brand} ${racquet.model}` }}
         </span>
-        <span class="sl-report__racquetYear sl-num">{{ racquet.year }}</span>
+        <span v-if="racquet.year" class="sl-report__racquetYear sl-num">
+          {{ racquet.year }}
+        </span>
       </p>
       <p class="sl-report__sub">{{ t('analysis.report.sub') }}</p>
 

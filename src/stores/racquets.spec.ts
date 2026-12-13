@@ -2,7 +2,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { CATALOG_TTL_MS, useRacquetsStore } from '@/stores/racquets'
+import { useRacquetsStore } from '@/stores/racquets'
+import { useSettingsStore, TTL_DAYS } from '@/stores/settings'
 import { idbDel, idbGet, idbSet } from '@/services/storage/idb'
 
 const KEY = 'cat.racqix'
@@ -156,11 +157,15 @@ describe('store racquets (IndexedDB)', () => {
     expect(store.search('ezone')).toHaveLength(1)
   })
 
-  it('pasado el TTL (24 h) vuelve a la red', async () => {
+  it('pasado el TTL elegido en Configuración vuelve a la red', async () => {
     // sin relojes falsos: los fake timers bloquean la cola interna de
     // fake-indexeddb. Se envejece la copia local y se hidrata de nuevo.
     const fetchMock = okFetch()
     vi.stubGlobal('fetch', fetchMock)
+
+    // TTL más corto del menú (1 día): la caducidad la manda Configuración
+    useSettingsStore().setTtlDias(TTL_DAYS[0])
+    const ttl = TTL_DAYS[0] * 24 * 60 * 60 * 1000
 
     const first = useRacquetsStore()
     await first.ensureCatalog()
@@ -168,7 +173,7 @@ describe('store racquets (IndexedDB)', () => {
 
     const cached = await idbGet<{ t: number; data: unknown }>(KEY)
     expect(cached).toBeTruthy()
-    await idbSet(KEY, { t: Date.now() - CATALOG_TTL_MS - 1, data: cached!.data })
+    await idbSet(KEY, { t: Date.now() - ttl - 1, data: cached!.data })
 
     setActivePinia(createPinia())
     const store = useRacquetsStore()
@@ -176,6 +181,30 @@ describe('store racquets (IndexedDB)', () => {
 
     expect(racqixCalls(fetchMock)).toBe(2)
     expect(store.isStale).toBe(false)
+  })
+
+  it('con el TTL largo la copia local sigue valiendo (sin consultas)', async () => {
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+
+    useSettingsStore().setTtlDias(TTL_DAYS[TTL_DAYS.length - 1]!) // 30 días
+    const store = useRacquetsStore()
+    await store.ensureCatalog()
+    expect(racqixCalls(fetchMock)).toBe(1)
+
+    // una copia de hace 3 días no está caducada con TTL de 30
+    const cached = await idbGet<{ t: number; data: unknown }>(KEY)
+    await idbSet(KEY, {
+      t: Date.now() - 3 * 24 * 60 * 60 * 1000,
+      data: cached!.data,
+    })
+
+    setActivePinia(createPinia())
+    const segunda = useRacquetsStore()
+    await segunda.ensureCatalog()
+
+    expect(racqixCalls(fetchMock)).toBe(1)
+    expect(segunda.ready).toBe(true)
   })
 
   it('force descarga aunque haya copia fresca', async () => {

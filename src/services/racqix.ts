@@ -80,6 +80,12 @@ export interface RacquetRef {
    * entonces se pinta `brand + model`.
    */
   name?: string
+  /**
+   * De dónde salió la ficha: `twu` cuando las medidas vienen del volcado
+   * de banco (racquetfinder.com). Opcional: los análisis guardados antes
+   * del 13/12/2026 no lo traen y entonces no se pinta el badge.
+   */
+  origen?: 'racqix' | 'twu'
 }
 
 /** Extrae la identidad de una ficha del catálogo. */
@@ -90,6 +96,7 @@ export function racquetRefOf(entry: RacquetEntry): RacquetRef {
     model: entry.model,
     year: entry.year,
     name: displayName(entry),
+    origen: entry.origen,
   }
 }
 
@@ -304,6 +311,10 @@ function variantCase(token: string): string {
  * - `babolat-pure-drive-98-2025` (cabeza 98) → **nada** (el 98 ya se ve)
  */
 export function variantOf(entry: RacquetEntry): string {
+  // El slug de las fichas que vienen solo de TWU es un identificador
+  // interno («twu-yez100»), no una variante: de ahí no se saca nada.
+  if (entry.slug.startsWith('twu-')) return ''
+
   const conocidos = new Set<string>()
   const anadir = (texto: string): void => {
     for (const t of normalize(texto)
@@ -352,8 +363,11 @@ export function buildIndex(list: readonly RacquetEntry[]): string[] {
  * Búsqueda local: TODOS los términos deben aparecer en el texto de la
  * raqueta (búsqueda por tokens, tolerante a acentos y mayúsculas).
  *
- * **Orden por relevancia** (no por orden del catálogo):
+ * **Orden** (no por orden del catálogo):
  *
+ * 0. primero las fichas con **identidad y foto de Racqix**; las que solo
+ *    vienen de TWU (`twu-…`) van detrás aunque su modelo encaje mejor —
+ *    medido: con «ezone 100» salían 18 seguidas de TWU y la de Racqix la 19;
  * 1. el modelo empieza por lo buscado («pure drive» → «Pure Drive»);
  * 2. el modelo contiene todos los términos;
  * 3. solo el slug (la variante que el modelo no trae).
@@ -369,16 +383,21 @@ export function searchRacquets(
 ): RacquetEntry[] {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   if (terms.length === 0) return []
-  const out: { entry: RacquetEntry; score: number; pos: number }[] = []
+  const out: { entry: RacquetEntry; score: number; pos: number; prio: number }[] = []
   for (let i = 0; i < list.length; i++) {
     const r = list[i]
     if (!r) continue
     const hay = index ? (index[i] ?? '') : normalize(`${r.brand} ${r.model} ${r.slug} ${r.year}`)
     if (!terms.every((t) => hay.includes(t))) continue
-    out.push({ entry: r, score: rankScore(r, terms), pos: i })
+    out.push({ entry: r, score: rankScore(r, terms), pos: i, prio: esTwuSolo(r) ? 1 : 0 })
   }
-  out.sort((a, b) => a.score - b.score || a.pos - b.pos)
+  out.sort((a, b) => a.prio - b.prio || a.score - b.score || a.pos - b.pos)
   return out.slice(0, limit).map((x) => x.entry)
+}
+
+/** Ficha que entra sola desde TWU: sin contrapartida en Racqix (sin foto). */
+function esTwuSolo(entry: RacquetEntry): boolean {
+  return entry.slug.startsWith('twu-')
 }
 
 /** Puntuación de relevancia: 0 modelo exacto/prefijo · 1 modelo · 2 solo slug. */

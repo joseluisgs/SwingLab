@@ -369,6 +369,19 @@ describe('searchRacquets — orden por relevancia', () => {
     ]
     expect(searchRacquets(lista, 'ezone').map((r) => r.slug)).toEqual(['a-ezone-1', 'b-ezone-2'])
   })
+
+  it('las fichas con foto (Racqix) van antes que las que solo vienen de TWU', () => {
+    // la de TWU encaja mejor (su modelo es «EZONE 100» completo), pero no
+    // tiene foto ni identidad: la de Racqix tiene que salir la primera
+    const lista = [
+      entry({ slug: 'twu-ezone100', brand: 'Yonex', model: 'EZONE 100', year: 0 }),
+      entry({ slug: 'yonex-ezone-100-2025', brand: 'Yonex', model: 'Ezone', year: 2025 }),
+    ]
+    expect(searchRacquets(lista, 'ezone 100').map((r) => r.slug)).toEqual([
+      'yonex-ezone-100-2025',
+      'twu-ezone100',
+    ])
+  })
 })
 
 describe('fetchCatalog', () => {

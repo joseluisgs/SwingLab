@@ -9,20 +9,12 @@ import {
   type RacquetEntry,
 } from '@/services/racqix'
 import { fetchTwuCatalog, type TwuCatalog } from '@/services/data/twu'
-import { mergeWithTwu } from '@/services/data/merge'
+import { fusionar } from '@/services/data/fusion'
+import { useSettingsStore } from '@/stores/settings'
 
 /** Clave con namespace dentro de la almacén `kv` de IndexedDB. */
 const CATALOG_KEY = 'cat.racqix'
 const TWU_KEY = 'cat.twu'
-
-/** El dataset cambia poco (última actualización: julio de 2026). */
-export const CATALOG_TTL_MS = 24 * 60 * 60 * 1000
-
-/**
- * El volcado TWU lo publicamos nosotros (`public/data/twu.json`) y el cron
- * de Actions lo refresca el 1 de cada mes → la copia local sirve 30 días.
- */
-export const TWU_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 interface CachedCatalog {
   t: number
@@ -46,26 +38,32 @@ function validTwuCache(entry: unknown): entry is CachedTwu {
 }
 
 /**
- * Catálogo de raquetas reales con caché local (TTL de 24 h) y búsqueda.
+ * Catálogo de raquetas reales con caché local, búsqueda y **dos fuentes**.
  *
- * **Almacenamiento híbrido (opción 3, §12 del estudio)**: el catálogo vive
- * en **IndexedDB** (240 kB y creciendo — cuerdas, fotos —; `localStorage`
- * tiene techo de 5 MB y su API síncrona bloquea el hilo), mientras que
- * ajustes y avisos siguen en `localStorage`. La segunda visita (y cualquier
- * visita sin red con datos previos) funciona **sin service worker**: la
- * caché es de la app, no del navegador.
+ * **Almacenamiento híbrido (opción 3, §12 del estudio)**: los catálogos
+ * viven en **IndexedDB**, mientras que ajustes y avisos siguen en
+ * `localStorage`. La segunda visita (y cualquier visita sin red con datos
+ * previos) funciona **sin service worker**: la caché es de la app, no del
+ * navegador.
  *
- * **Dos snapshots, un catálogo** (§10 del estudio de TWU): Racqix + el
- * volcado de racquetfinder.com, descargado **desde nuestro hosting** en
- * background (el navegador nunca rastrea TWU). `catalog` ya devuelve el
- * resultado **fusionado**, así que el resto de la app no se entera de que
- * hay dos fuentes; `origen: 'twu'` dice de dónde sale cada número.
+ * **Racqix + TWU, un solo catálogo** (§10 del estudio): Racqix aporta la
+ * identidad y las fotos; el volcado de racquetfinder.com (TWU), descargado
+ * **desde nuestro hosting**, aporta las magnitudes de banco. La fusión se
+ * calcula en un **worker** (~100 ms) para no congelar la interfaz, y el
+ * resultado es lo que ven `search`, la ficha y el informe: `origen: 'twu'`
+ * dice de dónde sale cada número.
+ *
+ * **Caducidad**: la controla el usuario en Configuración → fuentes de
+ * datos (1 · 7 · 15 · 30 días). Mientras no pasa, manda la copia local:
+ * cero consultas.
  *
  * La hidratación es **asíncrona**: un store recién creado arranca vacío
  * (`ready === false`) hasta el primer `ensureCatalog()`, que primero lee la
  * copia local y solo va a la red si hace falta.
  */
 export const useRacquetsStore = defineStore('racquets', () => {
+  const settings = useSettingsStore()
+
   /** Snapshot de Racqix (identidad, fotos, año). */
   const fuente = ref<RacquetCatalog | null>(null)
   const fetchedAt = ref<number>(0)
@@ -73,37 +71,52 @@ export const useRacquetsStore = defineStore('racquets', () => {
   const twu = ref<TwuCatalog | null>(null)
   const twuFetchedAt = ref<number>(0)
   const twuError = ref<string | null>(null)
+  /** Catálogo fusionado: lo que ven búsqueda, ficha e informe. */
+  const catalog = ref<RacquetCatalog | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
   /** Si ya se intentó leer la caché en este store (una sola vez). */
   let hydrated = false
 
-  /** Catálogo fusionado: lo que ven búsqueda, ficha e informe. */
-  const catalog = computed<RacquetCatalog | null>(() =>
-    fuente.value
-      ? {
-          ...fuente.value,
-          racquets: mergeWithTwu(fuente.value.racquets, twu.value?.racquets ?? []),
-        }
-      : null,
-  )
+  /** Caducidad elegida en Configuración (en milisegundos). */
+  const ttlMs = computed(() => settings.ttlDias * 24 * 60 * 60 * 1000)
 
   /** Texto de búsqueda precargado, junto al catálogo. */
   const index = computed<string[]>(() => (catalog.value ? buildIndex(catalog.value.racquets) : []))
   const isStale = computed(
-    () => fetchedAt.value === 0 || Date.now() - fetchedAt.value > CATALOG_TTL_MS,
+    () => fetchedAt.value === 0 || Date.now() - fetchedAt.value > ttlMs.value,
   )
   const ready = computed(() => catalog.value !== null)
 
-  /** Fechas para la pantalla de fuentes («TWU 13/12/2026 · Racqix v…»). */
+  /** Fechas y tamaños para la pantalla de fuentes («TWU 13/12/2026 · …»). */
   const fuentes = computed(() => ({
-    racqix: { actualizado: fetchedAt.value, version: fuente.value?.version ?? '' },
+    racqix: {
+      actualizado: fetchedAt.value,
+      version: fuente.value?.version ?? '',
+      fichas: fuente.value?.racquets.length ?? 0,
+    },
     twu: {
       actualizado: twuFetchedAt.value,
       version: twu.value?.version ?? '',
+      fichas: twu.value?.racquets.length ?? 0,
       error: twuError.value,
     },
+    /** Fichas del catálogo ya fusionado (lo que se busca y se pinta). */
+    total: catalog.value?.racquets.length ?? 0,
   }))
+
+  /** Recalcula el catálogo fusionado (en el worker cuando el navegador lo admite). */
+  async function recomputar(): Promise<void> {
+    if (!fuente.value) {
+      catalog.value = null
+      return
+    }
+    const merged = await fusionar({
+      racqix: fuente.value.racquets,
+      twu: twu.value?.racquets ?? [],
+    })
+    catalog.value = { ...fuente.value, racquets: merged }
+  }
 
   /** Carga las dos copias de IndexedDB (si las hay) una sola vez por store. */
   async function hydrate(): Promise<void> {
@@ -130,9 +143,7 @@ export const useRacquetsStore = defineStore('racquets', () => {
    */
   async function ensureTwu(force = false): Promise<void> {
     try {
-      if (!force && twu.value !== null && Date.now() - twuFetchedAt.value < TWU_TTL_MS) {
-        return
-      }
+      if (!force && twu.value !== null && Date.now() - twuFetchedAt.value < ttlMs.value) return
       const data = await fetchTwuCatalog()
       twu.value = data
       twuFetchedAt.value = Date.now()
@@ -156,20 +167,20 @@ export const useRacquetsStore = defineStore('racquets', () => {
     error.value = null
     try {
       await hydrate()
-      if (!options.force && fuente.value !== null && !isStale.value) {
-        await ensureTwu(options.force)
-        return
-      }
-      try {
-        const data = await fetchCatalog()
-        fuente.value = data
-        fetchedAt.value = Date.now()
-        await idbSet(CATALOG_KEY, { t: fetchedAt.value, data } satisfies CachedCatalog)
-      } catch (e) {
-        if (fuente.value === null) throw e
-        error.value = e instanceof Error ? e.message : String(e)
+      const caducado = options.force || fuente.value === null || isStale.value
+      if (caducado) {
+        try {
+          const data = await fetchCatalog()
+          fuente.value = data
+          fetchedAt.value = Date.now()
+          await idbSet(CATALOG_KEY, { t: fetchedAt.value, data } satisfies CachedCatalog)
+        } catch (e) {
+          if (fuente.value === null) throw e
+          error.value = e instanceof Error ? e.message : String(e)
+        }
       }
       await ensureTwu(options.force)
+      await recomputar()
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e)
     } finally {

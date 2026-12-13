@@ -18,10 +18,19 @@ export type UnitSystem = (typeof UNIT_SYSTEMS)[number]
 export const BALANCE_MODES = ['distance', 'points', 'both'] as const
 export type BalanceMode = (typeof BALANCE_MODES)[number]
 
+/**
+ * Caducidad de los catálogos (Configuración → fuentes de datos, petición
+ * del autor 13/12/2026): cada cuánto se vuelven a descargar TWU y Racqix.
+ * Mientras no pasa, manda la copia de IndexedDB — sin red y sin consultas.
+ */
+export const TTL_DAYS = [1, 7, 15, 30] as const
+export type TtlDays = (typeof TTL_DAYS)[number]
+
 const THEME_KEY = 'swinglab.theme'
 const LOCALE_KEY = 'swinglab.locale'
 const UNITS_KEY = 'swinglab.units'
 const BALANCE_KEY = 'swinglab.balance'
+const TTL_KEY = 'swinglab.ttlDias'
 
 function initialTheme(): ThemeMode {
   const stored = readSetting(THEME_KEY)
@@ -48,6 +57,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const locale = ref<Locale>(initialLocale())
   const units = ref<UnitSystem>(readEnum<UnitSystem>(UNITS_KEY, UNIT_SYSTEMS, 'metric'))
   const balance = ref<BalanceMode>(readEnum<BalanceMode>(BALANCE_KEY, BALANCE_MODES, 'both'))
+  const ttlDias = ref<TtlDays>(readEnum<TtlDays>(TTL_KEY, TTL_DAYS, 7))
 
   function applyTheme(mode: ThemeMode): void {
     document.documentElement.dataset.theme = mode
@@ -69,6 +79,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   watch(units, (value) => writeSetting(UNITS_KEY, value))
   watch(balance, (value) => writeSetting(BALANCE_KEY, value))
+  watch(ttlDias, (value) => writeSetting(TTL_KEY, value))
 
   // Aplica el tema ya al crear el store (index.html también lo hace antes del
   // primer pintado, pero el store es la fuente de verdad en runtime).
@@ -90,10 +101,27 @@ export const useSettingsStore = defineStore('settings', () => {
     balance.value = mode
   }
 
+  /** Caducidad de los catálogos en días (1 · 7 · 15 · 30). */
+  function setTtlDias(dias: TtlDays): void {
+    ttlDias.value = dias
+  }
+
   /** Cambia el idioma: actualiza el ref → el watch aplica i18n + persiste. */
   function setLocale(value: Locale): void {
     locale.value = value
   }
 
-  return { theme, locale, units, balance, toggleTheme, setTheme, setLocale, setUnits, setBalance }
+  return {
+    theme,
+    locale,
+    units,
+    balance,
+    ttlDias,
+    toggleTheme,
+    setTheme,
+    setLocale,
+    setUnits,
+    setBalance,
+    setTtlDias,
+  }
 })

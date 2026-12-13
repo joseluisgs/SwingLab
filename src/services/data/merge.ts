@@ -19,8 +19,8 @@ import { toTwuEntry, type TwuRacquet } from './twu'
 /**
  * Catálogo Racqix + fichas TWU → catálogo de la app.
  *
- * `origen` queda en `'twu'` para las fichas cuyas magnitudes vienen del
- * banco de Tennis Warehouse (badge «TWU · banco RDC»).
+ * `origen` queda en `'twu'` para las fichas cuyas magnitudes vienen de
+ * Tennis Warehouse (badge «TWU»).
  */
 export function mergeWithTwu(
   racqix: readonly RacquetEntry[],
