@@ -75,6 +75,12 @@ export const useRacquetsStore = defineStore('racquets', () => {
   const catalog = ref<RacquetCatalog | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  /**
+   * Paso que se está ejecutando en la actualización (`racqix` → `twu` →
+   * `fusion`): la pantalla de fuentes lo pinta mientras dura, para que se
+   * vea que algo se está descargando (petición del autor, 13/12/2026).
+   */
+  const paso = ref<'racqix' | 'twu' | 'fusion' | null>(null)
   /** Si ya se intentó leer la caché en este store (una sola vez). */
   let hydrated = false
 
@@ -169,6 +175,7 @@ export const useRacquetsStore = defineStore('racquets', () => {
       await hydrate()
       const caducado = options.force || fuente.value === null || isStale.value
       if (caducado) {
+        paso.value = 'racqix'
         try {
           const data = await fetchCatalog()
           fuente.value = data
@@ -179,11 +186,14 @@ export const useRacquetsStore = defineStore('racquets', () => {
           error.value = e instanceof Error ? e.message : String(e)
         }
       }
+      paso.value = 'twu'
       await ensureTwu(options.force)
+      paso.value = 'fusion'
       await recomputar()
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e)
     } finally {
+      paso.value = null
       loading.value = false
     }
   }
@@ -199,6 +209,7 @@ export const useRacquetsStore = defineStore('racquets', () => {
     fetchedAt,
     fuentes,
     loading,
+    paso,
     error,
     twuError,
     ready,

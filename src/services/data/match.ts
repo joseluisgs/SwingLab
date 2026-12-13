@@ -28,6 +28,12 @@ import type { TwuRacquet } from './twu'
 export interface TwuIndex {
   /** clave normalizada (nombre sin año) → fichas con esa clave. */
   byKey: Map<string, TwuRacquet[]>
+  /**
+   * marca normalizada → fichas de esa marca **con su nombre ya normalizado**
+   * (para la vía «el modelo está en el nombre»: mirar `normalize` en cada
+   * búsqueda saldría caro, así que se guarda una vez al indexar).
+   */
+  byMarca: Map<string, { t: TwuRacquet; nombre: string }[]>
   /** claves ordenadas, para la búsqueda por prefijo (búsqueda binaria). */
   keys: string[]
   /** año más alto del volcado: el que tienen las fichas «sin año» (= actuales). */
@@ -41,6 +47,7 @@ function nameKey(t: TwuRacquet): string {
 
 export function buildTwuIndex(list: readonly TwuRacquet[]): TwuIndex {
   const byKey = new Map<string, TwuRacquet[]>()
+  const byMarca = new Map<string, { t: TwuRacquet; nombre: string }[]>()
   let anioMax = 0
   for (const t of list) {
     if (t.year > anioMax) anioMax = t.year
@@ -48,8 +55,14 @@ export function buildTwuIndex(list: readonly TwuRacquet[]): TwuIndex {
     const arr = byKey.get(k)
     if (arr) arr.push(t)
     else byKey.set(k, [t])
+
+    const m = normalize(t.brand)
+    const par = { t, nombre: normalize(t.name).replace(/\s+/g, ' ') }
+    const arrM = byMarca.get(m)
+    if (arrM) arrM.push(par)
+    else byMarca.set(m, [par])
   }
-  return { byKey, keys: [...byKey.keys()].sort(), anioMax }
+  return { byKey, byMarca, keys: [...byKey.keys()].sort(), anioMax }
 }
 
 /** Índice de la primera clave que empieza por `prefix` (búsqueda binaria). */
@@ -86,6 +99,8 @@ function puntuar(
   let pts = via
   if (headSize(t) !== null && e.headSizeIn2 !== null) pts += 2
   pts += aciertosVariante(disc, tokens(t.name), pegado(t.name)) * 2
+  // el peso desempata entre candidatas del mismo modelo (MP vs MP Lite)
+  pts += puntosPorPeso(deltaPeso(e, t))
   const anioT = t.year || anioMax
   if (e.year && anioT) {
     const dif = Math.abs(anioT - e.year)
@@ -103,10 +118,17 @@ export interface Matchable {
   model: string
   year: number
   headSizeIn2: number | null
+  /**
+   * Peso sin cuerdas (g). Opcional para no romper los tests con fixtures
+   * incompletas: si no está, no se puede usar el **filtro de peso**.
+   */
+  weightG?: number | null
 }
 
 const JUNIOR = new Set([
   'jr',
+  'jnr',
+  'jrs',
   'junior',
   'juniors',
   'kid',
@@ -117,6 +139,57 @@ const JUNIOR = new Set([
   'girls',
   'youth',
 ])
+
+/**
+ * Diferencia de peso entre la ficha de Racqix (sin cuerdas) y TWU (que
+ * publica **encordado**, −18 g). Es la prueba más barata de «¿es la misma
+ * raqueta?»: un «Pure Strike Lite» de 265 g no puede ser un «100 3rd Gen»
+ * de 297 g.
+ *
+ * `null` cuando una de las dos fuentes no publica peso.
+ */
+function deltaPeso(e: Matchable, t: TwuRacquet): number | null {
+  if (t.weightG === null || e.weightG === null || e.weightG === undefined) return null
+  return Math.abs(t.weightG - 18 - e.weightG)
+}
+
+/** A la puntuación: cuanto más cerca el peso, mejor (y muy lejos, castigo). */
+function puntosPorPeso(d: number | null): number {
+  if (d === null) return 0
+  if (d <= 4) return 3
+  if (d <= 8) return 1
+  if (d <= 15) return -2
+  return -6
+}
+
+/** Más de 20 g de diferencia = es otra raqueta: no se empareja. */
+const PESO_MAX = 20
+
+/**
+ * Si el slug trae un **número** (25, 100, 98, 315…) ese número tiene que
+ * aparecer en el nombre de TWU: es la diferencia entre un «VCORE 25»
+ * junior y un «VCORE Feel» adulto, o entre un «Shift 99 315g» y uno de
+ * 300 g. Se exige **al menos uno** (no todos), para no romper los casos en
+ * que una fuente numera distinto.
+ */
+const RE_NUM = /^\d{2,}$/
+/** Letra suelta de variante («l» de Light, «s» de la S): si no está, es otra.
+ *  Solo estas dos: otras letras son abreviaturas del modelo («boost-a» =
+ *  Boost Aero) y exigirlas descartaba parejas buenas (medido). */
+const RE_LETRA = /^[ls]$/
+
+function exige(
+  disc: ReadonlySet<string>,
+  re: RegExp,
+  nombre: Set<string>,
+  unido: string,
+  /** Tokens que no hace falta exigir: la cabeza ya cuadra («98» en un 98). */
+  irrelevantes: ReadonlySet<string>,
+): boolean {
+  const claves = [...disc].filter((d) => re.test(d) && !irrelevantes.has(d))
+  if (!claves.length) return true // el slug no trae ese tipo de token
+  return aciertosVariante(new Set(claves), nombre, unido) > 0
+}
 
 function tokens(texto: string): Set<string> {
   return new Set(
@@ -129,6 +202,26 @@ function tokens(texto: string): Set<string> {
 /** «Dunlop SX 600» → «dunlupsx600»: para casar «sx600» con «sx 600». */
 function pegado(texto: string): string {
   return normalize(texto).replace(/[^a-z0-9]+/g, '')
+}
+
+/**
+ * Modelos con los que se puede buscar el nombre de TWU. Racqix trae el
+ * modelo **truncado en el 91 %** y a veces **basura** (medido: hay fichas
+ * con `model = "Mantis None 2009"`), así que se prueba el modelo tal cual,
+ * sin el año final y sin las palabras que no son modelo («none», «null»…).
+ */
+function variantesDeModelo(modelo: string): string[] {
+  const out = new Set<string>()
+  const base = modelo.replace(/\s+/g, ' ').trim()
+  if (base) out.add(base)
+  const sinAnio = base.replace(/\s+(?:19|20)\d{2}$/, '').trim()
+  if (sinAnio) out.add(sinAnio)
+  const sinBasura = sinAnio
+    .replace(/\b(?:none|null|n\/a|na|sin|unknown|desconocido)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (sinBasura) out.add(sinBasura)
+  return [...out]
 }
 
 /**
@@ -201,6 +294,23 @@ export function findTwuMatch(index: TwuIndex, e: Matchable): TwuRacquet | null {
     anadir(index.byKey.get(k) ?? [], 1)
   }
 
+  // 4) el modelo de Racqix aparece DENTRO del nombre de TWU (misma marca):
+  //    TWU a veces mete palabras antes del modelo («Head Graphene Touch
+  //    Radical Pro» para un modelo de Racqix que solo dice «Radical») y las
+  //    claves por prefijo no lo ven: se quedaban con la primera que
+  //    empezara igual («Head Radical MP - 2021») — medido 13/12/2026, era
+  //    el fallo que hacía salir 300 g donde TWU publica 326 g encordado.
+  const modelo = normalize(e.model).replace(/\s+/g, ' ').trim()
+  if (modelo) {
+    const marca = index.byMarca.get(normalize(e.brand)) ?? []
+    for (const variante of variantesDeModelo(modelo)) {
+      const margen = ` ${variante} `
+      for (const { t, nombre } of marca) {
+        if (` ${nombre} `.includes(margen)) anadir([t], 0)
+      }
+    }
+  }
+
   if (!cands.length) return null
 
   // la variante que el modelo no dice (solo está en el slug) y la regla de
@@ -217,10 +327,29 @@ export function findTwuMatch(index: TwuIndex, e: Matchable): TwuRacquet | null {
     }
     const juniorNombre = [...tokens(t.name)].some((n) => JUNIOR.has(n))
     if (juniorSlug !== juniorNombre) return false
+    // otra raqueta: más de 20 g de diferencia (medido: juniors casando con
+    // adultos, «Lite» con «MP», un Pro Staff de 240 g con uno de 305 g)
+    const dPeso = deltaPeso(e, t)
+    if (dPeso !== null && dPeso > PESO_MAX) return false
+    // otra generación: las dos fuentes publican el año y se separan mucho
+    // (medido: «Aero 2010» emparejada con «Pure Aero - 2019»). El «sin
+    // año» de TWU no filtra: solo se compara cuando TWU lo publica. El
+    // umbral es 4 porque hay pares legítimos con 4 años de diferencia
+    // («Pure Strike 16x19» de Racqix 2020 = la de TWU 2019…, Lite 2020/2024).
+    if (e.year && t.year && Math.abs(t.year - e.year) > 4) return false
+    const nombreT = tokens(t.name)
+    const unidoT = pegado(t.name)
+    // el número del slug (25, 315…) y la letra suelta de variante («l», «s»)
+    // tienen que estar en el nombre: si no, es otra raqueta. El número de la
+    // cabeza no cuenta: ya se ha comprobado antes que las dos cuadran.
+    const irrelevantes = new Set<string>()
+    if (e.headSizeIn2 !== null) irrelevantes.add(String(e.headSizeIn2))
+    if (!exige(disc, RE_NUM, nombreT, unidoT, irrelevantes)) return false
+    if (!exige(disc, RE_LETRA, nombreT, unidoT, irrelevantes)) return false
     // sin ningún token de la variante la pareja es a ciegas: mejor no
     // inventar (medido: 13 de las 15 ciegas eran erróneas — «Mantis 265»
     // acababa con el SW de la «Mantis 285»)
-    if (disc.size > 0 && aciertosVariante(disc, tokens(t.name), pegado(t.name)) === 0) return false
+    if (disc.size > 0 && aciertosVariante(disc, nombreT, unidoT) === 0) return false
     return true
   })
   if (!lista.length) return null

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { displayName, racquetImageCandidates, type RacquetEntry } from '@/services/racqix'
+import { displayName, pistasDe, racquetImageCandidates, type RacquetEntry } from '@/services/racqix'
 import { useRacquetsStore } from '@/stores/racquets'
 import RacquetPlaceholder from '@/components/ui/RacquetPlaceholder.vue'
 
@@ -28,6 +28,11 @@ const open = ref(false)
 const active = ref(-1)
 /** Resultados ya calculados (se congelan al abrir para no saltar al teclear). */
 const results = ref<RacquetEntry[]>([])
+/**
+ * Por qué ha salido cada resultado: los números de la consulta que encajan
+ * en la ficha («100 in²», «300 g», «SW 286»), calculados al buscar.
+ */
+const pistas = ref<Record<string, string[]>>({})
 let timer: ReturnType<typeof setTimeout> | null = null
 
 const loading = computed(() => store.loading && !store.ready)
@@ -35,6 +40,7 @@ const failed = computed(() => !store.ready && !store.loading && store.error !== 
 
 function searchNow(value: string): void {
   results.value = store.search(value, 8)
+  pistas.value = Object.fromEntries(results.value.map((e) => [e.slug, pistasDe(e, value)]))
   active.value = results.value.length > 0 ? 0 : -1
 }
 
@@ -216,6 +222,16 @@ function specOf(entry: RacquetEntry): string {
             <span class="sl-search__text">
               <span class="sl-search__name">{{ displayName(entry) }}</span>
               <span class="sl-search__spec sl-num">{{ specOf(entry) }}</span>
+              <!-- por qué ha salido: los números de la consulta que encajan -->
+              <span
+                v-if="(pistas[entry.slug] ?? []).length > 0"
+                class="sl-search__pistas"
+                data-testid="search-match"
+              >
+                <span v-for="p in pistas[entry.slug]" :key="p" class="sl-badge sl-badge--default">
+                  {{ p }}
+                </span>
+              </span>
               <!-- Procedencia: la ficha de TWU trae las medidas de banco -->
               <span
                 v-if="entry.origen === 'twu'"
@@ -363,6 +379,14 @@ function specOf(entry: RacquetEntry): string {
 /* El badge es un hijo de una rejilla: sin esto se estira a todo el ancho
    de la fila y la pastilla queda enorme. */
 .sl-search__origen {
+  justify-self: start;
+}
+
+/* Por qué ha salido la raqueta («100 in²» · «300 g» · «SW 286»). */
+.sl-search__pistas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-1);
   justify-self: start;
 }
 </style>
