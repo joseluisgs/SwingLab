@@ -650,7 +650,11 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
     <!-- ======================= pestaña: pesos ======================= -->
     <template v-else-if="tab === 'weights'">
       <div class="sl-card">
-        <p class="sl-exp__hint">{{ t('experiment.weights.hint') }}</p>
+        <!-- pista de la pestaña Pesos: con raqueta elegida no se habla de la
+             ficha de fábrica (no es la que está en pantalla) -->
+        <p class="sl-exp__hint">
+          {{ picked ? t('experiment.weights.hintChosen') : t('experiment.weights.hint') }}
+        </p>
 
         <WeightStage
           :weights="weights"

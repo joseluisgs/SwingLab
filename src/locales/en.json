@@ -315,7 +315,7 @@
     "report": {
       "title": "Analysis report",
       "kicker": "Racquet analysis",
-      "sub": "Your data, where every number comes from and what it says about how your racquet behaves.",
+      "sub": "Racquet specifications and their physical characteristics.",
       "data": "Racquet data",
       "mass": "How it is set up",
       "ranges": "Your racquet against the average",
@@ -380,6 +380,7 @@
     },
     "weights": {
       "hint": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung).",
+      "hintChosen": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the spec you picked.",
       "mass": "Mass",
       "stepDown": "Remove 0.1 g",
       "stepUp": "Add 0.1 g",
@@ -472,7 +473,7 @@
       }
     },
     "data": {
-      "hint": "The same data as analysis: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
+      "hint": "Enter the data: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
       "next": "Next: weights"
     },
     "error": {
@@ -482,7 +483,7 @@
     "report": {
       "kicker": "Experiment report",
       "title": "Before / after",
-      "sub": "Your racquet with the weights on and off: what changed and how it looks in the drawing.",
+      "sub": "Your racquet with and without weights: what changed and what it affects.",
       "summary": "What your weights give you",
       "summaryHint": "In plain words: what your racquet changes with these weights, from the same calculations.",
       "effects": {
@@ -505,7 +506,7 @@
       "total": "Added weight",
       "pairedNote": "In {count} of them the mass splits into two symmetric weights",
       "how": "How it behaves",
-      "howHint": "The blue mark is the previous value and the orange one the current; the coloured zone shows the estimated normal values for an adult racquet.",
+      "howHint": "The blue mark is the previous value and the orange one the current; the coloured zone shows the estimated normal values for a racquet of the same category.",
       "diagram": "Diagram · balance / sweet spot",
       "diagramHint": "In blue, the racquet without the weights and in orange, with them: balance, centre of percussion and node in one single drawing.",
       "save": "Save and share",

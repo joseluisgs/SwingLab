@@ -315,7 +315,7 @@
     "report": {
       "title": "Informe de análisis",
       "kicker": "Análisis de raqueta",
-      "sub": "Tus datos, de dónde sale cada número y qué dicen de cómo se comporta tu raqueta.",
+      "sub": "Especificaciones de la raqueta y sus características físicas.",
       "data": "Datos de la raqueta",
       "mass": "Cómo está configurada",
       "ranges": "Tu raqueta en comparación con la media",
@@ -380,6 +380,7 @@
     },
     "weights": {
       "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
+      "hintChosen": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha que has elegido.",
       "mass": "Masa",
       "stepDown": "Quitar 0,1 g",
       "stepUp": "Añadir 0,1 g",
@@ -472,7 +473,7 @@
       }
     },
     "data": {
-      "hint": "Los mismos datos que en análisis: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
+      "hint": "Introduce los datos: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
       "next": "Siguiente: pesos"
     },
     "error": {
@@ -482,7 +483,7 @@
     "report": {
       "kicker": "Informe de experimentación",
       "title": "Antes / después",
-      "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
+      "sub": "Tu raqueta con y sin pesos: qué ha cambiado y en qué afecta.",
       "summary": "Qué te ha aportado",
       "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
       "effects": {
@@ -505,7 +506,7 @@
       "total": "Masa añadida",
       "pairedNote": "En {count} de ellos la masa se reparte en dos pesos simétricos",
       "how": "Cómo se comporta",
-      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la zona en color marca los valores estimados normales en una raqueta adulta.",
+      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la zona en color marca los valores estimados normales en una raqueta de la misma categoría.",
       "diagram": "Diagrama · balance / punto dulce",
       "diagramHint": "En azul, la raqueta sin los pesos y en naranja, con ellos: balance, centro de percusión y nodo en un mismo gráfico.",
       "save": "Guardar y compartir",
