@@ -268,10 +268,14 @@ watch(
 }
 
 /* Barra de pestañas centrada (mismo aspecto que Aprendizaje y
-   Experimentación: `.sl-tablist` / `.sl-tab` de lab.css). */
+   Experimentación: `.sl-tablist` / `.sl-tab` de lab.css).
+   `justify-self: center` es lo que la centra SIEMPRE: por debajo de 900 px
+   la rejilla alinea a la izquierda (`justify-items: start`) y la barra se
+   encogía a su ancho y se quedaba pegada al borde. */
 .sl-settings__tabs {
   display: flex;
   justify-content: center;
+  justify-self: center;
 }
 
 /* Pantallas grandes: dos columnas de dos (tema · idioma / unidades · balance)
@@ -318,11 +322,13 @@ watch(
   font-size: var(--sl-text-sm);
 }
 
-/* Fuentes de datos: caja ancha (ocupa las dos columnas) con un fieldset
-   anidado para el TTL, al mismo estilo que el resto de campos. */
+/* Fuentes de datos: caja ancha con un fieldset anidado para el TTL, al
+   mismo estilo que el resto de campos. Ocupa las dos columnas y va
+   **centrada**: mide 640 px y a la derecha sobraba medio hueco. */
 .sl-field--wide {
   width: min(100%, 640px);
   grid-column: 1 / -1;
+  justify-self: center;
   display: grid;
   gap: var(--sl-space-4);
   justify-items: start;
