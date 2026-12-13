@@ -657,6 +657,8 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
           :selected-id="selectedId"
           :locale="settings.locale"
           :alt="t('experiment.weights.stageAlt')"
+          :strung="base.montaje.strung"
+          :overgrip="base.montaje.overgrip"
           @select="select"
           @move="onMove"
         />
@@ -944,6 +946,8 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
                     :selected-id="null"
                     :locale="settings.locale"
                     :alt="t('experiment.tips.alt')"
+                    :strung="base.montaje.strung"
+                    :overgrip="base.montaje.overgrip"
                     readonly
                   />
                 </div>

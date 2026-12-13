@@ -403,6 +403,7 @@ const racquet = computed(() => props.report.input.racquet ?? null)
         :node-cm="report.band.nodeCm"
         :length-cm="report.input.lengthCm ?? 68.58"
         :strung="report.input.montaje.strung"
+        :overgrip="report.input.montaje.overgrip"
       />
     </section>
 

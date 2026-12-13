@@ -185,7 +185,11 @@ const baseNote = computed(() =>
         role="img"
         :aria-label="t('learn.exp.a1')"
       >
-        <RacquetArt inline :strings="selected.includes('strings')" />
+        <RacquetArt
+          inline
+          :strings="selected.includes('strings')"
+          :design="selected.includes('overgrip') ? 'overgrip' : 'linea'"
+        />
         <MassDot v-for="d in dots" :key="d.id" :x="d.x" :y="d.y" :label="d.label" />
       </svg>
     </div>

@@ -37,6 +37,8 @@ const props = withDefaults(
     lengthCm: number
     /** ¿Lleva cuerdas dibujadas? */
     strung?: boolean
+    /** ¿Lleva overgrip? Anillas de overgrip en el mango (sin él, solo el contorno). */
+    overgrip?: boolean
     /**
      * Estado ANTERIOR (Exp 5): balance, CoP y nodo **sin** las masas
      * añadidas. Si se pasa, se dibujan en gris junto a los actuales, para
@@ -50,7 +52,7 @@ const props = withDefaults(
         }
       | undefined
   }>(),
-  { strung: true, before: undefined },
+  { strung: true, overgrip: true, before: undefined },
 )
 
 const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0'
@@ -131,8 +133,11 @@ const beforeHaloRx = computed(
     (props.lengthCm || RACQUET.lengthCm),
 )
 
+/** Diseño del grip según el montaje: con overgrip (anillas) o solo contorno. */
+const design = computed(() => (props.overgrip ? 'overgrip' : 'linea'))
+
 /** Lecho de cuerdas: hay que recortar el halo con la MISMA elipse que RacquetArt. */
-const bed = bedOf('overgrip')
+const bed = computed(() => bedOf(design.value))
 
 /* -------------------------------- regla --------------------------------- */
 
@@ -198,7 +203,7 @@ const balanceDistance = computed(() =>
           </clipPath>
         </defs>
 
-        <RacquetArt inline :strings="strung" />
+        <RacquetArt inline :strings="strung" :design="design" />
 
         <!-- ============ aura del punto dulce, en los dos colores ============
              El ANTES lleva SOLO el contorno de su aura, en azul discontinuo:
