@@ -1,9 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 /**
  * Los textos con unidades deben seguir el sistema elegido en Configuración (D18):
  * a quién le sirve «3 pulgadas» si nunca usa el sistema imperial, y al revés.
+ *
+ * Unidades vive en su **pestaña** (13/12/2026): hay que abrirla antes de
+ * tocar el conmutador.
  */
+async function abrirUnidades(page: Page): Promise<void> {
+  await page.goto('/configuracion', { waitUntil: 'networkidle' })
+  await page.getByRole('tab', { name: 'Unidades' }).click()
+}
+
 test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ page }) => {
   // --- por defecto: métrico ---
   await page.goto('/advertencias', { waitUntil: 'networkidle' })
@@ -11,7 +19,7 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
   await expect(page.locator('main')).not.toContainText('3 pulgadas')
 
   // --- cambiamos a imperial ---
-  await page.goto('/configuracion', { waitUntil: 'networkidle' })
+  await abrirUnidades(page)
   await page.getByRole('button', { name: 'Imperial' }).click()
 
   await page.goto('/advertencias', { waitUntil: 'networkidle' })
@@ -30,7 +38,7 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
 })
 
 test('Vuelta al métrico recupera los textos originales', async ({ page }) => {
-  await page.goto('/configuracion', { waitUntil: 'networkidle' })
+  await abrirUnidades(page)
   await page.getByRole('button', { name: 'Imperial' }).click()
   await page.getByRole('button', { name: 'Métrico' }).click()
 

@@ -113,9 +113,21 @@ function loadNamed(next: AnalysisInput): void {
   scrollToTop()
 }
 
+/**
+ * Guarda el análisis actual con nombre en este dispositivo.
+ *
+ * `savedTick` sirve para refrescar la lista de guardados: si no cambia, el
+ * componente sigue montado y no vuelve a leer el almacén.
+ */
+const savedTick = ref(0)
+
 /** «salvar como» desde el informe. */
 function saveAs(name: string): void {
   saveNamed(name, input.value)
+  // refresca la lista de guardados que va junto al informe: si no cambia,
+  // el componente sigue montado y no vuelve a leer el almacén (mismo
+  // mecanismo que en experimentación — igualar comportamientos, 12/12/2026)
+  savedTick.value++
 }
 
 function scrollToTop(): void {
@@ -243,13 +255,13 @@ watch(
     </div>
     <SavedList v-if="mode === 'form'" @load="loadNamed" />
 
-    <AnalysisReport
-      v-else-if="report"
-      :report="report"
-      @edit="edit"
-      @reset="resetAll"
-      @save="saveAs"
-    />
+    <template v-else-if="report">
+      <AnalysisReport :report="report" @edit="edit" @reset="resetAll" @save="saveAs" />
+
+      <!-- guardados junto al informe: al guardar aparecen sin volver al
+           formulario ni recargar, igual que en experimentación -->
+      <SavedList :key="savedTick" @load="loadNamed" />
+    </template>
   </article>
 </template>
 

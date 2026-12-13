@@ -100,7 +100,7 @@
     },
     "configuracion": {
       "title": "Settings",
-      "text": "Theme, language and unit system."
+      "text": "Theme, language, units and the app's data sources."
     },
     "notFound": {
       "title": "This page does not exist",
@@ -124,7 +124,7 @@
     "repo": "Source code",
     "license": "MIT License",
     "creditsLabel": "Credits and sources",
-    "credits": "Formulas and figures cross-checked against Tennis Warehouse (TWU), Rod Cross's research «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), the work of Brody, Hennig, Li and Choppin on vibration and the sweet spot, and the tools from Matcheur, TennCom and Tier Zero. The racquet catalogue in the app comes from the Racqix API (https://www.racqix.com).",
+    "credits": "Formulas and figures cross-checked against Tennis Warehouse (TWU), Rod Cross's research «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), the work of Brody, Hennig, Li and Choppin on vibration and the sweet spot, and the tools from Matcheur, TennCom and Tier Zero. The racquet catalogue in the app comes from {racqix} and {twu}.",
     "avatarAlt": "Portrait of José Luis González Sánchez",
     "web": "Personal website"
   },
@@ -190,7 +190,8 @@
       "placeholder": "brand or model, e.g. «pure drive»",
       "loading": "loading racquets…",
       "empty": "no results: try another brand or model",
-      "offline": "the racquet list could not be loaded: you can still type the data in by hand"
+      "offline": "the racquet list could not be loaded: you can still type the data in by hand",
+      "origenTwu": "TWU"
     },
     "photo": {
       "open": "View the photo of {name} full size",
@@ -198,7 +199,40 @@
     },
     "picked": {
       "label": "Chosen racquet",
-      "kicker": "Chosen racquet"
+      "kicker": "Chosen racquet",
+      "origenTwu": "TWU",
+      "origenTwuHint": "The data in this entry comes from TWU",
+      "origenRacqix": "Racqix data"
+    }
+  },
+  "sources": {
+    "label": "Data sources",
+    "ttlLabel": "Data expiry",
+    "ttlHint": "How often the catalogues are downloaded again.",
+    "ttl": {
+      "1": "1 day",
+      "7": "7 days",
+      "15": "15 days",
+      "30": "30 days"
+    },
+    "refresh": "Refresh data",
+    "refreshing": "refreshing…",
+    "updated": "Updated on {date}",
+    "never": "not downloaded yet",
+    "count": "{count} entries",
+    "total": "Merged catalogue",
+    "error": "Could not refresh: {msg}",
+    "twuError": "The TWU dump could not be downloaded: {msg}",
+    "fetched": {
+      "racqix": "Racqix",
+      "twu": "TWU"
+    }
+  },
+  "settings": {
+    "tabs": {
+      "general": "General",
+      "unidades": "Units",
+      "fuentes": "Data sources"
     }
   },
   "analysis": {
@@ -315,13 +349,12 @@
     "report": {
       "title": "Analysis report",
       "kicker": "Racquet analysis",
-      "sub": "Your data, where every number comes from and what it says about how your racquet behaves.",
+      "sub": "Racquet specifications and their physical characteristics.",
       "data": "Racquet data",
       "mass": "How it is set up",
       "ranges": "Your racquet against the average",
       "derived": "How it behaves",
       "diagram": "Diagram · balance / sweet spot",
-      "print": "Save as PDF",
       "edit": "Edit values",
       "reset": "New analysis",
       "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
@@ -381,6 +414,7 @@
     },
     "weights": {
       "hint": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung).",
+      "hintChosen": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the spec you picked.",
       "mass": "Mass",
       "stepDown": "Remove 0.1 g",
       "stepUp": "Add 0.1 g",
@@ -473,7 +507,7 @@
       }
     },
     "data": {
-      "hint": "The same data as analysis: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
+      "hint": "Enter the data: weight, balance, length and head size, plus anything else you know. They define the starting racquet (the \"before\") you will experiment on.",
       "next": "Next: weights"
     },
     "error": {
@@ -483,8 +517,7 @@
     "report": {
       "kicker": "Experiment report",
       "title": "Before / after",
-      "sub": "Your racquet with the weights on and off: what changed and how it looks in the drawing.",
-      "print": "Save as PDF",
+      "sub": "Your racquet with and without weights: what changed and what it affects.",
       "summary": "What your weights give you",
       "summaryHint": "In plain words: what your racquet changes with these weights, from the same calculations.",
       "effects": {
@@ -507,7 +540,7 @@
       "total": "Added weight",
       "pairedNote": "In {count} of them the mass splits into two symmetric weights",
       "how": "How it behaves",
-      "howHint": "The blue mark is the previous value and the orange one the current; the coloured zone shows the estimated normal values for an adult racquet.",
+      "howHint": "The blue mark is the previous value and the orange one the current; the coloured zone shows the estimated normal values for a racquet of the same category.",
       "diagram": "Diagram · balance / sweet spot",
       "diagramHint": "In blue, the racquet without the weights and in orange, with them: balance, centre of percussion and node in one single drawing.",
       "save": "Save and share",

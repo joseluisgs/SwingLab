@@ -30,6 +30,28 @@ export interface RacquetEntry {
   headSizeIn2: number | null
   /** «16x19». */
   stringPattern: string | null
+  /**
+   * Procedencia de las magnitudes físicas. `twu` = racquetfinder.com
+   * (banco RDC de Tennis Warehouse); ausente o `racqix` = la API.
+   * Sirve para el badge de la ficha y la línea de procedencia del informe.
+   */
+  origen?: 'racqix' | 'twu'
+  /** Campos que solo publica racquetfinder.com (TWU). */
+  twu?: TwuExtras
+}
+
+/** Lo que TWU publica y Racqix no (todo encordado, ver `sanitizeSpec`). */
+export interface TwuExtras {
+  /** pulgadas (27, 27.25…). */
+  lengthIn: number | null
+  beamMm: number | null
+  composition: string | null
+  powerLevel: string | null
+  mainSkip: string | null
+  tension: string | null
+  tipShaft: string | null
+  /** Balance en puntos tal cual lo publica TWU (HL positivo, HH negativo). */
+  balancePts: number | null
 }
 
 export interface RacquetCatalog {
@@ -58,6 +80,12 @@ export interface RacquetRef {
    * entonces se pinta `brand + model`.
    */
   name?: string
+  /**
+   * De dónde salió la ficha: `twu` cuando las medidas vienen del volcado
+   * de banco (racquetfinder.com). Opcional: los análisis guardados antes
+   * del 13/12/2026 no lo traen y entonces no se pinta el badge.
+   */
+  origen?: 'racqix' | 'twu'
 }
 
 /** Extrae la identidad de una ficha del catálogo. */
@@ -68,6 +96,7 @@ export function racquetRefOf(entry: RacquetEntry): RacquetRef {
     model: entry.model,
     year: entry.year,
     name: displayName(entry),
+    origen: entry.origen,
   }
 }
 
@@ -120,22 +149,47 @@ export interface SanitizedSpec {
  *
  * **Todo sigue siendo editable a mano** (sale de `catalog` y pasa a
  * «Introducido»), así que quien desconfíe del número lo corrige.
+ *
+ * `opts.encordado` = **la fuente garantiza que la pareja va encordada**
+ * (es el caso de TWU: su campo se llama «Strung Weight» y su banco mide con
+ * cuerdas). Entonces no hace falta inferir nada: se le quitan las cuerdas a
+ * los tres siempre (regla 3). Sin esa pista, sanear datos de TWU con las
+ * reglas 1 y 2 habría anulado el SW de **627 de 2731 fichas** y habría
+ * dejado el peso 18 g encordado en otras **835** (medido 13/12/2026).
  */
 export function sanitizeSpec(
   weightG: number,
   balanceMm: number | null,
   sw: number | null,
+  opts: { encordado?: boolean } = {},
 ): SanitizedSpec {
   const valido = sw !== null && Number.isFinite(sw)
   const fuera: SanitizedSpec = { weightG, balanceMm, swingweight: valido ? sw : null }
+
+  const m = COMPONENT_DEFAULT.stringWeightG
+  const xMm = COMPONENT_POSITION.stringWeightG * 10
+
+  // fuente que garantiza la pareja encordada: quitar cuerdas a los tres
+  // (aunque no publique SW: el peso y el balance también van encordados)
+  if (opts.encordado) {
+    const sinCuerdas = weightG - m
+    if (sinCuerdas < WEIGHT_RULE.min) return fuera
+    const bal =
+      balanceMm !== null && sinCuerdas > 0
+        ? Math.round(((weightG * balanceMm - m * xMm) / sinCuerdas) * 10) / 10
+        : balanceMm
+    const swSinCuerdas = valido
+      ? Math.round((sw - deltaSw(m, COMPONENT_POSITION.stringWeightG)) * 10) / 10
+      : null
+    return { weightG: sinCuerdas, balanceMm: bal, swingweight: swSinCuerdas }
+  }
+
   if (!valido) return fuera
 
   const d = sw - weightG
   // relleno o dato imposible: mejor sin SW
   if (d < -20 || d > 30) return { ...fuera, swingweight: null }
 
-  const m = COMPONENT_DEFAULT.stringWeightG
-  const xMm = COMPONENT_POSITION.stringWeightG * 10
   const swSinCuerdas = Math.round((sw - deltaSw(m, COMPONENT_POSITION.stringWeightG)) * 10) / 10
 
   // SW de encordar con peso de fábrica: solo baja el SW
@@ -257,6 +311,10 @@ function variantCase(token: string): string {
  * - `babolat-pure-drive-98-2025` (cabeza 98) → **nada** (el 98 ya se ve)
  */
 export function variantOf(entry: RacquetEntry): string {
+  // El slug de las fichas que vienen solo de TWU es un identificador
+  // interno («twu-yez100»), no una variante: de ahí no se saca nada.
+  if (entry.slug.startsWith('twu-')) return ''
+
   const conocidos = new Set<string>()
   const anadir = (texto: string): void => {
     for (const t of normalize(texto)
@@ -305,8 +363,11 @@ export function buildIndex(list: readonly RacquetEntry[]): string[] {
  * Búsqueda local: TODOS los términos deben aparecer en el texto de la
  * raqueta (búsqueda por tokens, tolerante a acentos y mayúsculas).
  *
- * **Orden por relevancia** (no por orden del catálogo):
+ * **Orden** (no por orden del catálogo):
  *
+ * 0. primero las fichas con **identidad y foto de Racqix**; las que solo
+ *    vienen de TWU (`twu-…`) van detrás aunque su modelo encaje mejor —
+ *    medido: con «ezone 100» salían 18 seguidas de TWU y la de Racqix la 19;
  * 1. el modelo empieza por lo buscado («pure drive» → «Pure Drive»);
  * 2. el modelo contiene todos los términos;
  * 3. solo el slug (la variante que el modelo no trae).
@@ -322,16 +383,21 @@ export function searchRacquets(
 ): RacquetEntry[] {
   const terms = normalize(query).split(/\s+/).filter(Boolean)
   if (terms.length === 0) return []
-  const out: { entry: RacquetEntry; score: number; pos: number }[] = []
+  const out: { entry: RacquetEntry; score: number; pos: number; prio: number }[] = []
   for (let i = 0; i < list.length; i++) {
     const r = list[i]
     if (!r) continue
     const hay = index ? (index[i] ?? '') : normalize(`${r.brand} ${r.model} ${r.slug} ${r.year}`)
     if (!terms.every((t) => hay.includes(t))) continue
-    out.push({ entry: r, score: rankScore(r, terms), pos: i })
+    out.push({ entry: r, score: rankScore(r, terms), pos: i, prio: esTwuSolo(r) ? 1 : 0 })
   }
-  out.sort((a, b) => a.score - b.score || a.pos - b.pos)
+  out.sort((a, b) => a.prio - b.prio || a.score - b.score || a.pos - b.pos)
   return out.slice(0, limit).map((x) => x.entry)
+}
+
+/** Ficha que entra sola desde TWU: sin contrapartida en Racqix (sin foto). */
+function esTwuSolo(entry: RacquetEntry): boolean {
+  return entry.slug.startsWith('twu-')
 }
 
 /** Puntuación de relevancia: 0 modelo exacto/prefijo · 1 modelo · 2 solo slug. */

@@ -23,18 +23,25 @@ import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment
  * las dos se mueven juntas: son la misma decisión del usuario.
  */
 
-const props = defineProps<{
-  /** Colocaciones del experimento. */
-  weights: readonly PlacedWeight[]
-  /** Colocación seleccionada (se le añade un aro de selección). */
-  selectedId?: string | null
-  /** Locale para formular las masas («1,5 g»). */
-  locale: string
-  /** Texto alternativo del dibujo. */
-  alt: string
-  /** Solo lectura (p. ej. los consejos): no se arrastra ni se selecciona. */
-  readonly?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Colocaciones del experimento. */
+    weights: readonly PlacedWeight[]
+    /** Colocación seleccionada (se le añade un aro de selección). */
+    selectedId?: string | null
+    /** Locale para formular las masas («1,5 g»). */
+    locale: string
+    /** Texto alternativo del dibujo. */
+    alt: string
+    /** Solo lectura (p. ej. los consejos): no se arrastra ni se selecciona. */
+    readonly?: boolean
+    /** ¿Va encordada? Dibuja o no las cuerdas (coherente con el montaje). */
+    strung?: boolean
+    /** ¿Lleva overgrip? Anillas de overgrip en el mango (coherente con el montaje). */
+    overgrip?: boolean
+  }>(),
+  { strung: true, overgrip: true },
+)
 
 const emit = defineEmits<{
   /** Se ha pulsado o arrastrado una bola: selecciona su colocación. */
@@ -158,7 +165,7 @@ const selected = computed(() => props.selectedId ?? null)
       role="img"
       :aria-label="alt"
     >
-      <RacquetArt inline :strings="true" />
+      <RacquetArt inline :strings="strung" :design="overgrip ? 'overgrip' : 'linea'" />
 
       <!-- eje largo: hace visible la simetría 3 / 9 -->
       <line

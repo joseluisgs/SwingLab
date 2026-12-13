@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
@@ -37,12 +37,20 @@ const tried = ref(0)
 /** `null` = agotadas las candidatas → sin foto. */
 const resolved = ref<string | null | undefined>(undefined)
 
+/* Scroll de la página bloqueado mientras el visor está abierto: si no, la
+   rueda/arrastre sigue moviendo el fondo detrás del diálogo y al cerrarlo
+   apareces en otro sitio («se pierde»). */
+watch(open, (v) => {
+  document.body.style.overflow = v ? 'hidden' : ''
+})
+
 const candidates = computed(() => (props.entry ? racquetImageCandidates(props.entry) : []))
-const alt = computed(() =>
-  props.entry
-    ? `${props.entry.name ?? `${props.entry.brand} ${props.entry.model}`} (${props.entry.year})`
-    : '',
-)
+const alt = computed(() => {
+  if (!props.entry) return ''
+  const name = props.entry.name ?? `${props.entry.brand} ${props.entry.model}`
+  // el año 0 = TWU no lo publica: no sale un cero inventado
+  return props.entry.year ? `${name} (${props.entry.year})` : name
+})
 
 /** URL de la miniatura (o `null` si no hay foto). */
 const thumbUrl = computed(() => {
@@ -72,7 +80,10 @@ function close(): void {
   open.value = false
 }
 
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onKey)
+  document.body.style.overflow = ''
+})
 document.addEventListener('keydown', onKey)
 </script>
 
@@ -116,31 +127,41 @@ document.addEventListener('keydown', onKey)
       <strong class="sl-photo__name">
         {{ entry.name ?? `${entry.brand} ${entry.model}` }}
       </strong>
-      <span class="sl-photo__year sl-num">{{ entry.year }}</span>
+      <span v-if="entry.year" class="sl-photo__year sl-num">{{ entry.year }}</span>
+      <!-- Procedencia de la ficha: si las medidas vienen del volcado de
+           banco, se dice (los análisis guardados antiguos no lo traen). -->
+      <span v-if="entry.origen === 'twu'" class="sl-badge sl-badge--catalog sl-photo__origen">
+        {{ t('racqix.picked.origenTwu') }}
+      </span>
     </p>
 
-    <!-- visor en grande -->
-    <div
-      v-if="open && thumbUrl"
-      class="sl-photo__overlay"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="alt"
-      @click.self="close"
-    >
-      <figure class="sl-photo__figure">
-        <img class="sl-photo__big" :src="thumbUrl" :alt="alt" />
-        <figcaption class="sl-photo__caption">{{ alt }}</figcaption>
-        <button
-          type="button"
-          class="sl-photo__close"
-          :aria-label="t('racqix.photo.close')"
-          @click="close"
-        >
-          <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
-        </button>
-      </figure>
-    </div>
+    <!-- visor en grande: TELEPORT al body — así el diálogo es hijo directo del
+         documento y ningún transform de las vistas (entradas de router, etc.)
+         lo containe: cubre SIEMPRE la ventana y la foto queda centrada en
+         todos los dispositivos (fallo del autor, 12/12/2026). -->
+    <Teleport to="body">
+      <div
+        v-if="open && thumbUrl"
+        class="sl-photo__overlay"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="alt"
+        @click.self="close"
+      >
+        <figure class="sl-photo__figure">
+          <img class="sl-photo__big" :src="thumbUrl" :alt="alt" />
+          <figcaption class="sl-photo__caption">{{ alt }}</figcaption>
+          <button
+            type="button"
+            class="sl-photo__close"
+            :aria-label="t('racqix.photo.close')"
+            @click="close"
+          >
+            <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
+          </button>
+        </figure>
+      </div>
+    </Teleport>
   </aside>
 </template>
 
@@ -227,6 +248,11 @@ document.addEventListener('keydown', onKey)
   color: var(--sl-text-mute);
 }
 
+/* Hijo de una rejilla: sin esto la pastilla del badge se estira. */
+.sl-photo__origen {
+  justify-self: start;
+}
+
 /* Modo «solo imagen» (informe): sin caja ni texto, centrada. */
 .sl-photo--only {
   justify-content: center;
@@ -244,11 +270,14 @@ document.addEventListener('keydown', onKey)
 .sl-photo__overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  /* Token del proyecto (300): por encima del header (100) y del cajón (200). */
+  z-index: var(--sl-z-modal);
   display: grid;
   place-items: center;
   padding: var(--sl-space-4);
   background: rgb(0 0 0 / 0.78);
+  /* Sin arrastre de scroll: el gesto termina aquí y no mueve el fondo. */
+  overscroll-behavior: contain;
 }
 
 .sl-photo__figure {

@@ -386,6 +386,8 @@ const summary = computed<string[]>(() => {
         :cop-cm="diagram.copCm"
         :node-cm="diagram.nodeCm"
         :length-cm="lengthCm"
+        :strung="props.input.base.montaje.strung"
+        :overgrip="props.input.base.montaje.overgrip"
         :before="diagram.before"
       />
 

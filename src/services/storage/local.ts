@@ -14,16 +14,26 @@ export function readSetting(key: string): string | null {
   }
 }
 
-export function writeSetting(key: string, value: string): void {
+export function writeSetting(key: string, value: string | number): void {
   if (typeof localStorage === 'undefined') return
   try {
-    localStorage.setItem(key, value)
+    // setItem convierte a string: al leerlo, `readEnum` lo vuelve a casar
+    // con el valor de la lista (números incluidos)
+    localStorage.setItem(key, String(value))
   } catch {
     // Sin persistencia: la app sigue funcionando solo en memoria.
   }
 }
 
-export function readEnum<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+/** Lee un valor de entre los permitidos (claves de texto o números). */
+export function readEnum<T extends string | number>(
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+): T {
   const raw = readSetting(key)
-  return raw !== null && (allowed as readonly string[]).includes(raw) ? (raw as T) : fallback
+  // se compara por texto (en localStorage todo es string) pero devuelve el
+  // valor de la lista, así que un TTL numérico sigue siendo un número
+  const found = raw === null ? undefined : allowed.find((v) => String(v) === raw)
+  return found !== undefined ? found : fallback
 }

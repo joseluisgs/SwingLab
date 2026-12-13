@@ -46,7 +46,15 @@
 }
 
 .sl-rise {
-  animation: sl-rise var(--sl-dur-slow) var(--sl-ease-out) both;
+  /* `backwards` y NO `both`: con `both` el fill mantiene el último keyframe
+     (transform interpolido a `none` se serializa como matriz identidad) y esa
+     matriz —aunque sea identidad— convierte al elemento en bloque contenedor
+     de los `position: fixed` descendientes. El visor de foto del autor salía
+     containido en el artículo («fondo gris enorme, hay que hacer scroll»):
+     con `backwards` el fill termina con la animación y el transform vuelve a
+     `none` de verdad. El keyframe final (opacity 1 / none) es idéntico al
+     estado base, así que no hay ningún salto visual. */
+  animation: sl-rise var(--sl-dur-slow) var(--sl-ease-out) backwards;
 }
 
 /* Número que cuenta hacia arriba (usado por CountUp) */

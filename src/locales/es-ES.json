@@ -100,7 +100,7 @@
     },
     "configuracion": {
       "title": "Configuración",
-      "text": "Tema, idioma y sistema de unidades."
+      "text": "Tema, idioma, unidades y las fuentes de datos de la app."
     },
     "notFound": {
       "title": "Esta página no existe",
@@ -124,7 +124,7 @@
     "repo": "Código fuente",
     "license": "Licencia MIT",
     "creditsLabel": "Créditos y fuentes",
-    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero. El catálogo de raquetas de la app procede de la API de Racqix (https://www.racqix.com).",
+    "credits": "Fórmulas y cifras contrastadas con Tennis Warehouse (TWU), con la investigación de Rod Cross «Customizing a tennis racket by adding weights» (Sports Engineering, 2001), con los trabajos de Brody, Hennig, Li y Choppin sobre vibración y punto dulce, y con las herramientas de Matcheur, TennCom y Tier Zero. El catálogo de raquetas de la app procede de {racqix} y de {twu}.",
     "avatarAlt": "Retrato de José Luis González Sánchez",
     "web": "Web personal"
   },
@@ -190,7 +190,8 @@
       "placeholder": "marca o modelo, p. ej. «pure drive»",
       "loading": "cargando las raquetas…",
       "empty": "sin resultados: prueba con otra marca o modelo",
-      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano"
+      "offline": "no se pudo cargar la lista de raquetas: puedes seguir escribiendo los datos a mano",
+      "origenTwu": "TWU"
     },
     "photo": {
       "open": "Ver la foto de {name} en grande",
@@ -198,7 +199,40 @@
     },
     "picked": {
       "label": "Raqueta elegida",
-      "kicker": "Raqueta elegida"
+      "kicker": "Raqueta elegida",
+      "origenTwu": "TWU",
+      "origenTwuHint": "Los datos de esta ficha vienen de TWU",
+      "origenRacqix": "datos de Racqix"
+    }
+  },
+  "sources": {
+    "label": "Fuentes de datos",
+    "ttlLabel": "Caducidad de los datos",
+    "ttlHint": "Cada cuánto se vuelven a descargar los catálogos.",
+    "ttl": {
+      "1": "1 día",
+      "7": "7 días",
+      "15": "15 días",
+      "30": "30 días"
+    },
+    "refresh": "Actualizar datos",
+    "refreshing": "actualizando…",
+    "updated": "Actualizado el {date}",
+    "never": "todavía sin descargar",
+    "count": "{count} fichas",
+    "total": "Catálogo fusionado",
+    "error": "No se pudo actualizar: {msg}",
+    "twuError": "El volcado de TWU no se pudo descargar: {msg}",
+    "fetched": {
+      "racqix": "Racqix",
+      "twu": "TWU"
+    }
+  },
+  "settings": {
+    "tabs": {
+      "general": "General",
+      "unidades": "Unidades",
+      "fuentes": "Fuentes de datos"
     }
   },
   "analysis": {
@@ -315,13 +349,12 @@
     "report": {
       "title": "Informe de análisis",
       "kicker": "Análisis de raqueta",
-      "sub": "Tus datos, de dónde sale cada número y qué dicen de cómo se comporta tu raqueta.",
+      "sub": "Especificaciones de la raqueta y sus características físicas.",
       "data": "Datos de la raqueta",
       "mass": "Cómo está configurada",
       "ranges": "Tu raqueta en comparación con la media",
       "derived": "Cómo se comporta",
       "diagram": "Diagrama · balance / punto dulce",
-      "print": "Guardar en PDF",
       "edit": "Editar datos",
       "reset": "Nuevo análisis",
       "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
@@ -381,6 +414,7 @@
     },
     "weights": {
       "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
+      "hintChosen": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha que has elegido.",
       "mass": "Masa",
       "stepDown": "Quitar 0,1 g",
       "stepUp": "Añadir 0,1 g",
@@ -473,7 +507,7 @@
       }
     },
     "data": {
-      "hint": "Los mismos datos que en análisis: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
+      "hint": "Introduce los datos: peso, balance, longitud y superficie de cabeza, más los que conozcas. Con ellos se define la raqueta de partida (el «antes») sobre la que experimentarás.",
       "next": "Siguiente: pesos"
     },
     "error": {
@@ -483,8 +517,7 @@
     "report": {
       "kicker": "Informe de experimentación",
       "title": "Antes / después",
-      "sub": "Tu raqueta con los pesos puestos y sin ellos: qué ha cambiado y cómo se ve en el gráfico.",
-      "print": "Guardar en PDF",
+      "sub": "Tu raqueta con y sin pesos: qué ha cambiado y en qué afecta.",
       "summary": "Qué te ha aportado",
       "summaryHint": "En palabras: qué cambia tu raqueta con estos pesos, según los mismos cálculos.",
       "effects": {
@@ -507,7 +540,7 @@
       "total": "Masa añadida",
       "pairedNote": "En {count} de ellos la masa se reparte en dos pesos simétricos",
       "how": "Cómo se comporta",
-      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la zona en color marca los valores estimados normales en una raqueta adulta.",
+      "howHint": "La marca azul es el valor anterior y la naranja es la actual; la zona en color marca los valores estimados normales en una raqueta de la misma categoría.",
       "diagram": "Diagrama · balance / punto dulce",
       "diagramHint": "En azul, la raqueta sin los pesos y en naranja, con ellos: balance, centro de percusión y nodo en un mismo gráfico.",
       "save": "Guardar y compartir",
