@@ -73,7 +73,12 @@ function load(item: Item): void {
   if (input) emit('load', input)
 }
 
-/** Fecha y hora legibles en el idioma de la app (13/12/2026, 16:48). */
+/**
+ * Fecha y hora legibles en el idioma de la app (13/12/2026, 17:56:10).
+ *
+ * Lleva segundos igual que en Fuentes de datos: así, si se actualiza dos
+ * veces seguidas, **se ve que el texto ha cambiado**.
+ */
 function formatDate(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
@@ -83,6 +88,7 @@ function formatDate(iso: string): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
   }).format(date)
 }
 </script>
