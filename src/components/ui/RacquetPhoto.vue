@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { racquetImageCandidates, type RacquetRef } from '@/services/racqix'
+import RacquetPlaceholder from '@/components/ui/RacquetPlaceholder.vue'
 
 /**
  * Raqueta elegida en el buscador: **tarjeta marcada** con su foto, su
@@ -94,7 +95,7 @@ document.addEventListener('keydown', onKey)
     :class="{ 'sl-photo--only': only }"
     :aria-label="t('racqix.picked.label')"
   >
-    <!-- foto (o silueta si no hay): nunca un hueco roto -->
+    <!-- foto (o nuestra raqueta por defecto si no hay): nunca un hueco roto -->
     <button
       v-if="thumbUrl"
       type="button"
@@ -116,10 +117,7 @@ document.addEventListener('keydown', onKey)
       <span class="sl-photo__zoom" aria-hidden="true">＋</span>
     </button>
     <span v-else class="sl-photo__ph" aria-hidden="true">
-      <svg viewBox="0 0 40 64" fill="none" stroke="currentColor" stroke-width="2">
-        <ellipse cx="20" cy="18" rx="13" ry="16" />
-        <path d="M20 34v18M14 52h12" stroke-linecap="round" />
-      </svg>
+      <RacquetPlaceholder />
     </span>
 
     <p v-if="!only" class="sl-photo__text">
@@ -200,7 +198,7 @@ document.addEventListener('keydown', onKey)
   border-radius: var(--sl-radius-sm);
 }
 
-/* Sin foto: silueta neutra en el mismo hueco (sin img rota). */
+/* Sin foto: nuestra raqueta por defecto en el mismo hueco (sin img rota). */
 .sl-photo__ph {
   display: grid;
   place-items: center;
@@ -210,11 +208,7 @@ document.addEventListener('keydown', onKey)
   border: 1px dashed var(--sl-border);
   border-radius: var(--sl-radius-sm);
   color: var(--sl-text-subtle);
-}
-
-.sl-photo__ph svg {
-  width: 34px;
-  height: 54px;
+  overflow: hidden;
 }
 
 .sl-photo__zoom {

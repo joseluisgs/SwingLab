@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { displayName, racquetImageCandidates, type RacquetEntry } from '@/services/racqix'
 import { useRacquetsStore } from '@/stores/racquets'
+import RacquetPlaceholder from '@/components/ui/RacquetPlaceholder.vue'
 
 /**
  * Buscador de raquetas reales (Racqix) — reutilizable en los 4 formularios
@@ -191,9 +192,17 @@ function specOf(entry: RacquetEntry): string {
             @mouseenter="active = i"
             @mousedown.prevent="choose(entry)"
           >
-            <!-- foto (opción A): si no hay, no se pinta nada (sin hueco roto) -->
+            <!-- foto (opción A): si falla, nuestra raqueta por defecto —
+                 nunca un hueco roto ni una `<img>` fallida -->
+            <span
+              v-if="photoOf(entry) === null"
+              class="sl-search__thumb sl-search__ph"
+              aria-hidden="true"
+            >
+              <RacquetPlaceholder />
+            </span>
             <img
-              v-if="photoOf(entry) !== null"
+              v-else
               class="sl-search__thumb"
               :src="photoOf(entry) ?? photoSrc(entry)"
               :alt="displayName(entry)"
@@ -323,6 +332,16 @@ function specOf(entry: RacquetEntry): string {
   width: 34px;
   height: 48px;
   object-fit: contain;
+}
+
+/* Sin foto: el mismo hueco con nuestra raqueta por defecto. */
+.sl-search__ph {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-sm);
+  color: var(--sl-text-subtle);
+  overflow: hidden;
 }
 
 .sl-search__text {
