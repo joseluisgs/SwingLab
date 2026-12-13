@@ -1,0 +1,56 @@
+# Sincronización automática del catálogo TWU (racquetfinder.com).
+#
+# Decisión del autor y mía (13/12/2026): GitHub Actions y no Netlify.
+# Motivos: es transparente (el cron vive en el repo, visible y editable),
+# no toca la configuración de despliegue, permite el lanzamiento manual
+# (`workflow_dispatch`) y el commit resultante dispara el deploy de Netlify
+# por sí solo. Un «scheduled function» de Netlify haría lo mismo pero
+# escondido en su consola y con su límite de ejecuciones.
+#
+# Frecuencia: el 1 de cada mes a las 05:00 UTC. TWU publica pocos modelos
+# nuevos al año; 154 peticiones al mes es un trato cortés con su sitio.
+# Para refrescar antes: botón «Run workflow» en Actions.
+name: twu-sync
+
+on:
+  schedule:
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twu-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Volcar racquetfinder.com
+        run: npm run twu:sync
+
+      - name: Commit del catálogo si ha cambiado
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/twu.json
+          if git diff --cached --quiet; then
+            echo 'Sin cambios: el catálogo ya estaba al día.'
+          else
+            git commit -m 'datos(twu): sincroniza racquetfinder.com [skip ci]'
+            git push
+          fi
