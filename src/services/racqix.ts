@@ -30,6 +30,28 @@ export interface RacquetEntry {
   headSizeIn2: number | null
   /** «16x19». */
   stringPattern: string | null
+  /**
+   * Procedencia de las magnitudes físicas. `twu` = racquetfinder.com
+   * (banco RDC de Tennis Warehouse); ausente o `racqix` = la API.
+   * Sirve para el badge de la ficha y la línea de procedencia del informe.
+   */
+  origen?: 'racqix' | 'twu'
+  /** Campos que solo publica racquetfinder.com (TWU). */
+  twu?: TwuExtras
+}
+
+/** Lo que TWU publica y Racqix no (todo encordado, ver `sanitizeSpec`). */
+export interface TwuExtras {
+  /** pulgadas (27, 27.25…). */
+  lengthIn: number | null
+  beamMm: number | null
+  composition: string | null
+  powerLevel: string | null
+  mainSkip: string | null
+  tension: string | null
+  tipShaft: string | null
+  /** Balance en puntos tal cual lo publica TWU (HL positivo, HH negativo). */
+  balancePts: number | null
 }
 
 export interface RacquetCatalog {
@@ -120,22 +142,47 @@ export interface SanitizedSpec {
  *
  * **Todo sigue siendo editable a mano** (sale de `catalog` y pasa a
  * «Introducido»), así que quien desconfíe del número lo corrige.
+ *
+ * `opts.encordado` = **la fuente garantiza que la pareja va encordada**
+ * (es el caso de TWU: su campo se llama «Strung Weight» y su banco mide con
+ * cuerdas). Entonces no hace falta inferir nada: se le quitan las cuerdas a
+ * los tres siempre (regla 3). Sin esa pista, sanear datos de TWU con las
+ * reglas 1 y 2 habría anulado el SW de **627 de 2731 fichas** y habría
+ * dejado el peso 18 g encordado en otras **835** (medido 13/12/2026).
  */
 export function sanitizeSpec(
   weightG: number,
   balanceMm: number | null,
   sw: number | null,
+  opts: { encordado?: boolean } = {},
 ): SanitizedSpec {
   const valido = sw !== null && Number.isFinite(sw)
   const fuera: SanitizedSpec = { weightG, balanceMm, swingweight: valido ? sw : null }
+
+  const m = COMPONENT_DEFAULT.stringWeightG
+  const xMm = COMPONENT_POSITION.stringWeightG * 10
+
+  // fuente que garantiza la pareja encordada: quitar cuerdas a los tres
+  // (aunque no publique SW: el peso y el balance también van encordados)
+  if (opts.encordado) {
+    const sinCuerdas = weightG - m
+    if (sinCuerdas < WEIGHT_RULE.min) return fuera
+    const bal =
+      balanceMm !== null && sinCuerdas > 0
+        ? Math.round(((weightG * balanceMm - m * xMm) / sinCuerdas) * 10) / 10
+        : balanceMm
+    const swSinCuerdas = valido
+      ? Math.round((sw - deltaSw(m, COMPONENT_POSITION.stringWeightG)) * 10) / 10
+      : null
+    return { weightG: sinCuerdas, balanceMm: bal, swingweight: swSinCuerdas }
+  }
+
   if (!valido) return fuera
 
   const d = sw - weightG
   // relleno o dato imposible: mejor sin SW
   if (d < -20 || d > 30) return { ...fuera, swingweight: null }
 
-  const m = COMPONENT_DEFAULT.stringWeightG
-  const xMm = COMPONENT_POSITION.stringWeightG * 10
   const swSinCuerdas = Math.round((sw - deltaSw(m, COMPONENT_POSITION.stringWeightG)) * 10) / 10
 
   // SW de encordar con peso de fábrica: solo baja el SW
