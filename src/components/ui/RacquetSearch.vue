@@ -21,7 +21,22 @@ import RacquetPlaceholder from '@/components/ui/RacquetPlaceholder.vue'
 const { t } = useI18n({ useScope: 'global' })
 const store = useRacquetsStore()
 
+const props = defineProps<{
+  /**
+   * Sufijo para los ids del campo y de la lista. La comparativa A/B pinta
+   * **dos buscadores** en la misma página y dos `id` iguales rompen el
+   * `<label for>` y el `aria-controls` (accesibilidad); con sufijo, cada
+   * instancia es su propia combobox.
+   */
+  idSuffix?: string
+}>()
+
 const emit = defineEmits<{ select: [entry: RacquetEntry] }>()
+
+/** Ids propios de esta instancia. */
+const inputId = computed(() => `sl-racqix-input${props.idSuffix ?? ''}`)
+const resultsId = computed(() => `sl-racqix-results${props.idSuffix ?? ''}`)
+const optId = (i: number): string => `sl-racqix-opt${props.idSuffix ?? ''}-${i}`
 
 const query = ref('')
 const open = ref(false)
@@ -157,18 +172,18 @@ function specOf(entry: RacquetEntry): string {
 <template>
   <div class="sl-search" @keydown="onKeydown">
     <div class="sl-field">
-      <label class="sl-field__label" for="sl-racqix-input">
+      <label class="sl-field__label" :for="inputId">
         {{ t('racqix.search.label') }}
       </label>
       <div class="sl-field__control">
         <input
-          id="sl-racqix-input"
+          :id="inputId"
           class="sl-field__input"
           type="search"
           role="combobox"
           :aria-expanded="open"
-          aria-controls="sl-racqix-results"
-          :aria-activedescendant="active >= 0 ? `sl-racqix-opt-${active}` : undefined"
+          :aria-controls="resultsId"
+          :aria-activedescendant="active >= 0 ? optId(active) : undefined"
           :placeholder="t('racqix.search.placeholder')"
           :value="query"
           data-testid="racqix-search"
@@ -183,13 +198,13 @@ function specOf(entry: RacquetEntry): string {
 
         <ul
           v-if="open && results.length > 0"
-          id="sl-racqix-results"
+          :id="resultsId"
           class="sl-search__list"
           role="listbox"
         >
           <li
             v-for="(entry, i) in results"
-            :id="`sl-racqix-opt-${i}`"
+            :id="optId(i)"
             :key="entry.slug"
             class="sl-search__item"
             :class="{ 'is-active': i === active }"

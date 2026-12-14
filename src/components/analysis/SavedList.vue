@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faBoxOpen, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import type { AnalysisInput } from '@/services/analysis/schema'
+import type { Comparison } from '@/services/analysis/comparison'
 import {
   loadSaved as loadAnalysis,
   readSaved as readAnalysis,
@@ -18,15 +19,23 @@ import {
   removeSaved as removeExperiment,
   type SavedExperiment,
 } from '@/services/experiment/store'
+import {
+  loadComparison,
+  readComparisons,
+  removeComparison,
+  type SavedComparison,
+} from '@/services/analysis/comparison'
 
 /**
  * Lista de lo guardado con «salvar como» en este dispositivo.
  *
- * **Una sola pieza para las dos listas** (petición del autor, 12/12/2026:
- * «debes unificar la experiencia de usuario y la funcionalidad»): Análisis
- * y Experimentación pintan exactamente lo mismo, con su almacén y sus
- * rótulos. `SavedAnalysis` y `SavedExperiment` tienen la misma forma
- * (`id`, `name`, `payload`, `at`), así que no hace falta duplicar nada.
+ * **Una sola pieza para las tres listas** (petición del autor, 12/12/2026:
+ * «debes unificar la experiencia de usuario y la funcionalidad», y
+ * 14/12/2026 para la comparativa: «tampoco sale el listado de comparativas
+ * guardadas como en análisis, debes unificar eso también»): Análisis,
+ * Experimentación y Comparativa A/B pintan exactamente lo mismo, con su
+ * almacén y sus rótulos. Los tres tienen la misma forma (`id`, `name`,
+ * `at`), así que no hace falta duplicar nada.
  *
  * Cargar uno vuelve a la pinta; borrar no toca el último.
  */
@@ -35,8 +44,8 @@ const settings = useSettingsStore()
 
 const props = withDefaults(
   defineProps<{
-    /** Cuál de las dos listas es. */
-    kind?: 'analysis' | 'experiment'
+    /** Cuál de las tres listas es. */
+    kind?: 'analysis' | 'experiment' | 'comparison'
     /** Clave del título. */
     titleKey?: string
     /** Clave del texto cuando la lista está vacía. */
@@ -53,23 +62,41 @@ const props = withDefaults(
 const emit = defineEmits<{
   load: [input: AnalysisInput]
   loadExperiment: [input: ExperimentInput]
+  /** La comparativa son DOS análisis: la pareja entera. */
+  loadComparison: [value: Comparison]
 }>()
 
-type Item = SavedAnalysis | SavedExperiment
+type Item = SavedAnalysis | SavedExperiment | SavedComparison
 
-const items = ref<Item[]>(props.kind === 'experiment' ? readExperiment() : readAnalysis())
+const items = ref<Item[]>(
+  props.kind === 'experiment'
+    ? readExperiment()
+    : props.kind === 'comparison'
+      ? readComparisons()
+      : readAnalysis(),
+)
 
 function remove(id: string): void {
-  items.value = props.kind === 'experiment' ? removeExperiment(id) : removeAnalysis(id)
+  items.value =
+    props.kind === 'experiment'
+      ? removeExperiment(id)
+      : props.kind === 'comparison'
+        ? removeComparison(id)
+        : removeAnalysis(id)
 }
 
 function load(item: Item): void {
   if (props.kind === 'experiment') {
-    const input = loadExperiment(item)
+    const input = loadExperiment(item as SavedExperiment)
     if (input) emit('loadExperiment', input)
     return
   }
-  const input = loadAnalysis(item)
+  if (props.kind === 'comparison') {
+    const value = loadComparison(item as SavedComparison)
+    if (value) emit('loadComparison', value)
+    return
+  }
+  const input = loadAnalysis(item as SavedAnalysis)
   if (input) emit('load', input)
 }
 

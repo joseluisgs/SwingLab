@@ -22,16 +22,21 @@ import type { AnalysisInput } from '@/services/analysis/schema'
 const { t } = useI18n({ useScope: 'global' })
 
 const props = defineProps<{
-  input: AnalysisInput
+  /**
+   * Análisis del que derivar la URL/nombre. **Obligatorio salvo** que se
+   * pase `url` a mano (la comparativa A/B comparte su propia URL).
+   */
+  input?: AnalysisInput
   /**
    * URL a compartir. Por defecto, la del análisis (`/analisis?d=`); la
-   * experimentación pasa la suya (`/experimentacion?e=`) para que el QR
-   * abra el experimento con cada peso en su sitio.
+   * experimentación pasa la suya (`/experimentacion?e=`) y la comparativa
+   * la suya (`/analisis?c=`) para que el QR abra lo que se ve en pantalla.
    */
   url?: string
-  /** Claves i18n del título y la ayuda (por defecto, las del análisis). */
+  /** Claves i18n del título, la ayuda y el campo de nombre. */
   titleKey?: string
   hintKey?: string
+  nameKey?: string
   /** Base del nombre de archivo descargado (por defecto, el alias). */
   fileNameBase?: string
 }>()
@@ -46,12 +51,12 @@ const name = ref('')
 /** ¿El navegador soporta la ventana nativa de compartir? */
 const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
-/** URL absoluta del informe a compartir. */
-const shareUrl = computed(() => props.url ?? analysisUrl(props.input, window.location.origin))
+/** URL absoluta del informe a compartir (la que se pase, o la del análisis). */
+const shareUrl = computed(() => props.url ?? analysisUrl(props.input!, window.location.origin))
 
 /** Nombre de archivo seguro para la descarga. */
 const fileName = computed(() => {
-  const base = (props.fileNameBase || props.input.alias || 'swinglab-analisis')
+  const base = (props.fileNameBase || props.input?.alias || 'swinglab-analisis')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -162,7 +167,7 @@ watch(shareUrl, render)
 
         <form class="sl-qr__save no-print" @submit.prevent="save">
           <label class="sl-qr__label" for="sl-save-name">
-            {{ t('analysis.save.name') }}
+            {{ t(nameKey ?? 'analysis.save.name') }}
           </label>
           <div class="sl-qr__saveRow">
             <input
@@ -171,7 +176,7 @@ watch(shareUrl, render)
               class="sl-qr__input"
               type="text"
               maxlength="40"
-              :placeholder="input.alias || t('analysis.save.saveAs')"
+              :placeholder="input?.alias || t('analysis.save.saveAs')"
             />
             <button type="submit" class="sl-btn sl-btn--primary">
               <FontAwesomeIcon :icon="faFloppyDisk" aria-hidden="true" />

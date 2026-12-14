@@ -5,13 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import {
-  BALANCE_RULE,
-  HEAD_RULE,
-  LENGTH_RULE,
-  TYPICAL,
-  WEIGHT_RULE,
   fieldRule,
-  type FieldId,
   type OptionalFieldId,
 } from '@/services/analysis/schema'
 import {
@@ -19,6 +13,8 @@ import {
   type AnalysisReport,
   type Provenance,
 } from '@/services/analysis/report'
+import { useReportBars } from '@/services/analysis/bars'
+import { useReportDerived } from '@/services/analysis/derived'
 import MassBar from './MassBar.vue'
 import ModelInsights from './ModelInsights.vue'
 import MgrBar from './MgrBar.vue'
@@ -28,7 +24,7 @@ import RangeBar from './RangeBar.vue'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
-import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/services/physics/units'
+import { formatBalance } from '@/services/physics/units'
 
 /**
  * Informe estático: los datos con su procedencia, la masa desglosada, las
@@ -115,164 +111,16 @@ const balanceText = computed(() =>
 
 /* --------------------------- barras de rango --------------------------- */
 
-/** Magnitudes que merecen barra: tienen escala y banda típica. */
-const BAR_IDS: readonly FieldId[] = [
-  'weightG',
-  'balanceMm',
-  'sw',
-  'tw',
-  'lengthCm',
-  'headIn2',
-  'ra',
-]
-
-interface BarSpec {
-  id: FieldId
-  label: string
-  value: number
-  min: number
-  max: number
-  typical: readonly [number, number] | undefined
-  unit: string
-  decimals: number
-  provenance: Provenance
-}
-
-function ruleRange(id: FieldId): { min: number; max: number; step: number } {
-  if (id === 'weightG') return WEIGHT_RULE
-  if (id === 'balanceMm') return BALANCE_RULE
-  if (id === 'lengthCm') return LENGTH_RULE
-  if (id === 'headIn2') return HEAD_RULE
-  const rule = fieldRule(id as OptionalFieldId)
-  return rule ?? { min: 0, max: 100, step: 1 }
-}
-
-/** Banda típica del campo (peso y SW cambian según si va encordada). */
-function typicalOf(id: FieldId, strung: boolean): readonly [number, number] | undefined {
-  switch (id) {
-    case 'weightG':
-      return TYPICAL.weightG[strung ? 'strung' : 'unstrung']
-    case 'sw':
-      return TYPICAL.sw[strung ? 'strung' : 'unstrung']
-    case 'balanceMm':
-      return TYPICAL.balanceMm
-    case 'tw':
-      return TYPICAL.tw
-    case 'lengthCm':
-      return TYPICAL.lengthCm
-    case 'headIn2':
-      return TYPICAL.headIn2
-    case 'ra':
-      return TYPICAL.ra
-    default:
-      return undefined
-  }
-}
-
-const bars = computed<BarSpec[]>(() => {
-  const strung = props.report.input.montaje.strung
-  return BAR_IDS.map((id) => {
-    const metric = props.report.metrics.find((m) => m.id === id)
-    if (!metric || typeof metric.value !== 'number') return null
-    if (id === 'balanceMm') return balanceBar(metric.provenance)
-    const { min, max, step } = ruleRange(id)
-    return {
-      id,
-      label: t(labelKeyOf(id)),
-      value: metric.value,
-      min,
-      max,
-      typical: typicalOf(id, strung),
-      unit: unitOf(id),
-      // La longitud va con dos decimales: 68,58 cm, no 69 cm.
-      decimals: id === 'lengthCm' ? 2 : step >= 1 ? 0 : 1,
-      provenance: metric.provenance,
-    } satisfies BarSpec
-  }).filter((b): b is BarSpec => b !== null)
-})
-
 /**
- * Barra del balance en la unidad del modo configurado:
- *  · distancia → cm (o in en imperial), escala 25–37;
- *  · puntos → escala invertida (más mm = menos puntos HL) en pts.
+ * Mismo juego de barras que el informe: la lógica vive en
+ * `@/services/analysis/bars` para que la comparativa A/B pinte las suyas
+ * (una por lado) sin duplicar escalas ni bandas típicas.
  */
-function balanceBar(provenance: Provenance): BarSpec {
-  const lengthMm = (props.report.input.lengthCm ?? 68.58) * 10
-  const value = props.report.input.balanceMm
-  const base = {
-    id: 'balanceMm' as FieldId,
-    label: t('analysis.field.balance'),
-    provenance,
-  }
-  if (settings.balance === 'points') {
-    const toPts = (mm: number) => balanceMmToPoints(lengthMm, mm)
-    return {
-      ...base,
-      value: toPts(value),
-      // escala invertida: 370 mm (más cabezota) son los puntos más bajos
-      min: roundTo(toPts(BALANCE_RULE.max), 1),
-      max: roundTo(toPts(BALANCE_RULE.min), 1),
-      typical: [roundTo(toPts(TYPICAL.balanceMm[1]), 1), roundTo(toPts(TYPICAL.balanceMm[0]), 1)],
-      unit: t('analysis.unit.pt'),
-      decimals: 1,
-    }
-  }
-  const k = settings.units === 'metric' ? 10 : 25.4
-  const unit = settings.units === 'metric' ? t('analysis.unit.cm') : 'in'
-  return {
-    ...base,
-    value: value / k,
-    min: BALANCE_RULE.min / k,
-    max: BALANCE_RULE.max / k,
-    typical: [TYPICAL.balanceMm[0] / k, TYPICAL.balanceMm[1] / k],
-    unit,
-    decimals: settings.units === 'metric' ? 1 : 2,
-  }
-}
+const bars = useReportBars(() => props.report)
 
 /* --------------------------- números sueltos --------------------------- */
 
-const derived = computed(() => {
-  const r = props.report
-  /** Longitud en la unidad del sistema configurado (cm o in). */
-  const len = (cm: number): { value: string; unit: string } =>
-    settings.units === 'metric'
-      ? { value: format(cm), unit: t('analysis.unit.cm') }
-      : {
-          value: new Intl.NumberFormat(settings.locale, { maximumFractionDigits: 2 }).format(
-            cmToInches(cm),
-          ),
-          unit: 'in',
-        }
-  const cop = len(r.copCm)
-  const node = len(r.nodeCm)
-  const bandFrom = len(r.band.fromCm)
-  const bandTo = len(r.band.toCm)
-  return [
-    {
-      id: 'recoil',
-      label: t('analysis.derived.recoil'),
-      value: format(r.recoil),
-      unit: t('analysis.unit.kgcm2'),
-    },
-    { id: 'cop', label: t('analysis.derived.cop'), value: cop.value, unit: cop.unit },
-    { id: 'node', label: t('analysis.derived.node'), value: node.value, unit: node.unit },
-    {
-      id: 'band',
-      label: t('analysis.derived.band'),
-      value: `${bandFrom.value} – ${bandTo.value}`,
-      unit: bandFrom.unit,
-    },
-    {
-      // La magnitud estrella del informe: se lee aquí de un vistazo, aunque
-      // también tenga barra en «dónde queda tu raqueta».
-      id: 'sw',
-      label: t('analysis.field.sw'),
-      value: typeof r.sw.value === 'number' ? format(r.sw.value) : '—',
-      unit: t('analysis.unit.kgcm2'),
-    },
-  ]
-})
+const derived = useReportDerived(() => props.report)
 
 const title = computed(() => props.report.alias || t('analysis.report.title'))
 

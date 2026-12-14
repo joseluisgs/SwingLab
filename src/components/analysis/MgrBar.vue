@@ -21,6 +21,15 @@ const props = defineProps<{
   /** MGR/I ya calculado. */
   value: number
   polarization: Polarization
+  /**
+   * Segundo MGR/I (Comparativa A/B): se superpone en naranja junto al
+   * principal, que va en azul.
+   */
+  alt?: number | undefined
+  /** Polarización del segundo valor, para su distintivo. */
+  altPolarization?: Polarization | undefined
+  /** Qué lado pinta el valor principal cuando no hay `alt`. */
+  side?: 'a' | 'b'
 }>()
 
 const MIN = 18
@@ -45,26 +54,75 @@ const shown = computed(() =>
   }).format(props.value),
 )
 
+/** Segunda marca (lado B de la comparativa), en naranja. */
+const altPct = computed(() => (props.alt === undefined ? null : pct(props.alt)))
+const shownAlt = computed(() =>
+  props.alt === undefined
+    ? ''
+    : new Intl.NumberFormat(settings.locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(props.alt),
+)
+
 const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
+
+/**
+ * Incremento Δ = A − B (solo con los dos lados): el MISMO esquema de color
+ * que la tabla de la comparativa — azul si adelanta A, naranja si adelanta
+ * B, negro si empatan.
+ */
+const deltaValue = computed(() =>
+  props.alt === undefined ? null : Math.round((props.value - props.alt) * 100) / 100,
+)
+
+const deltaText = computed(() => {
+  const d = deltaValue.value
+  if (d === null) return ''
+  if (d === 0) return 'Δ 0'
+  return `Δ ${d > 0 ? '+' : '−'}${new Intl.NumberFormat(settings.locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(d))}`
+})
+
+const deltaClass = computed(() => {
+  const d = deltaValue.value
+  if (d === null || d === 0) return ''
+  return d > 0 ? 'is-a' : 'is-b'
+})
 </script>
 
 <template>
-  <div class="sl-mgr">
+  <div class="sl-mgr" :class="{ 'is-ab': altPct !== null, 'is-b': side === 'b' }">
     <div class="sl-mgr__head">
       <span class="sl-mgr__label">{{ t('analysis.derived.mgr') }}</span>
       <span class="sl-mgr__value sl-num">{{ shown }}</span>
+      <!-- segundo lado de la comparativa (B), en naranja -->
+      <span v-if="altPct !== null" class="sl-mgr__value sl-mgr__value--alt sl-num">{{
+        shownAlt
+      }}</span>
+      <!-- incremento con su color: azul adelanta A, naranja adelanta B -->
+      <span v-if="deltaText" class="sl-mgr__delta sl-num" :class="deltaClass">{{ deltaText }}</span>
       <span
         class="sl-badge"
         :class="`sl-badge--${polarization === 'neutral' ? 'default' : 'info'}`"
       >
         {{ t(`analysis.polarization.${polarization}`) }}
       </span>
+      <span v-if="altPct !== null && altPolarization" class="sl-badge sl-badge--after">
+        {{ t(`analysis.polarization.${altPolarization}`) }}
+      </span>
     </div>
 
     <div
       class="sl-mgr__track"
       role="img"
-      :aria-label="`${t('analysis.derived.mgr')}: ${shown} — ${t(`analysis.polarization.${polarization}`)}`"
+      :aria-label="
+        altPct !== null
+          ? `${t('analysis.derived.mgr')}: A ${shown} · B ${shownAlt}`
+          : `${t('analysis.derived.mgr')}: ${shown}`
+      "
     >
       <span
         v-for="z in ZONES"
@@ -74,6 +132,12 @@ const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
         :style="{ left: `${pct(z.from)}%`, width: `${zoneWidth(z)}%` }"
       />
       <span class="sl-mgr__marker" :style="{ left: `${markerPct}%` }" />
+      <!-- B se pinta después del azul, como en el diagrama: encima -->
+      <span
+        v-if="altPct !== null"
+        class="sl-mgr__marker sl-mgr__marker--alt"
+        :style="{ left: `${altPct}%` }"
+      />
     </div>
 
     <ul class="sl-mgr__legend">
@@ -114,6 +178,50 @@ const zoneWidth = (z: (typeof ZONES)[number]) => pct(z.to) - pct(z.from)
 .sl-mgr__value {
   font-size: var(--sl-text-lg);
   font-weight: var(--sl-weight-bold);
+}
+
+/* --------------------- comparativa A/B (dos marcas) --------------------- */
+.sl-mgr__value--alt {
+  color: var(--sl-after);
+}
+.sl-mgr.is-ab .sl-mgr__value {
+  color: var(--sl-accent);
+}
+/* El `--alt` manda sobre el azul anterior: specificity más alta. */
+.sl-mgr.is-ab .sl-mgr__value--alt {
+  color: var(--sl-after);
+}
+.sl-mgr.is-b .sl-mgr__value {
+  color: var(--sl-after);
+}
+/* Las dos marcas: A en azul y B en naranja. Van con la raíz en la clase
+   (specificity más alta que la marca genérica, que es del color del texto). */
+.sl-mgr.is-ab .sl-mgr__marker {
+  background: var(--sl-accent);
+}
+.sl-mgr.is-ab .sl-mgr__marker--alt {
+  background: var(--sl-after);
+}
+.sl-mgr.is-b .sl-mgr__marker {
+  background: var(--sl-after);
+}
+/* Distintivo naranja del lado B: mismo relleno/letra que los demás badges. */
+.sl-badge--after {
+  background: var(--sl-after-soft);
+  color: var(--sl-after);
+}
+/* Δ = A − B junto a las dos cifras: azul si adelanta A, naranja si
+   adelanta B, gris si empatan (mismo esquema que la tabla). */
+.sl-mgr__delta {
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text-subtle);
+}
+.sl-mgr__delta.is-a {
+  color: var(--sl-accent);
+}
+.sl-mgr__delta.is-b {
+  color: var(--sl-after);
 }
 
 .sl-mgr__track {
