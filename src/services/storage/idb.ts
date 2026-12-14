@@ -71,3 +71,45 @@ export async function idbDel(key: string): Promise<void> {
     // idem.
   }
 }
+
+/**
+ * Todas las entradas (clave → valor) para la **copia de seguridad**: el
+ * almacén es de pares clave→valor, así que se lee entero tal cual está.
+ * Nunca lanza: sin IndexedDB devuelve un objeto vacío.
+ */
+export async function idbAll(): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = {}
+  if (!hasIndexedDb()) return out
+  try {
+    const database = await db()
+    const keys = await database.getAllKeys(STORE)
+    for (const key of keys) out[String(key)] = await database.get(STORE, key)
+  } catch {
+    // la copia saldrá sin catálogo: se puede regenerar de la red
+  }
+  return out
+}
+
+/**
+ * Restaura el almacén completo: escribe lo que trae la copia y **borra lo
+ * que no viene en ella** (así «sobrescribir» significa de verdad: el
+ * navegador queda igual que cuando se exportó). Devuelve las entradas
+ * escritas; `0` si IndexedDB no está disponible.
+ */
+export async function idbReplace(entries: Record<string, unknown>): Promise<number> {
+  if (!hasIndexedDb()) return 0
+  try {
+    const database = await db()
+    const tx = database.transaction(STORE, 'readwrite')
+    const store = tx.objectStore(STORE)
+    const existentes = await store.getAllKeys()
+    for (const key of existentes) {
+      if (!(String(key) in entries)) await store.delete(key)
+    }
+    for (const [key, value] of Object.entries(entries)) await store.put(value, key)
+    await tx.done
+    return Object.keys(entries).length
+  } catch {
+    return 0
+  }
+}

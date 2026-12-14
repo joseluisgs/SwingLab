@@ -239,7 +239,25 @@
     "tabs": {
       "general": "General",
       "unidades": "Unidades",
-      "fuentes": "Fuentes de datos"
+      "fuentes": "Fuentes de datos",
+      "backup": "Copia de seguridad"
+    },
+    "backup": {
+      "hint": "Descarga todo lo que guardas en este navegador y vuelve a importarlo en otro dispositivo o después de limpiarlo.",
+      "exportTitle": "Exportar todo",
+      "exportHint": "Un único fichero JSON con TODO: tema, idioma, unidades, modo de balance, caducidad, análisis y experimentos guardados con su último estado, comparativas A/B de análisis y de experimentos, el aviso de primera visita y el catálogo de raquetas.",
+      "export": "Descargar copia",
+      "exported": "Copia descargada: {local} ajustes y datos y {idb} entradas de catálogo.",
+      "importTitle": "Importar una copia",
+      "importHint": "Elige el fichero. Primero se comprueba que sea válido —estructura, versión y contenido— y solo después se te pide permiso para sobreescribir lo que hay ahora mismo.",
+      "pick": "Elegir fichero…",
+      "confirm": "Copia del {date}: {local} ajustes y datos y {idb} entradas de catálogo. En este navegador hay ahora {nowLocal} y {nowIdb}. Si continúas, se sobrescribe todo lo de este navegador.",
+      "overwrite": "Sobreescribir",
+      "cancel": "Cancelar",
+      "invalid": "Ese fichero no es una copia válida de SwingLab: estructura, versión o contenido incorrecto. No se ha cambiado nada.",
+      "empty": "La copia no contiene nada que restaurar.",
+      "ok": "Copia restaurada ({local} ajustes y datos y {idb} entradas de catálogo). Recargando…",
+      "fail": "No se ha podido restaurar la copia."
     }
   },
   "analysis": {

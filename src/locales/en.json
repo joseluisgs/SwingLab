@@ -239,7 +239,25 @@
     "tabs": {
       "general": "General",
       "unidades": "Units",
-      "fuentes": "Data sources"
+      "fuentes": "Data sources",
+      "backup": "Backup"
+    },
+    "backup": {
+      "hint": "Download everything you keep in this browser and import it again on another device or after clearing it.",
+      "exportTitle": "Export everything",
+      "exportHint": "A single JSON file with EVERYTHING: theme, language, units, balance mode, expiry, saved analyses and experiments with their last state, A/B comparisons for analyses and experiments, the first-visit notice and the racquet catalogue.",
+      "export": "Download backup",
+      "exported": "Backup downloaded: {local} settings and data entries and {idb} catalogue entries.",
+      "importTitle": "Import a backup",
+      "importHint": "Pick the file. It is first checked for validity — structure, version and content — and only then are you asked permission to overwrite what is on this device.",
+      "pick": "Choose file…",
+      "confirm": "Backup from {date}: {local} settings and data entries and {idb} catalogue entries. This browser currently has {nowLocal} and {nowIdb}. Continuing overwrites everything on this browser.",
+      "overwrite": "Overwrite",
+      "cancel": "Cancel",
+      "invalid": "That file is not a valid SwingLab backup: wrong structure, version or content. Nothing has been changed.",
+      "empty": "The backup contains nothing to restore.",
+      "ok": "Backup restored ({local} settings and data entries and {idb} catalogue entries). Reloading…",
+      "fail": "The backup could not be restored."
     }
   },
   "analysis": {
