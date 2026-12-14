@@ -395,7 +395,7 @@
     },
     "save": {
       "title": "Guardar y compartir",
-      "hint": "Descarga el QR para abrir este análisis en otro móvil, o guárdalo con nombre para recuperarlo cuando quieras.",
+      "hint": "Escanea el QR con otro móvil, comparte el enlace, descárgalo en PDF o guárdalo con nombre para recuperarlo cuando quieras.",
       "saveAs": "Guardar como",
       "loading": "Preparando el QR…",
       "name": "Nombre del análisis",
@@ -617,7 +617,7 @@
       "diagram": "Diagrama · balance / punto dulce",
       "diagramHint": "En azul, la raqueta sin los pesos y en naranja, con ellos: balance, centro de percusión y nodo en un mismo gráfico.",
       "save": "Guardar y compartir",
-      "saveHint": "Usa el QR para volver a recuperar esta configuración, o sálvalo con nombre para continuar experimentando con él.",
+      "saveHint": "Escanea el QR con otro móvil para recuperar esta configuración, compártelo, descárgalo en PDF o guárdalo con nombre para seguir experimentando.",
       "before": "Antes",
       "after": "Después"
     },

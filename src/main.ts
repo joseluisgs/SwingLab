@@ -30,6 +30,10 @@ import './styles/scrollbar.css'
 // Clases compartidas del laboratorio: pie, lecturas y tabs de los 5
 // experimentos (doc 17 · G-3). Global a propósito para que no haya deriva.
 import './styles/lab.css'
+// Estilos de la comparativa A/B: UNA pieza para las dos (Análisis y
+// Experimentación), también global a propósito — misma maquetación sin
+// duplicar reglas (petición del autor, 14/12/2026).
+import './styles/compare.css'
 
 const app = createApp(App)
 

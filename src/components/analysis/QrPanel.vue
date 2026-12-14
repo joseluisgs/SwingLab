@@ -51,7 +51,11 @@ const name = ref('')
 /** ¿El navegador soporta la ventana nativa de compartir? */
 const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
-/** URL absoluta del informe a compartir (la que se pase, o la del análisis). */
+/** URL absoluta del informe a compartir (la que se pase, o la del análisis).
+ *
+ *  No se **muestra** en pantalla (petición del autor, 14/12/2026): ni
+ *  entera ni cortada — un `?c=` de ~700 caracteres no lo lee nadie y asusta
+ *  más de lo que informa. La llevan el QR, «Copiar enlace» y «Compartir». */
 const shareUrl = computed(() => props.url ?? analysisUrl(props.input!, window.location.origin))
 
 /** Nombre de archivo seguro para la descarga. */
@@ -138,6 +142,7 @@ watch(shareUrl, render)
           v-if="dataUrl"
           class="sl-qr__img"
           :src="dataUrl"
+          :data-url="shareUrl"
           :alt="t('analysis.save.download')"
           width="220"
           height="220"
@@ -148,8 +153,6 @@ watch(shareUrl, render)
       </div>
 
       <div class="sl-qr__side">
-        <p class="sl-qr__url sl-num">{{ shareUrl }}</p>
-
         <div class="sl-qr__buttons no-print">
           <button type="button" class="sl-btn sl-btn--ghost" :disabled="!dataUrl" @click="download">
             <FontAwesomeIcon :icon="faDownload" aria-hidden="true" />
@@ -250,15 +253,6 @@ watch(shareUrl, render)
   min-width: 0;
 }
 
-.sl-qr__url {
-  margin: 0;
-  padding: var(--sl-space-2);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-control);
-  font-size: var(--sl-text-xs);
-  word-break: break-all;
-}
-
 .sl-qr__buttons {
   display: flex;
   flex-wrap: wrap;
@@ -320,13 +314,6 @@ watch(shareUrl, render)
 
   .sl-qr__placeholder {
     display: none;
-  }
-
-  .sl-qr__url {
-    background: #f4f4f4;
-    color: #000;
-    border: 1px solid #ddd;
-    font-size: 7pt;
   }
 
   .sl-qr__hint,

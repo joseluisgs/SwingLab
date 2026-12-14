@@ -12,10 +12,10 @@ import SavedList from './SavedList.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import { useSettingsStore } from '@/stores/settings'
-import { useRacquetsStore } from '@/stores/racquets'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { buildReport, type AnalysisReport } from '@/services/analysis/report'
 import { useReportBars } from '@/services/analysis/bars'
+import { useComparisonData } from '@/services/analysis/compareRows'
 import { useReportDerived, type DerivedStat } from '@/services/analysis/derived'
 import {
   ANALYSIS_INITIAL,
@@ -26,7 +26,7 @@ import {
 import { validateInput } from '@/services/analysis/validate'
 import { loadSaved, readSaved, type SavedAnalysis } from '@/services/analysis/store'
 import { comparisonUrl, saveComparison, type Comparison } from '@/services/analysis/comparison'
-import { cmToInches, formatBalance, roundTo } from '@/services/physics/units'
+import { cmToInches, roundTo } from '@/services/physics/units'
 import type { RacquetEntry, RacquetRef } from '@/services/racqix'
 
 /**
@@ -54,7 +54,6 @@ import type { RacquetEntry, RacquetRef } from '@/services/racqix'
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
-const racquets = useRacquetsStore()
 
 const props = defineProps<{
   /** Lado A (azul). */
@@ -95,21 +94,21 @@ function reportOf(input: AnalysisInput | null): AnalysisReport | null {
 const reportA = computed(() => reportOf(props.a))
 const reportB = computed(() => reportOf(props.b))
 
+/**
+ * Filas de «Datos de la raqueta»: la MISMA pieza que en la comparativa de
+ * experimentación (`useComparisonData`) — métricas, perfil del marco,
+ * balance en puntos y geometría — para que las dos tablas no diverjan.
+ */
+const dataRows = useComparisonData(
+  () => reportA.value,
+  () => reportB.value,
+)
+
 /** Gráficas y números de cada lado, con la misma lógica que el informe. */
 const barsA = useReportBars(() => reportA.value)
 const barsB = useReportBars(() => reportB.value)
 const derivedA = useReportDerived(() => reportA.value)
 const derivedB = useReportDerived(() => reportB.value)
-
-/** Perfil del marco (punta · ancho · garganta) de la ficha TWU, si lo trae. */
-function beamOf(input: AnalysisInput | null): readonly [number, number, number] | null {
-  const slug = input?.racquet?.slug
-  if (!slug) return null
-  return racquets.findBySlug(slug)?.twu?.beamProfileMm ?? null
-}
-
-const beamA = computed(() => beamOf(props.a))
-const beamB = computed(() => beamOf(props.b))
 
 /* ------------------- gráficas superpuestas: A azul · B naranja -------------------
    El autor (14/12/2026): «en Tu raqueta en comparación con la media ahí
@@ -320,26 +319,6 @@ interface Group {
   rows: Row[]
 }
 
-function labelKeyOf(id: string): string {
-  if (id === 'weightG') return 'analysis.field.weight'
-  if (id === 'balanceMm') return 'analysis.field.balance'
-  if (id === 'lengthCm') return 'analysis.field.length'
-  if (id === 'headIn2') return 'analysis.field.head'
-  return fieldRule(id as OptionalFieldId)?.labelKey ?? `analysis.field.${id}`
-}
-
-function unitKeyOf(id: string): string | null {
-  if (id === 'weightG') return 'analysis.unit.g'
-  if (id === 'lengthCm') return 'analysis.unit.cm'
-  if (id === 'headIn2') return 'analysis.unit.in2'
-  // El balance lleva su unidad dentro del texto (cm/in · pts HL/HH).
-  if (id === 'balanceMm') return null
-  // La rigidez se lee mejor como número suelto: la clase (blando/rígido)
-  // puede diferir entre A y B y aquí solo caben dos columnas.
-  if (id === 'ra') return null
-  return fieldRule(id as OptionalFieldId)?.unitKey ?? null
-}
-
 function decimalsOf(id: string): number {
   if (id === 'lengthCm') return 2
   if (id === 'mgrI') return 2
@@ -377,12 +356,6 @@ function num(value: number, decimals: number): string {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(value)
-}
-
-function valueText(id: string, value: number | string | null): string {
-  if (value === null) return '—'
-  if (typeof value === 'string') return value
-  return num(value, decimalsOf(id))
 }
 
 /**
@@ -446,17 +419,6 @@ function bandDelta(
   }
 }
 
-/** Balance completo en el modo de Configuración, como en el informe. */
-function balanceText(r: AnalysisReport): string {
-  return formatBalance({
-    lengthMm: (r.input.lengthCm ?? 68.58) * 10,
-    balanceMm: r.input.balanceMm,
-    mode: settings.balance,
-    units: settings.units,
-    locale: settings.locale,
-  })
-}
-
 /** Longitud en la unidad configurada (cm o in) y su símbolo. */
 function len(cm: number): { value: number; unit: string } {
   return settings.units === 'metric'
@@ -488,103 +450,11 @@ const groups = computed<Group[]>(() => {
   const rb = reportB.value
   if (!ra && !rb) return []
 
-  /* ------------------- 1. datos de la raqueta ------------------- */
-
-  const data: Row[] = []
-  const ids: string[] = []
-  const seen = new Set<string>()
-  for (const m of ra?.metrics ?? []) {
-    ids.push(m.id)
-    seen.add(m.id)
-  }
-  // Métricas que solo tiene B (montajes distintos): la pareja se completa
-  // con «—» en A en vez de perder la fila.
-  for (const m of rb?.metrics ?? []) if (!seen.has(m.id)) ids.push(m.id)
-
-  for (const id of ids) {
-    const ma = ra?.metrics.find((m) => m.id === id)?.value ?? null
-    const mb = rb?.metrics.find((m) => m.id === id)?.value ?? null
-
-    if (id === 'balanceMm') {
-      // A y B en el modo configurado; el Δ va en mm, la unidad canónica,
-      // para que el signo se lea igual en los dos modos.
-      const d = ra && rb ? roundTo(ra.input.balanceMm - rb.input.balanceMm, 1) : null
-      data.push({
-        id,
-        label: t(labelKeyOf(id)),
-        unit: '',
-        a: ra ? balanceText(ra) : '—',
-        b: rb ? balanceText(rb) : '—',
-        delta:
-          d === null
-            ? null
-            : d === 0
-              ? '0'
-              : `${d > 0 ? '+' : '−'}${num(Math.abs(d), 1)} ${t('analysis.unit.mm')}`,
-        winner: d === null ? null : d === 0 ? 'tie' : d > 0 ? 'a' : 'b',
-      })
-      continue
-    }
-
-    const { text, winner } = deltaOf(id, ma, mb)
-    data.push({
-      id,
-      label: t(labelKeyOf(id)),
-      unit: unitKeyOf(id) ? t(unitKeyOf(id) as string) : '',
-      a: valueText(id, ma),
-      b: valueText(id, mb),
-      delta: text,
-      winner,
-    })
-  }
-
-  // Perfil del marco (TWU): dato de ficha, no editable, solo si lo trae.
-  // Componente a componente — punta · ancho · garganta — para que cada mm
-  // tenga su incremento, como el resto de la tabla (petición del autor).
-  if (beamA.value || beamB.value) {
-    const parts = [
-      { id: 'beamTip', at: 0, part: 'tip' },
-      { id: 'beamWidth', at: 1, part: 'width' },
-      { id: 'beamThroat', at: 2, part: 'throat' },
-    ] as const
-    for (const p of parts) {
-      data.push(
-        row(
-          p.id,
-          `${t('analysis.report.beamProfile')} · ${t(`analysis.compare.beam.${p.part}`)}`,
-          'mm',
-          beamA.value ? beamA.value[p.at] : null,
-          beamB.value ? beamB.value[p.at] : null,
-        ),
-      )
-    }
-  }
-
-  data.push(
-    row(
-      'balancePoints',
-      `${t('analysis.field.balance')} · ${t('analysis.unit.pt')}`,
-      '',
-      ra?.balancePoints ?? null,
-      rb?.balancePoints ?? null,
-    ),
-  )
-
-  // Geometría derivada: puño, garganta y cabeza (doc 01 §5).
-  const geo = (r: AnalysisReport | null, key: 'gripCm' | 'throatCm' | 'headCm'): number | null =>
-    r ? len(r.geometry[key]).value : null
-  const geoUnit = len(0).unit
-  data.push(
-    row('geoGrip', t('analysis.compare.geo.grip'), geoUnit, geo(ra, 'gripCm'), geo(rb, 'gripCm')),
-    row(
-      'geoThroat',
-      t('analysis.compare.geo.throat'),
-      geoUnit,
-      geo(ra, 'throatCm'),
-      geo(rb, 'throatCm'),
-    ),
-    row('geoHead', t('analysis.compare.geo.head'), geoUnit, geo(ra, 'headCm'), geo(rb, 'headCm')),
-  )
+  /* ------------------- 1. datos de la raqueta -------------------
+     La MISMA pieza que la comparativa de experimentación
+     (`useComparisonData`): métricas + perfil del marco + balance en
+     puntos + geometría, con el puño sin repetir. */
+  const data: Row[] = dataRows.value
 
   /* ------------------- 2. cómo está configurada -------------------
      Sin grupo en la tabla: esas filas viven en la sección de las barras,
@@ -908,402 +778,3 @@ function photoOf(input: AnalysisInput | null): RacquetRef | null {
     />
   </section>
 </template>
-
-<style scoped>
-.sl-cmp {
-  display: grid;
-  gap: var(--sl-space-5);
-}
-
-.sl-cmp__head {
-  display: grid;
-  gap: var(--sl-space-2);
-  max-width: 74ch;
-}
-
-.sl-cmp__head h2 {
-  margin: 0;
-}
-
-.sl-cmp__hint {
-  margin: 0;
-  font-size: var(--sl-text-lg);
-  color: var(--sl-text-mute);
-}
-
-/* --------------------------- tarjetas (mismas que el informe) --------------------------- */
-.sl-card {
-  display: grid;
-  gap: var(--sl-space-3);
-  padding: var(--sl-space-4);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-elv);
-  box-shadow: var(--sl-elev-1);
-}
-
-.sl-card__title {
-  margin: 0;
-  font-size: var(--sl-text-base);
-  text-align: center;
-}
-
-.sl-card__note {
-  margin: 0;
-  max-width: 68ch;
-  margin-inline: auto;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-  text-align: center;
-}
-
-/* --------------------------- selectores de lado --------------------------- */
-
-.sl-cmp__sides {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sl-space-4);
-}
-
-@media (min-width: 900px) {
-  .sl-cmp__sides {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.sl-cmp__side {
-  align-content: start;
-}
-
-/* El color manda en la etiqueta y en el borde: A azul, B naranja. */
-.sl-cmp__side--a {
-  border-top: 3px solid var(--sl-accent);
-}
-
-.sl-cmp__side--b {
-  border-top: 3px solid var(--sl-after);
-}
-
-.sl-cmp__sideTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sl-space-2);
-  text-align: left;
-}
-
-.sl-cmp__tag {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--sl-accent);
-  color: var(--sl-accent-contrast);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-cmp__side--b .sl-cmp__tag {
-  background: var(--sl-after);
-}
-
-.sl-cmp__clear {
-  margin-left: auto;
-}
-
-.sl-cmp__label {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-cmp__fill {
-  display: grid;
-  gap: var(--sl-space-3);
-}
-
-.sl-cmp__row {
-  display: grid;
-  gap: var(--sl-space-1);
-}
-
-.sl-cmp__rowControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-2);
-  align-items: center;
-}
-
-.sl-cmp__select {
-  flex: 1 1 180px;
-  min-width: 0;
-  min-height: var(--sl-tap);
-  padding: 0 var(--sl-space-3);
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-bg);
-  color: var(--sl-text);
-  font: inherit;
-}
-
-/* --------------------------- las dos columnas de gráficas --------------------------- */
-
-.sl-cmp__two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sl-space-4);
-}
-
-@media (min-width: 900px) {
-  .sl-cmp__two {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.sl-cmp__col {
-  display: grid;
-  gap: var(--sl-space-3);
-  align-content: start;
-  min-width: 0;
-}
-
-.sl-cmp__colTag {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-mute);
-  overflow-wrap: anywhere;
-}
-
-.sl-cmp__colTag--a {
-  color: var(--sl-accent);
-}
-
-.sl-cmp__colTag--b {
-  color: var(--sl-after);
-}
-
-.sl-cmp__bars {
-  display: grid;
-  gap: var(--sl-space-3);
-}
-
-/* ------------------- superposición A (azul) · B (naranja) ------------------- */
-
-.sl-cmp__legend {
-  display: flex;
-  justify-content: center;
-  gap: var(--sl-space-4);
-  margin: 0;
-  font-size: var(--sl-text-sm);
-}
-
-.sl-cmp__legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-cmp__legendItem--a {
-  color: var(--sl-accent);
-}
-
-.sl-cmp__legendItem--b {
-  color: var(--sl-after);
-}
-
-.sl-cmp__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.sl-cmp__mgr {
-  display: grid;
-  gap: var(--sl-space-3);
-  max-width: 46rem;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.sl-cmp__pol {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sl-space-2) var(--sl-space-4);
-}
-
-.sl-cmp__polA {
-  color: var(--sl-accent);
-}
-
-.sl-cmp__polB {
-  color: var(--sl-after);
-}
-
-.sl-cmp__stats {
-  display: grid;
-  gap: var(--sl-space-2);
-  margin: 0;
-}
-
-.sl-cmp__stats > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sl-space-3);
-  padding-bottom: var(--sl-space-1);
-  border-bottom: 1px solid var(--sl-divider);
-  font-size: var(--sl-text-sm);
-}
-
-.sl-cmp__stats dt {
-  color: var(--sl-text-mute);
-}
-
-.sl-cmp__stats dd {
-  margin: 0;
-  display: flex;
-  gap: var(--sl-space-3);
-  font-weight: var(--sl-weight-medium);
-}
-
-/* Las cifras de A y B, una junto a otra, cada una en su color. */
-.sl-cmp__valA {
-  color: var(--sl-accent);
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-cmp__valB {
-  color: var(--sl-after);
-  font-weight: var(--sl-weight-bold);
-}
-
-/* --------------------------- tabla --------------------------- */
-
-.sl-cmp__tableWrap {
-  overflow-x: auto;
-}
-
-.sl-cmp__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--sl-text-sm);
-}
-
-.sl-cmp__table th,
-.sl-cmp__table td {
-  padding: var(--sl-space-2) var(--sl-space-3);
-  text-align: right;
-  border-bottom: 1px solid var(--sl-divider);
-  white-space: nowrap;
-}
-
-.sl-cmp__table thead th {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-mute);
-}
-
-.sl-cmp__table tbody th {
-  text-align: left;
-  font-weight: var(--sl-weight-regular);
-  white-space: normal;
-  min-width: 12ch;
-}
-
-/* Cabecera de grupo: el mismo rótulo que la sección del informe. */
-.sl-cmp__group th {
-  text-align: left;
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-subtle);
-  background: var(--sl-bg-alt);
-  border-bottom: 1px solid var(--sl-divider);
-}
-
-.sl-cmp__colA {
-  color: var(--sl-accent) !important;
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-cmp__colB {
-  color: var(--sl-after) !important;
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-cmp__unit {
-  color: var(--sl-text-subtle);
-  font-weight: var(--sl-weight-regular);
-}
-
-/* Δ = A − B: azul adelanta A, naranja adelanta B, negro si empatan. */
-.sl-cmp__delta {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-subtle);
-}
-
-.sl-cmp__delta.is-a {
-  color: var(--sl-accent);
-}
-
-.sl-cmp__delta.is-b {
-  color: var(--sl-after);
-}
-
-.sl-cmp__empty,
-.sl-cmp__need {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-cmp__need {
-  padding: var(--sl-space-3) var(--sl-space-4);
-  border: 1px dashed var(--sl-border);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-alt);
-}
-
-/* --------------------------- impresión --------------------------- */
-
-@media print {
-  .sl-cmp {
-    gap: 8px;
-  }
-
-  .sl-cmp__head,
-  .sl-cmp__fill,
-  .sl-cmp__clear,
-  .sl-cmp__need {
-    display: none;
-  }
-
-  .sl-card {
-    box-shadow: none;
-    border: 1px solid #999;
-    background: #fff;
-    color: #000;
-    padding: 6px 8px;
-  }
-
-  .sl-cmp__tableWrap {
-    overflow: visible;
-  }
-
-  .sl-cmp__table th,
-  .sl-cmp__table td {
-    border-bottom: 1px solid #ddd;
-    color: #000;
-  }
-
-  .sl-cmp__group th {
-    background: #f4f4f4;
-    color: #000;
-  }
-}
-</style>
