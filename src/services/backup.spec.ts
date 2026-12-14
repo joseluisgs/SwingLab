@@ -1,0 +1,91 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BACKUP_APP, BACKUP_VERSION, createBackup, parseBackup, restoreBackup } from './backup'
+
+/** Copia mínima bien formada. */
+function copia(): string {
+  return JSON.stringify({
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: '2026-12-14T10:00:00.000Z',
+    local: {
+      'swinglab.theme': 'dark',
+      'swinglab.analysis.saved': JSON.stringify([{ id: 'a1', name: 'Mi raqueta' }]),
+    },
+    idb: { 'cat.racqix': { racquets: [] } },
+  })
+}
+
+describe('backup', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('exporta solo las claves de la app y las ignora las ajenas', async () => {
+    localStorage.setItem('swinglab.theme', 'dark')
+    localStorage.setItem('sl-notice-ack', '1')
+    localStorage.setItem('cookie-consent', 'no me toques')
+
+    const b = await createBackup()
+
+    expect(b.app).toBe('swinglab')
+    expect(Object.keys(b.local).sort()).toEqual(['sl-notice-ack', 'swinglab.theme'])
+    expect(b.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  })
+
+  it('una copia recién exportada pasa la comprobación de integridad', async () => {
+    localStorage.setItem('swinglab.units', 'imperial')
+    const b = await createBackup()
+
+    const parsed = parseBackup(JSON.stringify(b))
+
+    expect(parsed).not.toBeNull()
+    expect(parsed?.local['swinglab.units']).toBe('imperial')
+  })
+
+  it('rechaza el JSON roto, otra app y otra versión', () => {
+    expect(parseBackup('{esto no es json')).toBeNull()
+    expect(parseBackup(copia().replace(BACKUP_APP, 'otra-app'))).toBeNull()
+    expect(parseBackup(JSON.stringify({ ...JSON.parse(copia()), version: 99 }))).toBeNull()
+    expect(parseBackup('')).toBeNull()
+  })
+
+  it('rechaza estructuras incorrectas', () => {
+    const fechaMala = JSON.stringify({ ...JSON.parse(copia()), exportedAt: 'ayer' })
+    expect(parseBackup(fechaMala)).toBeNull()
+
+    const localConNumero = JSON.stringify({
+      ...JSON.parse(copia()),
+      local: { 'swinglab.theme': 5 },
+    })
+    expect(parseBackup(localConNumero)).toBeNull()
+
+    const sinIdb = JSON.stringify({ ...JSON.parse(copia()), idb: null })
+    expect(parseBackup(sinIdb)).toBeNull()
+  })
+
+  it('rechaza una lista de guardados que no es JSON', () => {
+    const roto = JSON.stringify({
+      ...JSON.parse(copia()),
+      local: { 'swinglab.analysis.saved': 'esto no es una lista' },
+    })
+    expect(parseBackup(roto)).toBeNull()
+  })
+
+  it('al restaurar escribe lo de la copia y borra lo que no trae', async () => {
+    localStorage.setItem('swinglab.theme', 'light')
+    localStorage.setItem('swinglab.analysis.saved', '[]')
+    localStorage.setItem('cookie-consent', 'no me toques')
+
+    const b = parseBackup(copia())!
+    const counts = await restoreBackup(b)
+
+    expect(counts.local).toBe(2)
+    expect(localStorage.getItem('swinglab.theme')).toBe('dark')
+    expect(localStorage.getItem('swinglab.analysis.saved')).toContain('Mi raqueta')
+    // lo que no viene en la copia se va (sobrescribir de verdad)…
+    expect(localStorage.getItem('swinglab.analysis.comparisons')).toBeNull()
+    // …pero las claves que no son de la app no se tocan
+    expect(localStorage.getItem('cookie-consent')).toBe('no me toques')
+  })
+})

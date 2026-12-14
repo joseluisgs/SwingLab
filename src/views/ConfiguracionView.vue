@@ -11,6 +11,14 @@ import {
 import { SUPPORTED_LOCALES } from '@/i18n'
 import { formatBalance } from '@/services/physics/units'
 import { useRacquetsStore } from '@/stores/racquets'
+import {
+  backupCounts,
+  createBackup,
+  downloadBackup,
+  parseBackup,
+  restoreBackup,
+  type BackupFile,
+} from '@/services/backup'
 
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
@@ -21,10 +29,11 @@ const THEMES: ThemeMode[] = ['light', 'dark']
 /**
  * Pestañas de la vista (petición del autor, 13/12/2026): así no queda todo
  * apilado en una sola vista — tema e idioma en «General», unidades y balance
- * en «Unidades» y el catálogo en «Fuentes de datos».
+ * en «Unidades», el catálogo en «Fuentes de datos» y la copia de seguridad
+ * en «Copia de seguridad» (14/12/2026).
  */
-type SettingsTab = 'general' | 'unidades' | 'fuentes'
-const TABS: SettingsTab[] = ['general', 'unidades', 'fuentes']
+type SettingsTab = 'general' | 'unidades' | 'fuentes' | 'backup'
+const TABS: SettingsTab[] = ['general', 'unidades', 'fuentes', 'backup']
 const tab = ref<SettingsTab>('general')
 
 /** Ejemplo vivo del modo elegido: la misma raqueta de referencia (Ezone). */
@@ -95,12 +104,81 @@ async function refresh(): Promise<void> {
   mostrarAviso(false, t('sources.toastFail', { msg: motivos || t('sources.never') }))
 }
 
+/* ------------------------ copia de seguridad ------------------------ */
+
+/** Copia ya validada, esperando el permiso del autor para sobreescribir. */
+const pendiente = ref<BackupFile | null>(null)
+
+/** Descarga TODO lo de este navegador en un único JSON, con aviso. */
+function descargarCopia(): void {
+  void createBackup().then((b) => {
+    downloadBackup(b)
+    const { local, idb } = backupCounts(b)
+    mostrarAviso(true, t('settings.backup.exported', { local, idb }))
+  })
+}
+
+/**
+ * Lee el fichero elegido y **comprueba su integridad antes de tocar nada**:
+ * si no es una copia válida de SwingLab, ni se entra en el paso de permiso.
+ */
+async function onCopia(evt: Event): Promise<void> {
+  const input = evt.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // así se puede volver a elegir el mismo fichero
+  if (!file) return
+  try {
+    const parsed = parseBackup(await file.text())
+    if (!parsed) {
+      mostrarAviso(false, t('settings.backup.invalid'))
+      return
+    }
+    const { local, idb } = backupCounts(parsed)
+    if (local === 0 && idb === 0) {
+      mostrarAviso(false, t('settings.backup.empty'))
+      return
+    }
+    pendiente.value = parsed
+  } catch {
+    mostrarAviso(false, t('settings.backup.invalid'))
+  }
+}
+
+/** Sobrescribe lo de este navegador con lo del fichero (tras el permiso). */
+async function restaurar(): Promise<void> {
+  if (!pendiente.value) return
+  try {
+    await restoreBackup(pendiente.value)
+    const { local, idb } = backupCounts(pendiente.value)
+    mostrarAviso(true, t('settings.backup.ok', { local, idb }))
+    // el aviso se ve un momento antes de recargar: así se sabe que ha ido
+    // bien (los stores ya están en memoria y recargar es la forma limpia
+    // de que todo el mundo vuelva a leer lo que acaba de llegar)
+    setTimeout(() => window.location.reload(), 1600)
+  } catch {
+    pendiente.value = null
+    mostrarAviso(false, t('settings.backup.fail'))
+  }
+}
+
+function cancelarRestaurar(): void {
+  pendiente.value = null
+}
+
+/** Qué hay AHORA en este navegador: para el aviso antes de pisar nada. */
+const currentCounts = ref({ local: 0, idb: 0 })
+
+async function refreshCurrentCounts(): Promise<void> {
+  currentCounts.value = backupCounts(await createBackup())
+}
+
 // el catálogo solo se pide al abrir su pestaña (las vistas de cálculo ya lo
 // piden ellas solas al montar)
 watch(
   tab,
   (value) => {
     if (value === 'fuentes') void racquets.ensureCatalog()
+    if (value === 'backup') void refreshCurrentCounts()
   },
   { immediate: true },
 )
@@ -208,8 +286,10 @@ watch(
 
     <!-- ==================== fuentes de datos ====================
          TTL elegible (1 · 7 · 15 · 30 días), estado de cada fuente y
-         botón de actualización forzada (petición del autor, 13/12/2026). -->
-    <template v-else>
+         botón de actualización forzada (petición del autor, 13/12/2026).
+         Condición explícita (antes era el `v-else` de la cadena): así
+         «Copia de seguridad» puede ir detrás sin colarse en las otras. -->
+    <template v-else-if="tab === 'fuentes'">
       <fieldset class="sl-field sl-field--wide" data-testid="sources">
         <legend>{{ t('sources.label') }}</legend>
 
@@ -292,6 +372,75 @@ watch(
           {{ t(`sources.step.${racquets.paso}`) }}
         </p>
       </fieldset>
+    </template>
+
+    <!-- ==================== pestaña: copia de seguridad ====================
+         Exporta TODO lo del navegador (ajustes, informes de todos los lados,
+         comparativas y catálogo) y lo vuelve a importar: primero se comprueba
+         la integridad del fichero y después se pide permiso para sobreescribir. -->
+    <template v-else-if="tab === 'backup'">
+      <p class="sl-settings__intro">{{ t('settings.backup.hint') }}</p>
+
+      <fieldset class="sl-field sl-field--backup">
+        <legend>{{ t('settings.backup.exportTitle') }}</legend>
+        <p class="sl-settings__note">{{ t('settings.backup.exportHint') }}</p>
+        <button
+          type="button"
+          class="sl-btn sl-btn--primary"
+          data-testid="backup-export"
+          @click="descargarCopia"
+        >
+          {{ t('settings.backup.export') }}
+        </button>
+      </fieldset>
+
+      <fieldset class="sl-field sl-field--backup">
+        <legend>{{ t('settings.backup.importTitle') }}</legend>
+        <p class="sl-settings__note">{{ t('settings.backup.importHint') }}</p>
+        <label class="sl-btn sl-btn--ghost sl-settings__file" data-testid="backup-pick">
+          {{ t('settings.backup.pick') }}
+          <input
+            type="file"
+            accept=".json,application/json"
+            class="sl-settings__fileInput"
+            @change="onCopia"
+          />
+        </label>
+      </fieldset>
+
+      <!-- permiso explícito antes de pisar lo que hay -->
+      <div
+        v-if="pendiente"
+        class="sl-settings__confirm"
+        role="alertdialog"
+        aria-labelledby="backup-confirm-title"
+        data-testid="backup-confirm"
+      >
+        <p id="backup-confirm-title" class="sl-settings__note">
+          {{
+            t('settings.backup.confirm', {
+              date: formatDate(Date.parse(pendiente.exportedAt)),
+              local: backupCounts(pendiente).local,
+              idb: backupCounts(pendiente).idb,
+              nowLocal: currentCounts.local,
+              nowIdb: currentCounts.idb,
+            })
+          }}
+        </p>
+        <div class="sl-settings__confirmActions">
+          <button
+            type="button"
+            class="sl-btn sl-btn--primary"
+            data-testid="backup-overwrite"
+            @click="restaurar"
+          >
+            {{ t('settings.backup.overwrite') }}
+          </button>
+          <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarRestaurar">
+            {{ t('settings.backup.cancel') }}
+          </button>
+        </div>
+      </div>
     </template>
 
     <!-- resultado de la actualización: fecha, hora y fichas — o el motivo
@@ -403,6 +552,16 @@ watch(
   display: grid;
   gap: var(--sl-space-4);
   justify-items: start;
+}
+
+/* Copia de seguridad: el texto y el botón tienen que **respirar** (petición
+   del autor, 14/12/2026: «los botones no respiran con el texto»). El reset
+   global deja los márgenes a cero, así que el aire va por `gap`. */
+.sl-field--backup {
+  display: grid;
+  gap: var(--sl-space-3);
+  justify-items: start;
+  width: min(100%, 640px);
 }
 
 .sl-field--inner {
@@ -522,6 +681,45 @@ watch(
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-accent);
+}
+
+/* Texto explicativo de la copia de seguridad (sin el azul del paso). */
+.sl-settings__note {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+/* Etiqueta-botón del selector de fichero: el input va invisible pero
+   enfocable, para que el teclado llegue igual que a un botón. */
+.sl-settings__file {
+  position: relative;
+}
+
+.sl-settings__fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Permiso antes de sobreescribir: caja destacada con las dos cifras. */
+.sl-settings__confirm {
+  display: grid;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-4);
+  border: 1px dashed var(--sl-border-hard);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+}
+
+.sl-settings__confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-3);
 }
 
 /* Aviso del resultado de la actualización: centrado abajo y se va solo. */
