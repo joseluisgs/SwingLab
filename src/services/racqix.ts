@@ -45,6 +45,12 @@ export interface TwuExtras {
   /** pulgadas (27, 27.25…). */
   lengthIn: number | null
   beamMm: number | null
+  /**
+   * Perfil del marco en tres puntos (punta / garganta / ancho), en mm.
+   * Se deriva de `tipShaft` («24.5mm / 23.0mm») + `beamMm` («26.5mm»).
+   * `null` si TWU no publica el dato completo.
+   */
+  beamProfileMm: readonly [number, number, number] | null
   composition: string | null
   powerLevel: string | null
   mainSkip: string | null

@@ -362,6 +362,7 @@
       "ranges": "Your racquet against the average",
       "derived": "How it behaves",
       "diagram": "Diagram · balance / sweet spot",
+      "beamProfile": "Beam profile",
       "edit": "Edit values",
       "reset": "New analysis",
       "foot": "Values are indicative: a theoretical calculation from the data you entered, not a substitute for machine measurement"
@@ -382,6 +383,7 @@
       "download": "Download QR",
       "pdf": "Download PDF",
       "copy": "Copy link",
+      "share": "Share",
       "copied": "Link copied",
       "saved": "Saved on this device",
       "list": "Your saved analyses",

@@ -14,6 +14,7 @@ import { splitMassText } from '@/services/experiment/mass'
 import { BALANCE_RULE, TYPICAL, WEIGHT_RULE } from '@/services/analysis/schema'
 import { zoneAt } from '@/components/lab/racquet'
 import { balanceMmToPoints, formatBalance, roundTo } from '@/services/physics/units'
+import { useRacquetsStore } from '@/stores/racquets'
 
 /**
  * Informe de la experimentación — las secciones que pidió el autor:
@@ -34,6 +35,7 @@ import { balanceMmToPoints, formatBalance, roundTo } from '@/services/physics/un
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
+const racquets = useRacquetsStore()
 
 const props = defineProps<{
   /** Comparación antes/después ya calculada por el motor. */
@@ -55,6 +57,17 @@ const hayPesos = computed(() => props.input.weights.length > 0)
  * (petición del autor, 11/12/2026).
  */
 const racquet = computed(() => props.input.base.racquet ?? null)
+
+/**
+ * Perfil del marco en tres puntos (punta · ancho · garganta), en mm.
+ * Solo sale si la ficha del catálogo lo trae (dato de TWU, no editable).
+ */
+const beamProfile = computed(() => {
+  const slug = racquet.value?.slug
+  if (!slug) return null
+  const entry = racquets.findBySlug(slug)
+  return entry?.twu?.beamProfileMm ?? null
+})
 
 /* ------------------------------- formato ------------------------------- */
 
@@ -319,6 +332,11 @@ const summary = computed<string[]>(() => {
         </span>
         <span class="sl-exprep__racquetYear sl-num">{{ racquet.year }}</span>
       </p>
+      <!-- perfil del marco: dato de ficha, no editable -->
+      <p v-if="beamProfile" class="sl-exprep__beam sl-num">
+        {{ t('analysis.report.beamProfile') }}:
+        {{ beamProfile.map((v) => fmt(v, 1)).join(' / ') }} mm
+      </p>
       <p class="sl-exprep__sub">{{ t('experiment.report.sub') }}</p>
     </header>
 
@@ -454,6 +472,13 @@ const summary = computed<string[]>(() => {
 .sl-exprep__racquetYear {
   color: var(--sl-accent);
   font-size: 0.6em;
+}
+
+/* Perfil del marco (punta · ancho · garganta): línea discreta bajo el nombre. */
+.sl-exprep__beam {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
 }
 
 /* Foto de la raqueta elegida: más grande que en el buscador y sin caja.

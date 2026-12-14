@@ -79,11 +79,29 @@ export async function fetchTwuCatalog(): Promise<TwuCatalog> {
   }
 }
 
+/**
+ * Perfil del marco en tres puntos: punta · ancho · garganta (en mm).
+ *
+ * TWU lo publica en dos campos separados: `Tip/Shaft` («24.5mm / 23.0mm»)
+ * y `Beam Width` («26.5mm»). Aquí se combinan en un solo array
+ * `[punta, ancho, garganta]`. `null` si falta cualquiera de los tres.
+ */
+function beamProfile(t: TwuRacquet): readonly [number, number, number] | null {
+  if (t.beamMm === null || !t.tipShaft) return null
+  const m = t.tipShaft.match(/([\d.]+)\s*mm\s*\/\s*([\d.]+)\s*mm/i)
+  if (!m) return null
+  const tip = Number(m[1])
+  const shaft = Number(m[2])
+  if (!Number.isFinite(tip) || !Number.isFinite(shaft)) return null
+  return [tip, t.beamMm, shaft]
+}
+
 /** Extra de TWU presente en la ficha fusionada (nulo si falta el dato). */
 function extras(t: TwuRacquet): TwuExtras {
   return {
     lengthIn: t.lengthIn ?? null,
     beamMm: t.beamMm ?? null,
+    beamProfileMm: beamProfile(t),
     composition: t.composition ?? null,
     powerLevel: t.powerLevel ?? null,
     mainSkip: t.mainSkip ?? null,

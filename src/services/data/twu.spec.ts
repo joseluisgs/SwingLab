@@ -42,6 +42,19 @@ describe('servicio TWU', () => {
     expect(toTwuEntry({ ...FICHA, weightG: null })).toBeNull()
   })
 
+  it('combina Tip/Shaft + Beam Width en el perfil de tres puntos', () => {
+    const e = toTwuEntry(FICHA)
+    // [punta, ancho, garganta] = 25.5 · 26.5 · 27.5
+    expect(e?.twu?.beamProfileMm).toEqual([25.5, 26.5, 27.5])
+  })
+
+  it('sin tipShaft o sin ancho no hay perfil (nunca inventa)', () => {
+    expect(toTwuEntry({ ...FICHA, tipShaft: null })?.twu?.beamProfileMm).toBeNull()
+    expect(toTwuEntry({ ...FICHA, beamMm: null })?.twu?.beamProfileMm).toBeNull()
+    expect(toTwuEntry({ ...FICHA, tipShaft: '24.5mm' })?.twu?.beamProfileMm).toBeNull()
+    expect(toTwuEntry({ ...FICHA, tipShaft: 'no es un perfil' })?.twu?.beamProfileMm).toBeNull()
+  })
+
   it('sin SW publicado se queda sin SW (nunca inventa)', () => {
     const e = toTwuEntry({ ...FICHA, swingweight: null })
     expect(e?.swingweight).toBeNull()
