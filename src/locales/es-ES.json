@@ -362,6 +362,7 @@
       "ranges": "Tu raqueta en comparación con la media",
       "derived": "Cómo se comporta",
       "diagram": "Diagrama · balance / punto dulce",
+      "beamProfile": "Perfil del marco",
       "edit": "Editar datos",
       "reset": "Nuevo análisis",
       "foot": "Las medidas son orientativas: es un cálculo teórico sobre los datos introducidos y no sustituye a una medición en máquina"
@@ -382,6 +383,7 @@
       "download": "Descargar QR",
       "pdf": "Descargar PDF",
       "copy": "Copiar enlace",
+      "share": "Compartir",
       "copied": "Enlace copiado",
       "saved": "Guardado en este dispositivo",
       "list": "Tus análisis guardados",

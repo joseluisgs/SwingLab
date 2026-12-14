@@ -43,6 +43,9 @@ const copied = ref(false)
 const savedOk = ref(false)
 const name = ref('')
 
+/** ¿El navegador soporta la ventana nativa de compartir? */
+const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+
 /** URL absoluta del informe a compartir. */
 const shareUrl = computed(() => props.url ?? analysisUrl(props.input, window.location.origin))
 
@@ -84,6 +87,16 @@ function download(): void {
 }
 
 async function copy(): Promise<void> {
+  // Ventana nativa de compartir (móvil): WhatsApp, Telegram, correo…
+  if (canShare) {
+    try {
+      await navigator.share({ title: document.title, url: shareUrl.value })
+      return
+    } catch {
+      // Cancelado o sin soporte: seguimos con copiar enlace.
+    }
+  }
+  // Fallback: copiar al portapapeles.
   try {
     await navigator.clipboard.writeText(shareUrl.value)
     copied.value = true
@@ -139,7 +152,7 @@ watch(shareUrl, render)
           </button>
           <button type="button" class="sl-btn sl-btn--ghost" @click="copy">
             <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
-            {{ copied ? t('analysis.save.copied') : t('analysis.save.copy') }}
+            {{ copied ? t('analysis.save.copied') : t('analysis.save.share') }}
           </button>
           <button type="button" class="sl-btn sl-btn--primary" @click="printReport">
             <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />

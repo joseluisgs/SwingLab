@@ -204,6 +204,11 @@ export const useRacquetsStore = defineStore('racquets', () => {
     return searchRacquets(catalog.value.racquets, query, limit, index.value)
   }
 
+  /** Ficha completa por slug (para informes que solo guardan la identidad). */
+  function findBySlug(slug: string): RacquetEntry | undefined {
+    return catalog.value?.racquets.find((r) => r.slug === slug)
+  }
+
   return {
     catalog,
     fetchedAt,
@@ -216,5 +221,6 @@ export const useRacquetsStore = defineStore('racquets', () => {
     isStale,
     ensureCatalog,
     search,
+    findBySlug,
   }
 })

@@ -27,6 +27,7 @@ import RacquetDiagram from './RacquetDiagram.vue'
 import RangeBar from './RangeBar.vue'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import { useSettingsStore } from '@/stores/settings'
+import { useRacquetsStore } from '@/stores/racquets'
 import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/services/physics/units'
 
 /**
@@ -40,6 +41,7 @@ import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/service
  */
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
+const racquets = useRacquetsStore()
 
 const props = defineProps<{
   report: AnalysisReport
@@ -79,6 +81,14 @@ function unitOf(id: string): string {
 function format(value: number | string): string {
   if (typeof value === 'string') return value
   return new Intl.NumberFormat(settings.locale, { maximumFractionDigits: 1 }).format(value)
+}
+
+/** Siempre un decimal (24,5 / 26,5 / 23,0) para que las tres cifras casen. */
+function fmt1(value: number): string {
+  return new Intl.NumberFormat(settings.locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value)
 }
 
 /** Longitud con sus dos decimales: 68,58 cm no es 69 cm. */
@@ -274,6 +284,17 @@ const title = computed(() => props.report.alias || t('analysis.report.title'))
  */
 const racquet = computed(() => props.report.input.racquet ?? null)
 
+/**
+ * Perfil del marco en tres puntos (punta · ancho · garganta), en mm.
+ * Solo sale si la ficha del catálogo lo trae (dato de TWU, no editable).
+ */
+const beamProfile = computed(() => {
+  const slug = racquet.value?.slug
+  if (!slug) return null
+  const entry = racquets.findBySlug(slug)
+  return entry?.twu?.beamProfileMm ?? null
+})
+
 /* --------------------------- acciones --------------------------- */
 </script>
 
@@ -348,6 +369,15 @@ const racquet = computed(() => props.report.input.racquet ?? null)
             <span class="sl-badge" :class="`sl-badge--${m.provenance}`">
               {{ t(`analysis.badge.${m.provenance}`) }}
             </span>
+          </dd>
+        </div>
+        <!-- perfil del marco: dato de ficha, no editable -->
+        <div v-if="beamProfile" class="sl-table__row">
+          <dt>{{ t('analysis.report.beamProfile') }}</dt>
+          <dd class="sl-num">
+            {{ beamProfile.map((v) => fmt1(v)).join(' / ') }}
+            <span class="sl-table__unit">mm</span>
+            <span class="sl-badge sl-badge--catalog">{{ t('analysis.badge.catalog') }}</span>
           </dd>
         </div>
       </dl>
