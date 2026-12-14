@@ -3,7 +3,10 @@ import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
+import MassDot from '@/components/lab/MassDot.vue'
 import { RACQUET, VIEW, bedOf } from '@/components/lab/racquet'
+import { massTextMax } from '@/services/experiment/mass'
+import type { MassBall } from '@/services/experiment/compute'
 import { cmToInches } from '@/services/physics/units'
 
 /**
@@ -61,8 +64,27 @@ const props = withDefaults(
      * ha relleno el lado B, su dibujo va en naranja y no en azul.
      */
     side?: 'a' | 'b'
+    /**
+     * Masas colocadas del estado «antes» / lado A: bolas en AZUL. Si no se
+     * pinta ninguna (el informe de análisis no lleva masas).
+     */
+    ballsBefore?: readonly MassBall[] | undefined
+    /**
+     * Masas colocadas del estado «después» / lado B: bolas en NARANJA. En
+     * el informe de experimentación son las que el usuario ha colocado:
+     * si no ha tocado nada, la lista viene vacía y no se pinta nada.
+     */
+    ballsAfter?: readonly MassBall[] | undefined
   }>(),
-  { strung: true, overgrip: true, before: undefined, legend: undefined, side: 'a' },
+  {
+    strung: true,
+    overgrip: true,
+    before: undefined,
+    legend: undefined,
+    side: 'a',
+    ballsBefore: undefined,
+    ballsAfter: undefined,
+  },
 )
 
 const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0'
@@ -82,6 +104,23 @@ function fmt(value: number, decimals: number): string {
 function cmToX(cm: number): number {
   const length = props.lengthCm > 0 ? props.lengthCm : RACQUET.lengthCm
   return RACQUET.buttX + (cm / length) * (RACQUET.tipX - RACQUET.buttX)
+}
+
+/**
+ * Y de una bola según su lado (0 = sobre el eje largo), a la MISMA escala
+ * que `cmToX`: así las masas caen donde caen en la escena de pesos
+ * (`lateralToY` usa `SVG_PER_CM`, que es exactamente esta escala).
+ */
+function ballY(rCm: number, side: 0 | 1 | -1): number {
+  if (side === 0) return RACQUET.axisY
+  const length = props.lengthCm > 0 ? props.lengthCm : RACQUET.lengthCm
+  const perCm = (RACQUET.tipX - RACQUET.buttX) / length
+  return RACQUET.axisY + side * rCm * perCm
+}
+
+/** Rótulo de una bola: la masa de ESTA bola, con hasta dos decimales. */
+function ballLabel(ball: MassBall): string {
+  return `${massTextMax(ball.massG, 2, settings.locale)} g`
 }
 
 /* ------------------------------- posiciones ------------------------------- */
@@ -322,6 +361,23 @@ const beforeDistance = computed(() =>
           :d="`M${balanceX} ${GROUND_Y - FULCRUM_H} L${balanceX + 26} ${GROUND_Y} L${balanceX - 26} ${GROUND_Y} Z`"
           class="sl-diagram__fulcrum"
         />
+
+        <!-- ============ masas colocadas ============
+             Azul para el «antes»/lado A y naranja para el «después»/lado
+             B, pintadas DESPUÉS de la banda y ANTES de los rótulos (que van
+             siempre los últimos). Sin masas —análisis, o un experimento que
+             no se ha tocado— las listas vienen vacías y no aparece nada. -->
+        <g v-for="(ball, i) in ballsBefore ?? []" :key="`ball-a-${i}`">
+          <MassDot :x="cmToX(ball.xCm)" :y="ballY(ball.rCm, ball.side)" :label="ballLabel(ball)" />
+        </g>
+        <g v-for="(ball, i) in ballsAfter ?? []" :key="`ball-b-${i}`">
+          <MassDot
+            :x="cmToX(ball.xCm)"
+            :y="ballY(ball.rCm, ball.side)"
+            :label="ballLabel(ball)"
+            tone="b"
+          />
+        </g>
 
         <!-- ============ rótulos: SIEMPRE los últimos ============
              Sin halo de fondo (se leía como sombreado y ensuciaba). El CoP va

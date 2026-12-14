@@ -822,6 +822,8 @@ const diagramLegend = computed(() => ({
         :before="resA && resB ? beforeA : undefined"
         :legend="resA && resB ? diagramLegend : undefined"
         :side="resB ? 'b' : 'a'"
+        :balls-before="resA?.balls"
+        :balls-after="resB?.balls"
       />
     </section>
 

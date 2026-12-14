@@ -942,8 +942,12 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
       </div>
     </template>
 
-    <!-- ======================= pestaña: consejos ======================= -->
-    <template v-else>
+    <!-- ======================= pestaña: consejos =======================
+         Condición explícita (antes era un `v-else` colgando de «el resto»):
+         con la comparativa A/B fuera de la cadena, al abrir esa pestaña se
+         cumplían los dos falsos y caía aquí, pintando consejos debajo de la
+         comparativa (fallos del autor, 14/12/2026). -->
+    <template v-else-if="tab === 'advice'">
       <div class="sl-card">
         <h2 class="sl-card__title">{{ t('experiment.tips.title') }}</h2>
         <p class="sl-exp__hint">{{ t('experiment.tips.intro') }}</p>

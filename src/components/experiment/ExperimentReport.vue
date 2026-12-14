@@ -407,6 +407,7 @@ const summary = computed<string[]>(() => {
         :strung="props.input.base.montaje.strung"
         :overgrip="props.input.base.montaje.overgrip"
         :before="diagram.before"
+        :balls-after="c.balls"
       />
 
       <div class="sl-readouts">
