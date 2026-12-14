@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
-import { fieldRule, type OptionalFieldId } from '@/services/analysis/schema'
 import {
   metricsByProvenance,
   type AnalysisReport,
@@ -18,10 +17,9 @@ import MgrBar from './MgrBar.vue'
 import QrPanel from './QrPanel.vue'
 import RacquetDiagram from './RacquetDiagram.vue'
 import RangeBar from './RangeBar.vue'
+import ReportData from './ReportData.vue'
 import BrandMark from '@/components/ui/BrandMark.vue'
-import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
-import { formatBalance } from '@/services/physics/units'
 
 /**
  * Informe estático: los datos con su procedencia, la masa desglosada, las
@@ -33,7 +31,6 @@ import { formatBalance } from '@/services/physics/units'
  * claro).
  */
 const { t } = useI18n({ useScope: 'global' })
-const settings = useSettingsStore()
 const racquets = useRacquetsStore()
 
 const props = defineProps<{
@@ -48,63 +45,6 @@ const counts = computed(() => {
   const by = metricsByProvenance(props.report)
   return PROVENANCES.map((p) => ({ id: p, count: by[p].length })).filter((x) => x.count > 0)
 })
-
-/* --------------------------- etiquetas --------------------------- */
-
-function labelKeyOf(id: string): string {
-  if (id === 'weightG') return 'analysis.field.weight'
-  if (id === 'balanceMm') return 'analysis.field.balance'
-  if (id === 'lengthCm') return 'analysis.field.length'
-  if (id === 'headIn2') return 'analysis.field.head'
-  return fieldRule(id as OptionalFieldId)?.labelKey ?? `analysis.field.${id}`
-}
-
-function unitOf(id: string): string {
-  if (id === 'weightG') return t('analysis.unit.g')
-  // El balance lleva su unidad dentro del texto (cm/in · pts según Configuración).
-  if (id === 'balanceMm') return ''
-  if (id === 'lengthCm') return t('analysis.unit.cm')
-  if (id === 'headIn2') return t('analysis.unit.in2')
-  // La rigidez se lee mejor con su clase (blando / rígido) que con «ra».
-  if (id === 'ra') return t(`analysis.raClass.${props.report.raClass}`)
-  const key = fieldRule(id as OptionalFieldId)?.unitKey
-  return key ? t(key) : ''
-}
-
-function format(value: number | string): string {
-  if (typeof value === 'string') return value
-  return new Intl.NumberFormat(settings.locale, { maximumFractionDigits: 1 }).format(value)
-}
-
-/** Siempre un decimal (24,5 / 26,5 / 23,0) para que las tres cifras casen. */
-function fmt1(value: number): string {
-  return new Intl.NumberFormat(settings.locale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(value)
-}
-
-/** Longitud con sus dos decimales: 68,58 cm no es 69 cm. */
-function metricText(m: { id: string; value: number | string }): string {
-  if (m.id === 'lengthCm' && typeof m.value === 'number') {
-    return new Intl.NumberFormat(settings.locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(m.value)
-  }
-  return format(m.value)
-}
-
-/** Balance completo según el modo de Configuración (cm/in · pts HL/HH). */
-const balanceText = computed(() =>
-  formatBalance({
-    lengthMm: (props.report.input.lengthCm ?? 68.58) * 10,
-    balanceMm: props.report.input.balanceMm,
-    mode: settings.balance,
-    units: settings.units,
-    locale: settings.locale,
-  }),
-)
 
 /* --------------------------- barras de rango --------------------------- */
 
@@ -202,30 +142,12 @@ const beamProfile = computed(() => {
       </div>
     </header>
 
-    <!-- ==================== datos ==================== -->
+    <!-- ==================== datos ====================
+         La tabla es una pieza compartida con Experimentación
+         (`ReportData`), para que las dos enseñen lo mismo fila a fila. -->
     <section class="sl-card">
       <h3 class="sl-card__title">{{ t('analysis.report.data') }}</h3>
-      <dl class="sl-table">
-        <div v-for="m in report.metrics" :key="m.id" class="sl-table__row">
-          <dt>{{ t(labelKeyOf(m.id)) }}</dt>
-          <dd class="sl-num">
-            {{ m.id === 'balanceMm' ? balanceText : metricText(m) }}
-            <span v-if="unitOf(m.id)" class="sl-table__unit">{{ unitOf(m.id) }}</span>
-            <span class="sl-badge" :class="`sl-badge--${m.provenance}`">
-              {{ t(`analysis.badge.${m.provenance}`) }}
-            </span>
-          </dd>
-        </div>
-        <!-- perfil del marco: dato de ficha, no editable -->
-        <div v-if="beamProfile" class="sl-table__row">
-          <dt>{{ t('analysis.report.beamProfile') }}</dt>
-          <dd class="sl-num">
-            {{ beamProfile.map((v) => fmt1(v)).join(' / ') }}
-            <span class="sl-table__unit">mm</span>
-            <span class="sl-badge sl-badge--catalog">{{ t('analysis.badge.catalog') }}</span>
-          </dd>
-        </div>
-      </dl>
+      <ReportData :report="report" :beam="beamProfile" />
     </section>
 
     <!-- ==================== masa ==================== -->
@@ -415,54 +337,9 @@ const beamProfile = computed(() => {
   text-align: center;
 }
 
-/* --------------------------- tabla de datos --------------------------- */
-.sl-table {
-  display: grid;
-  gap: var(--sl-space-1);
-  margin: 0;
-}
-
-@media (max-width: 560px) {
-  .sl-table--grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sl-table__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sl-space-3);
-  padding: var(--sl-space-2) 0;
-  border-bottom: 1px solid var(--sl-divider);
-}
-
-.sl-table__row:last-child {
-  border-bottom: none;
-}
-
-.sl-table__row dt {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sl-space-3);
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-table__unit {
-  margin-left: 0.4em;
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-subtle);
-}
-
-.sl-table__row dd {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-medium);
-}
+/* --------------------------- tabla de datos ---------------------------
+   La tabla es `ReportData.vue`: vive ahí con sus estilos, para que
+   Análisis y Experimentación pinten la misma cosa sin duplicar CSS. */
 
 /* --------------------------- barras --------------------------- */
 .sl-report__bars {
@@ -582,11 +459,6 @@ const beamProfile = computed(() => {
     display: none;
   }
 
-  .sl-table__row {
-    border-bottom: 1px solid #ddd;
-  }
-
-  .sl-table__row dt,
   .sl-card__note,
   .sl-report__sub,
   .sl-report__counts {

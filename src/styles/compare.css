@@ -1,0 +1,402 @@
+/* Estilos de la comparativa A/B — UNA sola pieza para las dos (la de
+   Análisis y la de Experimentación): mismas reglas, misma maquetación.
+   Petición del autor, 14/12/2026: «la maquetación no es igual».
+   Las clases llevan el prefijo .sl-cmp__; las tarjetas se anclan con
+   .sl-cmp  para no tocar a las demás vistas. */
+
+.sl-cmp {
+  display: grid;
+  gap: var(--sl-space-5);
+}
+
+.sl-cmp__head {
+  display: grid;
+  gap: var(--sl-space-2);
+  max-width: 74ch;
+}
+
+.sl-cmp__head h2 {
+  margin: 0;
+}
+
+.sl-cmp__hint {
+  margin: 0;
+  font-size: var(--sl-text-lg);
+  color: var(--sl-text-mute);
+}
+
+/* --------------------------- tarjetas (mismas que el informe) --------------------------- */
+.sl-cmp .sl-card {
+  display: grid;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-4);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-elv);
+  box-shadow: var(--sl-elev-1);
+}
+
+.sl-cmp .sl-card__title {
+  margin: 0;
+  font-size: var(--sl-text-base);
+  text-align: center;
+}
+
+.sl-cmp .sl-card__note {
+  margin: 0;
+  max-width: 68ch;
+  margin-inline: auto;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+  text-align: center;
+}
+
+/* --------------------------- selectores de lado --------------------------- */
+
+.sl-cmp__sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-4);
+}
+
+@media (min-width: 900px) {
+  .sl-cmp__sides {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.sl-cmp__side {
+  align-content: start;
+}
+
+/* El color manda en la etiqueta y en el borde: A azul, B naranja. */
+.sl-cmp__side--a {
+  border-top: 3px solid var(--sl-accent);
+}
+
+.sl-cmp__side--b {
+  border-top: 3px solid var(--sl-after);
+}
+
+.sl-cmp__sideTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2);
+  text-align: left;
+}
+
+.sl-cmp__tag {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--sl-accent);
+  color: var(--sl-accent-contrast);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-cmp__side--b .sl-cmp__tag {
+  background: var(--sl-after);
+}
+
+.sl-cmp__clear {
+  margin-left: auto;
+}
+
+.sl-cmp__label {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-cmp__fill {
+  display: grid;
+  gap: var(--sl-space-3);
+}
+
+.sl-cmp__row {
+  display: grid;
+  gap: var(--sl-space-1);
+}
+
+.sl-cmp__rowControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+  align-items: center;
+}
+
+.sl-cmp__select {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: var(--sl-tap);
+  padding: 0 var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+/* --------------------------- las dos columnas de gráficas --------------------------- */
+
+.sl-cmp__two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-4);
+}
+
+@media (min-width: 900px) {
+  .sl-cmp__two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.sl-cmp__col {
+  display: grid;
+  gap: var(--sl-space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.sl-cmp__colTag {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text-mute);
+  overflow-wrap: anywhere;
+}
+
+.sl-cmp__colTag--a {
+  color: var(--sl-accent);
+}
+
+.sl-cmp__colTag--b {
+  color: var(--sl-after);
+}
+
+.sl-cmp__bars {
+  display: grid;
+  gap: var(--sl-space-3);
+}
+
+/* ------------------- superposición A (azul) · B (naranja) ------------------- */
+
+.sl-cmp__legend {
+  display: flex;
+  justify-content: center;
+  gap: var(--sl-space-4);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-cmp__legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-cmp__legendItem--a {
+  color: var(--sl-accent);
+}
+
+.sl-cmp__legendItem--b {
+  color: var(--sl-after);
+}
+
+.sl-cmp__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sl-cmp__mgr {
+  display: grid;
+  gap: var(--sl-space-3);
+  max-width: 46rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.sl-cmp__pol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-space-2) var(--sl-space-4);
+}
+
+.sl-cmp__polA {
+  color: var(--sl-accent);
+}
+
+.sl-cmp__polB {
+  color: var(--sl-after);
+}
+
+.sl-cmp__stats {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+}
+
+.sl-cmp__stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  padding-bottom: var(--sl-space-1);
+  border-bottom: 1px solid var(--sl-divider);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-cmp__stats dt {
+  color: var(--sl-text-mute);
+}
+
+.sl-cmp__stats dd {
+  margin: 0;
+  display: flex;
+  gap: var(--sl-space-3);
+  font-weight: var(--sl-weight-medium);
+}
+
+/* Las cifras de A y B, una junto a otra, cada una en su color. */
+.sl-cmp__valA {
+  color: var(--sl-accent);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-cmp__valB {
+  color: var(--sl-after);
+  font-weight: var(--sl-weight-bold);
+}
+
+/* --------------------------- tabla --------------------------- */
+
+.sl-cmp__tableWrap {
+  overflow-x: auto;
+}
+
+.sl-cmp__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-cmp__table th,
+.sl-cmp__table td {
+  padding: var(--sl-space-2) var(--sl-space-3);
+  text-align: right;
+  border-bottom: 1px solid var(--sl-divider);
+  white-space: nowrap;
+}
+
+.sl-cmp__table thead th {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-mute);
+}
+
+.sl-cmp__table tbody th {
+  text-align: left;
+  font-weight: var(--sl-weight-regular);
+  white-space: normal;
+  min-width: 12ch;
+}
+
+/* Cabecera de grupo: el mismo rótulo que la sección del informe. */
+.sl-cmp__group th {
+  text-align: left;
+  font-size: var(--sl-text-xs);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text-subtle);
+  background: var(--sl-bg-alt);
+  border-bottom: 1px solid var(--sl-divider);
+}
+
+.sl-cmp__colA {
+  color: var(--sl-accent) !important;
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-cmp__colB {
+  color: var(--sl-after) !important;
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-cmp__unit {
+  color: var(--sl-text-subtle);
+  font-weight: var(--sl-weight-regular);
+}
+
+/* Δ = A − B: azul adelanta A, naranja adelanta B, negro si empatan. */
+.sl-cmp__delta {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text-subtle);
+}
+
+.sl-cmp__delta.is-a {
+  color: var(--sl-accent);
+}
+
+.sl-cmp__delta.is-b {
+  color: var(--sl-after);
+}
+
+.sl-cmp__empty,
+.sl-cmp__need {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-cmp__need {
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+}
+
+/* --------------------------- impresión --------------------------- */
+
+@media print {
+  .sl-cmp {
+    gap: 8px;
+  }
+
+  .sl-cmp__head,
+  .sl-cmp__fill,
+  .sl-cmp__clear,
+  .sl-cmp__need {
+    display: none;
+  }
+
+  .sl-cmp .sl-card {
+    box-shadow: none;
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+    padding: 6px 8px;
+  }
+
+  .sl-cmp__tableWrap {
+    overflow: visible;
+  }
+
+  .sl-cmp__table th,
+  .sl-cmp__table td {
+    border-bottom: 1px solid #ddd;
+    color: #000;
+  }
+
+  .sl-cmp__group th {
+    background: #f4f4f4;
+    color: #000;
+  }
+}

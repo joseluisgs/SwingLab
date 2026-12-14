@@ -88,22 +88,24 @@ test('A · «+ añadir dato» sube de novato a avanzado con badges', async ({ pa
 test('A · el QR recarga el mismo informe en otra visita', async ({ page }) => {
   await generarInforme(page)
 
-  const url = await page.locator('.sl-qr__url').innerText()
+  // La URL no se muestra en pantalla (petición del autor, 14/12/2026): va
+  // en el atributo `data-url` del QR, que es donde la leen los tests.
+  const url = await page.locator('.sl-qr__img').getAttribute('data-url')
   expect(url).toContain('/analisis?d=')
   await expect(page.locator('.sl-qr__img')).toHaveAttribute('src', /^data:image\/png/)
 
-  await page.goto(url, { waitUntil: 'networkidle' })
+  await page.goto(url!, { waitUntil: 'networkidle' })
 
   await expect(page.locator('article.sl-report')).toBeVisible()
   await expect(page.locator('.sl-analysis__error')).toHaveCount(0)
-  await expect(page.locator('.sl-qr__url')).toHaveText(url)
+  await expect(page.locator('.sl-qr__img')).toHaveAttribute('data-url', url!)
 })
 
 test('A · «empezar de nuevo» vuelve al formulario y limpia la URL', async ({ page }) => {
   // Se entra por el enlace del QR (?d=): el informe pinta solo.
   await generarInforme(page)
-  const url = await page.locator('.sl-qr__url').innerText()
-  await page.goto(url, { waitUntil: 'networkidle' })
+  const url = await page.locator('.sl-qr__img').getAttribute('data-url')
+  await page.goto(url!, { waitUntil: 'networkidle' })
   await expect(page.locator('article.sl-report')).toBeVisible()
 
   await page.getByTestId('report-reset').click()

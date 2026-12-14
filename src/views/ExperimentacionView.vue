@@ -12,6 +12,8 @@ import SavedList from '@/components/analysis/SavedList.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
 import ExperimentComparisonPanel from '@/components/experiment/ExperimentComparisonPanel.vue'
+import ReportData from '@/components/analysis/ReportData.vue'
+import { buildReport, type AnalysisReport } from '@/services/analysis/report'
 import { readLast, saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
 import { zoneAt } from '@/components/lab/racquet'
@@ -79,6 +81,20 @@ const base = ref<AnalysisInput>({
 const picked = computed<RacquetRef | null>(() => base.value.racquet ?? null)
 const baseIssues = computed(() => validateInput(base.value))
 const baseValid = computed(() => baseIssues.value.length === 0)
+
+/* ------------------ tabla-resumen de la ficha ------------------ */
+
+/** Informe de los datos básicos si están completos: alimenta la tabla. */
+const dataSheet = computed<AnalysisReport | null>(() =>
+  validateInput(base.value).length === 0 ? buildReport(base.value) : null,
+)
+
+/** Perfil del marco (TWU) de la raqueta elegida: solo si la ficha lo trae. */
+const dataBeam = computed<readonly [number, number, number] | null>(() => {
+  const slug = base.value.racquet?.slug
+  if (!slug) return null
+  return racquets.findBySlug(slug)?.twu?.beamProfileMm ?? null
+})
 const scanError = ref(false)
 
 /** Pasa a la pestaña de pesos con los datos ya validados. */
@@ -653,6 +669,15 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
         <!-- la elegida, marcada debajo: mismo sitio que en análisis -->
         <RacquetPhoto v-if="picked" :entry="picked" />
       </div>
+
+      <!-- tabla-resumen de la ficha: la MISMA que el informe de análisis,
+           con el perfil del marco (petición del autor, 14/12/2026:
+           «faltan datos… la información no es la misma»). Se actualiza sola
+           mientras se teclea. -->
+      <section v-if="dataSheet" class="sl-card">
+        <h3 class="sl-card__title">{{ t('analysis.report.data') }}</h3>
+        <ReportData :report="dataSheet" :beam="dataBeam" />
+      </section>
 
       <AnalysisForm
         v-model="base"

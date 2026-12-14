@@ -395,7 +395,7 @@
     },
     "save": {
       "title": "Save and share",
-      "hint": "Download the QR to open this analysis on another phone, or save it by name to get it back whenever you want.",
+      "hint": "Scan the QR with another phone, share the link, download it as PDF or save it by name to get it back whenever you want.",
       "saveAs": "Save as",
       "loading": "Preparing the QR…",
       "name": "Analysis name",
@@ -617,7 +617,7 @@
       "diagram": "Diagram · balance / sweet spot",
       "diagramHint": "In blue, the racquet without the weights and in orange, with them: balance, centre of percussion and node in one single drawing.",
       "save": "Save and share",
-      "saveHint": "Use the QR to get this setup back later, or save it by name to keep experimenting with it.",
+      "saveHint": "Scan the QR with another phone to get this setup back, share it, download it as PDF or save it by name to keep experimenting.",
       "before": "Before",
       "after": "After"
     },

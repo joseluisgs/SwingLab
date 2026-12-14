@@ -9,17 +9,12 @@ import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import RacquetDiagram from '@/components/analysis/RacquetDiagram.vue'
 import RangeBar from '@/components/analysis/RangeBar.vue'
+import MgrBar from '@/components/analysis/MgrBar.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { zoneAt } from '@/components/lab/racquet'
-import { buildReport, type AnalysisReport } from '@/services/analysis/report'
-import {
-  ANALYSIS_INITIAL,
-  BALANCE_RULE,
-  TYPICAL,
-  WEIGHT_RULE,
-  fieldRule,
-  type OptionalFieldId,
-} from '@/services/analysis/schema'
+import { buildReport } from '@/services/analysis/report'
+import { useComparisonData } from '@/services/analysis/compareRows'
+import { ANALYSIS_INITIAL, BALANCE_RULE, TYPICAL, WEIGHT_RULE } from '@/services/analysis/schema'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { validateInput } from '@/services/analysis/validate'
 import {
@@ -35,7 +30,7 @@ import {
 } from '@/services/experiment/comparison'
 import { loadSaved, readSaved, type SavedExperiment } from '@/services/experiment/store'
 import { EXPERIMENT_VERSION, type ExperimentInput } from '@/services/experiment/schema'
-import { balanceMmToPoints, cmToInches, formatBalance, roundTo } from '@/services/physics/units'
+import { balanceMmToPoints, cmToInches, roundTo } from '@/services/physics/units'
 import type { RacquetEntry, RacquetRef } from '@/services/racqix'
 
 /**
@@ -99,6 +94,17 @@ const baseA = computed(() =>
 )
 const baseB = computed(() =>
   props.b && validateInput(props.b.base).length === 0 ? buildReport(props.b.base) : null,
+)
+
+/**
+ * Filas de «Datos de la raqueta»: la MISMA pieza que en la comparativa de
+ * análisis (`useComparisonData`) — métricas, perfil del marco, balance en
+ * puntos y geometría. Antes aquí solo salían las métricas y faltaba todo
+ * lo demás (petición del autor, 14/12/2026).
+ */
+const dataRows = useComparisonData(
+  () => baseA.value,
+  () => baseB.value,
 )
 
 /* --------------------------- relleno --------------------------- */
@@ -249,40 +255,6 @@ function textRow(id: string, label: string, unit: string, a: string | null, b: s
   return { id, label, unit, a: a ?? '—', b: b ?? '—', delta: null, winner: null }
 }
 
-function labelKeyOf(id: string): string {
-  if (id === 'weightG') return 'analysis.field.weight'
-  if (id === 'balanceMm') return 'analysis.field.balance'
-  if (id === 'lengthCm') return 'analysis.field.length'
-  if (id === 'headIn2') return 'analysis.field.head'
-  return fieldRule(id as OptionalFieldId)?.labelKey ?? `analysis.field.${id}`
-}
-
-function unitKeyOf(id: string): string | null {
-  if (id === 'weightG') return 'analysis.unit.g'
-  if (id === 'lengthCm') return 'analysis.unit.cm'
-  if (id === 'headIn2') return 'analysis.unit.in2'
-  if (id === 'balanceMm' || id === 'ra') return null
-  return fieldRule(id as OptionalFieldId)?.unitKey ?? null
-}
-
-function decimalsOf(id: string): number {
-  if (id === 'lengthCm') return 2
-  if (id === 'balanceMm' || id === 'balance' || id === 'tw' || id === 'mgrI') return 2
-  const step = fieldRule(id as OptionalFieldId)?.step ?? 1
-  return step >= 1 ? 0 : 1
-}
-
-/** Balance completo en el modo de Configuración, como en el informe. */
-function balanceText(r: AnalysisReport): string {
-  return formatBalance({
-    lengthMm: (r.input.lengthCm ?? 68.58) * 10,
-    balanceMm: r.input.balanceMm,
-    mode: settings.balance,
-    units: settings.units,
-    locale: settings.locale,
-  })
-}
-
 const groups = computed<Group[]>(() => {
   const ra = baseA.value
   const rb = baseB.value
@@ -290,53 +262,11 @@ const groups = computed<Group[]>(() => {
   const eb = resB.value
   if (!ra && !rb && !ea && !eb) return []
 
-  /* ------------------- 1. datos de la raqueta ------------------- */
-
-  const data: Row[] = []
-  const ids: string[] = []
-  const seen = new Set<string>()
-  for (const m of ra?.metrics ?? []) {
-    ids.push(m.id)
-    seen.add(m.id)
-  }
-  for (const m of rb?.metrics ?? []) if (!seen.has(m.id)) ids.push(m.id)
-
-  for (const id of ids) {
-    const ma = ra?.metrics.find((m) => m.id === id)?.value ?? null
-    const mb = rb?.metrics.find((m) => m.id === id)?.value ?? null
-
-    if (id === 'balanceMm') {
-      const d = ra && rb ? roundTo(ra.input.balanceMm - rb.input.balanceMm, 1) : null
-      data.push({
-        id,
-        label: t(labelKeyOf(id)),
-        unit: '',
-        a: ra ? balanceText(ra) : '—',
-        b: rb ? balanceText(rb) : '—',
-        delta:
-          d === null
-            ? null
-            : d === 0
-              ? '0'
-              : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), 1)} ${t('analysis.unit.mm')}`,
-        winner: d === null ? null : d === 0 ? 'tie' : d > 0 ? 'a' : 'b',
-      })
-      continue
-    }
-
-    const a = typeof ma === 'number' ? ma : null
-    const b = typeof mb === 'number' ? mb : null
-    const { text, winner } = delta(a, b, decimalsOf(id))
-    data.push({
-      id,
-      label: t(labelKeyOf(id)),
-      unit: unitKeyOf(id) ? t(unitKeyOf(id) as string) : '',
-      a: a === null ? (typeof ma === 'string' ? ma : '—') : fmt(a, decimalsOf(id)),
-      b: b === null ? (typeof mb === 'string' ? mb : '—') : fmt(b, decimalsOf(id)),
-      delta: text,
-      winner,
-    })
-  }
+  /* ------------------- 1. datos de la raqueta -------------------
+     La MISMA pieza que la comparativa de análisis (`useComparisonData`):
+     métricas + perfil del marco + balance en puntos + geometría, con el
+     puño sin repetir (antes aquí solo salían las métricas). */
+  const data: Row[] = dataRows.value
 
   /* ------------------- 2. masas colocadas ------------------- */
 
@@ -353,11 +283,43 @@ const groups = computed<Group[]>(() => {
 
   /* ------------------- 3. resultado ------------------- */
 
-  /** Estado resultante (con las masas) en la unidad configurada. */
-  const st = (
-    c: ExperimentComparison | null,
-    key: 'balanceCm' | 'copCm' | 'nodeCm',
-  ): number | null => (c ? len(c.after[key]).value : null)
+  return [
+    { id: 'data', title: t('analysis.report.data'), rows: data },
+    { id: 'mass', title: t('experiment.compare.masas'), rows: conf },
+    { id: 'result', title: t('experiment.compare.result'), rows: resultRows.value },
+  ]
+})
+
+/** «46,9 – 52,3 · 5,4»: extremos y la distancia entre ellos. */
+function bandText(c: ExperimentComparison): string {
+  const dec = settings.units === 'metric' ? 1 : 2
+  const conv = (cm: number) => (settings.units === 'metric' ? cm : cmToInches(cm))
+  const f = (v: number) => fmt(v, dec)
+  const from = conv(c.after.band.fromCm)
+  const to = conv(c.after.band.toCm)
+  return `${f(from)} – ${f(to)} · ${f(to - from)}`
+}
+
+/** Estado resultante (con las masas) en la unidad configurada. */
+function st(c: ExperimentComparison | null, key: 'balanceCm' | 'copCm' | 'nodeCm'): number | null {
+  return c ? len(c.after[key]).value : null
+}
+
+/**
+ * Filas del grupo «Resultado con las masas»: las usan **la tabla y la
+ * lista de cifras** de la sección «Cómo se comporta», así no hay dos
+ * versiones distintas (mismo criterio que en la comparativa de análisis).
+ *
+ * Además de las magnitudes del experimento, lleva la **masa en el aro** y
+ * la **clase de rigidez** de la ficha — datos que antes faltaban (petición
+ * del autor, 14/12/2026).
+ */
+const resultRows = computed<Row[]>(() => {
+  const ra = baseA.value
+  const rb = baseB.value
+  const ea = resA.value
+  const eb = resB.value
+  if (!ra && !rb && !ea && !eb) return []
 
   // La banda se compara por su LONGITUD (distancia CoP → nodo), igual que
   // en la comparativa de análisis: no por dónde empieza o acaba.
@@ -378,7 +340,7 @@ const groups = computed<Group[]>(() => {
     winner: bd === null ? null : bd === 0 ? 'tie' : bd > 0 ? 'a' : 'b',
   }
 
-  const beh: Row[] = [
+  return [
     row(
       'mass',
       t('learn.metric.weight'),
@@ -393,7 +355,7 @@ const groups = computed<Group[]>(() => {
       len(0).unit,
       st(ea, 'balanceCm'),
       st(eb, 'balanceCm'),
-      settings.units === 'metric' ? 2 : 2,
+      2,
     ),
     row(
       'sw',
@@ -430,24 +392,31 @@ const groups = computed<Group[]>(() => {
     row('cop', t('analysis.derived.cop'), len(0).unit, st(ea, 'copCm'), st(eb, 'copCm'), 1),
     row('node', t('analysis.derived.node'), len(0).unit, st(ea, 'nodeCm'), st(eb, 'nodeCm'), 1),
     band,
-  ]
-
-  return [
-    { id: 'data', title: t('analysis.report.data'), rows: data },
-    { id: 'mass', title: t('experiment.compare.masas'), rows: conf },
-    { id: 'result', title: t('experiment.compare.result'), rows: beh },
+    // de la ficha: no las mueven las masas, pero eran datos que faltaban
+    row('hoop', t('analysis.compare.hoop'), '%', ra?.hoopPct ?? null, rb?.hoopPct ?? null, 1),
+    textRow(
+      'raClass',
+      t('analysis.compare.raClass'),
+      '',
+      ra ? t(`analysis.raClass.${ra.raClass}`) : null,
+      rb ? t(`analysis.raClass.${rb.raClass}`) : null,
+    ),
   ]
 })
 
-/** «46,9 – 52,3 · 5,4»: extremos y la distancia entre ellos. */
-function bandText(c: ExperimentComparison): string {
-  const dec = settings.units === 'metric' ? 1 : 2
-  const conv = (cm: number) => (settings.units === 'metric' ? cm : cmToInches(cm))
-  const f = (v: number) => fmt(v, dec)
-  const from = conv(c.after.band.fromCm)
-  const to = conv(c.after.band.toCm)
-  return `${f(from)} – ${f(to)} · ${f(to - from)}`
-}
+/** Las mismas cifras que en la lista de la comparativa de análisis. */
+const STAT_IDS: readonly string[] = ['recoil', 'cop', 'node', 'band', 'sw']
+
+const statRows = computed<Row[]>(() => {
+  const byId = new Map(resultRows.value.map((r) => [r.id, r]))
+  return STAT_IDS.map((id) => byId.get(id)).filter((r): r is Row => r !== undefined)
+})
+
+/** Polarización de cada lado, con su letra, bajo la barra del MGR/I. */
+const polNotes = computed(() => ({
+  a: resA.value ? `A · ${t(`analysis.polarizationText.${resA.value.after.polarization}`)}` : '',
+  b: resB.value ? `B · ${t(`analysis.polarizationText.${resB.value.after.polarization}`)}` : '',
+}))
 
 /** Filas visibles: para el estado vacío. */
 const rowCount = computed(() => groups.value.reduce((n, g) => n + g.rows.length, 0))
@@ -628,27 +597,27 @@ const diagramLegend = computed(() => ({
 </script>
 
 <template>
-  <section class="sl-xcmp">
-    <header class="sl-xcmp__head">
+  <section class="sl-cmp">
+    <header class="sl-cmp__head">
       <h2>{{ t('experiment.compare.title') }}</h2>
-      <p class="sl-xcmp__hint">{{ t('experiment.compare.hint') }}</p>
+      <p class="sl-cmp__hint">{{ t('experiment.compare.hint') }}</p>
     </header>
 
     <!-- ==================== los dos lados ==================== -->
-    <div class="sl-xcmp__sides">
+    <div class="sl-cmp__sides">
       <section
         v-for="side in sides"
         :key="side.key"
-        class="sl-card sl-xcmp__side"
-        :class="`sl-xcmp__side--${side.key}`"
+        class="sl-card sl-cmp__side"
+        :class="`sl-cmp__side--${side.key}`"
       >
-        <h3 class="sl-card__title sl-xcmp__sideTitle">
-          <span class="sl-xcmp__tag" aria-hidden="true">{{ side.tag }}</span>
+        <h3 class="sl-card__title sl-cmp__sideTitle">
+          <span class="sl-cmp__tag" aria-hidden="true">{{ side.tag }}</span>
           <span>{{ side.value ? titleOf(side.value) : t('experiment.compare.emptySide') }}</span>
           <button
             v-if="side.value"
             type="button"
-            class="sl-btn sl-btn--ghost sl-xcmp__clear no-print"
+            class="sl-btn sl-btn--ghost sl-cmp__clear no-print"
             @click="clear(side.key)"
           >
             <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
@@ -658,7 +627,7 @@ const diagramLegend = computed(() => ({
 
         <RacquetPhoto v-if="photoOf(side.value)" :entry="photoOf(side.value)" />
 
-        <p v-if="side.value" class="sl-xcmp__summary">
+        <p v-if="side.value" class="sl-cmp__summary">
           {{ t('experiment.compare.placements') }}:
           <strong class="sl-num">{{ side.value.weights.length }}</strong>
           · {{ t('experiment.compare.added') }}:
@@ -673,18 +642,18 @@ const diagramLegend = computed(() => ({
           >
         </p>
 
-        <div class="sl-xcmp__fill no-print">
+        <div class="sl-cmp__fill no-print">
           <RacquetSearch :id-suffix="`-xcmp-${side.key}`" @select="pick(side.key, $event)" />
 
-          <div class="sl-xcmp__row">
-            <label class="sl-xcmp__label" :for="`sl-xcmp-load-${side.key}`">
+          <div class="sl-cmp__row">
+            <label class="sl-cmp__label" :for="`sl-cmp-load-${side.key}`">
               {{ t('experiment.compare.loadSaved') }}
             </label>
-            <div class="sl-xcmp__rowControls">
+            <div class="sl-cmp__rowControls">
               <select
-                :id="`sl-xcmp-load-${side.key}`"
+                :id="`sl-cmp-load-${side.key}`"
                 v-model="loadSel[side.key]"
-                class="sl-xcmp__select"
+                class="sl-cmp__select"
               >
                 <option value="">{{ t('experiment.compare.pickSaved') }}</option>
                 <option v-for="item in savedExperiments" :key="item.id" :value="item.id">
@@ -720,28 +689,28 @@ const diagramLegend = computed(() => ({
     <!-- ==================== resumen (tabla) ==================== -->
     <section v-if="rowCount > 0" class="sl-card">
       <h3 class="sl-card__title">{{ t('experiment.compare.summary') }}</h3>
-      <div class="sl-xcmp__tableWrap">
-        <table class="sl-xcmp__table">
+      <div class="sl-cmp__tableWrap">
+        <table class="sl-cmp__table">
           <thead>
             <tr>
               <th scope="col">{{ t('analysis.compare.colData') }}</th>
-              <th scope="col" class="sl-xcmp__colA">{{ t('experiment.compare.colA') }}</th>
-              <th scope="col" class="sl-xcmp__colB">{{ t('experiment.compare.colB') }}</th>
+              <th scope="col" class="sl-cmp__colA">{{ t('experiment.compare.colA') }}</th>
+              <th scope="col" class="sl-cmp__colB">{{ t('experiment.compare.colB') }}</th>
               <th scope="col">{{ t('analysis.compare.colDelta') }}</th>
             </tr>
           </thead>
           <tbody v-for="group in groups" :key="group.id">
-            <tr class="sl-xcmp__group">
+            <tr class="sl-cmp__group">
               <th colspan="4" scope="colgroup">{{ group.title }}</th>
             </tr>
             <tr v-for="r in group.rows" :key="r.id">
               <th scope="row">
                 {{ r.label }}
-                <span v-if="r.unit" class="sl-xcmp__unit"> · {{ r.unit }}</span>
+                <span v-if="r.unit" class="sl-cmp__unit"> · {{ r.unit }}</span>
               </th>
               <td class="sl-num">{{ r.a }}</td>
               <td class="sl-num">{{ r.b }}</td>
-              <td class="sl-num sl-xcmp__delta" :class="deltaClass(r.winner)">
+              <td class="sl-num sl-cmp__delta" :class="deltaClass(r.winner)">
                 {{ r.delta ?? '—' }}
               </td>
             </tr>
@@ -750,29 +719,29 @@ const diagramLegend = computed(() => ({
       </div>
       <p class="sl-card__note">{{ t('analysis.compare.foot') }}</p>
     </section>
-    <p v-else class="sl-xcmp__empty">{{ t('experiment.compare.emptyBoth') }}</p>
+    <p v-else class="sl-cmp__empty">{{ t('experiment.compare.emptyBoth') }}</p>
 
     <!-- ==================== dónde quedan las masas ==================== -->
     <section v-if="placementsA.length > 0 || placementsB.length > 0" class="sl-card">
       <h3 class="sl-card__title">{{ t('experiment.report.where') }}</h3>
-      <div class="sl-xcmp__two">
-        <div v-for="side in sides" :key="`where-${side.key}`" class="sl-xcmp__col">
-          <p class="sl-xcmp__colTag" :class="`sl-xcmp__colTag--${side.key}`">
+      <div class="sl-cmp__two">
+        <div v-for="side in sides" :key="`where-${side.key}`" class="sl-cmp__col">
+          <p class="sl-cmp__colTag" :class="`sl-cmp__colTag--${side.key}`">
             {{ side.tag }} ·
             {{ side.value ? titleOf(side.value) : t('experiment.compare.emptySide') }}
           </p>
-          <ul class="sl-xcmp__list">
+          <ul class="sl-cmp__list">
             <li
               v-for="p in side.key === 'a' ? placementsA : placementsB"
               :key="p.id"
-              class="sl-xcmp__item"
+              class="sl-cmp__item"
             >
-              <span class="sl-xcmp__mass sl-num">{{ p.label }}</span>
-              <span class="sl-xcmp__where">{{ p.position }} · {{ p.zone }} · {{ p.lateral }}</span>
+              <span class="sl-cmp__mass sl-num">{{ p.label }}</span>
+              <span class="sl-cmp__where">{{ p.position }} · {{ p.zone }} · {{ p.lateral }}</span>
             </li>
             <li
               v-if="(side.key === 'a' ? placementsA : placementsB).length === 0"
-              class="sl-xcmp__item"
+              class="sl-cmp__item"
             >
               {{ t('experiment.compare.noWeights') }}
             </li>
@@ -781,18 +750,20 @@ const diagramLegend = computed(() => ({
       </div>
     </section>
 
-    <!-- ============ cómo se comporta (A y B superpuestos) ============ -->
+    <!-- ============ tu raqueta en comparación con la media ============
+         Mismo título y mismo bloque que la comparativa de análisis: A en
+         azul, B en naranja, superpuestos. -->
     <section v-if="barRows.length > 0" class="sl-card">
-      <h3 class="sl-card__title">{{ t('experiment.report.how') }}</h3>
-      <p class="sl-xcmp__legend">
-        <span class="sl-xcmp__legendItem sl-xcmp__legendItem--a">
-          <span class="sl-xcmp__dot" aria-hidden="true" />A
+      <h3 class="sl-card__title">{{ t('analysis.report.ranges') }}</h3>
+      <p class="sl-cmp__legend">
+        <span class="sl-cmp__legendItem sl-cmp__legendItem--a">
+          <span class="sl-cmp__dot" aria-hidden="true" />A
         </span>
-        <span class="sl-xcmp__legendItem sl-xcmp__legendItem--b">
-          <span class="sl-xcmp__dot" aria-hidden="true" />B
+        <span class="sl-cmp__legendItem sl-cmp__legendItem--b">
+          <span class="sl-cmp__dot" aria-hidden="true" />B
         </span>
       </p>
-      <div class="sl-xcmp__bars">
+      <div class="sl-cmp__bars">
         <RangeBar
           v-for="bar in barRows"
           :key="bar.id"
@@ -807,6 +778,39 @@ const diagramLegend = computed(() => ({
           :decimals="bar.decimals"
         />
       </div>
+    </section>
+
+    <!-- ============ cómo se comporta (MGR/I + cifras de A y B) ============
+         Mismo bloque que la comparativa de análisis: la barra del MGR/I con
+         las dos cifras y su Δ, la polarización de cada lado y la lista de
+         cifras con sus incrementos. -->
+    <section v-if="resA || resB" class="sl-card">
+      <h3 class="sl-card__title">{{ t('analysis.report.derived') }}</h3>
+      <div class="sl-cmp__mgr">
+        <MgrBar
+          :value="(resA ?? resB)!.after.mgrI"
+          :polarization="(resA ?? resB)!.after.polarization"
+          :alt="resA && resB ? resB.after.mgrI : undefined"
+          :alt-polarization="resA && resB ? resB.after.polarization : undefined"
+          :side="resA ? 'a' : 'b'"
+        />
+        <p class="sl-card__note sl-cmp__pol">
+          <span v-if="polNotes.a" class="sl-cmp__polA">{{ polNotes.a }}</span>
+          <span v-if="polNotes.b" class="sl-cmp__polB">{{ polNotes.b }}</span>
+        </p>
+      </div>
+      <dl class="sl-cmp__stats">
+        <div v-for="r in statRows" :key="r.id" class="sl-stat">
+          <dt>
+            {{ r.label }}<span v-if="r.unit" class="sl-cmp__unit"> · {{ r.unit }}</span>
+          </dt>
+          <dd class="sl-num">
+            <span class="sl-cmp__valA">{{ r.a }}</span>
+            <span class="sl-cmp__valB">{{ r.b }}</span>
+            <span class="sl-cmp__delta" :class="deltaClass(r.winner)">{{ r.delta ?? '—' }}</span>
+          </dd>
+        </div>
+      </dl>
     </section>
 
     <!-- ============ diagrama · balance / punto dulce (superpuestos) ============ -->
@@ -837,7 +841,7 @@ const diagramLegend = computed(() => ({
       name-key="experiment.compare.saveName"
       @save="saveAs"
     />
-    <p v-else class="sl-xcmp__need no-print">{{ t('experiment.compare.needBoth') }}</p>
+    <p v-else class="sl-cmp__need no-print">{{ t('experiment.compare.needBoth') }}</p>
 
     <!-- ============ guardados: misma lista que en Experimentación ============ -->
     <SavedList
@@ -850,188 +854,18 @@ const diagramLegend = computed(() => ({
 </template>
 
 <style scoped>
-.sl-xcmp {
-  display: grid;
-  gap: var(--sl-space-5);
-}
+/* Lo propio de la comparativa de experimentos: el resumen de cada lado y la
+   lista de colocaciones. Todo lo demás —tarjetas, lados, tabla, Δ, leyenda,
+   rangos y impresión— vive en `styles/compare.css`, compartido con la
+   comparativa de Análisis (petición del autor, 14/12/2026). */
 
-.sl-xcmp__head {
-  display: grid;
-  gap: var(--sl-space-2);
-  max-width: 74ch;
-}
-
-.sl-xcmp__head h2 {
-  margin: 0;
-}
-
-.sl-xcmp__hint {
-  margin: 0;
-  font-size: var(--sl-text-lg);
-  color: var(--sl-text-mute);
-}
-
-/* --------------------------- tarjetas (mismas que el informe) --------------------------- */
-.sl-card {
-  display: grid;
-  gap: var(--sl-space-3);
-  padding: var(--sl-space-4);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-elv);
-  box-shadow: var(--sl-elev-1);
-}
-
-.sl-card__title {
-  margin: 0;
-  font-size: var(--sl-text-base);
-  text-align: center;
-}
-
-.sl-card__note {
-  margin: 0;
-  max-width: 68ch;
-  margin-inline: auto;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-  text-align: center;
-}
-
-/* --------------------------- selectores de lado --------------------------- */
-
-.sl-xcmp__sides {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sl-space-4);
-}
-
-@media (min-width: 900px) {
-  .sl-xcmp__sides {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.sl-xcmp__side {
-  align-content: start;
-}
-
-.sl-xcmp__side--a {
-  border-top: 3px solid var(--sl-accent);
-}
-
-.sl-xcmp__side--b {
-  border-top: 3px solid var(--sl-after);
-}
-
-.sl-xcmp__sideTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sl-space-2);
-  text-align: left;
-}
-
-.sl-xcmp__tag {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--sl-accent);
-  color: var(--sl-accent-contrast);
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-xcmp__side--b .sl-xcmp__tag {
-  background: var(--sl-after);
-}
-
-.sl-xcmp__clear {
-  margin-left: auto;
-}
-
-.sl-xcmp__summary {
+.sl-cmp__summary {
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
-.sl-xcmp__label {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-xcmp__fill {
-  display: grid;
-  gap: var(--sl-space-3);
-}
-
-.sl-xcmp__row {
-  display: grid;
-  gap: var(--sl-space-1);
-}
-
-.sl-xcmp__rowControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-2);
-  align-items: center;
-}
-
-.sl-xcmp__select {
-  flex: 1 1 180px;
-  min-width: 0;
-  min-height: var(--sl-tap);
-  padding: 0 var(--sl-space-3);
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-sm);
-  background: var(--sl-bg);
-  color: var(--sl-text);
-  font: inherit;
-}
-
-/* --------------------------- las dos columnas --------------------------- */
-
-.sl-xcmp__two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sl-space-4);
-}
-
-@media (min-width: 900px) {
-  .sl-xcmp__two {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.sl-xcmp__col {
-  display: grid;
-  gap: var(--sl-space-3);
-  align-content: start;
-  min-width: 0;
-}
-
-.sl-xcmp__colTag {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-mute);
-  overflow-wrap: anywhere;
-}
-
-.sl-xcmp__colTag--a {
-  color: var(--sl-accent);
-}
-
-.sl-xcmp__colTag--b {
-  color: var(--sl-after);
-}
-
-.sl-xcmp__list {
+.sl-cmp__list {
   display: grid;
   gap: var(--sl-space-2);
   margin: 0;
@@ -1039,7 +873,7 @@ const diagramLegend = computed(() => ({
   list-style: none;
 }
 
-.sl-xcmp__item {
+.sl-cmp__item {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sl-space-2);
@@ -1048,174 +882,11 @@ const diagramLegend = computed(() => ({
   font-size: var(--sl-text-sm);
 }
 
-.sl-xcmp__mass {
+.sl-cmp__mass {
   font-weight: var(--sl-weight-bold);
 }
 
-.sl-xcmp__where {
+.sl-cmp__where {
   color: var(--sl-text-mute);
-}
-
-/* ------------------- superposición A (azul) · B (naranja) ------------------- */
-
-.sl-xcmp__legend {
-  display: flex;
-  justify-content: center;
-  gap: var(--sl-space-4);
-  margin: 0;
-  font-size: var(--sl-text-sm);
-}
-
-.sl-xcmp__legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-xcmp__legendItem--a {
-  color: var(--sl-accent);
-}
-
-.sl-xcmp__legendItem--b {
-  color: var(--sl-after);
-}
-
-.sl-xcmp__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.sl-xcmp__bars {
-  display: grid;
-  gap: var(--sl-space-3);
-  max-width: 46rem;
-  width: 100%;
-  margin-inline: auto;
-}
-
-/* --------------------------- tabla --------------------------- */
-
-.sl-xcmp__tableWrap {
-  overflow-x: auto;
-}
-
-.sl-xcmp__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--sl-text-sm);
-}
-
-.sl-xcmp__table th,
-.sl-xcmp__table td {
-  padding: var(--sl-space-2) var(--sl-space-3);
-  text-align: right;
-  border-bottom: 1px solid var(--sl-divider);
-  white-space: nowrap;
-}
-
-.sl-xcmp__table thead th {
-  font-size: var(--sl-text-xs);
-  color: var(--sl-text-mute);
-}
-
-.sl-xcmp__table tbody th {
-  text-align: left;
-  font-weight: var(--sl-weight-regular);
-  white-space: normal;
-  min-width: 12ch;
-}
-
-.sl-xcmp__group th {
-  text-align: left;
-  font-size: var(--sl-text-xs);
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-subtle);
-  background: var(--sl-bg-alt);
-  border-bottom: 1px solid var(--sl-divider);
-}
-
-.sl-xcmp__colA {
-  color: var(--sl-accent) !important;
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-xcmp__colB {
-  color: var(--sl-after) !important;
-  font-weight: var(--sl-weight-bold);
-}
-
-.sl-xcmp__unit {
-  color: var(--sl-text-subtle);
-  font-weight: var(--sl-weight-regular);
-}
-
-/* Δ = A − B: azul adelanta A, naranja adelanta B, negro si empatan. */
-.sl-xcmp__delta {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--sl-weight-bold);
-  color: var(--sl-text-subtle);
-}
-
-.sl-xcmp__delta.is-a {
-  color: var(--sl-accent);
-}
-
-.sl-xcmp__delta.is-b {
-  color: var(--sl-after);
-}
-
-.sl-xcmp__empty,
-.sl-xcmp__need {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-xcmp__need {
-  padding: var(--sl-space-3) var(--sl-space-4);
-  border: 1px dashed var(--sl-border);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-bg-alt);
-}
-
-/* --------------------------- impresión --------------------------- */
-
-@media print {
-  .sl-xcmp {
-    gap: 8px;
-  }
-
-  .sl-xcmp__head,
-  .sl-xcmp__fill,
-  .sl-xcmp__clear,
-  .sl-xcmp__need {
-    display: none;
-  }
-
-  .sl-card {
-    box-shadow: none;
-    border: 1px solid #999;
-    background: #fff;
-    color: #000;
-    padding: 6px 8px;
-  }
-
-  .sl-xcmp__tableWrap {
-    overflow: visible;
-  }
-
-  .sl-xcmp__table th,
-  .sl-xcmp__table td {
-    border-bottom: 1px solid #ddd;
-    color: #000;
-  }
-
-  .sl-xcmp__group th {
-    background: #f4f4f4;
-    color: #000;
-  }
 }
 </style>
