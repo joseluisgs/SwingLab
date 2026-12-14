@@ -26,16 +26,25 @@ import {
   type SavedComparison,
 } from '@/services/analysis/comparison'
 
+import {
+  loadExperimentPair,
+  readExperimentPairs,
+  removeExperimentPair,
+  type ExperimentPair,
+  type SavedExperimentPair,
+} from '@/services/experiment/comparison'
+
 /**
  * Lista de lo guardado con «salvar como» en este dispositivo.
  *
- * **Una sola pieza para las tres listas** (petición del autor, 12/12/2026:
+ * **Una sola pieza para las cuatro listas** (petición del autor, 12/12/2026:
  * «debes unificar la experiencia de usuario y la funcionalidad», y
- * 14/12/2026 para la comparativa: «tampoco sale el listado de comparativas
+ * 14/12/2026 para las comparativas: «tampoco sale el listado de comparativas
  * guardadas como en análisis, debes unificar eso también»): Análisis,
- * Experimentación y Comparativa A/B pintan exactamente lo mismo, con su
- * almacén y sus rótulos. Los tres tienen la misma forma (`id`, `name`,
- * `at`), así que no hace falta duplicar nada.
+ * Experimentación y las dos comparativas (A/B de análisis y A/B de
+ * experimentos) pintan exactamente lo mismo, con su almacén y sus rótulos.
+ * Todas tienen la misma forma (`id`, `name`, `at`), así que no hace falta
+ * duplicar nada.
  *
  * Cargar uno vuelve a la pinta; borrar no toca el último.
  */
@@ -44,8 +53,8 @@ const settings = useSettingsStore()
 
 const props = withDefaults(
   defineProps<{
-    /** Cuál de las tres listas es. */
-    kind?: 'analysis' | 'experiment' | 'comparison'
+    /** Cuál de las cuatro listas es. */
+    kind?: 'analysis' | 'experiment' | 'comparison' | 'experiment-pair'
     /** Clave del título. */
     titleKey?: string
     /** Clave del texto cuando la lista está vacía. */
@@ -64,25 +73,26 @@ const emit = defineEmits<{
   loadExperiment: [input: ExperimentInput]
   /** La comparativa son DOS análisis: la pareja entera. */
   loadComparison: [value: Comparison]
+  /** La comparativa de experimentos son DOS experimentos. */
+  loadExperimentPair: [value: ExperimentPair]
 }>()
 
-type Item = SavedAnalysis | SavedExperiment | SavedComparison
+type Item = SavedAnalysis | SavedExperiment | SavedComparison | SavedExperimentPair
 
-const items = ref<Item[]>(
-  props.kind === 'experiment'
-    ? readExperiment()
-    : props.kind === 'comparison'
-      ? readComparisons()
-      : readAnalysis(),
-)
+function readOf(kind: string): Item[] {
+  if (kind === 'experiment') return readExperiment()
+  if (kind === 'comparison') return readComparisons()
+  if (kind === 'experiment-pair') return readExperimentPairs()
+  return readAnalysis()
+}
+
+const items = ref<Item[]>(readOf(props.kind))
 
 function remove(id: string): void {
-  items.value =
-    props.kind === 'experiment'
-      ? removeExperiment(id)
-      : props.kind === 'comparison'
-        ? removeComparison(id)
-        : removeAnalysis(id)
+  if (props.kind === 'experiment') items.value = removeExperiment(id)
+  else if (props.kind === 'comparison') items.value = removeComparison(id)
+  else if (props.kind === 'experiment-pair') items.value = removeExperimentPair(id)
+  else items.value = removeAnalysis(id)
 }
 
 function load(item: Item): void {
@@ -94,6 +104,11 @@ function load(item: Item): void {
   if (props.kind === 'comparison') {
     const value = loadComparison(item as SavedComparison)
     if (value) emit('loadComparison', value)
+    return
+  }
+  if (props.kind === 'experiment-pair') {
+    const value = loadExperimentPair(item as SavedExperimentPair)
+    if (value) emit('loadExperimentPair', value)
     return
   }
   const input = loadAnalysis(item as SavedAnalysis)

@@ -464,7 +464,8 @@
     "tabs": {
       "weights": "Pesos",
       "advice": "Consejos",
-      "data": "Datos"
+      "data": "Datos",
+      "compare": "Comparativa A/B"
     },
     "weights": {
       "hint": "Elige la masa y la posición, y añade todos los pesos que quieras: la raqueta resultante se calcula en vivo sobre la ficha de fábrica (300 g · 32,0 cm · SW 286,2 sin encordar).",
@@ -601,6 +602,34 @@
       "saveHint": "Usa el QR para volver a recuperar esta configuración, o sálvalo con nombre para continuar experimentando con él.",
       "before": "Antes",
       "after": "Después"
+    },
+    "compare": {
+      "title": "Comparativa A/B",
+      "hint": "Dos experimentos lado a lado: el A en azul y el B en naranja, con el incremento de cada magnitud.",
+      "summary": "Resumen",
+      "emptySide": "Sin experimento en este lado",
+      "untitled": "Experimento sin nombre",
+      "clear": "Vaciar",
+      "loadSaved": "Desde tus guardados",
+      "pickSaved": "Elige un experimento guardado",
+      "load": "Cargar",
+      "useCurrent": "Usar el experimento actual",
+      "useCurrentHint": "Traslada el experimento de la otra pestaña a este lado",
+      "masas": "Masas colocadas",
+      "result": "Resultado con las masas",
+      "added": "Masa añadida",
+      "placements": "Colocaciones",
+      "balls": "Bolas pintadas",
+      "noWeights": "Sin masas colocadas",
+      "colA": "Experimento A",
+      "colB": "Experimento B",
+      "emptyBoth": "Elige un experimento para empezar a comparar: usa el buscador de un lado, carga uno guardado o traslada el actual.",
+      "needBoth": "Falta un lado: cuando los dos tengan experimento podrás guardar, compartir y exportar la comparativa a PDF.",
+      "saveTitle": "Guardar y compartir la comparativa",
+      "saveHint": "El QR y el enlace abren esta pareja completa de experimentos, con los dos lados, en otro dispositivo.",
+      "saveName": "Nombre de la comparativa",
+      "savedList": "Tus comparativas de experimentos guardadas",
+      "emptySaved": "Aún no has guardado ninguna comparativa de experimentos"
     }
   },
   "learn": {

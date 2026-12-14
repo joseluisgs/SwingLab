@@ -464,7 +464,8 @@
     "tabs": {
       "weights": "Weights",
       "advice": "Advice",
-      "data": "Data"
+      "data": "Data",
+      "compare": "A/B comparison"
     },
     "weights": {
       "hint": "Pick the mass and the position, and add as many weights as you want: the resulting racquet is computed live on top of the factory spec (300 g · 32.0 cm · SW 286.2 unstrung).",
@@ -601,6 +602,34 @@
       "saveHint": "Use the QR to get this setup back later, or save it by name to keep experimenting with it.",
       "before": "Before",
       "after": "After"
+    },
+    "compare": {
+      "title": "A/B comparison",
+      "hint": "Two experiments side by side: A in blue and B in orange, with the increment of every magnitude.",
+      "summary": "Summary",
+      "emptySide": "No experiment on this side",
+      "untitled": "Untitled experiment",
+      "clear": "Clear",
+      "loadSaved": "From your saved ones",
+      "pickSaved": "Pick a saved experiment",
+      "load": "Load",
+      "useCurrent": "Use the current experiment",
+      "useCurrentHint": "Move the experiment from the other tab to this side",
+      "masas": "Placed masses",
+      "result": "Result with the masses",
+      "added": "Added mass",
+      "placements": "Placements",
+      "balls": "Painted balls",
+      "noWeights": "No masses placed",
+      "colA": "Experiment A",
+      "colB": "Experiment B",
+      "emptyBoth": "Pick an experiment to start comparing: use the search on one side, load a saved one, or move the current one over.",
+      "needBoth": "One side is missing: once both have an experiment you can save, share and export the comparison as a PDF.",
+      "saveTitle": "Save and share the comparison",
+      "saveHint": "The QR and the link open this full pair of experiments, with both sides, on another device.",
+      "saveName": "Name of the comparison",
+      "savedList": "Your saved experiment comparisons",
+      "emptySaved": "You have not saved any experiment comparison yet"
     }
   },
   "learn": {

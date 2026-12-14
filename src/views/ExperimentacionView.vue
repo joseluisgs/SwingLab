@@ -11,6 +11,7 @@ import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
+import ExperimentComparisonPanel from '@/components/experiment/ExperimentComparisonPanel.vue'
 import { readLast, saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
 import { zoneAt } from '@/components/lab/racquet'
@@ -25,6 +26,7 @@ import {
   decodeExperiment,
   payloadFromSearch as experimentPayloadFromSearch,
 } from '@/services/experiment/codec'
+import { decodeExperimentPair, experimentPairFromSearch } from '@/services/experiment/comparison'
 import {
   EXPERIMENT_VERSION,
   LATERAL_RULE,
@@ -60,8 +62,12 @@ const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
 const racquets = useRacquetsStore()
 
-type Tab = 'data' | 'weights' | 'advice'
+type Tab = 'data' | 'weights' | 'advice' | 'compare'
 const tab = ref<Tab>('data')
+
+/** Lados de la comparativa A/B (petición del autor, 14/12/2026). */
+const cmpA = ref<ExperimentInput | null>(null)
+const cmpB = ref<ExperimentInput | null>(null)
 
 /* ------------------------------- datos base ------------------------------- */
 
@@ -503,6 +509,20 @@ onMounted(() => {
   // Catálogo de raquetas (perezoso: se descarga una vez y queda en IndexedDB).
   void racquets.ensureCatalog()
 
+  // Un enlace de comparativa A/B (`?c=`) manda sobre todo lo demás: abre
+  // directamente la pestaña con los dos lados cargados (mismo criterio que
+  // en análisis).
+  const pairPayload = experimentPairFromSearch(window.location.search)
+  if (pairPayload !== null) {
+    const pair = decodeExperimentPair(pairPayload)
+    if (pair) {
+      cmpA.value = pair.a
+      cmpB.value = pair.b
+      tab.value = 'compare'
+      return
+    }
+  }
+
   const payload = experimentPayloadFromSearch(window.location.search)
   if (payload === null) {
     // sin enlace: se ofrece recuperar el último (no se abre solo, como en análisis)
@@ -577,7 +597,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
     <div class="sl-exp__tabs">
       <div class="sl-tablist" role="tablist" :aria-label="t('experiment.title')">
         <button
-          v-for="id in ['data', 'weights', 'advice'] as const"
+          v-for="id in ['data', 'weights', 'advice', 'compare'] as const"
           :key="id"
           type="button"
           class="sl-tab"
@@ -593,12 +613,12 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 
     <!-- la raqueta elegida: fuera de la pestaña de datos, para que NO se
          pierda al pasar a pesos o consejos (petición del autor) -->
-    <div v-if="tab !== 'data' && picked" class="sl-exp__picked">
+    <div v-if="tab !== 'data' && tab !== 'compare' && picked" class="sl-exp__picked">
       <RacquetPhoto :entry="picked" />
     </div>
 
     <!-- aviso de último experimento: se indica, no se abre solo (como en análisis) -->
-    <aside v-if="offerSaved" class="sl-exp__offer" role="status">
+    <aside v-if="offerSaved && tab !== 'compare'" class="sl-exp__offer" role="status">
       <div class="sl-exp__offerText">
         <strong>{{ t('experiment.offer.last') }}</strong>
         <span>{{ t('experiment.offer.hint') }}</span>
@@ -614,6 +634,11 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
         </button>
       </div>
     </aside>
+
+    <!-- ======================= pestaña: comparativa A/B ======================= -->
+    <template v-if="tab === 'compare'">
+      <ExperimentComparisonPanel v-model:a="cmpA" v-model:b="cmpB" :current="experimentInput" />
+    </template>
 
     <!-- ======================= pestaña: datos ======================= -->
     <template v-if="tab === 'data'">
