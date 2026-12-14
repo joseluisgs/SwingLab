@@ -51,8 +51,18 @@ const props = withDefaults(
           nodeCm: number
         }
       | undefined
+    /**
+     * Rótulos de la leyenda (Comparativa A/B): «A · …» y «B · …». Sin
+     * ellos se usa la leyenda de antes/después de la experimentación.
+     */
+    legend?: { before: string; after: string } | undefined
+    /**
+     * Qué lado pinta el valor principal cuando NO hay `before`: si solo se
+     * ha relleno el lado B, su dibujo va en naranja y no en azul.
+     */
+    side?: 'a' | 'b'
   }>(),
-  { strung: true, overgrip: true, before: undefined },
+  { strung: true, overgrip: true, before: undefined, legend: undefined, side: 'a' },
 )
 
 const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0'
@@ -179,10 +189,17 @@ const balanceDistance = computed(() =>
     ? `${fmt(props.balanceMm / 10, 1)} ${t('analysis.unit.cm')}`
     : `${fmt(props.balanceMm / 25.4, 2)} in`,
 )
+
+/** La misma lectura del estado «antes» (lado A de la comparativa). */
+const beforeDistance = computed(() =>
+  settings.units === 'metric'
+    ? `${fmt((props.before?.balanceMm ?? 0) / 10, 1)} ${t('analysis.unit.cm')}`
+    : `${fmt((props.before?.balanceMm ?? 0) / 25.4, 2)} in`,
+)
 </script>
 
 <template>
-  <div class="sl-diagram" :class="{ 'is-compare': before }">
+  <div class="sl-diagram" :class="{ 'is-compare': before, 'is-b': !before && side === 'b' }">
     <!-- ============================ escena ============================ -->
     <div class="sl-exp__stage">
       <svg
@@ -364,8 +381,16 @@ const balanceDistance = computed(() =>
           class="sl-diagram__ruleBalanceBefore"
         />
         <line :x1="balanceX" y1="6" :x2="balanceX" y2="54" class="sl-diagram__ruleBalance" />
+        <!-- Al comparar se leen los DOS balances: el de A en azul y el de B
+             en naranja, uno junto al otro (la línea vertical de la regla los
+             separa). -->
         <text :x="balanceX" y="104" text-anchor="middle" class="sl-diagram__tag">
-          {{ t('analysis.field.balance') }} {{ balanceDistance }}
+          {{ t('analysis.field.balance') }}
+          <template v-if="before">
+            <tspan class="sl-diagram__tagA">{{ beforeDistance }}</tspan>
+            <tspan class="sl-diagram__tagB">· {{ balanceDistance }}</tspan>
+          </template>
+          <template v-else>{{ balanceDistance }}</template>
         </text>
 
         <!-- suelo + marcas -->
@@ -381,15 +406,15 @@ const balanceDistance = computed(() =>
       </svg>
     </div>
 
-    <!-- leyenda antes/después (solo en la comparación del Exp 5) -->
+    <!-- leyenda antes/después (Exp 5) o A/B (comparativa) -->
     <p v-if="before" class="sl-diagram__legend">
       <span class="sl-diagram__legendItem">
         <span class="sl-diagram__swatch sl-diagram__swatch--before" aria-hidden="true" />
-        {{ t('experiment.report.before') }}
+        {{ legend ? legend.before : t('experiment.report.before') }}
       </span>
       <span class="sl-diagram__legendItem">
         <span class="sl-diagram__swatch sl-diagram__swatch--after" aria-hidden="true" />
-        {{ t('experiment.report.after') }}
+        {{ legend ? legend.after : t('experiment.report.after') }}
       </span>
     </p>
   </div>
@@ -417,6 +442,12 @@ const balanceDistance = computed(() =>
   --sl-glow: var(--sl-accent);
 }
 .sl-diagram.is-compare {
+  --sl-mark: var(--sl-after);
+  --sl-mark-soft: var(--sl-after-soft);
+  --sl-glow: var(--sl-after);
+}
+/* Comparativa A/B sin el otro lado: el valor principal va en naranja. */
+.sl-diagram.is-b {
   --sl-mark: var(--sl-after);
   --sl-mark-soft: var(--sl-after-soft);
   --sl-glow: var(--sl-after);
@@ -454,6 +485,14 @@ const balanceDistance = computed(() =>
      como una mancha de sombreado y ensuciaba los rótulos (petición del
      autor). Ninguna línea cruza hoy los rótulos: la de balance empieza
      debajo del rótulo superior y termina sobre la regla. */
+}
+
+/* Los dos balances en el rótulo de la regla: A en azul, B en naranja. */
+.sl-diagram__tagA {
+  fill: var(--sl-accent);
+}
+.sl-diagram__tagB {
+  fill: var(--sl-after);
 }
 
 .sl-diagram__balanceLine {

@@ -329,6 +329,7 @@
       "band": "Banda del punto dulce"
     },
     "polarization": {
+      "title": "Polarización",
       "polarized": "Polarizada",
       "neutral": "Zona normal",
       "depolarized": "Despolarizada"
@@ -402,6 +403,50 @@
       "stop": "Apagar la cámara",
       "denied": "No se pudo abrir la cámara: revisa el permiso del navegador",
       "bad": "Ese QR no es un análisis válido de SwingLab"
+    },
+    "tabs": {
+      "label": "Secciones del análisis"
+    },
+    "compare": {
+      "tab": "Comparativa A/B",
+      "title": "Comparativa A/B",
+      "hint": "Elige dos análisis y compáralos lado a lado: uno en A, en azul, y otro en B, en naranja.",
+      "emptySide": "Sin análisis en este lado",
+      "filled": "Listo para comparar",
+      "untitled": "Análisis sin nombre",
+      "clear": "Vaciar",
+      "loadSaved": "Desde tus guardados",
+      "pickSaved": "Elige un análisis guardado",
+      "load": "Cargar",
+      "delete": "Borrar",
+      "useCurrent": "Usar el análisis actual",
+      "useCurrentHint": "Traslada el análisis de la otra pestaña a este lado",
+      "savedList": "Tus comparativas guardadas",
+      "pickComparison": "Elige una comparativa guardada",
+      "colData": "Dato",
+      "colA": "Raqueta A",
+      "colB": "Raqueta B",
+      "colDelta": "Δ (A−B)",
+      "emptyBoth": "Elige un análisis para empezar a comparar: usa el buscador de un lado, carga uno guardado o traslada el análisis actual.",
+      "needBoth": "Falta un lado: cuando los dos tengan análisis podrás guardar, compartir y exportar la comparativa a PDF.",
+      "foot": "Δ = A − B: en azul adelanta A, en naranja adelanta B y en negro empatan. Los lados sin datos salen con guion.",
+      "emptySaved": "Aún no has guardado ninguna comparativa",
+      "hoop": "Masa en el aro",
+      "raClass": "Clase de rigidez",
+      "balancePoints": "Balance en puntos",
+      "geo": {
+        "grip": "Puño",
+        "throat": "Garganta",
+        "head": "Cabeza"
+      },
+      "beam": {
+        "tip": "punta",
+        "width": "ancho",
+        "throat": "garganta"
+      },
+      "saveTitle": "Guardar y compartir la comparativa",
+      "saveHint": "El QR y el enlace abren esta comparativa completa, con los dos lados, en otro dispositivo.",
+      "saveName": "Nombre de la comparativa"
     }
   },
   "experiment": {

@@ -329,6 +329,7 @@
       "band": "Sweet spot band"
     },
     "polarization": {
+      "title": "Polarization",
       "polarized": "Polarized",
       "neutral": "Neutral zone",
       "depolarized": "Depolarized"
@@ -402,6 +403,50 @@
       "stop": "Turn off the camera",
       "denied": "Could not open the camera: check your browser permission",
       "bad": "That QR is not a valid SwingLab analysis"
+    },
+    "tabs": {
+      "label": "Analysis sections"
+    },
+    "compare": {
+      "tab": "A/B comparison",
+      "title": "A/B comparison",
+      "hint": "Pick two analyses and compare them side by side: one in A, in blue, and one in B, in orange.",
+      "emptySide": "No analysis on this side",
+      "filled": "Ready to compare",
+      "untitled": "Untitled analysis",
+      "clear": "Clear",
+      "loadSaved": "From your saved ones",
+      "pickSaved": "Pick a saved analysis",
+      "load": "Load",
+      "delete": "Delete",
+      "useCurrent": "Use the current analysis",
+      "useCurrentHint": "Move the analysis from the other tab to this side",
+      "savedList": "Your saved comparisons",
+      "pickComparison": "Pick a saved comparison",
+      "colData": "Data",
+      "colA": "Racquet A",
+      "colB": "Racquet B",
+      "colDelta": "Δ (A−B)",
+      "emptyBoth": "Pick an analysis to start comparing: use the search on one side, load a saved one, or move the current analysis over.",
+      "needBoth": "One side is missing: once both have an analysis you can save, share and export the comparison as a PDF.",
+      "foot": "Δ = A − B: blue means A is ahead, orange means B is ahead, black means a tie. Sides with no data show a dash.",
+      "emptySaved": "You have not saved any comparison yet",
+      "hoop": "Mass in the hoop",
+      "raClass": "Stiffness class",
+      "balancePoints": "Balance in points",
+      "geo": {
+        "grip": "Grip",
+        "throat": "Throat",
+        "head": "Head"
+      },
+      "beam": {
+        "tip": "tip",
+        "width": "width",
+        "throat": "throat"
+      },
+      "saveTitle": "Save and share the comparison",
+      "saveHint": "The QR and the link open this full comparison, with both sides, on another device.",
+      "saveName": "Comparison name"
     }
   },
   "experiment": {

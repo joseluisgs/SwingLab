@@ -5,11 +5,14 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faPlus, faUpload } from '@fortawesome/free-solid-svg-icons'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import AnalysisReport from '@/components/analysis/AnalysisReport.vue'
+import ComparisonPanel from '@/components/analysis/ComparisonPanel.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
+import SlTabs from '@/components/ui/SlTabs.vue'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
+import { comparisonFromSearch, decodeComparison } from '@/services/analysis/comparison'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { buildReport } from '@/services/analysis/report'
 import { ANALYSIS_INITIAL, type AnalysisInput } from '@/services/analysis/schema'
@@ -39,6 +42,19 @@ const input = ref<AnalysisInput>({
   montaje: { ...ANALYSIS_INITIAL.montaje },
 })
 const mode = ref<'form' | 'report'>('form')
+/**
+ * Pestaña activa. La comparativa vive **en la misma vista** para que el
+ * análisis actual pueda trasladarse a un lado sin salir de aquí, y para que
+ * las dos piezas compartan la cabecera y la impresión.
+ */
+const tab = ref<string>('analysis')
+const tabs = computed(() => [
+  { key: 'analysis', label: t('sections.analisis.title') },
+  { key: 'compare', label: t('analysis.compare.tab') },
+])
+/** Los dos lados de la comparativa A/B (cualquiera puede estar vacío). */
+const cmpA = ref<AnalysisInput | null>(null)
+const cmpB = ref<AnalysisInput | null>(null)
 /**
  * Raqueta elegida: **no es un estado aparte**, vive dentro del propio
  * análisis (`input.racquet`), así que no se borra al generar el informe, al
@@ -175,7 +191,21 @@ onMounted(() => {
   // guarda en IndexedDB; después busca en memoria sin red).
   void racquets.ensureCatalog()
 
-  // 1. QR / enlace compartido.
+  // 1. Comparativa compartida (?c=): los dos lados en un solo payload.
+  const cmpPayload = comparisonFromSearch(window.location.search)
+  if (cmpPayload !== null) {
+    const decoded = decodeComparison(cmpPayload)
+    if (decoded) {
+      cmpA.value = decoded.a
+      cmpB.value = decoded.b
+      tab.value = 'compare'
+    } else {
+      loadError.value = true
+    }
+    return
+  }
+
+  // 2. QR / enlace compartido de un solo análisis (?d=).
   const payload = payloadFromSearch(window.location.search)
   if (payload !== null) {
     const decoded = decodeAnalysis(payload)
@@ -189,7 +219,7 @@ onMounted(() => {
     return
   }
 
-  // 2. Solo se ofrece el último guardado: cargarlo es decisión del usuario.
+  // 3. Solo se ofrece el último guardado: cargarlo es decisión del usuario.
   offerSaved.value = readLast() !== null
 })
 
@@ -218,50 +248,69 @@ watch(
       {{ t('analysis.error.load') }}
     </p>
 
-    <!-- aviso de análisis guardado: se indica, no se abre solo -->
-    <aside v-if="mode === 'form' && offerSaved" class="sl-analysis__offer" role="status">
-      <div class="sl-analysis__offerText">
-        <strong>{{ t('analysis.save.last') }}</strong>
-        <span>{{ t('analysis.save.lastHint') }}</span>
-      </div>
-      <div class="sl-analysis__offerActions">
-        <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
-          <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
-          {{ t('analysis.save.loadLast') }}
-        </button>
-        <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
-          <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
-          {{ t('analysis.save.new') }}
-        </button>
-      </div>
-    </aside>
+    <SlTabs v-model="tab" :items="tabs" :label="t('analysis.tabs.label')">
+      <template v-if="tab === 'analysis'">
+        <!-- aviso de análisis guardado: se indica, no se abre solo -->
+        <aside v-if="mode === 'form' && offerSaved" class="sl-analysis__offer" role="status">
+          <div class="sl-analysis__offerText">
+            <strong>{{ t('analysis.save.last') }}</strong>
+            <span>{{ t('analysis.save.lastHint') }}</span>
+          </div>
+          <div class="sl-analysis__offerActions">
+            <button type="button" class="sl-btn sl-btn--primary" @click="loadLast">
+              <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
+              {{ t('analysis.save.loadLast') }}
+            </button>
+            <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
+              <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
+              {{ t('analysis.save.new') }}
+            </button>
+          </div>
+        </aside>
 
-    <div v-if="mode === 'form'" class="sl-analysis__search">
-      <RacquetSearch @select="onPickRacquet" />
-      <!-- la elegida, marcada debajo: no se pierde al informe ni al recargar -->
-      <RacquetPhoto v-if="picked" :entry="picked" />
-    </div>
+        <div v-if="mode === 'form'" class="sl-analysis__search">
+          <RacquetSearch @select="onPickRacquet" />
+          <!-- la elegida, marcada debajo: no se pierde al informe ni al recargar -->
+          <RacquetPhoto v-if="picked" :entry="picked" />
+        </div>
 
-    <AnalysisForm v-if="mode === 'form'" v-model="input" :issues="issues" @generate="generate" />
+        <AnalysisForm
+          v-if="mode === 'form'"
+          v-model="input"
+          :issues="issues"
+          @generate="generate"
+        />
 
-    <!-- escáner con la cámara: carga el informe desde el QR impreso/pantalla -->
-    <div v-if="mode === 'form'" class="sl-analysis__scan">
-      <h2 class="sl-analysis__scanTitle">{{ t('analysis.scan.title') }}</h2>
-      <p class="sl-analysis__scanHint">{{ t('analysis.scan.hint') }}</p>
-      <QrScanner @scan="onScan" />
-      <p v-if="scanError" class="sl-analysis__error" role="alert">
-        {{ t('analysis.scan.bad') }}
-      </p>
-    </div>
-    <SavedList v-if="mode === 'form'" @load="loadNamed" />
+        <!-- escáner con la cámara: carga el informe desde el QR impreso/pantalla -->
+        <div v-if="mode === 'form'" class="sl-analysis__scan">
+          <h2 class="sl-analysis__scanTitle">{{ t('analysis.scan.title') }}</h2>
+          <p class="sl-analysis__scanHint">{{ t('analysis.scan.hint') }}</p>
+          <QrScanner @scan="onScan" />
+          <p v-if="scanError" class="sl-analysis__error" role="alert">
+            {{ t('analysis.scan.bad') }}
+          </p>
+        </div>
+        <SavedList v-if="mode === 'form'" @load="loadNamed" />
 
-    <template v-else-if="report">
-      <AnalysisReport :report="report" @edit="edit" @reset="resetAll" @save="saveAs" />
+        <template v-else-if="report">
+          <AnalysisReport :report="report" @edit="edit" @reset="resetAll" @save="saveAs" />
 
-      <!-- guardados junto al informe: al guardar aparecen sin volver al
-           formulario ni recargar, igual que en experimentación -->
-      <SavedList :key="savedTick" @load="loadNamed" />
-    </template>
+          <!-- guardados junto al informe: al guardar aparecen sin volver al
+               formulario ni recargar, igual que en experimentación -->
+          <SavedList :key="savedTick" @load="loadNamed" />
+        </template>
+      </template>
+
+      <!-- Comparativa A/B: los dos lados, la tabla con Δ y su propio
+           guardar/compartir/PDF. El análisis de la otra pestaña se puede
+           trasladar a cualquier lado desde aquí. -->
+      <ComparisonPanel
+        v-else
+        v-model:a="cmpA"
+        v-model:b="cmpB"
+        :current="report ? report.input : null"
+      />
+    </SlTabs>
   </article>
 </template>
 
@@ -386,7 +435,8 @@ watch(
   .sl-analysis__head,
   .sl-analysis__error,
   .sl-analysis__offer,
-  .sl-analysis__search {
+  .sl-analysis__search,
+  .sl-tablist {
     display: none;
   }
 }

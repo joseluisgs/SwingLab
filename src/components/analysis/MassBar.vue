@@ -19,6 +19,11 @@ const props = defineProps<{
   mass: MassBreakdown
   /** Peso medido total (el que suma la barra). */
   totalG: number
+  /**
+   * Lado de la comparativa A/B: el segmento del marco (el «peso») va en
+   * azul en A y en naranja en B, igual que el resto de la app.
+   */
+  side?: 'a' | 'b'
 }>()
 
 interface Segment {
@@ -48,7 +53,7 @@ const totalLabel = computed(() =>
 </script>
 
 <template>
-  <div class="sl-mass">
+  <div class="sl-mass" :class="{ 'sl-mass--b': side === 'b' }">
     <div
       class="sl-mass__bar"
       role="img"
@@ -82,6 +87,14 @@ const totalLabel = computed(() =>
 .sl-mass {
   display: grid;
   gap: var(--sl-space-3);
+
+  /* Color del segmento del marco (el «peso») y de su punto en la leyenda:
+     azul en el lado A y naranja en el B, el mismo par de colores de toda
+     la comparativa. */
+  --sl-mass-frame: var(--sl-accent-bg);
+}
+.sl-mass--b {
+  --sl-mass-frame: var(--sl-after);
 }
 
 .sl-mass__bar {
@@ -97,7 +110,7 @@ const totalLabel = computed(() =>
 }
 
 .sl-mass__seg--frame {
-  background: var(--sl-accent-bg);
+  background: var(--sl-mass-frame);
 }
 .sl-mass__seg--strings {
   background: var(--sl-success);
@@ -148,7 +161,7 @@ const totalLabel = computed(() =>
 }
 
 .sl-mass__dot--frame {
-  background: var(--sl-accent-bg);
+  background: var(--sl-mass-frame);
 }
 .sl-mass__dot--strings {
   background: var(--sl-success);
