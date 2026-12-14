@@ -4,10 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faPencil, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
-import {
-  fieldRule,
-  type OptionalFieldId,
-} from '@/services/analysis/schema'
+import { fieldRule, type OptionalFieldId } from '@/services/analysis/schema'
 import {
   metricsByProvenance,
   type AnalysisReport,
