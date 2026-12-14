@@ -28,15 +28,28 @@ export function decodeExperiment(payload: string): ExperimentInput | null {
   try {
     const json = decompressFromEncodedURIComponent(payload)
     if (!json) return null
-    const data = JSON.parse(json) as Partial<ExperimentInput>
-    if (!data || typeof data !== 'object' || data.v !== EXPERIMENT_VERSION) return null
-    if (!data.base || typeof data.base !== 'object') return null
-    if (validateInput(data.base).length > 0) return null
-    const weights = Array.isArray(data.weights) ? normalizeWeights(data.weights) : []
-    return { v: EXPERIMENT_VERSION, base: data.base, weights }
+    return parseExperiment(JSON.parse(json))
   } catch {
     return null
   }
+}
+
+/**
+ * Valida un experimento **ya parseado** (el JSON de un payload o un lado
+ * de la comparativa A/B, que viaja sin comprimir dentro de `?c=`).
+ *
+ * Compartido por el codec y por `experiment/comparison.ts`, para que los dos
+ * camios exijan lo mismo: versión correcta, datos básicos sin errores y
+ * pesos recortados a sus rangos.
+ */
+export function parseExperiment(value: unknown): ExperimentInput | null {
+  if (!value || typeof value !== 'object') return null
+  const data = value as Partial<ExperimentInput>
+  if (data.v !== EXPERIMENT_VERSION) return null
+  if (!data.base || typeof data.base !== 'object') return null
+  if (validateInput(data.base).length > 0) return null
+  const weights = Array.isArray(data.weights) ? normalizeWeights(data.weights) : []
+  return { v: EXPERIMENT_VERSION, base: data.base, weights }
 }
 
 /** URL absoluta del experimento: `<origin>/experimentacion?e=<payload>`. */
