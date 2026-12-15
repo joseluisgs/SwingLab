@@ -156,6 +156,8 @@ const CARDS: SectionId[] = [
 .sl-card {
   position: relative;
   display: grid;
+  /* columna encogible: los hijos miden lo que mide la tarjeta (E11 en CI) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-2);
   align-content: start;
   padding: var(--sl-space-4);
