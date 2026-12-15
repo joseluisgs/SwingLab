@@ -22,6 +22,7 @@ test('E10 · los objetivos táctiles miden al menos 44 px', async ({ page }, tes
     'E10 aplica solo a proyectos móviles',
   )
 
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/', { waitUntil: 'networkidle' })
   // las tipografías cambian el tamaño de los botones: se espera a que carguen
   await page.evaluate(() => document.fonts.ready)
@@ -78,6 +79,9 @@ test('E11 · a 320 px ninguna caja se sale de la suya', async ({ page }) => {
   for (const ruta of RUTAS_320) {
     await page.goto(ruta, { waitUntil: 'networkidle' })
     await page.waitForTimeout(300)
+    // las tipografías cambian el tamaño de las cajas: se espera a que carguen
+    // (mismo criterio que E10; sin esto, la suite completa falsea E11)
+    await page.evaluate(() => document.fonts.ready)
 
     const malos = await page.evaluate(() => {
       const fuera = []

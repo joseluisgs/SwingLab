@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BACKUP_APP, BACKUP_VERSION, createBackup, parseBackup, restoreBackup } from './backup'
+import { ANALYSIS_INITIAL } from './analysis/schema'
+import { encodeExperiment } from './experiment/codec'
+import { parseInverse } from './experiment/inverseStore'
+import { EXPERIMENT_VERSION } from './experiment/schema'
 
 /** Copia mínima bien formada. */
 function copia(): string {
@@ -87,5 +91,44 @@ describe('backup', () => {
     expect(localStorage.getItem('swinglab.analysis.comparisons')).toBeNull()
     // …pero las claves que no son de la app no se tocan
     expect(localStorage.getItem('cookie-consent')).toBe('no me toques')
+  })
+
+  it('los informes de Personalización entran en la copia y vuelven enteros', async () => {
+    // la Directa (último + guardados con nombre) y la Inversa (última
+    // búsqueda): las tres claves con las que se guardan sus informes
+    const escena = encodeExperiment({ v: EXPERIMENT_VERSION, base: ANALYSIS_INITIAL, weights: [] })
+    const informes = {
+      'swinglab.experiment.last': escena,
+      'swinglab.experiment.saved': JSON.stringify([
+        { id: 'e1', name: 'Mi informe', payload: escena, at: '2026-12-15T10:00:00.000Z' },
+      ]),
+      'swinglab.inverse.last': JSON.stringify({
+        at: '2026-12-15T10:00:00.000Z',
+        input: escena,
+        targets: { sw: 330 },
+        solutions: [{ id: 'sol-1', weights: [], comparison: {}, complete: true }],
+      }),
+    }
+    for (const [key, value] of Object.entries(informes)) localStorage.setItem(key, value)
+
+    const b = await createBackup()
+    expect(Object.keys(b.local)).toEqual(expect.arrayContaining(Object.keys(informes)))
+    const parsed = parseBackup(JSON.stringify(b))
+    expect(parsed).not.toBeNull()
+
+    // se borra el navegador y se restaura: los informes vuelven
+    localStorage.clear()
+    await restoreBackup(parsed!)
+    expect(localStorage.getItem('swinglab.experiment.last')).toBe(escena)
+    expect(localStorage.getItem('swinglab.experiment.saved')).toContain('Mi informe')
+    expect(parseInverse(localStorage.getItem('swinglab.inverse.last') ?? '')).not.toBeNull()
+  })
+
+  it('rechaza una copia cuyo informe de la Inversa está roto', () => {
+    const roto = JSON.stringify({
+      ...JSON.parse(copia()),
+      local: { 'swinglab.inverse.last': 'esto no es un snapshot' },
+    })
+    expect(parseBackup(roto)).toBeNull()
   })
 })

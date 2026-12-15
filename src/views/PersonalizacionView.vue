@@ -1,14 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import SectionPlaceholder from '@/components/SectionPlaceholder.vue'
+import DirectFlow from '@/components/personalize/DirectFlow.vue'
+import InverseFlow from '@/components/personalize/InverseFlow.vue'
 
 /**
  * Personalización — los DOS flujos en una vista con pestañas (decisión del
  * autor, 08/12/2026): «directa» (las specs + componentes) y «inversa» (el
  * resultado buscado → receta). La fusión completa de los flujos queda
  * anotada como pendiente en `docs/estudio-twu/16-PLAN-IMPLEMENTACION.md`.
+ *
+ * Los dos flujos se montan con `v-show` (no `v-if`) para que al alternar
+ * pestañas no se pierda lo que el usuario lleva montado: la máquina de
+ * estado es compartida (`useCustomizationStore`), pero también la
+ * interfaz —escena, formulario, acordeón, soluciones encontradas—.
+ *
+ * «Aplicar esta receta» de la Inversa escribe en la máquina compartida y
+ * salta a la Directa (emit `applied`), donde el cambio se analiza en vivo.
  *
  * La pestaña vive en `?tab=` para que la URL sea compartible; la ruta
  * antigua `/inversa` redirige aquí (ver `router/index.ts`).
@@ -40,12 +49,17 @@ const TABS: readonly { id: Flow; labelKey: string }[] = [
   { id: 'direct', labelKey: 'sections.personalizacion.tabDirect' },
   { id: 'inverse', labelKey: 'sections.personalizacion.tabInverse' },
 ]
-
-const section = computed(() => (flow.value === 'direct' ? 'personalizacion' : 'inversa'))
 </script>
 
 <template>
   <div class="sl-container sl-rise sl-flow">
+    <!-- cabecera como el resto de vistas: h1 de la sección + entradilla
+         (el smoke E1 espera el h1 en todas las rutas) -->
+    <header class="sl-flow__head">
+      <h1>{{ t('sections.personalizacion.title') }}</h1>
+      <p class="sl-flow__intro">{{ t('sections.personalizacion.text') }}</p>
+    </header>
+
     <!-- misma píldora que el resto de la app: .sl-tablist / .sl-tab de
          lab.css. -->
     <div class="sl-tablist" role="tablist" :aria-label="t('sections.personalizacion.title')">
@@ -63,7 +77,10 @@ const section = computed(() => (flow.value === 'direct' ? 'personalizacion' : 'i
       </button>
     </div>
 
-    <SectionPlaceholder :key="flow" :section="section" />
+    <!-- los DOS flujos quedan montados (v-show): cambiar de pestaña no
+         pierde ni lo montado en la Directa ni las soluciones de la Inversa -->
+    <DirectFlow v-show="flow === 'direct'" />
+    <InverseFlow v-show="flow === 'inverse'" @applied="select('direct')" />
   </div>
 </template>
 
@@ -71,5 +88,18 @@ const section = computed(() => (flow.value === 'direct' ? 'personalizacion' : 'i
 .sl-flow {
   display: grid;
   gap: var(--sl-space-4);
+}
+
+/* Cabecera al estilo de las demás vistas (Experimentación, Análisis). */
+.sl-flow__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-2);
+}
+
+.sl-flow__intro {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--sl-text-mute);
 }
 </style>

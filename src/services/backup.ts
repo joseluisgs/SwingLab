@@ -1,6 +1,7 @@
 import { idbAll, idbReplace } from '@/services/storage/idb'
 import { decodeAnalysis } from '@/services/analysis/codec'
 import { decodeExperiment } from '@/services/experiment/codec'
+import { parseInverse } from '@/services/experiment/inverseStore'
 
 /**
  * Copia de seguridad: exportar e importar **todo** lo que la app guarda en
@@ -68,10 +69,15 @@ const JSON_LIST_KEYS: readonly string[] = [
  * del QR), así que se validan con el **propio codec de la app**: si no
  * decodifica, el fichero no es íntegro — o se estarían restaurando datos
  * que la app no va a poder leer.
+ *
+ * La Inversa entra también (petición del autor, 15/12/2026): su snapshot
+ * se valida con el parser de `inverseStore`, que a su vez pasa el escena
+ * por `decodeExperiment`.
  */
 const PAYLOAD_KEYS: readonly [key: string, decode: (p: string) => unknown][] = [
   ['swinglab.analysis.last', decodeAnalysis],
   ['swinglab.experiment.last', decodeExperiment],
+  ['swinglab.inverse.last', parseInverse],
 ]
 
 /* ------------------------------ exportar ------------------------------ */

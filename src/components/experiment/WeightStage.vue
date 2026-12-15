@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
 import MassDot from '@/components/lab/MassDot.vue'
 import { RACQUET, SVG_PER_CM, cmToX, lateralToY } from '@/components/lab/racquet'
-import { canPair, expandWeight } from '@/services/experiment/compute'
+import { canPair, expandWeight, lateralRAt } from '@/services/experiment/compute'
 import { massText } from '@/services/experiment/mass'
 import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment/schema'
 
@@ -106,8 +106,12 @@ function onDrag(evt: PointerEvent, id: string): void {
   if (!p) return
   const xCm = snap((p.x - RACQUET.buttX) / SVG_PER_CM, POS_RULE)
   // Solo donde el aro da para las dos bolas; en la punta estrecha y en mango
-  // y tope la masa se queda sobre el eje.
-  const rCm = canPair(xCm) ? snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE) : 0
+  // y tope la masa se queda sobre el eje. Donde sí cabe, el plomo NUNCA va
+  // sobre el eje (autor, 15/12/2026): el mínimo es el aro de esa posición,
+  // así que soltar en el centro reparte las dos bolas a izquierda y derecha.
+  const rCm = canPair(xCm)
+    ? Math.max(lateralRAt(xCm), snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE))
+    : 0
   emit('move', id, xCm, rCm)
 }
 
@@ -122,7 +126,7 @@ function onKey(evt: KeyboardEvent, id: string): void {
   const w = props.weights.find((item) => item.id === id)
   if (!w) return
   const step = evt.shiftKey ? 1 : 0.1
-  let { xCm, rCm } = w
+  let { xCm, rCm: rCmRaw } = w
   switch (evt.key) {
     case 'ArrowLeft':
       xCm -= step
@@ -131,10 +135,10 @@ function onKey(evt: KeyboardEvent, id: string): void {
       xCm += step
       break
     case 'ArrowUp':
-      rCm -= step
+      rCmRaw -= step
       break
     case 'ArrowDown':
-      rCm += step
+      rCmRaw += step
       break
     case 'Delete':
     case 'Backspace':
@@ -144,7 +148,9 @@ function onKey(evt: KeyboardEvent, id: string): void {
   }
   evt.preventDefault()
   const nextX = snap(xCm, POS_RULE)
-  emit('move', id, nextX, canPair(nextX) ? snap(rCm, LATERAL_RULE) : 0)
+  // misma regla que al arrastrar: en zona de aro, el lateral no baja del aro
+  const rCm = canPair(nextX) ? Math.max(lateralRAt(nextX), snap(rCmRaw, LATERAL_RULE)) : 0
+  emit('move', id, nextX, rCm)
 }
 
 /** Y de una bola según su lado (0 = sobre el eje). */
