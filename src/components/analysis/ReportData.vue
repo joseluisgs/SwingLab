@@ -117,6 +117,10 @@ const balanceText = computed(() =>
 
 .sl-table__row {
   display: flex;
+  /* wrap: sin él, el mínimo de la fila era etiqueta + valor + badge SUMADOS
+     y con fuentes anchas (CI) la tabla empujaba la tarjeta 19 px fuera de su
+     caja (E11). Con wrap, cuando no cabe, el valor baja a su propia línea. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sl-space-3);
@@ -147,6 +151,8 @@ const balanceText = computed(() =>
   align-items: center;
   gap: var(--sl-space-2);
   margin: 0;
+  /* si la fila se parte, el valor sigue alineado a la derecha */
+  margin-left: auto;
   font-size: var(--sl-text-sm);
   font-weight: var(--sl-weight-medium);
 }

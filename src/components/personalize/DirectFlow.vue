@@ -688,6 +688,9 @@ onMounted(() => {
 
 .sl-card {
   display: grid;
+  /* columna encogible: los hijos miden lo que mide la tarjeta, nunca más
+     (mismo criterio que el panel del QR; E11 en CI, 15/12/2026) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-3);
   padding: var(--sl-space-4);
   border-radius: var(--sl-radius-md);

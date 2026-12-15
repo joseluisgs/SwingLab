@@ -315,6 +315,8 @@ const beamProfile = computed(() => {
 /* --------------------------- tarjetas --------------------------- */
 .sl-card {
   display: grid;
+  /* columna encogible: los hijos miden lo que mide la tarjeta (E11 en CI) */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-3);
   padding: var(--sl-space-4);
   border-radius: var(--sl-radius-md);

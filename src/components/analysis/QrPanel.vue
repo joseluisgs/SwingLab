@@ -178,6 +178,7 @@ watch(shareUrl, render)
               v-model="name"
               class="sl-qr__input"
               type="text"
+              size="1"
               maxlength="40"
               :placeholder="input?.alias || t('analysis.save.saveAs')"
             />
@@ -198,6 +199,12 @@ watch(shareUrl, render)
 <style scoped>
 .sl-qr {
   display: grid;
+  /* La columna puede encogerse por debajo de su contenido: a 320 px el suelo
+     lo ponía el ancho intrínseco del input (20 caracteres, más ancho con las
+     fuentes de Linux) y la rejilla estiraba los TRES hijos más allá del
+     panel — el fallo de E11 en CI (15/12/2026). Con minmax(0, 1fr) los hijos
+     miden siempre lo que mide la caja. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-3);
   padding: var(--sl-space-4);
   border-radius: var(--sl-radius-md);
@@ -221,10 +228,16 @@ watch(shareUrl, render)
   flex-wrap: wrap;
   gap: var(--sl-space-4);
   align-items: flex-start;
+  /* hijo de rejilla: sin esto, su mínimo (la caja del QR) lo estira más allá
+     del panel en pantallas estrechas */
+  min-width: 0;
 }
 
 .sl-qr__code {
-  flex: 0 0 auto;
+  /* 0 1 auto: la caja del QR puede encoger cuando no cabe entera, en vez de
+     empujar al resto fuera del panel */
+  flex: 0 1 auto;
+  min-width: 0;
   padding: var(--sl-space-2);
   border: 1px solid var(--sl-divider);
   border-radius: var(--sl-radius-sm);
@@ -233,15 +246,17 @@ watch(shareUrl, render)
 
 .sl-qr__img {
   display: block;
-  width: 200px;
-  height: 200px;
+  /* hasta 200 px y, si no hay sitio, encoge manteniendo el cuadrado (los
+     atributos width/height 220 dan la relación de aspecto) */
+  width: min(200px, 100%);
+  height: auto;
 }
 
 .sl-qr__placeholder {
   display: grid;
   place-items: center;
-  width: 200px;
-  height: 200px;
+  width: min(200px, 100%);
+  aspect-ratio: 1;
   font-size: var(--sl-text-sm);
   color: var(--sl-text-subtle);
 }
@@ -276,7 +291,12 @@ watch(shareUrl, render)
 }
 
 .sl-qr__input {
+  /* size="1" en el atributo: el ancho intrínseco por defecto (20 caracteres)
+     era el suelo de todo el panel y crece con la fuente del sistema — en CI
+     (Linux) empujaba el panel 18 px más allá de su caja (E11). Aquí el ancho
+     lo manda el flex, no la fuente. */
   flex: 1 1 160px;
+  width: 100%;
   min-width: 0;
   min-height: var(--sl-tap);
   padding: 0 var(--sl-space-3);
