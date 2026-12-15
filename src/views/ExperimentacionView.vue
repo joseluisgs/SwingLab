@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faMinus, faPlus, faTrash, faUpload, faWrench } from '@fortawesome/free-solid-svg-icons'
+import { faMinus, faPlus, faUpload, faWrench } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import AnalysisForm from '@/components/analysis/AnalysisForm.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
@@ -10,13 +10,13 @@ import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
+import WeightEditor from '@/components/experiment/WeightEditor.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
 import ExperimentComparisonPanel from '@/components/experiment/ExperimentComparisonPanel.vue'
 import ReportData from '@/components/analysis/ReportData.vue'
 import { buildReport, type AnalysisReport } from '@/services/analysis/report'
 import { readLast, saveNamed, writeLast } from '@/services/experiment/store'
 import { formatBalance } from '@/services/physics/units'
-import { zoneAt } from '@/components/lab/racquet'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
 import { TIPS, tipDeltas, tipWeights, type Tip } from '@/services/experiment/tips'
@@ -31,20 +31,10 @@ import {
 import { decodeExperimentPair, experimentPairFromSearch } from '@/services/experiment/comparison'
 import {
   EXPERIMENT_VERSION,
-  LATERAL_RULE,
-  MASS_RULE,
-  POS_RULE,
   type ExperimentInput,
   type PlacedWeight,
 } from '@/services/experiment/schema'
-import {
-  canPair,
-  compareExperiment,
-  expandWeight,
-  lateralRAt,
-  type ExperimentComparison,
-} from '@/services/experiment/compute'
-import { splitMassText } from '@/services/experiment/mass'
+import { compareExperiment, type ExperimentComparison } from '@/services/experiment/compute'
 
 /**
  * Experimentación (decisión del autor, 08/12/2026) — tres pestañas:
@@ -126,8 +116,9 @@ function onPickRacquet(entry: RacquetEntry): void {
  * el botón dejaba los pesos y el informe en pantalla).
  */
 function resetExperiment(): void {
-  clearWeights()
-  draft.value = { id: '', massG: 2, xCm: 54, rCm: lateralRAt(54) }
+  weights.value = []
+  selectedId.value = null
+  editorRef.value?.reset()
   scanError.value = false
   tab.value = 'data'
   if (window.location.search) {
@@ -158,44 +149,13 @@ function onScan(text: string): void {
 
 /* --------------------------------- pesos --------------------------------- */
 
+/** Lista de colocaciones y la seleccionada: el resto del estado vive en
+ *  `WeightEditor` (pieza compartida con la Directa, 15/12/2026). */
 const weights = ref<PlacedWeight[]>([])
 const selectedId = ref<string | null>(null)
-let seq = 0
 
-function newId(): string {
-  seq += 1
-  return `w${seq}`
-}
-
-/** Estado del «añadir» cuando no hay nada seleccionado. */
-const draft = ref<PlacedWeight>({ id: '', massG: 2, xCm: 54, rCm: lateralRAt(54) })
-
-/** La colocación que se está editando, o `null` para estar preparando una nueva. */
-const editing = computed(() => weights.value.find((w) => w.id === selectedId.value) ?? null)
-
-function select(id: string): void {
-  selectedId.value = id
-}
-
-function deselect(): void {
-  selectedId.value = null
-}
-
-function addWeight(): void {
-  const w: PlacedWeight = { ...draft.value, id: newId() }
-  weights.value = [...weights.value, w]
-  selectedId.value = w.id
-}
-
-function removeWeight(id: string): void {
-  weights.value = weights.value.filter((w) => w.id !== id)
-  if (selectedId.value === id) selectedId.value = null
-}
-
-function clearWeights(): void {
-  weights.value = []
-  selectedId.value = null
-}
+/** Referencia al editor, para reiniciar su estado interno. */
+const editorRef = ref<InstanceType<typeof WeightEditor> | null>(null)
 
 /**
  * «Aplicar receta» (consejos): coloca en la escena los pesos del consejo —
@@ -205,52 +165,8 @@ function clearWeights(): void {
 function aplicarReceta(tip: Tip): void {
   weights.value = tipWeights(tip).map((w) => ({ ...w }))
   selectedId.value = null
-  posicionForzada.value = null
+  editorRef.value?.reset()
   tab.value = 'weights'
-}
-
-/** Mueve una colocación arrastrándola en el lienzo. */
-function onMove(id: string, xCm: number, rCm: number): void {
-  // arrastrar es decidir a mano: la posición deja de ser una píldora
-  posicionForzada.value = null
-  // la posición llega hasta el final de la raqueta; donde el aro ya no da
-  // para las dos bolas, la masa se queda sobre el eje
-  const r = canPair(xCm) ? rCm : 0
-  weights.value = weights.value.map((w) => (w.id === id ? { ...w, xCm, rCm: r } : w))
-}
-
-/** Actualiza un campo de la colocación seleccionada. */
-function patch(partial: Partial<PlacedWeight>): void {
-  const id = selectedId.value
-  if (!id) {
-    draft.value = { ...draft.value, ...partial }
-    return
-  }
-  weights.value = weights.value.map((w) => (w.id === id ? { ...w, ...partial } : w))
-}
-
-/**
- * Cambia la posición. Si la lateral estaba **en su valor automático** (pegada
- * al aro), la nueva posición la vuelve a calcular; si el usuario la había
- * movido a mano, se respeta su decisión — salvo que la posición deje de
- * admitir pareja (punta estrecha, mango), donde vuelve al eje.
- */
-function patchX(xCm: number): void {
-  const id = selectedId.value
-  const base = id ? (weights.value.find((w) => w.id === id) ?? draft.value) : draft.value
-  const auto = base.rCm === lateralRAt(base.xCm)
-  const r = auto ? lateralRAt(xCm) : canPair(xCm) ? base.rCm : 0
-  if (!id) {
-    draft.value = { ...draft.value, xCm, rCm: r }
-    return
-  }
-  weights.value = weights.value.map((w) => (w.id === id ? { ...w, xCm, rCm: r } : w))
-}
-
-/** El lateral solo existe donde el aro da para las dos bolas; si no, al eje. */
-function patchR(rCm: number): void {
-  const x = editing.value?.xCm ?? draft.value.xCm
-  patch({ rCm: canPair(x) ? rCm : 0 })
 }
 
 /* ------------------------------- lecturas -------------------------------- */
@@ -267,6 +183,22 @@ const experimentInput = computed<ExperimentInput>(() => ({
   base: base.value,
   weights: weights.value,
 }))
+
+/**
+ * Rótulo de la ficha de partida que encabeza el editor («partes de 300,0 g
+ * encordada»): sin él, el peso de la ficha se lee como si ya incluyera lo
+ * que no está montado. `null` mientras no haya comparación.
+ */
+const stateText = computed<string | null>(() => {
+  const c = comparison.value
+  if (!c) return null
+  return t('experiment.weights.state', {
+    mass: fmt(c.before.massG, 1),
+    state: base.value.montaje.strung
+      ? t('experiment.weights.stateStrung')
+      : t('experiment.weights.stateUnstrung'),
+  })
+})
 
 /**
  * Guarda el experimento actual con nombre en este dispositivo.
@@ -366,111 +298,7 @@ const readouts = computed(() => {
   ]
 })
 
-const zoneLabel = computed(() => {
-  const x = editing.value?.xCm ?? draft.value.xCm
-  return t(`learn.zone.${zoneAt(x)}`)
-})
-
-const lateralEnabled = computed(() => {
-  const x = editing.value?.xCm ?? draft.value.xCm
-  return canPair(x)
-})
-
-const massValue = computed({
-  get: () => editing.value?.massG ?? draft.value.massG,
-  set: (v: number) => patch({ massG: v }),
-})
-
-/** Masa a paso de 0,1 g con los botones del campo (sin deslizador). */
-function pasoMasa(dir: -1 | 1): void {
-  const next = Math.round((massValue.value + dir * MASS_RULE.step) * 10) / 10
-  massValue.value = Math.min(MASS_RULE.max, Math.max(MASS_RULE.min, next))
-}
-
-/** El campo solo acepta números: lo vacío no pone la masa a 0. */
-function onMassInput(evt: Event): void {
-  const el = evt.target as HTMLInputElement
-  if (el.value === '') return
-  const v = Number(el.value)
-  if (Number.isFinite(v)) massValue.value = v
-}
-
-/** Al salir del campo, el valor se recorta al rango y el texto se recompone. */
-function clampMass(evt: Event): void {
-  const el = evt.target as HTMLInputElement
-  if (el.value === '') {
-    el.value = String(massValue.value)
-    return
-  }
-  massValue.value = Math.min(MASS_RULE.max, Math.max(MASS_RULE.min, Number(el.value)))
-  el.value = String(massValue.value)
-}
-
-const posValue = computed({
-  get: () => editing.value?.xCm ?? draft.value.xCm,
-  set: (v: number) => patchX(v),
-})
-
-const lateralValue = computed({
-  get: () => editing.value?.rCm ?? draft.value.rCm,
-  set: (v: number) => patchR(v),
-})
-
-/* ------------------- atajos de nodo (idea del «mod lab») ------------------- */
-
-/**
- * Nodos con nombre: la misma idea que el simulador que pasó el autor — en
- * lugar de arrastrar, se preselecciona una posición conocida (12 en punto,
- * 10 y 2, 3 y 9, garganta, tapón del puño) y el usuario solo elige la masa.
- */
-const NODOS = [
-  { id: 'tip', xCm: 67, rCm: 0 },
-  { id: 'upper', xCm: 60, rCm: lateralRAt(60) },
-  { id: 'wide', xCm: 51, rCm: lateralRAt(51) },
-  { id: 'throat', xCm: 35, rCm: 0 },
-  { id: 'butt', xCm: 2, rCm: 0 },
-] as const
-
-/** Nodo que coincide con la posición actual (para marcarlo como activo). */
-const nodoActivo = computed(() => {
-  const x = posValue.value
-  const r = lateralValue.value
-  return NODOS.find((n) => Math.abs(n.xCm - x) < 0.05 && Math.abs(n.rCm - r) < 0.05)?.id ?? null
-})
-
-/**
- * Modo de la posición (decisión del autor, 11/12/2026): con una píldora
- * elegida **no hay deslizadores** de posición ni de lateral; solo aparecen en
- * «Posición libre».
- *
- *  · `true`  → el usuario ha pulsado «Posición libre»;
- *  · `false` → ha pulsado una píldora;
- *  · `null`  → sin decisión (arrastre o carga): se decide solo, según si la
- *              posición coincide con alguna píldora.
- */
-const posicionForzada = ref<boolean | null>(null)
-
-/**
- * ¿Se muestran activos los deslizadores de posición y de lateral?
- *
- * Solo se apagan al pulsar una píldora. **No se ocultan**: si desaparecen, la
- * fila salta y el arrastre se corta a mitad (bug del autor, 11/12/2026: «los
- * controles se mueven» y «el deslizador se vuelve loco»). Arrastrar pone la
- * decisión a `null` y los vuelve a dejar operativos.
- */
-const libre = computed(() => posicionForzada.value !== false || nodoActivo.value === null)
-
-/** Píldora «Posición libre»: vuelven los deslizadores. */
-function aplicarLibre(): void {
-  posicionForzada.value = true
-}
-
-/** Preselecciona un nodo: pone posición y lateral; la masa la elige él. */
-function aplicarNodo(n: (typeof NODOS)[number]): void {
-  posicionForzada.value = false
-  posValue.value = n.xCm
-  lateralValue.value = n.rCm
-}
+/* ------------------- atajos de nodo: en `WeightEditor` ------------------- */
 
 function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: 'auto' })
@@ -485,8 +313,6 @@ function loadLast(): void {
   if (!last) return
   base.value = last.base
   weights.value = last.weights
-  // los ids restaurados no deben chocar con los que salgan del contador
-  seq = last.weights.reduce((max, w) => Math.max(max, Number(w.id.slice(1)) || 0), seq)
   scanError.value = false
   offerSaved.value = false
   tab.value = 'weights'
@@ -497,8 +323,6 @@ function loadLast(): void {
 function loadExperiment(next: ExperimentInput): void {
   base.value = next.base
   weights.value = next.weights
-  // los ids restaurados no deben chocar con los que salgan del contador
-  seq = next.weights.reduce((max, w) => Math.max(max, Number(w.id.slice(1)) || 0), seq)
   scanError.value = false
   selectedId.value = null
   offerSaved.value = false
@@ -700,231 +524,18 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
     <!-- ======================= pestaña: pesos ======================= -->
     <template v-else-if="tab === 'weights'">
       <div class="sl-card">
-        <!-- pista de la pestaña Pesos: con raqueta elegida no se habla de la
-             ficha de fábrica (no es la que está en pantalla) -->
-        <p class="sl-exp__hint">
-          {{ picked ? t('experiment.weights.hintChosen') : t('experiment.weights.hint') }}
-        </p>
-
-        <WeightStage
-          :weights="weights"
-          :selected-id="selectedId"
-          :locale="settings.locale"
-          :alt="t('experiment.weights.stageAlt')"
+        <!-- editor de colocaciones: pieza compartida con la pantalla
+             Directa de Personalización (15/12/2026) -->
+        <WeightEditor
+          ref="editorRef"
+          v-model:weights="weights"
+          v-model:selected-id="selectedId"
           :strung="base.montaje.strung"
           :overgrip="base.montaje.overgrip"
-          @select="select"
-          @move="onMove"
+          :hint="picked ? t('experiment.weights.hintChosen') : t('experiment.weights.hint')"
+          :state="stateText"
+          @start-new="startNew"
         />
-
-        <!-- estado de la raqueta de partida: sin este rótulo, el peso de la
-             ficha se lee como si ya incluyera lo que no está montado -->
-        <p v-if="comparison" class="sl-exp__state">
-          {{
-            t('experiment.weights.state', {
-              mass: fmt(comparison.before.massG, 1),
-              state: base.montaje.strung
-                ? t('experiment.weights.stateStrung')
-                : t('experiment.weights.stateUnstrung'),
-            })
-          }}
-        </p>
-
-        <!-- posición: mismos tabs-píldora que Aprendizaje y las secciones de
-             Datos/Pesos/Consejos (.sl-tablist / .sl-tab de lab.css, 12/12/2026);
-             los deslizadores solo se activan en «Posición libre» -->
-        <div class="sl-exp__pos">
-          <span class="sl-exp__posLabel">{{ t('experiment.weights.positionLabel') }}</span>
-          <div class="sl-tablist" role="group" :aria-label="t('experiment.weights.nodesLabel')">
-            <button
-              v-for="n in NODOS"
-              :key="n.id"
-              type="button"
-              class="sl-tab sl-exp__node"
-              :class="{ 'is-active': !libre && nodoActivo === n.id }"
-              :aria-pressed="!libre && nodoActivo === n.id"
-              @click="aplicarNodo(n)"
-            >
-              {{ t(`experiment.weights.nodes.${n.id}`) }}
-            </button>
-            <button
-              type="button"
-              class="sl-tab sl-exp__node"
-              :class="{ 'is-active': libre }"
-              :aria-pressed="libre"
-              @click="aplicarLibre"
-            >
-              {{ t('experiment.weights.nodes.free') }}
-            </button>
-          </div>
-          <!-- con una píldora no hay deslizador: aquí se ve la posición que
-               ha fijado la píldora -->
-          <p v-if="!libre" class="sl-exp__posValue sl-num">
-            {{ fmt(posValue, 1) }} cm · {{ zoneLabel }}
-          </p>
-        </div>
-
-        <!-- control único: edita la seleccionada o prepara la siguiente -->
-        <div class="sl-exp__controls">
-          <!-- masa: campo con botones de ±0,1 g. Sin deslizador (decisión del
-               autor, 11/12/2026): el rango es de 0,1 a 5 g y el deslizador
-               medía 668 px en un modo y 128 px en el otro -->
-          <fieldset class="sl-exp__group sl-exp__group--mass">
-            <legend>
-              {{ t('experiment.weights.mass') }}:
-              <strong class="sl-num">{{ fmt(massValue, 1) }} g</strong>
-            </legend>
-            <div class="sl-exp__row">
-              <button
-                type="button"
-                class="sl-exp__step"
-                :disabled="massValue <= MASS_RULE.min"
-                :aria-label="t('experiment.weights.stepDown')"
-                @click="pasoMasa(-1)"
-              >
-                <FontAwesomeIcon :icon="faMinus" aria-hidden="true" />
-              </button>
-              <input
-                :value="massValue"
-                class="sl-exp__number sl-num"
-                type="number"
-                inputmode="decimal"
-                :min="MASS_RULE.min"
-                :max="MASS_RULE.max"
-                :step="MASS_RULE.step"
-                :aria-label="t('experiment.weights.mass')"
-                @input="onMassInput"
-                @blur="clampMass"
-              />
-              <span class="sl-exp__unit" aria-hidden="true">g</span>
-              <button
-                type="button"
-                class="sl-exp__step"
-                :disabled="massValue >= MASS_RULE.max"
-                :aria-label="t('experiment.weights.stepUp')"
-                @click="pasoMasa(1)"
-              >
-                <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
-              </button>
-            </div>
-          </fieldset>
-
-          <fieldset
-            class="sl-exp__group sl-exp__group--grow"
-            :disabled="!libre"
-            :aria-hidden="!libre"
-          >
-            <legend>
-              {{ t('experiment.weights.position') }}:
-              <strong class="sl-num">{{ fmt(posValue, 1) }} cm</strong>
-              · {{ zoneLabel }}
-            </legend>
-            <input
-              :value="posValue"
-              class="sl-exp__range"
-              type="range"
-              :min="POS_RULE.min"
-              :max="POS_RULE.max"
-              :step="POS_RULE.step"
-              :aria-label="t('experiment.weights.position')"
-              @input="posValue = Number(($event.target as HTMLInputElement).value)"
-            />
-          </fieldset>
-
-          <fieldset
-            class="sl-exp__group sl-exp__group--grow"
-            :disabled="!lateralEnabled"
-            :aria-hidden="!lateralEnabled"
-          >
-            <legend>
-              {{ t('experiment.weights.lateral') }}:
-              <strong class="sl-num">
-                {{ lateralEnabled ? `${fmt(lateralValue, 1)} cm` : t('experiment.weights.axis') }}
-              </strong>
-            </legend>
-            <input
-              :value="lateralValue"
-              class="sl-exp__range"
-              type="range"
-              min="0"
-              :max="LATERAL_RULE.max"
-              :step="LATERAL_RULE.step"
-              :aria-label="t('experiment.weights.lateral')"
-              @input="lateralValue = Number(($event.target as HTMLInputElement).value)"
-            />
-          </fieldset>
-
-          <!-- acciones en SU PROPIA FILA: dentro de la fila de controles, el
-               botón «Añadir peso» (uno solo) repartía el espacio distinto que
-               «Dejar de editar + Quitar» y toda la fila cambiaba de ancho
-               (medido: 352 ↔ 251 px; petición del autor, 11/12/2026) -->
-        </div>
-
-        <div class="sl-exp__actions">
-          <button v-if="editing" type="button" class="sl-btn sl-btn--ghost" @click="deselect">
-            {{ t('experiment.weights.deselect') }}
-          </button>
-          <button
-            v-if="editing"
-            type="button"
-            class="sl-btn sl-btn--ghost"
-            @click="removeWeight(editing.id)"
-          >
-            <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
-            {{ t('experiment.weights.remove') }}
-          </button>
-          <button v-else type="button" class="sl-btn sl-btn--primary" @click="addWeight">
-            <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
-            {{ t('experiment.weights.add') }}
-          </button>
-        </div>
-
-        <div v-if="weights.length === 0" class="sl-exp__empty">
-          {{ t('experiment.weights.empty') }}
-        </div>
-
-        <ul v-else class="sl-exp__list">
-          <li
-            v-for="w in weights"
-            :key="w.id"
-            class="sl-exp__item"
-            :class="{ 'is-selected': w.id === selectedId }"
-          >
-            <button type="button" class="sl-exp__pick" @click="select(w.id)">
-              <span class="sl-num">
-                <template v-if="expandWeight(w)[0]?.paired">
-                  {{
-                    t('experiment.weights.twoBalls', {
-                      mass: splitMassText(w.massG, settings.locale),
-                    })
-                  }}
-                </template>
-                <template v-else>{{ fmt(w.massG, 1) }} g</template>
-                · {{ fmt(w.xCm, 1) }} cm · {{ t(`learn.zone.${zoneAt(w.xCm)}`) }} ·
-                {{ w.rCm > 0 ? `${fmt(w.rCm, 1)} cm` : t('experiment.weights.axis') }}
-              </span>
-            </button>
-            <button
-              type="button"
-              class="sl-exp__remove"
-              :aria-label="t('experiment.weights.remove')"
-              @click="removeWeight(w.id)"
-            >
-              <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
-            </button>
-          </li>
-          <li class="sl-exp__item sl-exp__item--clear">
-            <button type="button" class="sl-btn sl-btn--ghost" @click="clearWeights">
-              <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
-              {{ t('experiment.weights.clear') }}
-            </button>
-            <!-- empezar de cero SIN irse a la pestaña de datos -->
-            <button type="button" class="sl-btn sl-btn--ghost" @click="startNew">
-              <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
-              {{ t('experiment.weights.new') }}
-            </button>
-          </li>
-        </ul>
 
         <!-- lecturas: antes → después, en vivo. Van DESPUÉS de la lista de
              pesos, que es lo que pidió el autor (11/12/2026) -->
@@ -1186,225 +797,6 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 /* El aspecto de los botones lo manda `.sl-tablist` / `.sl-tab` de lab.css:
    aquí solo va la barra pegajosa. */
 
-/* --------------------------------- controles --------------------------------- */
-
-/* Estado de la raqueta de partida: sin este rótulo, el peso de la ficha se
-   lee como si ya incluyera lo que no está montado. Centrado, igual que las
-   píldoras y los botones (petición del autor, 12/12/2026). */
-.sl-exp__state {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-  text-align: center;
-}
-
-/* Bloque de posición: rótulo, píldoras y la posición que fija la píldora. */
-.sl-exp__pos {
-  display: grid;
-  gap: var(--sl-space-2);
-  justify-items: center;
-}
-
-.sl-exp__posLabel {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-/* Píldoras de posición: el aspecto lo manda `.sl-tablist` / `.sl-tab` de
-   lab.css (mismos tabs que Aprendizaje y las secciones de Datos, Pesos y
-   Consejos, 12/12/2026). `.sl-exp__node` queda SOLO como gancho de test. */
-
-/* Posición que ha fijado la píldora: con ella no hay deslizador que la
-   muestre, así que va en su propia línea. */
-.sl-exp__posValue {
-  margin: 0;
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-exp__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-3);
-  /* todas las cajas a la misma altura: antes cada una llevaba la suya y los
-     controles no quedaban en línea (petición del autor, 11/12/2026) */
-  align-items: stretch;
-  /* centrado como el resto de la pestaña (píldoras, rótulos): cuando la fila
-     se parte en resoluciones pequeñas, las cajas quedan sueltas a la
-     izquierda y el desbarajuste era enorme (autor, 12/12/2026) */
-  justify-content: center;
-}
-
-.sl-exp__group {
-  display: grid;
-  /* el control, abajo del todo: así las tres filas quedan alineadas aunque
-     una leyenda («Masa…») se parta en dos líneas */
-  align-content: end;
-  gap: var(--sl-space-2);
-  min-width: min(100%, 15rem);
-  margin: 0;
-  padding: var(--sl-space-3);
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-md);
-}
-
-.sl-exp__group--grow {
-  flex: 1 1 15rem;
-}
-
-/* masa: caja de ANCHO FIJO — no debe estirarse ni encogerse según lo que
-   diga la leyenda (medido: 272 ↔ 372 px según el reparto, y eso movía el
-   resto de la fila; petición del autor, 11/12/2026) */
-.sl-exp__group--mass {
-  flex: 0 0 auto;
-  width: min(100%, 17rem);
-  min-width: min(100%, 17rem);
-}
-
-.sl-exp__group legend {
-  padding-inline: var(--sl-space-1);
-  font-size: var(--sl-text-sm);
-  color: var(--sl-text-mute);
-}
-
-.sl-exp__group:disabled {
-  opacity: 0.55;
-}
-
-.sl-exp__range {
-  width: 100%;
-}
-
-/* masa: el deslizador y el campo numérico van de la mano, para poder
-   teclear «0,3» sin apartar la vista del control. Los dos se apoyan en la
-   MISMA línea de abajo: el campo es más alto que el deslizador y, centrado,
-   lo dejaba 14 px por encima de los otros dos (petición del autor).
-   Los botones van CENTRADOS dentro de la caja (petición del autor,
-   12/12/2026): la caja mide 17 rem y los cuatro elementos no la llenan. */
-.sl-exp__row {
-  display: flex;
-  gap: var(--sl-space-2);
-  align-items: center;
-  justify-content: center;
-}
-
-/* botones ± del campo de masa: 44 px, toque cómodo en móvil */
-.sl-exp__step {
-  display: inline-grid;
-  place-items: center;
-  width: var(--sl-tap);
-  height: var(--sl-tap);
-  flex: 0 0 auto;
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-control);
-  color: var(--sl-text);
-  font-size: var(--sl-text-lg);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.sl-exp__step:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.sl-exp__unit {
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-sm);
-}
-
-.sl-exp__row .sl-exp__range {
-  flex: 1;
-  min-width: 0;
-}
-
-.sl-exp__number {
-  width: 6rem;
-  min-height: var(--sl-tap);
-  padding-inline: var(--sl-space-2);
-  border: 1px solid var(--sl-border);
-  border-radius: var(--sl-radius-sm, var(--sl-radius-md));
-  background: var(--sl-bg);
-  color: var(--sl-text);
-  font: inherit;
-  text-align: center;
-}
-
-.sl-exp__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sl-space-2);
-  /* fila propia: siempre en el mismo sitio, con el mismo ancho, y centrada
-     como el resto de la pestaña (petición del autor, 12/12/2026) */
-  justify-content: center;
-  margin-top: var(--sl-space-3);
-}
-
-/* --------------------------------- lista --------------------------------- */
-
-.sl-exp__empty {
-  padding: var(--sl-space-4);
-  border: 1px dashed var(--sl-border);
-  border-radius: var(--sl-radius-md);
-  color: var(--sl-text-mute);
-  text-align: center;
-}
-
-.sl-exp__list {
-  display: grid;
-  gap: var(--sl-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sl-exp__item {
-  display: flex;
-  align-items: center;
-  gap: var(--sl-space-2);
-  padding: var(--sl-space-1) var(--sl-space-2);
-  border-radius: var(--sl-radius-md);
-  background: var(--sl-control);
-}
-
-.sl-exp__item.is-selected {
-  outline: 2px solid var(--sl-accent);
-}
-
-.sl-exp__item--clear {
-  justify-content: center;
-  background: transparent;
-}
-
-.sl-exp__pick {
-  flex: 1;
-  min-height: var(--sl-tap);
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sl-exp__remove {
-  display: inline-grid;
-  place-items: center;
-  width: var(--sl-tap);
-  height: var(--sl-tap);
-  border: none;
-  border-radius: var(--sl-radius-pill);
-  background: transparent;
-  color: var(--sl-text-mute);
-  font-size: var(--sl-text-lg);
-  cursor: pointer;
-}
-
-.sl-exp__remove:hover {
-  color: var(--sl-danger, var(--sl-text));
-}
-
 /* --------------------------------- lecturas --------------------------------- */
 
 .sl-readouts {
@@ -1521,33 +913,6 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
 @media (max-width: 700px) {
   .sl-tips__grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Controles de Pesos en configuraciones pequeñas: los TRES cajas uno debajo
-   del otro y las dos de deslizador con el mismo ancho. Medido: la fila se
-   partía en 2+1 (masa y posición arriba, lateral a todo el ancho abajo) entre
-   760 y 860 px de ventana, y las cajas salían 272 / 412 / 696 (petición del
-   autor, 11 y 12/12/2026). Por debajo de 879 px todo va apilado. */
-@media (max-width: 879px) {
-  .sl-exp__controls {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  /* en columna, el flex-basis sería la ALTURA: hay que anularlo */
-  .sl-exp__group,
-  .sl-exp__group--grow {
-    flex: 0 0 auto;
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* la masa no es un deslizador: se queda en su ancho y se centra */
-  .sl-exp__group--mass {
-    flex: 0 0 auto;
-    width: min(100%, 17rem);
-    min-width: 0;
   }
 }
 

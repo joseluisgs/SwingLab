@@ -11,9 +11,9 @@ import type { ExperimentInput } from '@/services/experiment/schema'
 import type { ExperimentComparison } from '@/services/experiment/compute'
 import { expandWeight } from '@/services/experiment/compute'
 import { splitMassText } from '@/services/experiment/mass'
-import { BALANCE_RULE, TYPICAL, WEIGHT_RULE } from '@/services/analysis/schema'
+import { useExperimentBars, useExperimentSummary } from '@/services/experiment/effects'
 import { zoneAt } from '@/components/lab/racquet'
-import { balanceMmToPoints, formatBalance, roundTo } from '@/services/physics/units'
+import { formatBalance } from '@/services/physics/units'
 import { useRacquetsStore } from '@/stores/racquets'
 
 /**
@@ -122,93 +122,15 @@ const totalAdded = computed(() => c.value.after.massG - c.value.before.massG)
 
 /* -------------------------- cómo se comporta -------------------------- */
 
-interface BarSpec {
-  id: string
-  label: string
-  value: number
-  ghost: number
-  min: number
-  max: number
-  typical: readonly [number, number] | undefined
-  unit: string
-  decimals: number
-}
-
-/** Barra del balance en la unidad del modo configurado (cm o pts HL). */
-function balanceBar(): BarSpec {
-  const k = settings.units === 'metric' ? 10 : 25.4
-  const unit = settings.units === 'metric' ? t('analysis.unit.cm') : 'in'
-  const base = {
-    id: 'balance',
-    label: t('analysis.field.balance'),
-    min: BALANCE_RULE.min / k,
-    max: BALANCE_RULE.max / k,
-    typical: [TYPICAL.balanceMm[0] / k, TYPICAL.balanceMm[1] / k] as readonly [number, number],
-    unit,
-    decimals: 1,
-  }
-  if (settings.balance === 'points') {
-    const lengthMm = lengthCm.value * 10
-    const toPts = (mm: number): number => balanceMmToPoints(lengthMm, mm)
-    return {
-      ...base,
-      value: roundTo(toPts(c.value.after.balanceCm * 10), 1),
-      ghost: roundTo(toPts(c.value.before.balanceCm * 10), 1),
-      min: roundTo(toPts(BALANCE_RULE.max), 1),
-      max: roundTo(toPts(BALANCE_RULE.min), 1),
-      typical: [roundTo(toPts(TYPICAL.balanceMm[1]), 1), roundTo(toPts(TYPICAL.balanceMm[0]), 1)],
-      unit: t('analysis.unit.pt'),
-    }
-  }
-  return {
-    ...base,
-    value: c.value.after.balanceCm / (settings.units === 'metric' ? 1 : 2.54),
-    ghost: c.value.before.balanceCm / (settings.units === 'metric' ? 1 : 2.54),
-    decimals: settings.units === 'metric' ? 1 : 2,
-  }
-}
-
-const bars = computed<BarSpec[]>(() => {
-  const strung = props.input.base.montaje.strung
-  const before = c.value.before
-  const after = c.value.after
-  return [
-    {
-      id: 'mass',
-      label: t('learn.metric.weight'),
-      value: after.massG,
-      ghost: before.massG,
-      min: WEIGHT_RULE.min,
-      max: WEIGHT_RULE.max,
-      typical: TYPICAL.weightG[strung ? 'strung' : 'unstrung'],
-      unit: t('analysis.unit.g'),
-      decimals: 1,
-    },
-    balanceBar(),
-    {
-      id: 'sw',
-      label: t('learn.metric.sw'),
-      value: after.sw,
-      ghost: before.sw,
-      min: 100,
-      max: 380,
-      typical: TYPICAL.sw[strung ? 'strung' : 'unstrung'],
-      unit: t('analysis.unit.kgcm2'),
-      decimals: 1,
-    },
-    {
-      id: 'tw',
-      label: t('learn.metric.tw'),
-      value: after.tw,
-      ghost: before.tw,
-      min: 1,
-      max: 25,
-      typical: TYPICAL.tw,
-      unit: t('analysis.unit.kgcm2'),
-      decimals: 2,
-    },
-  ]
-})
+/**
+ * Mismas barras que la pantalla Directa de Personalización
+ * (`services/experiment/effects.ts`): la lógica vive ahí para que los dos
+ * sitios pinten lo mismo sin duplicar escalas ni bandas típicas.
+ */
+const bars = useExperimentBars(
+  () => props.comparison,
+  () => props.input,
+)
 
 /* --------------------- diagrama · balance / punto dulce --------------------- */
 
@@ -289,34 +211,8 @@ const url = computed(() => experimentUrl(props.input, window.location.origin))
 
 /* ------------------------- resumen en palabras ------------------------- */
 
-/**
- * Frases en lenguaje natural de **qué ha aportado** el cambio: no las cifras
- * (ya están en las barras), sino lo que significan para quien juega. Solo
- * entran las magnitudes que se han movido de verdad; si ninguna se mueve, se
- * dice de frente que el cambio se nota poco.
- */
-const summary = computed<string[]>(() => {
-  const d = c.value.delta
-  const out: string[] = []
-
-  const push = (key: string, value: string): void => {
-    out.push(t(`experiment.report.effects.${key}`, { value }))
-  }
-
-  /** En «sube/baja» el signo sobra: la dirección ya la lleva el verbo. */
-  const abs = (value: number, decimals: number): string => fmt(Math.abs(value), decimals)
-
-  if (Math.abs(d.sw) >= 1) push(d.sw > 0 ? 'swUp' : 'swDown', abs(d.sw, 1))
-  if (Math.abs(d.tw) >= 0.05) push(d.tw > 0 ? 'twUp' : 'twDown', abs(d.tw, 2))
-  if (Math.abs(d.balanceMm) >= 1)
-    push(d.balanceMm > 0 ? 'balanceUp' : 'balanceDown', `${abs(d.balanceMm, 1)} mm`)
-  if (Math.abs(d.mgrI) >= 0.02) push(d.mgrI > 0 ? 'mgrUp' : 'mgrDown', abs(d.mgrI, 2))
-  if (Math.abs(d.copMm) >= 1) push(d.copMm > 0 ? 'copUp' : 'copDown', `${abs(d.copMm, 1)} mm`)
-  if (Math.abs(d.nodeMm) >= 1) push(d.nodeMm > 0 ? 'nodeUp' : 'nodeDown', `${abs(d.nodeMm, 1)} mm`)
-
-  if (out.length === 0) out.push(t('experiment.report.effects.none'))
-  return out
-})
+/** Mismas frases que la pantalla Directa (`services/experiment/effects.ts`). */
+const summary = useExperimentSummary(() => props.comparison)
 </script>
 
 <template>

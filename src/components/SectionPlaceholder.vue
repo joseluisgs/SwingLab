@@ -20,7 +20,18 @@ import type { SectionId } from '@/types/sections'
  * en `/personalizacion` el contenedor ya está arriba y anidar otro hacía que
  * la caja se saliera del suyo a 320 px (bug medido 11/12/2026).
  */
-const props = defineProps<{ section: SectionId }>()
+const props = withDefaults(
+  defineProps<{
+    section: SectionId
+    /**
+     * Nivel del título. Por defecto `h1` (es el titular de la página);
+     * `/personalizacion` ya lleva el suyo propio, así que ahí el del
+     * placeholder baja a `h2` — un solo `h1` por página (smoke E1).
+     */
+    heading?: 'h1' | 'h2'
+  }>(),
+  { heading: 'h1' },
+)
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -31,7 +42,7 @@ const text = computed(() => t(`sections.${props.section}.text`))
 <template>
   <section class="sl-placeholder sl-rise">
     <p class="sl-placeholder__badge">{{ t('common.soon') }}</p>
-    <h1 class="sl-placeholder__title">{{ title }}</h1>
+    <component :is="heading" class="sl-placeholder__title">{{ title }}</component>
     <p class="sl-placeholder__text">{{ text }}</p>
     <RouterLink class="sl-placeholder__link" :to="{ name: 'home' }">
       ← {{ t('nav.home') }}
@@ -64,8 +75,10 @@ const text = computed(() => t(`sections.${props.section}.text`))
 
 .sl-placeholder__title {
   margin: 0;
-  /* Si aun así faltara sitio, se parte la palabra antes que desbordar
-     (el tamaño ya lo pone el `h1` fluido de `base.css`). */
+  /* Tamaño propio: en /personalizacion el título baja a h2 (la vista ya
+     lleva el suyo) y el titular del placeholder no debe encogerse. Si aun
+     así faltara sitio, se parte la palabra antes que desbordar. */
+  font-size: clamp(1.5rem, 7vw, var(--sl-text-3xl));
   overflow-wrap: anywhere;
 }
 
