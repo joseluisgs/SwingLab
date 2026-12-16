@@ -191,9 +191,9 @@
         "tol": {
           "title": "Tolerancias",
           "weight": "Peso entre raquetas (± g)",
-          "balance": "Balance (± mm)",
-          "sw": "Swingweight (± kg·cm²)",
-          "tw": "Twistweight (± kg·cm²)",
+          "balance": "Balance entre raquetas (± mm)",
+          "sw": "Swingweight entre raquetas (± kg·cm²)",
+          "tw": "Twistweight entre raquetas (± kg·cm²)",
           "both": "el balance y el swingweight",
           "balanceName": "el balance",
           "swName": "el swingweight",
@@ -227,10 +227,10 @@
             "tolerancia": "Aprovecha el margen que fijes arriba: el peso común queda en el mínimo posible y cada raqueta se acerca al objetivo lo que su masa permite."
           },
           "tol": {
-            "weight": "Diferencia de peso máxima admitida entre raquetas del set.",
-            "balance": "Diferencia de balance máxima admitida, en milímetros.",
-            "sw": "Diferencia de swingweight máxima admitida entre raquetas.",
-            "tw": "Diferencia de twistweight máxima admitida entre raquetas."
+            "weight": "Diferencia máxima de peso entre las raquetas del set. A 0 todas pesan lo mismo.",
+            "balance": "Diferencia máxima de balance entre dos raquetas del set (no respecto al objetivo).",
+            "sw": "Diferencia máxima de swingweight entre dos raquetas del set: dos opuestas no pasan de esta cifra.",
+            "tw": "Diferencia máxima de twistweight entre dos raquetas del set."
           },
           "step": "Cada cuántos gramos se redondea la masa al repartirla (0,1 = al decimal).",
           "pro": "Exige twistweight en todas las raquetas y lo iguala como cuarta métrica.",
@@ -264,7 +264,8 @@
           "target": "Objetivo elegido",
           "bottleneck": "Peso común impuesto por",
           "bottleneckTip": "La raqueta que fija el peso común (W*) y la métrica que la está limitando.",
-          "needs": "Masa que le falta a cada raqueta"
+          "needs": "Masa que le falta a cada raqueta",
+          "onlyTargetNote": "Modo «Solo objetivo»: solo se calcula el peso común y la masa que le falta a cada una. Para ver dónde va cada gramo y el esquema de cada raqueta, elige «Con plan» arriba."
         },
         "reason": {
           "empty": "El lote está vacío.",
@@ -305,6 +306,9 @@
           "after": "Después",
           "pair": "dos masas a ±{r} cm del eje",
           "axis": "sobre el eje",
+          "vsTarget": "Frente al objetivo",
+          "deltaOk": "dentro de la tolerancia",
+          "deltaOff": "fuera de la tolerancia",
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
           "summaryTip": "Masa total a añadir en el set, cuántas piezas son y cuántas van en el aro."

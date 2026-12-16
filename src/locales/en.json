@@ -191,9 +191,9 @@
         "tol": {
           "title": "Tolerances",
           "weight": "Weight between racquets (± g)",
-          "balance": "Balance (± mm)",
-          "sw": "Swingweight (± kg·cm²)",
-          "tw": "Twistweight (± kg·cm²)",
+          "balance": "Balance between racquets (± mm)",
+          "sw": "Swingweight between racquets (± kg·cm²)",
+          "tw": "Twistweight between racquets (± kg·cm²)",
           "both": "the balance and the swingweight",
           "balanceName": "the balance",
           "swName": "the swingweight",
@@ -227,10 +227,10 @@
             "tolerancia": "Uses the margin you set above: the common weight stays at the minimum and each racquet gets as close to the target as its mass allows."
           },
           "tol": {
-            "weight": "Maximum weight difference allowed between racquets in the lot.",
-            "balance": "Maximum balance difference allowed, in millimetres.",
-            "sw": "Maximum swingweight difference allowed between racquets.",
-            "tw": "Maximum twistweight difference allowed between racquets."
+            "weight": "Maximum weight difference between the racquets in the lot. At 0 they all weigh the same.",
+            "balance": "Maximum balance difference between two racquets in the lot (not versus the target).",
+            "sw": "Maximum swingweight difference between two racquets in the lot: two opposite ones never go past this figure.",
+            "tw": "Maximum twistweight difference between two racquets in the lot."
           },
           "step": "How often the mass is rounded when it is distributed (0.1 = to the decimal).",
           "pro": "Requires twistweight on every racquet and matches it as a fourth metric.",
@@ -264,7 +264,8 @@
           "target": "Chosen target",
           "bottleneck": "Common weight set by",
           "bottleneckTip": "The racquet that sets the common weight (W*) and the metric holding it back.",
-          "needs": "Mass each racquet is missing"
+          "needs": "Mass each racquet is missing",
+          "onlyTargetNote": "Target only mode: only the common weight and how much each racquet is missing are worked out. To see where every gram goes and each racquet's scheme, pick “With a plan” above."
         },
         "reason": {
           "empty": "The lot is empty.",
@@ -305,6 +306,9 @@
           "after": "After",
           "pair": "two masses at ±{r} cm from the axis",
           "axis": "on the axis",
+          "vsTarget": "Versus the target",
+          "deltaOk": "within tolerance",
+          "deltaOff": "outside tolerance",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
           "summaryTip": "Total mass to add to the set, how many pieces and how many go on the hoop."

@@ -807,7 +807,7 @@ export function solveMatching(
   const reparto = opts.reparto ?? 'live'
   const banned = opts.bannedZones ?? []
   const tol = opts.tolerance
-  const tolW = Math.max(tol.weightG, step > 0 ? step / 2 : 0)
+  const tolW = Math.max(tol.weightG / 2, step > 0 ? step / 2 : 0)
   const empty = (reason: MatchingFailReason): MatchingResult => ({
     feasible: false,
     reason,
@@ -835,10 +835,20 @@ export function solveMatching(
   // caja del usuario manda desde el principio.
   const exacta: MatchingTolerance = { weightG: 0, balanceCm: 0.1, sw: 0.5, tw: 0.5 }
   const modo = opts.igualacion ?? 'exacta'
-  let box = modo === 'exacta' ? exacta : tol
+  // La tolerancia del usuario es «entre raquetas» (el campo se llama «Peso
+  // entre raquetas»): para que dos no se pasen de ella, cada raqueta se
+  // mide contra el objetivo con la MITAD. Sin esto, dos opuestas podían
+  // diferir el doble de la tolerancia (autor, 16/12/2026).
+  const userBox: MatchingTolerance = {
+    weightG: tol.weightG,
+    balanceCm: tol.balanceCm / 2,
+    sw: tol.sw / 2,
+    tw: (tol.tw ?? 0) / 2,
+  }
+  let box = modo === 'exacta' ? exacta : userBox
   let found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
   if (modo === 'exacta' && !found?.eval.feasible) {
-    box = tol
+    box = userBox
     found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
   }
   if (!found) return empty('no-target')
@@ -847,10 +857,10 @@ export function solveMatching(
   // las dos (la de igualación y la del usuario). Si el usuario admite más
   // margen, su palabra manda; si la suya está a cero, manda la caja fina.
   const verif: MatchingTolerance = {
-    weightG: Math.max(box.weightG, tol.weightG),
-    balanceCm: Math.max(box.balanceCm, tol.balanceCm),
-    sw: Math.max(box.sw, tol.sw),
-    tw: Math.max(box.tw ?? 0, tol.tw ?? 0),
+    weightG: Math.max(box.weightG, userBox.weightG),
+    balanceCm: Math.max(box.balanceCm, userBox.balanceCm),
+    sw: Math.max(box.sw, userBox.sw),
+    tw: Math.max(box.tw ?? 0, userBox.tw ?? 0),
   }
 
   const target = found.target

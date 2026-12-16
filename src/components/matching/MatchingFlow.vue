@@ -20,6 +20,7 @@ import type {
   MatchingPlan,
   MatchingResult,
   MatchingTarget,
+  RacquetPlan,
 } from '@/services/matching/matching'
 import { readMatching, writeMatching } from '@/services/matching/matchingStore'
 import type { MatchingSaved, SavedConfig, SavedRacquet } from '@/services/matching/matchingStore'
@@ -465,6 +466,58 @@ const reasonKey = computed(() => {
 const zoneKey = (zone: string): string => `sections.igualacion.flow.zone.${zone}`
 
 const metricKey = (metric: string): string => `sections.igualacion.flow.metric.${metric}`
+
+/* ------------------------- desviación del objetivo ---------------------- */
+
+type Delta = { label: string; value: string; ok: boolean }
+
+/**
+ * Desviación de lo que acaba cada raqueta respecto al objetivo (C4b): el
+ * peso contra el común y las demás métricas contra su tolerancia, para que
+ * se vea de un vistazo si coincide o solo está dentro de la caja.
+ */
+function deltasOf(rp: RacquetPlan): Delta[] {
+  const res = result.value
+  const target = res?.target
+  if (!res || !target) return []
+  const out: Delta[] = []
+  const push = (
+    label: string,
+    got: number | undefined,
+    want: number | undefined,
+    tol: number,
+    unit: string,
+  ): void => {
+    if (got === undefined || want === undefined) return
+    const d = got - want
+    const sign = d > 0.049 ? '+' : d < -0.049 ? '−' : '±'
+    out.push({
+      label,
+      value: `${sign}${fmt(Math.abs(d), 1)}${unit}`,
+      // la tolerancia es «entre raquetas»: contra el objetivo vale la mitad
+      ok: Math.abs(d) <= tol / 2 + 1e-9,
+    })
+  }
+  push(
+    t('sections.igualacion.flow.lot.weightShort'),
+    rp.after.weightG,
+    res.weightTargetG,
+    cfg.tolWeightG,
+    ' g',
+  )
+  push(
+    t('sections.igualacion.flow.lot.balanceShort'),
+    rp.after.balanceCm,
+    target.balanceCm,
+    cfg.tolBalanceMm / 10,
+    ' cm',
+  )
+  push(t('sections.igualacion.flow.lot.swShort'), rp.after.sw, target.sw, cfg.tolSw, UNIT_ST)
+  if (cfg.pro) {
+    push(t('sections.igualacion.flow.lot.twShort'), rp.after.tw, target.tw, cfg.tolTw, UNIT_ST)
+  }
+  return out
+}
 
 /* ------------------------------- resumen ------------------------------- */
 
@@ -1203,6 +1256,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               <strong class="sl-mch__num">+{{ fmt(need.addedG, 1) }} g</strong>
             </li>
           </ul>
+          <p class="sl-mch__small">
+            {{ t('sections.igualacion.flow.result.onlyTargetNote') }}
+          </p>
         </div>
 
         <!-- Planes · hasta 3 alternativas -->
@@ -1257,6 +1313,30 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <!-- desviación de cada métrica frente al objetivo (C4b) -->
+                <div class="sl-mch__deltas">
+                  <p class="sl-mch__label">
+                    {{ t('sections.igualacion.flow.plan.vsTarget') }}
+                  </p>
+                  <ul class="sl-mch__deltasList">
+                    <li
+                      v-for="d in deltasOf(rp)"
+                      :key="d.label"
+                      class="sl-mch__chip"
+                      :class="d.ok ? 'sl-mch__chip--ok' : 'sl-mch__chip--off'"
+                      :title="
+                        d.ok
+                          ? t('sections.igualacion.flow.plan.deltaOk')
+                          : t('sections.igualacion.flow.plan.deltaOff')
+                      "
+                    >
+                      <span class="sl-mch__chipLabel">{{ d.label }}</span>
+                      <strong class="sl-mch__num">{{ d.value }}</strong>
+                      <span aria-hidden="true">{{ d.ok ? '✓' : '✕' }}</span>
+                    </li>
+                  </ul>
                 </div>
 
                 <ul class="sl-mch__adds">
@@ -1876,6 +1956,21 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__table tbody .sl-mch__tr--after td {
   color: var(--sl-after);
   font-weight: var(--sl-weight-medium);
+}
+
+/* Desviación frente al objetivo: el Δ de cada métrica con su veredicto. */
+.sl-mch__deltas {
+  display: grid;
+  gap: var(--sl-space-2);
+}
+
+.sl-mch__deltasList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .sl-mch__adds {
