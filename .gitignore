@@ -48,5 +48,7 @@ public/img/racquet-wm.svg
 # viven en docs/PENDIENTES.md.
 *.ogg
 docs/estudio-twu/matching/00-IDEAS-AUDIO.md
+docs/estudio-twu/matching/01-ANALISIS-GEMINI.md
+docs/estudio-twu/matching/02-ANALISIS-DEEPSEEK.md
 docs/estudio-twu/matching/03-AUDIO-2-CONDICIONAR.md
 docs/estudio-twu/matching/04-AUDIO-3-ESTUDIO-MODIFICACION.md
