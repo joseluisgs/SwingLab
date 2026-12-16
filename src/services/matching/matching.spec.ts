@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest'
+import {
+  solveMatching,
+  type LotRacquet,
+  type MatchingOptions,
+  type MatchingResult,
+} from './matching'
+import { computeBalanceCm } from '@/services/physics/balance'
+import { deltaSw } from '@/services/physics/swingweight'
+import { deltaTw } from '@/services/physics/twistweight'
+import { lateralRAt } from '@/services/experiment/compute'
+
+/**
+ * Tests del motor de matching — la fórmula y el método del doc
+ * `estudio-twu/24-MATCHING-ALGORITMICA.md`:
+ *
+ *  · ley de mínimos y cuello de botella;
+ *  · igualdad de peso entre todas;
+ *  · viabilidad imposible explicada («no se puede bajar el SW»);
+ *  · modo pro con TW;
+ *  · paso discreto (múltiplos del paso);
+ *  · alternativas distintas (frente de Pareto);
+ *  · verificación con LAS MISMAS fórmulas que la app;
+ *  · coste: un lote de 10, instantáneo.
+ */
+
+const TOL = { weightG: 0, balanceCm: 0.2, sw: 1, tw: 0.1 }
+
+const A: LotRacquet = { id: 'A', weightG: 300, balanceCm: 32, sw: 300, tw: 6.4 }
+const B: LotRacquet = { id: 'B', weightG: 301, balanceCm: 32.1, sw: 301, tw: 6.6 }
+
+function opts(over: Partial<MatchingOptions> = {}): MatchingOptions {
+  return { tolerance: TOL, ...over }
+}
+
+/** Todas las piezas de un plan, plana. */
+function pieces(r: MatchingResult) {
+  return r.plans.flatMap((p) => p.perRacquet.flatMap((rp) => rp.additions))
+}
+
+describe('matching · viabilidad y ley de mínimos', () => {
+  it('un lote ya igualado no necesita masa', () => {
+    const r = solveMatching([A, { ...A, id: 'A2' }], opts())
+    expect(r.feasible).toBe(true)
+    expect(r.weightTargetG).toBeCloseTo(300, 6)
+    expect(r.needs.every((n) => n.addedG < 1e-9)).toBe(true)
+    expect(r.plans).toHaveLength(1)
+    expect(r.plans[0]?.pieces).toBe(0)
+    expect(r.plans[0]?.totalAddedG).toBeCloseTo(0, 6)
+  })
+
+  it('la ley de mínimos: el peso del lote lo marca la más pesada y todas igualan', () => {
+    const r = solveMatching([A, B], opts())
+    expect(r.feasible).toBe(true)
+    // la más pesada (B, 301 g) marca el suelo del lote
+    expect(r.weightTargetG).toBeGreaterThanOrEqual(301 - 1e-6)
+    expect(r.weightTargetG).toBeLessThan(301.6)
+    const needA = r.needs.find((n) => n.racquetId === 'A')
+    const needB = r.needs.find((n) => n.racquetId === 'B')
+    expect(needA?.addedG).toBeCloseTo(r.weightTargetG - 300, 6)
+    expect(needB?.addedG).toBeCloseTo(Math.max(0, r.weightTargetG - 301), 6)
+    expect(needB?.addedG).toBeLessThan(0.6)
+    expect(r.bottleneck).not.toBeNull()
+
+    // todas las finales igualan el peso objetivo y cumplen la caja
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        expect(Math.abs(rp.after.weightG - r.weightTargetG)).toBeLessThan(1e-6)
+        expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThanOrEqual(
+          TOL.balanceCm + 1e-9,
+        )
+        expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThanOrEqual(TOL.sw + 1e-9)
+      }
+    }
+  })
+
+  it('si una raqueta está por encima de lo que la caja permite, es inviable y señala al SW', () => {
+    const hi: LotRacquet = { id: 'H', weightG: 300, balanceCm: 32, sw: 310 }
+    const lo: LotRacquet = { id: 'L', weightG: 300, balanceCm: 32, sw: 300 }
+    const r = solveMatching([hi, lo], opts())
+    expect(r.feasible).toBe(false)
+    expect(r.bottleneck?.racquetId).toBe('H')
+    expect(r.bottleneck?.metric).toBe('sw')
+    expect(r.plans).toHaveLength(0)
+  })
+
+  it('con tolerancia de peso de ±1 el lote sigue cuadrando', () => {
+    const r = solveMatching([A, B], opts({ tolerance: { ...TOL, weightG: 1 } }))
+    expect(r.feasible).toBe(true)
+    const pesos = r.plans[0]?.perRacquet.map((rp) => rp.after.weightG) ?? []
+    const spread = Math.max(...pesos) - Math.min(...pesos)
+    expect(spread).toBeLessThanOrEqual(1 + 1e-9)
+  })
+})
+
+describe('matching · alternativas (frente de Pareto)', () => {
+  it('devuelve de 1 a 3 planes, con firmas distintas y piezas válidas', () => {
+    const r = solveMatching([A, B], opts())
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThanOrEqual(1)
+    expect(r.plans.length).toBeLessThanOrEqual(3)
+
+    const firmas = r.plans.map((p) =>
+      p.perRacquet.map((rp) => rp.additions.map((a) => `${a.zone}:${a.massG}`).join(',')).join('|'),
+    )
+    expect(new Set(firmas).size).toBe(firmas.length)
+
+    for (const a of pieces(r)) {
+      // dentro de las reglas de la app: masa por pieza y posición
+      expect(a.massG).toBeGreaterThan(0)
+      expect(a.massG).toBeLessThanOrEqual(5 + 1e-9)
+      expect(a.xCm).toBeGreaterThanOrEqual(0)
+      expect(a.xCm).toBeLessThanOrEqual(68.5)
+      // el lateral es el de la app (donde el aro da, dos bolas)
+      expect(a.rCm).toBeCloseTo(lateralRAt(a.xCm), 6)
+    }
+  })
+
+  it('solo objetivo (reparto none): sin plan, con necesidades', () => {
+    const r = solveMatching([A, B], opts({ reparto: 'none' }))
+    expect(r.feasible).toBe(true)
+    expect(r.plans).toHaveLength(0)
+    expect(r.needs).toHaveLength(2)
+    expect(r.weightTargetG).toBeGreaterThan(0)
+  })
+})
+
+describe('matching · motor de la app y paso discreto', () => {
+  it('el estado final de cada plan cuadra con las fórmulas de la app', () => {
+    const r = solveMatching([A, B], opts())
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        const rq = [A, B].find((x) => x.id === rp.racquetId) as LotRacquet
+        const balance = computeBalanceCm(
+          rq.weightG,
+          rq.balanceCm,
+          rp.additions.map((a) => ({ massG: a.massG, positionCm: a.xCm })),
+        )
+        let sw = rq.sw
+        let tw = rq.tw
+        for (const a of rp.additions) {
+          sw += deltaSw(a.massG, a.xCm)
+          if (tw !== undefined) tw += deltaTw(a.massG, a.rCm)
+        }
+        expect(rp.after.weightG).toBeCloseTo(
+          rq.weightG + rp.additions.reduce((s, a) => s + a.massG, 0),
+          9,
+        )
+        expect(rp.after.balanceCm).toBeCloseTo(balance, 9)
+        expect(rp.after.sw).toBeCloseTo(sw, 9)
+        expect(rp.after.tw).toBeCloseTo(tw as number, 9)
+      }
+    }
+  })
+
+  it('paso 0,5 g: todas las piezas son múltiplos del paso y el peso sigue igualado', () => {
+    const r = solveMatching([A, B], opts({ stepG: 0.5 }))
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const a of pieces(r)) {
+      expect(Math.abs(a.massG / 0.5 - Math.round(a.massG / 0.5))).toBeLessThan(1e-9)
+    }
+    const pesos = r.plans[0]?.perRacquet.map((rp) => rp.after.weightG) ?? []
+    expect(Math.max(...pesos) - Math.min(...pesos)).toBeLessThanOrEqual(0.5 + 1e-9)
+    for (const rp of r.plans[0]?.perRacquet ?? []) {
+      expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThanOrEqual(TOL.sw + 1e-9)
+      expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThanOrEqual(
+        TOL.balanceCm + 1e-9,
+      )
+    }
+  })
+})
+
+describe('matching · modo pro, avisos y casos borde', () => {
+  it('modo pro: el TW entra en el objetivo y se cumple', () => {
+    const r = solveMatching([A, B], opts({ pro: true }))
+    expect(r.feasible).toBe(true)
+    expect(r.target.tw).toBeDefined()
+    for (const rp of r.plans[0]?.perRacquet ?? []) {
+      expect(Math.abs((rp.after.tw as number) - (r.target.tw as number))).toBeLessThanOrEqual(
+        (TOL.tw as number) + 1e-9,
+      )
+    }
+  })
+
+  it('modo pro sin TW en alguna raqueta: no calcula y lo dice', () => {
+    const sinTw: LotRacquet = { id: 'X', weightG: 300, balanceCm: 32, sw: 300 }
+    const r = solveMatching([A, sinTw], opts({ pro: true }))
+    expect(r.feasible).toBe(false)
+    expect(r.reason).toBe('missing-tw')
+    expect(r.warnings[0]?.code).toBe('missing-tw')
+    expect(r.warnings[0]?.racquetId).toBe('X')
+  })
+
+  it('techos configurables: avisa si el plan los supera', () => {
+    const r = solveMatching([A, B], opts({ limits: { weightG: 300.5 } }))
+    expect(r.feasible).toBe(true)
+    expect(r.warnings.some((w) => w.code === 'limit.weight')).toBe(true)
+    const w = r.warnings.find((x) => x.code === 'limit.weight')
+    expect(w?.limit).toBe(300.5)
+    expect(w?.value).toBeGreaterThan(300.5)
+  })
+
+  it('objetivo manual: respeta el SW pedido', () => {
+    const r = solveMatching([A, B], opts({ target: { sw: 301 }, tolerance: { ...TOL, sw: 0 } }))
+    expect(r.feasible).toBe(true)
+    expect(r.target.sw).toBeCloseTo(301, 6)
+  })
+
+  it('lote vacío: no hay nada que igualar', () => {
+    const r = solveMatching([], opts())
+    expect(r.feasible).toBe(false)
+    expect(r.reason).toBe('empty')
+  })
+
+  it('coste: un lote de 10 raquetas se resuelve en menos de 250 ms', () => {
+    const lot: LotRacquet[] = Array.from({ length: 10 }, (_, i) => ({
+      id: `r${i}`,
+      weightG: 298 + 0.4 * i,
+      balanceCm: 31.6 + 0.03 * i,
+      sw: 300 + 0.12 * i,
+    }))
+    const t0 = performance.now()
+    const r = solveMatching(lot, opts())
+    const dt = performance.now() - t0
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    expect(dt).toBeLessThan(250)
+  })
+})

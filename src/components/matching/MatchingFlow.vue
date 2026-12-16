@@ -1,0 +1,1813 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faCopy, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import RacquetSearch from '@/components/ui/RacquetSearch.vue'
+import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
+import RacquetArt from '@/components/lab/RacquetArt.vue'
+import MassDot from '@/components/lab/MassDot.vue'
+import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
+import { isPaired } from '@/services/experiment/compute'
+import { useSettingsStore } from '@/stores/settings'
+import { useRacquetsStore } from '@/stores/racquets'
+import { solveMatching } from '@/services/matching/matching'
+import type {
+  LotRacquet,
+  MatchingAddition,
+  MatchingOptions,
+  MatchingPlan,
+  MatchingResult,
+  MatchingTarget,
+} from '@/services/matching/matching'
+import { readMatching, writeMatching } from '@/services/matching/matchingStore'
+import type { MatchingSaved, SavedConfig, SavedRacquet } from '@/services/matching/matchingStore'
+import { racquetRefOf, type RacquetEntry, type RacquetRef } from '@/services/racqix'
+
+/**
+ * Matching de set — la pantalla de `/igualacion` (fase B, doc 23 §7).
+ *
+ * El motor es `solveMatching` (fase A); aquí solo se pinta y se le pasa la
+ * configuración del usuario:
+ *
+ *  1 · **lote** — «Añadir raqueta» con el buscador o a mano, fila con
+ *      marca·modelo y peso/balance/SW (+TW en pro), check de exclusión que
+ *      recalcula al vuelo y «restaurar todas»;
+ *  2 · **objetivo** — tres modos (`auto` por defecto · referencia · manual),
+ *      tolerancias con presets y ajuste fino, paso de gramos y modo pro;
+ *  3 · **techos** — cuatro topes configurables; el motor avisa al superarlos;
+ *  4 · **resultado** — ley de mínimos (W*), cuello de botella, avisos y hasta
+ *      tres planes con lo que añade y lo que queda en cada raqueta.
+ *
+ * El lote y la configuración se guardan en `swinglab.matching.last` (copia
+ * de seguridad incluida) — FR-1.5.
+ */
+const { t } = useI18n({ useScope: 'global' })
+const settings = useSettingsStore()
+const catalog = useRacquetsStore()
+
+onMounted(() => {
+  // Catálogo de raquetas (perezoso: se descarga una vez y queda en IndexedDB).
+  // Sin esto el buscador no encuentra nada: `search` lee del catálogo cargado.
+  void catalog.ensureCatalog()
+})
+
+/** Número con los decimales pedidos y el separador del idioma activo. */
+function fmt(value: number, decimals: number): string {
+  return new Intl.NumberFormat(settings.locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value)
+}
+
+/** Unidad de SW y TW: la misma en todo lo que se pinta en la pantalla. */
+const UNIT_ST = ' kg·cm²'
+
+/** Los tres modos de reparto (M1 · M2 · M3). */
+const MODES = ['none', 'stepped', 'live'] as const
+/** Los tres modos de objetivo (doc 23 §2, FR-3). */
+const TARGET_MODES = ['auto', 'reference', 'manual'] as const
+/** Los presets de tolerancia (doc 23 §4, FR-4). */
+const PRESET_IDS = ['beginner', 'advanced', 'pro'] as const
+
+/* ------------------------------- estado ------------------------------- */
+
+const saved: MatchingSaved | null = readMatching()
+
+const racquets = ref<SavedRacquet[]>(saved?.racquets ?? [])
+
+/** Presets de tolerancia (doc 23 §4): el peso va exacto en avanzado y pro. */
+const PRESETS = {
+  beginner: { tolWeightG: 10, tolBalanceMm: 10, tolSw: 8, tolTw: 4 },
+  advanced: { tolWeightG: 0, tolBalanceMm: 6, tolSw: 5, tolTw: 3 },
+  pro: { tolWeightG: 0, tolBalanceMm: 4, tolSw: 3, tolTw: 2 },
+} as const
+
+const cfg = reactive<SavedConfig>(
+  saved?.config ?? {
+    mode: 'none',
+    targetMode: 'auto',
+    referenceId: '',
+    manualBalanceCm: null,
+    manualSw: null,
+    manualTw: null,
+    preset: 'advanced',
+    tolWeightG: PRESETS.advanced.tolWeightG,
+    tolBalanceMm: PRESETS.advanced.tolBalanceMm,
+    tolSw: PRESETS.advanced.tolSw,
+    tolTw: PRESETS.advanced.tolTw,
+    stepG: 0.1,
+    pro: false,
+    limitWeightG: null,
+    limitBalanceCm: null,
+    limitSw: null,
+    limitTw: null,
+  },
+)
+
+/**
+ * Ficha en edición: la rellena el buscador con la de serie y el técnico la
+ * corrige con lo medido en su máquina (o la deja como está). Es el mismo
+ * panel para añadir y para corregir una del lote.
+ */
+const ficha = reactive({
+  name: '',
+  weightG: '',
+  balanceCm: '',
+  sw: '',
+  tw: '',
+})
+
+/** Ficha del catálogo elegida: de ahí salen las medidas de serie. */
+const picked = ref<RacquetEntry | null>(null)
+/** Si se está corrigiendo una raqueta ya en el lote, su id. */
+const editingId = ref('')
+/** Aviso puntual del formulario: la ficha no trae balance o swingweight. */
+const hint = ref('')
+
+let seq = racquets.value.reduce((m, r) => Math.max(m, Number(r.id.replace(/\D/g, '')) || 0), 0)
+
+/* ------------------------------ persistencia --------------------------- */
+
+watch(
+  [racquets, cfg],
+  () => {
+    writeMatching({
+      at: new Date().toISOString(),
+      racquets: [...racquets.value],
+      config: { ...cfg },
+    })
+  },
+  { deep: true },
+)
+
+/* --------------------------------- lote -------------------------------- */
+
+const included = computed(() => racquets.value.filter((r) => !r.excluded))
+
+/** El SW es obligatorio para calcular (doc 23 §3): sin él no hay lote. */
+const ready = computed(() => included.value.every((r) => r.sw !== undefined))
+
+const nameOf = (r: SavedRacquet): string =>
+  r.name || r.ref?.name || (r.ref ? `${r.ref.brand} ${r.ref.model}` : '')
+
+/** Redondea a lo que admite el formulario (cm con un decimal). */
+function cm(value: number): string {
+  return String(Math.round(value * 10) / 10)
+}
+
+/** El buscador rellena la ficha con la de serie: luego se corrige a mano. */
+function onPick(entry: RacquetEntry): void {
+  picked.value = entry
+  editingId.value = ''
+  ficha.name = racquetRefOf(entry).name ?? `${entry.brand} ${entry.model}`
+  ficha.weightG = String(entry.weightG)
+  ficha.balanceCm = entry.balanceMm !== null ? cm(entry.balanceMm / 10) : ''
+  ficha.sw = entry.swingweight !== null ? String(entry.swingweight) : ''
+  ficha.tw = ''
+  hint.value = entry.balanceMm === null ? 'needBalance' : entry.swingweight === null ? 'needSw' : ''
+}
+
+/** Carga una raqueta del lote en el panel para corregirla. */
+function startEdit(r: SavedRacquet): void {
+  picked.value = null
+  editingId.value = r.id
+  ficha.name = nameOf(r)
+  ficha.weightG = String(r.weightG)
+  ficha.balanceCm = cm(r.balanceCm)
+  ficha.sw = r.sw !== undefined ? String(r.sw) : ''
+  ficha.tw = r.tw !== undefined ? String(r.tw) : ''
+  hint.value = r.sw === undefined ? 'needSw' : ''
+}
+
+function resetFicha(): void {
+  picked.value = null
+  editingId.value = ''
+  ficha.name = ''
+  ficha.weightG = ''
+  ficha.balanceCm = ''
+  ficha.sw = ''
+  ficha.tw = ''
+  hint.value = ''
+}
+
+/** Guarda la ficha: añade una nueva o corrige la que está en el lote. */
+/**
+ * Lee un campo numérico del formulario. `input[type=number]` llega como
+ * número (Vue lo convierte) y a veces como texto con coma decimal: aquí se
+ * acepta todo y se normaliza a punto.
+ */
+function fieldValue(value: string | number | null | undefined): string {
+  return String(value ?? '')
+    .trim()
+    .replace(',', '.')
+}
+
+function saveFicha(): void {
+  const name = String(ficha.name ?? '').trim()
+  const weightG = Number(fieldValue(ficha.weightG))
+  const balanceCm = Number(fieldValue(ficha.balanceCm))
+  const sw = Number(fieldValue(ficha.sw))
+  const twRaw = fieldValue(ficha.tw)
+  const tw = twRaw === '' ? undefined : Number(twRaw)
+  const bad =
+    !name ||
+    !Number.isFinite(weightG) ||
+    !Number.isFinite(balanceCm) ||
+    !Number.isFinite(sw) ||
+    (tw !== undefined && !Number.isFinite(tw))
+  if (bad) {
+    // Aviso en el propio panel: antes el botón no hacía nada y sin explicación.
+    hint.value = 'check'
+    return
+  }
+  if (editingId.value) {
+    const target = racquets.value.find((r) => r.id === editingId.value)
+    if (target) {
+      target.name = name
+      target.weightG = weightG
+      target.balanceCm = balanceCm
+      target.sw = sw
+      target.tw = tw
+    }
+  } else {
+    racquets.value.push({
+      id: `r${++seq}`,
+      name,
+      ref: picked.value ? racquetRefOf(picked.value) : undefined,
+      weightG,
+      balanceCm,
+      sw,
+      tw,
+      excluded: false,
+    })
+  }
+  resetFicha()
+}
+
+/** Check de exclusión (FR-2): recálculo instantáneo al cambiarlo. */
+function toggle(r: SavedRacquet, ev: Event): void {
+  const box = ev.target as HTMLInputElement | null
+  r.excluded = box ? !box.checked : !r.excluded
+}
+
+/** Medidas de serie de la ficha elegida (solo lectura: es el catálogo). */
+const serie = computed<{ label: string; value: string }[]>(() => {
+  const e = picked.value
+  if (!e) return []
+  const out: { label: string; value: string }[] = []
+  const push = (label: string, value: string | number | null | undefined): void => {
+    if (value !== null && value !== undefined && value !== '') {
+      out.push({ label: t(label), value: String(value) })
+    }
+  }
+  push('sections.igualacion.flow.measures.ra', e.ra)
+  push('sections.igualacion.flow.measures.pattern', e.stringPattern)
+  push('sections.igualacion.flow.measures.head', e.headSizeIn2 ? `${e.headSizeIn2} in²` : null)
+  push('sections.igualacion.flow.measures.length', e.twu?.lengthIn ? `${e.twu.lengthIn} in` : null)
+  push(
+    'sections.igualacion.flow.measures.beam',
+    e.twu?.beamProfileMm ? e.twu.beamProfileMm.join(' / ') : null,
+  )
+  push('sections.igualacion.flow.measures.composition', e.twu?.composition)
+  return out
+})
+
+/** Foto que enseña el panel: la del catálogo si se eligió una ficha. */
+const photoRef = computed<RacquetRef | null>(() =>
+  picked.value ? racquetRefOf(picked.value) : null,
+)
+
+/** Estado del panel de ficha, en una línea. */
+const fichaState = computed<string>(() => {
+  if (editingId.value) return t('sections.igualacion.flow.lot.editing')
+  if (picked.value) return t('sections.igualacion.flow.lot.fromSearch')
+  return t('sections.igualacion.flow.lot.manualTitle')
+})
+
+function removeRacquet(r: SavedRacquet): void {
+  racquets.value = racquets.value.filter((x) => x.id !== r.id)
+  if (cfg.referenceId === r.id) cfg.referenceId = ''
+}
+
+/**
+ * Copiar una raqueta del lote: el técnico repite la configuración y corrige
+ * solo el valor puntual (peso, balance, SW…). La copia se abre ya en el
+ * editor, que es para lo que la pide.
+ */
+function duplicate(r: SavedRacquet): void {
+  const copy: SavedRacquet = {
+    ...r,
+    id: `r${++seq}`,
+    name: `${nameOf(r)} (copia)`,
+    excluded: false,
+  }
+  racquets.value.push(copy)
+  startEdit(copy)
+}
+
+function restoreAll(): void {
+  for (const r of racquets.value) r.excluded = false
+}
+
+function clearAll(): void {
+  racquets.value = []
+  cfg.referenceId = ''
+}
+
+/* -------------------------- objetivo y tolerancias --------------------- */
+
+function applyPreset(id: NonNullable<SavedConfig['preset']>): void {
+  cfg.preset = id
+  const p = PRESETS[id]
+  cfg.tolWeightG = p.tolWeightG
+  cfg.tolBalanceMm = p.tolBalanceMm
+  cfg.tolSw = p.tolSw
+  cfg.tolTw = p.tolTw
+}
+
+/** Al tocar un número a mano el preset pasa a «ajuste fino». */
+function onTolEdit(): void {
+  cfg.preset = null
+}
+
+/** Tooltip de un preset: las cuatro tolerancias que aplica, con números. */
+function presetTip(id: NonNullable<SavedConfig['preset']>): string {
+  const p = PRESETS[id]
+  const sep = ' · '
+  return (
+    t('sections.igualacion.flow.tip.preset') +
+    `±${p.tolWeightG} g${sep}±${p.tolBalanceMm} mm${sep}±${p.tolSw} SW${sep}±${p.tolTw} TW`
+  )
+}
+
+const target = computed<MatchingTarget | undefined>(() => {
+  if (cfg.targetMode === 'manual') {
+    const out: MatchingTarget = {}
+    if (cfg.manualBalanceCm !== null) out.balanceCm = cfg.manualBalanceCm
+    if (cfg.manualSw !== null) out.sw = cfg.manualSw
+    if (cfg.pro && cfg.manualTw !== null) out.tw = cfg.manualTw
+    return Object.keys(out).length ? out : undefined
+  }
+  if (cfg.targetMode === 'reference') {
+    const ref = racquets.value.find((r) => r.id === cfg.referenceId && !r.excluded)
+    if (!ref) return undefined
+    const out: MatchingTarget = { balanceCm: ref.balanceCm }
+    if (ref.sw !== undefined) out.sw = ref.sw
+    if (cfg.pro && ref.tw !== undefined) out.tw = ref.tw
+    return out
+  }
+  return undefined
+})
+
+const options = computed<MatchingOptions>(() => {
+  const limits: MatchingOptions['limits'] = {}
+  if (cfg.limitWeightG !== null) limits.weightG = cfg.limitWeightG
+  if (cfg.limitBalanceCm !== null) limits.balanceCm = cfg.limitBalanceCm
+  if (cfg.limitSw !== null) limits.sw = cfg.limitSw
+  if (cfg.pro && cfg.limitTw !== null) limits.tw = cfg.limitTw
+  return {
+    target: target.value,
+    tolerance: {
+      weightG: cfg.tolWeightG,
+      balanceCm: cfg.tolBalanceMm / 10,
+      sw: cfg.tolSw,
+      tw: cfg.tolTw,
+    },
+    limits,
+    pro: cfg.pro,
+    stepG: cfg.stepG,
+    reparto: cfg.mode,
+  }
+})
+
+/* ------------------------------- resultado ------------------------------ */
+
+const result = computed<MatchingResult | null>(() => {
+  if (!racquets.value.length || !included.value.length || !ready.value) return null
+  const lot: LotRacquet[] = included.value.map((r) => ({
+    id: r.id,
+    weightG: r.weightG,
+    balanceCm: r.balanceCm,
+    sw: r.sw as number,
+    tw: r.tw,
+  }))
+  return solveMatching(lot, options.value)
+})
+
+const nameById = computed(() => new Map(racquets.value.map((r) => [r.id, nameOf(r)])))
+
+const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find((r) => r.id === id)
+
+const plans = computed<MatchingPlan[]>(() => result.value?.plans ?? [])
+
+const reasonKey = computed(() => {
+  const reason = result.value?.reason
+  const map = {
+    empty: 'sections.igualacion.flow.reason.empty',
+    'missing-tw': 'sections.igualacion.flow.reason.missingTw',
+    'no-target': 'sections.igualacion.flow.reason.noTarget',
+    snap: 'sections.igualacion.flow.reason.snap',
+  } as const
+  return reason ? (map[reason] ?? map['no-target']) : map['no-target']
+})
+
+const zoneKey = (zone: string): string => `sections.igualacion.flow.zone.${zone}`
+
+const metricKey = (metric: string): string => `sections.igualacion.flow.metric.${metric}`
+
+/* ------------------------------- resumen ------------------------------- */
+
+type Stat = { min: number; max: number; n: number }
+
+function statOf(get: (r: SavedRacquet) => number | undefined): Stat | null {
+  const values = included.value
+    .map(get)
+    .filter((v): v is number => v !== undefined && Number.isFinite(v))
+  if (!values.length) return null
+  return { min: Math.min(...values), max: Math.max(...values), n: values.length }
+}
+
+const resumen = computed(() => ({
+  n: included.value.length,
+  weight: statOf((r) => r.weightG),
+  balance: statOf((r) => r.balanceCm),
+  sw: statOf((r) => r.sw),
+  tw: statOf((r) => r.tw),
+}))
+
+/** «300,0 – 355,0 g» con el separador del idioma; «—» si no hay dato. */
+function range(stat: Stat | null, unit: string): string {
+  if (!stat) return '—'
+  return `${fmt(stat.min, 1)} – ${fmt(stat.max, 1)}${unit}`
+}
+
+type SpreadItem = { label: string; value: string; ok: boolean; tol: string }
+
+/**
+ * Dispersión de cada métrica (máximo − mínimo) con su veredicto dentro de
+ * la tolerancia activa y el margen que se ha fijado: se pinta en chips,
+ * que es lo que más pesa en el resumen del set.
+ */
+const spread = computed<SpreadItem[]>(() => {
+  const out: SpreadItem[] = []
+  const push = (stat: Stat | null, label: string, unit: string, tol: number): void => {
+    if (!stat) return
+    const span = stat.max - stat.min
+    out.push({
+      label,
+      value: `${fmt(span, 1)}${unit}`,
+      ok: span <= tol,
+      tol: `±${fmt(tol, 1)}${unit}`,
+    })
+  }
+  push(resumen.value.weight, t('sections.igualacion.flow.lot.weightShort'), ' g', cfg.tolWeightG)
+  push(
+    resumen.value.balance,
+    t('sections.igualacion.flow.lot.balanceShort'),
+    ' cm',
+    cfg.tolBalanceMm / 10,
+  )
+  push(resumen.value.sw, t('sections.igualacion.flow.lot.swShort'), UNIT_ST, cfg.tolSw)
+  push(resumen.value.tw, t('sections.igualacion.flow.lot.twShort'), UNIT_ST, cfg.tolTw)
+  return out
+})
+
+/* -------------------------------- dibujo -------------------------------- */
+
+/** Gramos con los decimales mínimos que se leen bien (0,3 · 0,15 · 2,5). */
+function gramos(v: number): string {
+  const dec = Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2
+  return `+${fmt(v, dec)} g`
+}
+
+type Bola = { id: string; x: number; y: number; label: string }
+
+/**
+ * Bolas a pintar en el dibujo de una raqueta: la MISMA regla del
+ * laboratorio (`isPaired`), para que lo que se vea sea lo que hay que
+ * montar en el banco.
+ *
+ *  · posición que admite pareja → **dos** bolas simétricas a ±r, con la
+ *    mitad de la masa cada una (así no se mueve el twistweight);
+ *  · el resto → **una** bola con toda la masa sobre el eje largo.
+ */
+function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
+  return rp.additions.flatMap((a: MatchingAddition, i: number): Bola[] => {
+    if (isPaired(a)) {
+      const half = a.massG / 2
+      return [
+        { id: `${i}-3`, x: cmToX(a.xCm), y: lateralToY(a.rCm, 1), label: gramos(half) },
+        { id: `${i}-9`, x: cmToX(a.xCm), y: lateralToY(a.rCm, -1), label: gramos(half) },
+      ]
+    }
+    return [{ id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG) }]
+  })
+}
+</script>
+
+<template>
+  <section class="sl-mch">
+    <header class="sl-mch__head">
+      <h2 class="sl-mch__title">{{ t('sections.igualacion.flow.title') }}</h2>
+      <p class="sl-mch__small">{{ t('sections.igualacion.flow.intro') }}</p>
+    </header>
+
+    <!-- 1 · el lote: la ficha entra por el buscador y se corrige a mano -->
+    <div class="sl-mch__card">
+      <div class="sl-mch__head">
+        <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.lot.title') }}</h3>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.lot.lead') }}</p>
+      </div>
+
+      <div class="sl-mch__add">
+        <div class="sl-mch__addSearch">
+          <RacquetSearch id-suffix="matching" @select="onPick" />
+        </div>
+
+        <form class="sl-mch__form" novalidate @submit.prevent="saveFicha">
+          <div class="sl-mch__fichaHead">
+            <RacquetPhoto class="sl-mch__photo" :entry="photoRef" only />
+            <p class="sl-mch__small">{{ fichaState }}</p>
+          </div>
+
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.name') }}</span>
+            <input v-model="ficha.name" class="sl-mch__input" type="text" required />
+          </label>
+
+          <div class="sl-mch__row4">
+            <label class="sl-mch__field">
+              <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.weight') }}</span>
+              <input
+                v-model="ficha.weightG"
+                class="sl-mch__input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                required
+              />
+            </label>
+            <label class="sl-mch__field">
+              <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.balance') }}</span>
+              <input
+                v-model="ficha.balanceCm"
+                class="sl-mch__input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                required
+              />
+            </label>
+            <label class="sl-mch__field">
+              <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.sw') }}</span>
+              <input
+                v-model="ficha.sw"
+                class="sl-mch__input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                required
+              />
+            </label>
+            <label class="sl-mch__field">
+              <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.tw') }}</span>
+              <input
+                v-model="ficha.tw"
+                class="sl-mch__input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+              />
+            </label>
+          </div>
+
+          <dl v-if="serie.length" class="sl-mch__serie">
+            <div v-for="m in serie" :key="m.label" class="sl-mch__spec">
+              <dt>{{ m.label }}</dt>
+              <dd class="sl-mch__num">{{ m.value }}</dd>
+            </div>
+          </dl>
+
+          <p v-if="hint" class="sl-mch__hint">{{ t(`sections.igualacion.flow.lot.${hint}`) }}</p>
+
+          <div class="sl-mch__actions">
+            <button class="sl-mch__btn" type="submit">
+              {{
+                editingId
+                  ? t('sections.igualacion.flow.lot.save')
+                  : t('sections.igualacion.flow.lot.add')
+              }}
+            </button>
+            <button
+              v-if="editingId || picked"
+              class="sl-mch__btn sl-mch__btn--ghost"
+              type="button"
+              @click="resetFicha"
+            >
+              {{ t('sections.igualacion.flow.lot.cancel') }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p v-if="!racquets.length" class="sl-mch__empty">
+        {{ t('sections.igualacion.flow.lot.empty') }}
+      </p>
+
+      <ul v-else class="sl-mch__list">
+        <li
+          v-for="r in racquets"
+          :key="r.id"
+          class="sl-mch__row"
+          :class="{ 'sl-mch__row--out': r.excluded }"
+        >
+          <RacquetPhoto class="sl-mch__rowPhoto" :entry="r.ref ?? null" only />
+
+          <div class="sl-mch__rowId">
+            <label class="sl-mch__check">
+              <input type="checkbox" :checked="!r.excluded" @change="toggle(r, $event)" />
+              <span class="sl-mch__name">{{ nameOf(r) }}</span>
+            </label>
+          </div>
+
+          <dl class="sl-mch__specs">
+            <div class="sl-mch__spec">
+              <dt>{{ t('sections.igualacion.flow.lot.weightShort') }}</dt>
+              <dd class="sl-mch__num">{{ fmt(r.weightG, 1) }} g</dd>
+            </div>
+            <div class="sl-mch__spec">
+              <dt>{{ t('sections.igualacion.flow.lot.balanceShort') }}</dt>
+              <dd class="sl-mch__num">{{ fmt(r.balanceCm, 1) }} cm</dd>
+            </div>
+            <div class="sl-mch__spec">
+              <dt>{{ t('sections.igualacion.flow.lot.swShort') }}</dt>
+              <dd class="sl-mch__num">
+                {{ r.sw !== undefined ? `${fmt(r.sw, 1)}${UNIT_ST}` : '—' }}
+              </dd>
+            </div>
+            <div class="sl-mch__spec">
+              <dt>{{ t('sections.igualacion.flow.lot.twShort') }}</dt>
+              <dd class="sl-mch__num">
+                {{ r.tw !== undefined ? `${fmt(r.tw, 1)}${UNIT_ST}` : '—' }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="sl-mch__rowBtns">
+            <button
+              class="sl-mch__icon"
+              type="button"
+              :title="t('sections.igualacion.flow.lot.copy')"
+              :aria-label="t('sections.igualacion.flow.lot.copy')"
+              @click="duplicate(r)"
+            >
+              <FontAwesomeIcon :icon="faCopy" aria-hidden="true" />
+            </button>
+            <button
+              class="sl-mch__icon"
+              type="button"
+              :title="t('sections.igualacion.flow.lot.edit')"
+              :aria-label="t('sections.igualacion.flow.lot.edit')"
+              @click="startEdit(r)"
+            >
+              <FontAwesomeIcon :icon="faPen" aria-hidden="true" />
+            </button>
+            <button
+              class="sl-mch__icon sl-mch__icon--danger"
+              type="button"
+              :title="t('sections.igualacion.flow.lot.remove')"
+              :aria-label="t('sections.igualacion.flow.lot.remove')"
+              @click="removeRacquet(r)"
+            >
+              <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <div v-if="racquets.length" class="sl-mch__actions">
+        <button class="sl-mch__btn sl-mch__btn--ghost" type="button" @click="restoreAll">
+          {{ t('sections.igualacion.flow.lot.restore') }}
+        </button>
+        <button class="sl-mch__btn sl-mch__btn--ghost" type="button" @click="clearAll">
+          {{ t('sections.igualacion.flow.lot.clear') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- resumen del set -->
+    <div class="sl-mch__card">
+      <div class="sl-mch__head">
+        <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.summary.title') }}</h3>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.summary.lead') }}</p>
+      </div>
+
+      <div class="sl-mch__summary">
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.summary.n') }}</span>
+          <strong class="sl-mch__big">{{ resumen.n }}</strong>
+        </div>
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.summary.wStar') }}</span>
+          <strong class="sl-mch__big">
+            <template v-if="result && result.feasible"
+              >{{ fmt(result.weightTargetG, 1) }} g</template
+            >
+            <template v-else>—</template>
+          </strong>
+        </div>
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.weightShort') }}</span>
+          <strong class="sl-mch__big">{{ range(resumen.weight, ' g') }}</strong>
+        </div>
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.balanceShort') }}</span>
+          <strong class="sl-mch__big">{{ range(resumen.balance, ' cm') }}</strong>
+        </div>
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.swShort') }}</span>
+          <strong class="sl-mch__big">{{ range(resumen.sw, UNIT_ST) }}</strong>
+        </div>
+        <div class="sl-mch__stat">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.twShort') }}</span>
+          <strong class="sl-mch__big">{{ range(resumen.tw, UNIT_ST) }}</strong>
+        </div>
+      </div>
+
+      <div v-if="spread.length" class="sl-mch__spread">
+        <p class="sl-mch__label">{{ t('sections.igualacion.flow.summary.spread') }}</p>
+        <ul class="sl-mch__spreadList">
+          <li
+            v-for="s in spread"
+            :key="s.label"
+            class="sl-mch__chip"
+            :class="s.ok ? 'sl-mch__chip--ok' : 'sl-mch__chip--off'"
+          >
+            <span class="sl-mch__chipLabel">{{ s.label }}</span>
+            <strong class="sl-mch__num">{{ s.value }}</strong>
+            <strong class="sl-mch__num sl-mch__tol">({{ s.tol }})</strong>
+          </li>
+        </ul>
+      </div>
+      <p v-else class="sl-mch__small">
+        {{ t('sections.igualacion.flow.summary.needLot') }}
+      </p>
+    </div>
+
+    <!-- 2 · objetivo y tolerancias -->
+    <div class="sl-mch__card">
+      <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.target.title') }}</h3>
+
+      <div class="sl-mch__block">
+        <p class="sl-mch__label">{{ t('sections.igualacion.flow.target.mode') }}</p>
+        <div class="sl-mch__seg" role="group">
+          <button
+            v-for="m in MODES"
+            :key="m"
+            class="sl-mch__segBtn"
+            :class="{ 'sl-mch__segBtn--on': cfg.mode === m }"
+            type="button"
+            :aria-pressed="cfg.mode === m"
+            :title="t(`sections.igualacion.flow.tip.mode.${m}`)"
+            @click="cfg.mode = m"
+          >
+            {{ t(`sections.igualacion.flow.mode.${m}`) }}
+          </button>
+        </div>
+      </div>
+
+      <div class="sl-mch__block">
+        <p class="sl-mch__label">{{ t('sections.igualacion.flow.target.type') }}</p>
+        <div class="sl-mch__seg" role="group">
+          <button
+            v-for="m in TARGET_MODES"
+            :key="m"
+            class="sl-mch__segBtn"
+            :class="{ 'sl-mch__segBtn--on': cfg.targetMode === m }"
+            type="button"
+            :aria-pressed="cfg.targetMode === m"
+            :title="t(`sections.igualacion.flow.tip.target.${m}`)"
+            @click="cfg.targetMode = m"
+          >
+            {{ t(`sections.igualacion.flow.t${m}`) }}
+          </button>
+        </div>
+
+        <label v-if="cfg.targetMode === 'reference'" class="sl-mch__field">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.target.ref') }}</span>
+          <select v-model="cfg.referenceId" class="sl-mch__input">
+            <option value="">{{ t('sections.igualacion.flow.target.pick') }}</option>
+            <option v-for="r in included" :key="r.id" :value="r.id">{{ nameOf(r) }}</option>
+          </select>
+        </label>
+
+        <div v-if="cfg.targetMode === 'manual'" class="sl-mch__grid">
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.balance') }}</span>
+            <input
+              v-model.number="cfg.manualBalanceCm"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="—"
+            />
+          </label>
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.sw') }}</span>
+            <input
+              v-model.number="cfg.manualSw"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="—"
+            />
+          </label>
+          <label v-if="cfg.pro" class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.tw') }}</span>
+            <input
+              v-model.number="cfg.manualTw"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="—"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="sl-mch__block">
+        <p class="sl-mch__label">{{ t('sections.igualacion.flow.tol.title') }}</p>
+        <div class="sl-mch__seg" role="group">
+          <button
+            v-for="p in PRESET_IDS"
+            :key="p"
+            class="sl-mch__segBtn"
+            :class="{ 'sl-mch__segBtn--on': cfg.preset === p }"
+            type="button"
+            :aria-pressed="cfg.preset === p"
+            :title="presetTip(p)"
+            @click="applyPreset(p)"
+          >
+            {{ t(`sections.igualacion.flow.preset.${p}`) }}
+          </button>
+        </div>
+
+        <div class="sl-mch__grid">
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.tol.weight') }}</span>
+            <input
+              v-model.number="cfg.tolWeightG"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="20"
+              step="0.5"
+              :title="t('sections.igualacion.flow.tip.tol.weight')"
+              @input="onTolEdit"
+            />
+          </label>
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.tol.balance') }}</span>
+            <input
+              v-model.number="cfg.tolBalanceMm"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="50"
+              step="1"
+              :title="t('sections.igualacion.flow.tip.tol.balance')"
+              @input="onTolEdit"
+            />
+          </label>
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.tol.sw') }}</span>
+            <input
+              v-model.number="cfg.tolSw"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="50"
+              step="0.5"
+              :title="t('sections.igualacion.flow.tip.tol.sw')"
+              @input="onTolEdit"
+            />
+          </label>
+          <label v-if="cfg.pro" class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.tol.tw') }}</span>
+            <input
+              v-model.number="cfg.tolTw"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="50"
+              step="0.5"
+              :title="t('sections.igualacion.flow.tip.tol.tw')"
+              @input="onTolEdit"
+            />
+          </label>
+        </div>
+
+        <label class="sl-mch__field sl-mch__field--wide">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.step') }}</span>
+          <input
+            v-model.number="cfg.stepG"
+            class="sl-mch__input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="5"
+            step="0.1"
+            :title="t('sections.igualacion.flow.tip.step')"
+          />
+        </label>
+
+        <label
+          class="sl-mch__check sl-mch__check--pro"
+          :title="t('sections.igualacion.flow.tip.pro')"
+        >
+          <input v-model="cfg.pro" type="checkbox" />
+          <span>{{ t('sections.igualacion.flow.pro') }}</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 3 · techos -->
+    <div class="sl-mch__card">
+      <div class="sl-mch__head">
+        <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.limits.title') }}</h3>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.limits.lead') }}</p>
+      </div>
+      <div class="sl-mch__grid">
+        <label class="sl-mch__field">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.limits.weight') }}</span>
+          <input
+            v-model.number="cfg.limitWeightG"
+            class="sl-mch__input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="1"
+            placeholder="—"
+            :title="t('sections.igualacion.flow.tip.limit.weight')"
+          />
+        </label>
+        <label class="sl-mch__field">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.limits.balance') }}</span>
+          <input
+            v-model.number="cfg.limitBalanceCm"
+            class="sl-mch__input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.1"
+            placeholder="—"
+            :title="t('sections.igualacion.flow.tip.limit.balance')"
+          />
+        </label>
+        <label class="sl-mch__field">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.limits.sw') }}</span>
+          <input
+            v-model.number="cfg.limitSw"
+            class="sl-mch__input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="1"
+            placeholder="—"
+            :title="t('sections.igualacion.flow.tip.limit.sw')"
+          />
+        </label>
+        <label class="sl-mch__field">
+          <span class="sl-mch__label">{{ t('sections.igualacion.flow.limits.tw') }}</span>
+          <input
+            v-model.number="cfg.limitTw"
+            class="sl-mch__input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="1"
+            placeholder="—"
+            :title="t('sections.igualacion.flow.tip.limit.tw')"
+          />
+        </label>
+      </div>
+    </div>
+
+    <!-- 4 · resultado -->
+    <div class="sl-mch__card">
+      <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.result.title') }}</h3>
+
+      <p v-if="!racquets.length" class="sl-mch__empty">
+        {{ t('sections.igualacion.flow.result.needLot') }}
+      </p>
+      <p v-else-if="!ready" class="sl-mch__empty">
+        {{ t('sections.igualacion.flow.result.needSw') }}
+      </p>
+      <p v-else-if="!result" class="sl-mch__empty">
+        {{ t('sections.igualacion.flow.result.needIncluded') }}
+      </p>
+
+      <template v-else-if="!result.feasible">
+        <p class="sl-mch__empty">{{ t(reasonKey) }}</p>
+      </template>
+
+      <template v-else>
+        <div class="sl-mch__summary">
+          <div class="sl-mch__stat">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.result.wStar') }}</span>
+            <strong class="sl-mch__big">{{ fmt(result.weightTargetG, 1) }} g</strong>
+          </div>
+          <div class="sl-mch__stat">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.result.target') }}</span>
+            <strong class="sl-mch__big">
+              <template v-if="result.target.balanceCm !== undefined"
+                >{{ fmt(result.target.balanceCm, 1) }} cm</template
+              >
+              <template
+                v-if="result.target.balanceCm !== undefined && result.target.sw !== undefined"
+              >
+                ·
+              </template>
+              <template v-if="result.target.sw !== undefined"
+                >sw {{ fmt(result.target.sw, 1) }}{{ UNIT_ST }}</template
+              >
+              <template v-if="cfg.pro && result.target.tw !== undefined">
+                · tw {{ fmt(result.target.tw, 1) }}{{ UNIT_ST }}</template
+              >
+            </strong>
+          </div>
+          <div
+            v-if="result.bottleneck"
+            class="sl-mch__stat"
+            :title="t('sections.igualacion.flow.result.bottleneckTip')"
+          >
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.result.bottleneck') }}</span>
+            <strong class="sl-mch__big">
+              {{ nameById.get(result.bottleneck.racquetId) ?? result.bottleneck.racquetId }}
+              · {{ t(metricKey(result.bottleneck.metric)) }}
+            </strong>
+          </div>
+        </div>
+
+        <ul v-if="result.warnings.length" class="sl-mch__warns">
+          <li v-for="(w, i) in result.warnings" :key="i">
+            <template v-if="w.code === 'missing-tw'">
+              {{ t('sections.igualacion.flow.warn.missingTw') }}
+            </template>
+            <template v-else>
+              {{
+                t(`sections.igualacion.flow.warn.${w.code}`, {
+                  racquet: w.racquetId ? (nameById.get(w.racquetId) ?? w.racquetId) : '',
+                  value: w.value !== undefined ? fmt(w.value, 1) : '',
+                  limit: w.limit !== undefined ? fmt(w.limit, 1) : '',
+                })
+              }}
+            </template>
+          </li>
+        </ul>
+
+        <!-- M1 · solo objetivo: cuánto le falta a cada una -->
+        <div v-if="cfg.mode === 'none'" class="sl-mch__block">
+          <p class="sl-mch__label">{{ t('sections.igualacion.flow.result.needs') }}</p>
+          <ul class="sl-mch__needs">
+            <li v-for="need in result.needs" :key="need.racquetId">
+              <span class="sl-mch__name">{{ nameById.get(need.racquetId) ?? need.racquetId }}</span>
+              <strong class="sl-mch__num">+{{ fmt(need.addedG, 1) }} g</strong>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Planes · hasta 3 alternativas -->
+        <div v-if="plans.length" class="sl-mch__plans">
+          <details v-for="(plan, i) in plans" :key="plan.id" class="sl-mch__plan" open>
+            <summary class="sl-mch__planHead">
+              <h4 class="sl-mch__planTitle">
+                {{ t('sections.igualacion.flow.plan.title', { n: String.fromCharCode(65 + i) }) }}
+              </h4>
+              <p class="sl-mch__small" :title="t('sections.igualacion.flow.plan.summaryTip')">
+                {{ t('sections.igualacion.flow.plan.total', { g: fmt(plan.totalAddedG, 1) }) }}
+                · {{ t('sections.igualacion.flow.plan.pieces', { n: plan.pieces }) }} ·
+                {{ t('sections.igualacion.flow.plan.hoop', { n: plan.hoopPieces }) }}
+              </p>
+            </summary>
+
+            <div class="sl-mch__planBody">
+              <div v-for="rp in plan.perRacquet" :key="rp.racquetId" class="sl-mch__rp">
+                <p class="sl-mch__name">{{ nameById.get(rp.racquetId) ?? rp.racquetId }}</p>
+
+                <div class="sl-mch__tableWrap">
+                  <table class="sl-mch__table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>{{ t('sections.igualacion.flow.lot.weight') }}</th>
+                        <th>{{ t('sections.igualacion.flow.lot.balance') }}</th>
+                        <th>{{ t('sections.igualacion.flow.lot.sw') }}</th>
+                        <th v-if="cfg.pro">{{ t('sections.igualacion.flow.lot.tw') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="sl-mch__tr--before">
+                        <th>{{ t('sections.igualacion.flow.plan.before') }}</th>
+                        <td class="sl-mch__num">
+                          {{ fmt(racquetOf(rp.racquetId)?.weightG ?? 0, 1) }}
+                        </td>
+                        <td class="sl-mch__num">
+                          {{ fmt(racquetOf(rp.racquetId)?.balanceCm ?? 0, 1) }}
+                        </td>
+                        <td class="sl-mch__num">{{ fmt(racquetOf(rp.racquetId)?.sw ?? 0, 1) }}</td>
+                        <td v-if="cfg.pro" class="sl-mch__num">
+                          {{ fmt(racquetOf(rp.racquetId)?.tw ?? 0, 1) }}
+                        </td>
+                      </tr>
+                      <tr class="sl-mch__tr--after">
+                        <th>{{ t('sections.igualacion.flow.plan.after') }}</th>
+                        <td class="sl-mch__num">{{ fmt(rp.after.weightG, 1) }}</td>
+                        <td class="sl-mch__num">{{ fmt(rp.after.balanceCm, 1) }}</td>
+                        <td class="sl-mch__num">{{ fmt(rp.after.sw, 1) }}</td>
+                        <td v-if="cfg.pro" class="sl-mch__num">{{ fmt(rp.after.tw ?? 0, 1) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <ul class="sl-mch__adds">
+                  <li v-for="(a, k) in rp.additions" :key="k">
+                    <span>{{ t(zoneKey(a.zone)) }}</span>
+                    <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
+                    <span class="sl-mch__small">
+                      <template v-if="isPaired(a)">
+                        {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
+                      </template>
+                      <template v-else>{{ t('sections.igualacion.flow.plan.axis') }}</template>
+                    </span>
+                  </li>
+                </ul>
+
+                <!-- esquema de ESTA raqueta dentro del plan -->
+                <details class="sl-mch__acc">
+                  <summary class="sl-mch__accSum">
+                    {{ t('sections.igualacion.flow.plan.drawing') }}
+                  </summary>
+                  <div class="sl-mch__draw">
+                    <svg
+                      class="sl-mch__svg"
+                      :viewBox="RACQUET.fullViewBox"
+                      fill="none"
+                      role="img"
+                      :aria-label="t('sections.igualacion.flow.plan.drawingAria')"
+                    >
+                      <RacquetArt inline :strings="true" />
+                      <MassDot
+                        v-for="b in ballsOf(rp)"
+                        :key="b.id"
+                        :x="b.x"
+                        :y="b.y"
+                        :label="b.label"
+                      />
+                    </svg>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </details>
+        </div>
+      </template>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.sl-mch {
+  display: grid;
+  /* Pista de mín 0: sin esto la columna `auto` se floja al min-content del
+     buscador (272 px) y a 320 px la caja se desborda (E11). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-5);
+}
+
+.sl-mch__head {
+  display: grid;
+  gap: var(--sl-space-2);
+}
+
+.sl-mch__title {
+  margin: 0;
+  font-size: var(--sl-text-h3);
+}
+
+.sl-mch__h3 {
+  margin: 0;
+  font-size: var(--sl-text-md, 1rem);
+}
+
+.sl-mch__small {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-3);
+  align-content: start;
+  padding: var(--sl-space-4);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-alt);
+}
+
+.sl-mch__empty {
+  margin: 0;
+  padding: var(--sl-space-4);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sl-space-4);
+}
+
+.sl-mch__addSearch {
+  min-width: 0;
+}
+
+.sl-mch__form {
+  display: grid;
+  gap: var(--sl-space-3);
+  align-content: start;
+}
+
+/* Cabecera del panel de ficha: foto + quién es y en qué estado está. */
+.sl-mch__fichaHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-3);
+  min-width: 0;
+}
+
+.sl-mch__photo {
+  flex: 0 0 auto;
+  width: 3.5rem;
+}
+
+/* Medidas de serie de la ficha elegida (catálogo, solo lectura). */
+.sl-mch__serie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-3) var(--sl-space-4);
+  margin: 0;
+  padding: var(--sl-space-3);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+.sl-mch__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--sl-space-3);
+  /* Las etiquetas pueden ocupar una o dos líneas: con la caja de la
+     etiqueta igualada y el campo pegado al pie, todas las cajas de texto
+     de la fila quedan a la misma altura. */
+  align-items: end;
+}
+
+.sl-mch__grid .sl-mch__label {
+  line-height: 1.4;
+  min-height: calc(2 * 1.4em);
+}
+
+/* Fila de medidas: peso · balance · SW · TW, dos a dos en móvil y las
+   cuatro juntas cuando hay sitio. */
+.sl-mch__row4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-space-3);
+}
+
+@media (min-width: 640px) {
+  .sl-mch__row4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sl-mch__field {
+  display: grid;
+  gap: var(--sl-space-1);
+  min-width: 0;
+}
+
+.sl-mch__field--wide {
+  max-width: 12rem;
+}
+
+.sl-mch__label {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__input {
+  width: 100%;
+  min-height: var(--sl-tap);
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-control);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+.sl-mch__input:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 1px;
+}
+
+.sl-mch__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-3);
+}
+
+.sl-mch__hint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-warning, #b26a00);
+}
+
+.sl-mch__btn {
+  min-height: var(--sl-tap);
+  padding: var(--sl-space-2) var(--sl-space-4);
+  border: 1px solid var(--sl-accent);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-accent);
+  color: var(--sl-on-accent, #fff);
+  font: inherit;
+  font-weight: var(--sl-weight-bold);
+  cursor: pointer;
+}
+
+.sl-mch__btn--ghost {
+  background: transparent;
+  color: var(--sl-text);
+  border-color: var(--sl-border);
+}
+
+.sl-mch__btn:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+
+.sl-mch__list {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-mch__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+/* Con sitio de sobra, las specs y los botones pasan a su columna. */
+@media (min-width: 720px) {
+  .sl-mch__row {
+    grid-template-columns: auto minmax(9rem, 1fr) auto auto;
+  }
+}
+
+.sl-mch__rowPhoto {
+  width: 3rem;
+}
+
+.sl-mch__rowId {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sl-mch__rowId .sl-mch__small {
+  margin: 0;
+}
+
+.sl-mch__rowBtns {
+  display: flex;
+  gap: var(--sl-space-2);
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (min-width: 720px) {
+  .sl-mch__rowBtns {
+    grid-column: auto;
+  }
+}
+
+.sl-mch__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sl-tap);
+  min-height: var(--sl-tap);
+  padding: 0;
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-pill);
+  background: transparent;
+  color: var(--sl-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sl-mch__icon--danger {
+  color: var(--sl-danger, #b3261e);
+  border-color: currentColor;
+}
+
+.sl-mch__icon:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+
+.sl-mch__row--out {
+  opacity: 0.55;
+}
+
+.sl-mch__check {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.sl-mch__check--pro {
+  flex: 0 0 auto;
+}
+
+.sl-mch__name {
+  font-weight: var(--sl-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.sl-mch__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-4);
+  margin: 0;
+}
+
+.sl-mch__spec {
+  display: grid;
+  gap: 2px;
+}
+
+.sl-mch__spec dt {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__spec dd {
+  margin: 0;
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-mch__num {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-mch__block {
+  display: grid;
+  gap: var(--sl-space-3);
+}
+
+.sl-mch__seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+.sl-mch__segBtn {
+  min-height: var(--sl-tap);
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sl-mch__segBtn--on {
+  border-color: var(--sl-accent);
+  background: var(--sl-accent);
+  color: var(--sl-on-accent, #fff);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-mch__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--sl-space-3);
+}
+
+.sl-mch__stat {
+  display: grid;
+  gap: var(--sl-space-1);
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+.sl-mch__big {
+  font-size: var(--sl-text-md, 1rem);
+  overflow-wrap: anywhere;
+}
+
+/* Dispersión: el bloque que más pesa del resumen, con su veredicto. */
+.sl-mch__spread {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-left: 4px solid var(--sl-accent);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+/* El título del bloque va en negrita: es lo que hay que mirar. */
+.sl-mch__spread > .sl-mch__label {
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text);
+}
+
+.sl-mch__spreadList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-mch__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-control);
+  font-size: var(--sl-text-sm);
+}
+
+/* Todo el chip en negrita: es el dato que hay que mirar. */
+.sl-mch__chipLabel {
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text);
+}
+
+.sl-mch__tol {
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__chip--ok {
+  border-color: var(--sl-success);
+}
+
+.sl-mch__chip--ok .sl-mch__num {
+  color: var(--sl-success);
+}
+
+.sl-mch__chip--off {
+  border-color: var(--sl-warning);
+  background: transparent;
+}
+
+.sl-mch__chip--off .sl-mch__num {
+  color: var(--sl-warning);
+}
+
+.sl-mch__warns {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-warning, #b26a00);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-warning-bg, transparent);
+  color: var(--sl-text);
+  list-style: none;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-mch__needs {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-mch__needs li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+}
+
+.sl-mch__plans {
+  display: grid;
+  gap: var(--sl-space-4);
+}
+
+.sl-mch__plan {
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+}
+
+/* La cabecera es el `summary`: se pulsa para abrir o cerrar la
+   alternativa entera (A y B, cada una por su lado). */
+.sl-mch__planHead {
+  display: grid;
+  gap: var(--sl-space-1);
+  position: relative;
+  padding-right: 1.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sl-mch__planHead::-webkit-details-marker {
+  display: none;
+}
+
+/* Caret: hacia abajo si está abierta, hacia la derecha si está cerrada. */
+.sl-mch__planHead::after {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  right: 0.15em;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid var(--sl-text-mute);
+  border-bottom: 2px solid var(--sl-text-mute);
+  transform: rotate(45deg);
+}
+
+.sl-mch__plan:not([open]) > .sl-mch__planHead::after {
+  transform: rotate(-45deg);
+}
+
+.sl-mch__planHead:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+
+.sl-mch__planBody {
+  display: grid;
+  gap: var(--sl-space-3);
+  margin-top: var(--sl-space-3);
+}
+
+.sl-mch__planTitle {
+  margin: 0;
+  font-size: var(--sl-text-md, 1rem);
+}
+
+.sl-mch__rp {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding-top: var(--sl-space-2);
+  border-top: 1px dashed var(--sl-border);
+}
+
+.sl-mch__tableWrap {
+  overflow-x: auto;
+}
+
+.sl-mch__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-mch__table th,
+.sl-mch__table td {
+  padding: var(--sl-space-1) var(--sl-space-2);
+  text-align: right;
+  border-bottom: 1px solid var(--sl-border);
+}
+
+.sl-mch__table thead th {
+  color: var(--sl-text-mute);
+  font-weight: var(--sl-weight-regular, 400);
+}
+
+.sl-mch__table tbody th {
+  text-align: left;
+  color: var(--sl-text-mute);
+  font-weight: var(--sl-weight-regular, 400);
+}
+
+/* Antes en azul y después en naranja: el mismo par de colores que las
+   bolas del esquema (acento / after). Peso medio: ni negrita ni normal. */
+.sl-mch__table tbody .sl-mch__tr--before td {
+  color: var(--sl-accent);
+  font-weight: var(--sl-weight-medium);
+}
+
+.sl-mch__table tbody .sl-mch__tr--after td {
+  color: var(--sl-after);
+  font-weight: var(--sl-weight-medium);
+}
+
+.sl-mch__adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-mch__adds li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-1) var(--sl-space-2);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-pill);
+}
+
+/* Dibujo del plan: acordeón, para no llenar la pantalla de bolas. */
+.sl-mch__acc {
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+.sl-mch__accSum {
+  display: flex;
+  align-items: center;
+  min-height: var(--sl-tap);
+  padding: var(--sl-space-3);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+  cursor: pointer;
+}
+
+.sl-mch__accSum:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: -2px;
+}
+
+.sl-mch__draw {
+  display: grid;
+  gap: var(--sl-space-2);
+  padding: 0 var(--sl-space-3) var(--sl-space-3);
+}
+
+.sl-mch__draw p {
+  margin: 0;
+}
+
+.sl-mch__svg {
+  width: 100%;
+  height: auto;
+  max-width: 36rem;
+  color: var(--sl-text);
+}
+</style>

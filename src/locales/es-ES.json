@@ -123,7 +123,171 @@
       "title": "Igualación",
       "text": "Iguala tus raquetas: distintas configuraciones, obtén el factor común que iguala peso, balance y swingweight.",
       "textMetric": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
-      "textImperial": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco."
+      "textImperial": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
+      "flow": {
+        "title": "Matching de set",
+        "intro": "Añade tus raquetas, fija un objetivo común y calcula a qué peso hay que igualarlas y qué masa añadir en cada una.",
+        "lot": {
+          "title": "1 · El lote",
+          "lead": "Busca la ficha en el catálogo y corrige con lo que mida tu máquina; a mano solo si no está.",
+          "manualTitle": "Ficha a mano",
+          "new": "Raqueta nueva",
+          "editing": "Corrigiendo una raqueta del lote",
+          "fromSearch": "Ficha del catálogo: revisa las medidas y guarda",
+          "name": "Marca y modelo",
+          "weight": "Peso (g)",
+          "balance": "Balance (cm)",
+          "sw": "Swingweight (kg·cm²)",
+          "tw": "Twistweight (kg·cm²)",
+          "weightShort": "Peso",
+          "balanceShort": "Balance",
+          "swShort": "SW",
+          "twShort": "TW",
+          "needBalance": "La ficha no trae balance: complétalo en el formulario y añade la raqueta.",
+          "needSw": "La ficha no trae swingweight: complétalo en el formulario y añade la raqueta.",
+          "check": "Revisa los campos: nombre, peso, balance y swingweight necesitan un valor válido (admite coma decimal).",
+          "add": "Añadir raqueta",
+          "save": "Guardar cambios",
+          "cancel": "Cancelar",
+          "edit": "Editar",
+          "copy": "Copiar esta raqueta",
+          "empty": "Aún no hay raquetas en el lote. Busca una ficha o añade una a mano.",
+          "remove": "Quitar esta raqueta del lote",
+          "restore": "Restaurar todas",
+          "clear": "Vaciar lote"
+        },
+        "summary": {
+          "title": "Resumen del set",
+          "lead": "Lo que hay ahora mismo en el lote, con la dispersión de cada medida.",
+          "n": "Raquetas",
+          "wStar": "Peso común (W*)",
+          "spread": "Dispersión",
+          "needLot": "Añade raquetas para ver el resumen del set."
+        },
+        "measures": {
+          "ra": "Ángulo de raketeo (°)",
+          "pattern": "Patrón de encordado",
+          "head": "Cabeza",
+          "length": "Longitud",
+          "beam": "Perfil (mm)",
+          "composition": "Composición"
+        },
+        "target": {
+          "title": "2 · Objetivo y tolerancias",
+          "mode": "Modo de igualación",
+          "type": "Objetivo común",
+          "ref": "Raqueta de referencia",
+          "pick": "Elige una raqueta del lote"
+        },
+        "mode": {
+          "none": "Solo objetivo",
+          "stepped": "Con plan por pasos",
+          "live": "Con plan continuo"
+        },
+        "tauto": "Automático (mediana del lote)",
+        "treference": "Raqueta de referencia",
+        "tmanual": "Manual",
+        "tol": {
+          "title": "Tolerancias",
+          "weight": "Peso entre raquetas (± g)",
+          "balance": "Balance (± mm)",
+          "sw": "Swingweight (± kg·cm²)",
+          "tw": "Twistweight (± kg·cm²)"
+        },
+        "preset": {
+          "beginner": "Principiante",
+          "advanced": "Avanzado",
+          "pro": "Pro"
+        },
+        "step": "Paso de masa (g)",
+        "pro": "Modo pro: exigir twistweight",
+        "tip": {
+          "mode": {
+            "none": "Solo objetivo: el peso común y la masa que le falta a cada raqueta, sin plan de reparto.",
+            "stepped": "Además del peso común, un plan que reparte la masa por zonas ajustado al paso de masa.",
+            "live": "Además del peso común, el plan de reparto por zonas con sus alternativas para comparar."
+          },
+          "target": {
+            "auto": "El objetivo sale de la mediana del set: ni la más pesada ni la más ligera arrastran al resto.",
+            "reference": "Toma el balance y el swingweight de la raqueta que elijas del lote.",
+            "manual": "Fijas tú el balance y el swingweight que quieres alcanzar; el peso común se sigue calculando solo."
+          },
+          "preset": "Tolerancias de este preset: ",
+          "tol": {
+            "weight": "Diferencia de peso máxima admitida entre raquetas del set.",
+            "balance": "Diferencia de balance máxima admitida, en milímetros.",
+            "sw": "Diferencia de swingweight máxima admitida entre raquetas.",
+            "tw": "Diferencia de twistweight máxima admitida entre raquetas."
+          },
+          "step": "Cada cuántos gramos se redondea la masa al repartirla (0,1 = al decimal).",
+          "pro": "Exige twistweight en todas las raquetas y lo iguala como cuarta métrica.",
+          "limit": {
+            "weight": "Techo de peso final por raqueta: si el plan se pasa, el sistema avisa.",
+            "balance": "Techo de balance final por raqueta: si el plan se pasa, el sistema avisa.",
+            "sw": "Techo de swingweight final por raqueta: si el plan se pasa, el sistema avisa.",
+            "tw": "Techo de twistweight final por raqueta: si el plan se pasa, el sistema avisa."
+          }
+        },
+        "limits": {
+          "title": "3 · Techos",
+          "lead": "Topes por raqueta: si al aplicar el plan alguna se pasa de aquí, el sistema avisa en el resultado. Déjalos vacíos si no quieres techo.",
+          "weight": "Peso máximo (g)",
+          "balance": "Balance máximo (cm)",
+          "sw": "Swingweight máximo (kg·cm²)",
+          "tw": "Twistweight máximo (kg·cm²)"
+        },
+        "result": {
+          "title": "4 · Resultado",
+          "needLot": "Añade al menos una raqueta al lote para calcular.",
+          "needSw": "A alguna raqueta le falta el swingweight: complétalo en la fila para poder calcular.",
+          "needIncluded": "Marca al menos una raqueta del lote para calcular.",
+          "wStar": "Peso común (ley de mínimos)",
+          "target": "Objetivo elegido",
+          "bottleneck": "Peso común impuesto por",
+          "bottleneckTip": "La raqueta que fija el peso común (W*) y la métrica que la está limitando.",
+          "needs": "Masa que le falta a cada raqueta"
+        },
+        "reason": {
+          "empty": "El lote está vacío.",
+          "missingTw": "En modo pro todas las raquetas necesitan twistweight: complétalo o desactiva el modo pro.",
+          "noTarget": "No hay objetivo: revisa el modo o la raqueta de referencia.",
+          "snap": "No se pudo ajustar el plan al paso de masa elegido: prueba con un paso menor."
+        },
+        "warn": {
+          "missingTw": "A alguna raqueta le falta twistweight: el modo pro no puede calcularse.",
+          "limit": {
+            "weight": "{racquet} queda en {value} g, por encima del techo de {limit} g.",
+            "balance": "{racquet} queda en {value} cm, por encima del techo de {limit} cm.",
+            "sw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm².",
+            "tw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm²."
+          }
+        },
+        "metric": {
+          "weight": "peso",
+          "balance": "balance",
+          "sw": "swingweight",
+          "tw": "twistweight"
+        },
+        "zone": {
+          "handle": "Mango",
+          "throat": "Garganta",
+          "wide": "3/9",
+          "head": "12"
+        },
+        "plan": {
+          "title": "Plan {n}",
+          "total": "Total +{g} g en el lote",
+          "pieces": "{n} piezas",
+          "hoop": "{n} tocan el aro",
+          "before": "Antes",
+          "after": "Después",
+          "pair": "dos bolas a ±{r} cm del eje",
+          "axis": "sobre el eje",
+          "drawing": "Ver esquema de configuración",
+          "drawingAria": "Esquema de configuración de la raqueta",
+          "summaryTip": "Masa total a añadir en el set, cuántas piezas son y cuántas van en el aro."
+        }
+      }
     },
     "analisis": {
       "title": "Análisis",

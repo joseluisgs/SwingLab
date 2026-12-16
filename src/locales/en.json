@@ -123,7 +123,171 @@
       "title": "Matching",
       "text": "Match your racquets: different setups, get the common factor that matches weight, balance and swingweight.",
       "textMetric": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame recipe.",
-      "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe."
+      "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe.",
+      "flow": {
+        "title": "Set matching",
+        "intro": "Add your racquets, set a common target and work out what weight to match them at and how much mass to add to each one.",
+        "lot": {
+          "title": "1 · The lot",
+          "lead": "Search the entry in the catalogue and correct it with what your machine measures; by hand only if it is not there.",
+          "manualTitle": "Entry by hand",
+          "new": "New racquet",
+          "editing": "Correcting a racquet from the lot",
+          "fromSearch": "Catalogue entry: review the measures and save",
+          "name": "Brand and model",
+          "weight": "Weight (g)",
+          "balance": "Balance (cm)",
+          "sw": "Swingweight (kg·cm²)",
+          "tw": "Twistweight (kg·cm²)",
+          "weightShort": "Weight",
+          "balanceShort": "Balance",
+          "swShort": "SW",
+          "twShort": "TW",
+          "needBalance": "The entry has no balance: fill it in in the form and add the racquet.",
+          "needSw": "The entry has no swingweight: fill it in in the form and add the racquet.",
+          "check": "Review the fields: name, weight, balance and swingweight need a valid value (a decimal comma is accepted).",
+          "add": "Add racquet",
+          "save": "Save changes",
+          "cancel": "Cancel",
+          "edit": "Edit",
+          "copy": "Duplicate this racquet",
+          "empty": "No racquets in the lot yet. Search for an entry or add one by hand.",
+          "remove": "Remove this racquet from the lot",
+          "restore": "Restore all",
+          "clear": "Clear lot"
+        },
+        "summary": {
+          "title": "Set summary",
+          "lead": "What is in the lot right now, with the spread of every measure.",
+          "n": "Racquets",
+          "wStar": "Common weight (W*)",
+          "spread": "Spread",
+          "needLot": "Add racquets to see the set summary."
+        },
+        "measures": {
+          "ra": "Racket angle (°)",
+          "pattern": "String pattern",
+          "head": "Head size",
+          "length": "Length",
+          "beam": "Beam (mm)",
+          "composition": "Composition"
+        },
+        "target": {
+          "title": "2 · Target and tolerances",
+          "mode": "Matching mode",
+          "type": "Common target",
+          "ref": "Reference racquet",
+          "pick": "Pick a racquet from the lot"
+        },
+        "mode": {
+          "none": "Target only",
+          "stepped": "With a stepped plan",
+          "live": "With a continuous plan"
+        },
+        "tauto": "Automatic (lot median)",
+        "treference": "Reference racquet",
+        "tmanual": "Manual",
+        "tol": {
+          "title": "Tolerances",
+          "weight": "Weight between racquets (± g)",
+          "balance": "Balance (± mm)",
+          "sw": "Swingweight (± kg·cm²)",
+          "tw": "Twistweight (± kg·cm²)"
+        },
+        "preset": {
+          "beginner": "Beginner",
+          "advanced": "Advanced",
+          "pro": "Pro"
+        },
+        "step": "Mass step (g)",
+        "pro": "Pro mode: require twistweight",
+        "tip": {
+          "mode": {
+            "none": "Target only: the common weight and how much each racquet is missing, with no distribution plan.",
+            "stepped": "On top of the common weight, a plan that spreads the mass across zones, snapped to the mass step.",
+            "live": "On top of the common weight, the distribution plan with its alternatives to compare."
+          },
+          "target": {
+            "auto": "The target comes from the lot median: neither the heaviest nor the lightest drags the rest.",
+            "reference": "Takes the balance and swingweight of the racquet you pick from the lot.",
+            "manual": "You set the balance and swingweight to reach; the common weight is still worked out on its own."
+          },
+          "preset": "Tolerances of this preset: ",
+          "tol": {
+            "weight": "Maximum weight difference allowed between racquets in the lot.",
+            "balance": "Maximum balance difference allowed, in millimetres.",
+            "sw": "Maximum swingweight difference allowed between racquets.",
+            "tw": "Maximum twistweight difference allowed between racquets."
+          },
+          "step": "How often the mass is rounded when it is distributed (0.1 = to the decimal).",
+          "pro": "Requires twistweight on every racquet and matches it as a fourth metric.",
+          "limit": {
+            "weight": "Final weight ceiling per racquet: the system warns if the plan goes past it.",
+            "balance": "Final balance ceiling per racquet: the system warns if the plan goes past it.",
+            "sw": "Final swingweight ceiling per racquet: the system warns if the plan goes past it.",
+            "tw": "Final twistweight ceiling per racquet: the system warns if the plan goes past it."
+          }
+        },
+        "limits": {
+          "title": "3 · Ceilings",
+          "lead": "Ceiling per racquet: if the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
+          "weight": "Maximum weight (g)",
+          "balance": "Maximum balance (cm)",
+          "sw": "Maximum swingweight (kg·cm²)",
+          "tw": "Maximum twistweight (kg·cm²)"
+        },
+        "result": {
+          "title": "4 · Result",
+          "needLot": "Add at least one racquet to the lot to calculate.",
+          "needSw": "A racquet is missing its swingweight: fill it in in the row to be able to calculate.",
+          "needIncluded": "Tick at least one racquet in the lot to calculate.",
+          "wStar": "Common weight (law of minima)",
+          "target": "Chosen target",
+          "bottleneck": "Common weight set by",
+          "bottleneckTip": "The racquet that sets the common weight (W*) and the metric holding it back.",
+          "needs": "Mass each racquet is missing"
+        },
+        "reason": {
+          "empty": "The lot is empty.",
+          "missingTw": "In pro mode every racquet needs twistweight: fill it in or turn pro mode off.",
+          "noTarget": "No target: check the mode or the reference racquet.",
+          "snap": "The plan could not be snapped to the chosen mass step: try a smaller step."
+        },
+        "warn": {
+          "missingTw": "A racquet is missing twistweight: pro mode cannot be calculated.",
+          "limit": {
+            "weight": "{racquet} lands at {value} g, above the {limit} g ceiling.",
+            "balance": "{racquet} lands at {value} cm, above the {limit} cm ceiling.",
+            "sw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling.",
+            "tw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling."
+          }
+        },
+        "metric": {
+          "weight": "weight",
+          "balance": "balance",
+          "sw": "swingweight",
+          "tw": "twistweight"
+        },
+        "zone": {
+          "handle": "Handle",
+          "throat": "Throat",
+          "wide": "3/9",
+          "head": "12"
+        },
+        "plan": {
+          "title": "Plan {n}",
+          "total": "+{g} g added to the lot",
+          "pieces": "{n} pieces",
+          "hoop": "{n} touch the hoop",
+          "before": "Before",
+          "after": "After",
+          "pair": "two balls at ±{r} cm from the axis",
+          "axis": "on the axis",
+          "drawing": "See the configuration scheme",
+          "drawingAria": "Configuration scheme of the racquet",
+          "summaryTip": "Total mass to add to the set, how many pieces and how many go on the hoop."
+        }
+      }
     },
     "analisis": {
       "title": "Analysis",
