@@ -67,7 +67,7 @@ test('M3 · el modo continuo muestra los planes con antes y después', async ({ 
   await add(page, 'Raqueta A', '300', '32.5', '318')
   await add(page, 'Raqueta B', '295', '33', '325')
 
-  await page.getByRole('button', { name: 'Con plan continuo' }).click()
+  await page.getByRole('button', { name: 'Con plan' }).click()
 
   await expect(page.getByRole('heading', { name: 'Plan A' })).toBeVisible()
   await expect(page.getByText('Antes', { exact: true }).first()).toBeVisible()

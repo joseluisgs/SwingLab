@@ -181,8 +181,7 @@
         },
         "mode": {
           "none": "Solo objetivo",
-          "stepped": "Con plan por pasos",
-          "live": "Con plan continuo"
+          "live": "Con plan"
         },
         "tauto": "Automático (mediana del lote)",
         "treference": "Raqueta de referencia",
@@ -204,8 +203,7 @@
         "tip": {
           "mode": {
             "none": "Solo objetivo: el peso común y la masa que le falta a cada raqueta, sin plan de reparto.",
-            "stepped": "Además del peso común, un plan que reparte la masa por zonas ajustado al paso de masa.",
-            "live": "Además del peso común, el plan de reparto por zonas con sus alternativas para comparar."
+            "live": "Además del peso común, el plan de reparto por zonas, redondeado al paso de masa que fijes, con sus alternativas para comparar."
           },
           "target": {
             "auto": "El objetivo sale de la mediana del set: ni la más pesada ni la más ligera arrastran al resto.",
@@ -228,8 +226,13 @@
             "tw": "Techo de twistweight final por raqueta: si el plan se pasa, el sistema avisa."
           }
         },
+        "zones": {
+          "title": "Zonas vetadas",
+          "lead": "Aquí no va masa: el motor reparte el resto fuera de esa zona. Por defecto valen las cuatro; si al vetar alguna no sale reparto, el resultado lo avisa.",
+          "tip": "{zone}: aquí no va masa; el resto se reparte en las demás zonas."
+        },
         "limits": {
-          "title": "3 · Techos",
+          "title": "3 · Techos y zonas",
           "lead": "Topes por raqueta: si al aplicar el plan alguna se pasa de aquí, el sistema avisa en el resultado. Déjalos vacíos si no quieres techo.",
           "weight": "Peso máximo (g)",
           "balance": "Balance máximo (cm)",
@@ -251,7 +254,8 @@
           "empty": "El lote está vacío.",
           "missingTw": "En modo pro todas las raquetas necesitan twistweight: complétalo o desactiva el modo pro.",
           "noTarget": "No hay objetivo: revisa el modo o la raqueta de referencia.",
-          "snap": "No se pudo ajustar el plan al paso de masa elegido: prueba con un paso menor."
+          "snap": "No se pudo ajustar el plan al paso de masa elegido: prueba con un paso menor.",
+          "banned": "Con las zonas vetadas no sale reparto para alguna raqueta: quita una zona de la lista o relaja la tolerancia."
         },
         "warn": {
           "missingTw": "A alguna raqueta le falta twistweight: el modo pro no puede calcularse.",

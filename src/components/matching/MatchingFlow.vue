@@ -14,6 +14,7 @@ import { useRacquetsStore } from '@/stores/racquets'
 import { solveMatching } from '@/services/matching/matching'
 import type {
   LotRacquet,
+  MatchZone,
   MatchingAddition,
   MatchingOptions,
   MatchingPlan,
@@ -63,8 +64,10 @@ function fmt(value: number, decimals: number): string {
 /** Unidad de SW y TW: la misma en todo lo que se pinta en la pantalla. */
 const UNIT_ST = ' kg·cm²'
 
-/** Los tres modos de reparto (M1 · M2 · M3). */
-const MODES = ['none', 'stepped', 'live'] as const
+/** Los dos modos de reparto: solo objetivo · con plan (T1, unificados). */
+const MODES = ['none', 'live'] as const
+/** Las cuatro zonas de adhesión, para los interruptores de zona vetada. */
+const ZONES: readonly MatchZone['id'][] = ['handle', 'throat', 'wide', 'head']
 /** Los tres modos de objetivo (doc 23 §2, FR-3). */
 const TARGET_MODES = ['auto', 'reference', 'manual'] as const
 /** Los presets de tolerancia (doc 23 §4, FR-4). */
@@ -102,6 +105,7 @@ const cfg = reactive<SavedConfig>(
     limitBalanceCm: null,
     limitSw: null,
     limitTw: null,
+    bannedZones: [] as MatchZone['id'][],
   },
 )
 
@@ -331,6 +335,13 @@ function onTolEdit(): void {
   cfg.preset = null
 }
 
+/** Vetar o liberar una zona del reparto (interruptor por set, T2). */
+function toggleZone(id: MatchZone['id']): void {
+  const i = cfg.bannedZones.indexOf(id)
+  if (i >= 0) cfg.bannedZones.splice(i, 1)
+  else cfg.bannedZones.push(id)
+}
+
 /** Tooltip de un preset: las cuatro tolerancias que aplica, con números. */
 function presetTip(id: NonNullable<SavedConfig['preset']>): string {
   const p = PRESETS[id]
@@ -378,6 +389,7 @@ const options = computed<MatchingOptions>(() => {
     pro: cfg.pro,
     stepG: cfg.stepG,
     reparto: cfg.mode,
+    bannedZones: cfg.bannedZones,
   }
 })
 
@@ -408,6 +420,7 @@ const reasonKey = computed(() => {
     'missing-tw': 'sections.igualacion.flow.reason.missingTw',
     'no-target': 'sections.igualacion.flow.reason.noTarget',
     snap: 'sections.igualacion.flow.reason.snap',
+    banned: 'sections.igualacion.flow.reason.banned',
   } as const
   return reason ? (map[reason] ?? map['no-target']) : map['no-target']
 })
@@ -950,7 +963,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
     <div class="sl-mch__card">
       <div class="sl-mch__head">
         <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.limits.title') }}</h3>
-        <p class="sl-mch__small">{{ t('sections.igualacion.flow.limits.lead') }}</p>
+        <p class="sl-mch__small sl-mch__small--strong">
+          {{ t('sections.igualacion.flow.limits.lead') }}
+        </p>
       </div>
       <div class="sl-mch__grid">
         <label class="sl-mch__field">
@@ -1005,6 +1020,28 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             :title="t('sections.igualacion.flow.tip.limit.tw')"
           />
         </label>
+      </div>
+
+      <!-- zonas vetadas: dónde NO va masa (T2) -->
+      <div class="sl-mch__block">
+        <p class="sl-mch__label sl-mch__label--strong">
+          {{ t('sections.igualacion.flow.zones.title') }}
+        </p>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.zones.lead') }}</p>
+        <div class="sl-mch__seg" role="group">
+          <button
+            v-for="z in ZONES"
+            :key="z"
+            class="sl-mch__segBtn"
+            :class="{ 'sl-mch__segBtn--on': cfg.bannedZones.includes(z) }"
+            type="button"
+            :aria-pressed="cfg.bannedZones.includes(z)"
+            :title="t('sections.igualacion.flow.zones.tip', { zone: t(zoneKey(z)) })"
+            @click="toggleZone(z)"
+          >
+            {{ t(zoneKey(z)) }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1324,6 +1361,12 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__label {
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
+}
+
+/* Seminegrita (peso medio) en los dos textos que el autor pidió así. */
+.sl-mch__small--strong,
+.sl-mch__label--strong {
+  font-weight: var(--sl-weight-medium);
 }
 
 .sl-mch__input {

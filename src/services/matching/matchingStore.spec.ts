@@ -36,6 +36,7 @@ function snapshot(racquets: SavedRacquet[]): MatchingSaved {
       tolTw: 3,
       stepG: 0.1,
       pro: false,
+      bannedZones: [],
       limitWeightG: null,
       limitBalanceCm: null,
       limitSw: null,
@@ -83,5 +84,35 @@ describe('matchingStore', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(mala.config as any).mode = 'a lo loco'
     expect(parseMatching(JSON.stringify(mala))).toBeNull()
+  })
+
+  it('migra el modo antiguo «stepped» a «live» sin perder el lote', () => {
+    const viejo = snapshot([RAQUETA])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(viejo.config as any).mode = 'stepped'
+    const leido = parseMatching(JSON.stringify(viejo))
+    expect(leido).not.toBeNull()
+    expect(leido?.config.mode).toBe('live')
+    expect(leido?.racquets).toHaveLength(1)
+  })
+
+  it('las zonas vetadas van y vuelven en el snapshot', () => {
+    const con = snapshot([RAQUETA])
+    con.config.bannedZones = ['throat', 'head']
+    expect(parseMatching(JSON.stringify(con))?.config.bannedZones).toEqual(['throat', 'head'])
+  })
+
+  it('rechaza una zona que el motor no conoce', () => {
+    const mala = snapshot([RAQUETA])
+    mala.config.bannedZones = ['cuello'] as unknown as []
+    expect(parseMatching(JSON.stringify(mala))).toBeNull()
+  })
+
+  it('un snapshot antiguo, sin zonas vetadas, se lee con la lista vacía', () => {
+    const viejo = JSON.parse(JSON.stringify(snapshot([RAQUETA]))) as {
+      config: Record<string, unknown>
+    }
+    delete viejo.config.bannedZones
+    expect(parseMatching(JSON.stringify(viejo))?.config.bannedZones).toEqual([])
   })
 })

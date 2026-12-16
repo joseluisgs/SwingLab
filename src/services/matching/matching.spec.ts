@@ -94,6 +94,35 @@ describe('matching · viabilidad y ley de mínimos', () => {
   })
 })
 
+describe('matching · zonas vetadas (T2)', () => {
+  it('con la garganta vetada no sale masa en la garganta y el reparto sigue cuadrando', () => {
+    const r = solveMatching([A, B], opts({ bannedZones: ['throat'] }))
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    expect(pieces(r).some((a) => a.zone === 'throat')).toBe(false)
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        expect(Math.abs(rp.after.weightG - r.weightTargetG)).toBeLessThan(1e-6)
+      }
+    }
+  })
+
+  it('si el veto deja la caja sin salida, el motivo es «banned» y no otro', () => {
+    // bajar el balance a 31 solo se puede desde el mango; vetado, no hay
+    // por dónde — y sin vetar, el mismo lote sí cabe.
+    const r = solveMatching(
+      [A, B],
+      opts({ target: { balanceCm: 31, sw: 300 }, bannedZones: ['handle'] }),
+    )
+    expect(r.feasible).toBe(false)
+    expect(r.reason).toBe('banned')
+    expect(r.plans).toHaveLength(0)
+
+    const sinVeto = solveMatching([A, B], opts({ target: { balanceCm: 31, sw: 300 } }))
+    expect(sinVeto.feasible).toBe(true)
+  })
+})
+
 describe('matching · alternativas (frente de Pareto)', () => {
   it('devuelve de 1 a 3 planes, con firmas distintas y piezas válidas', () => {
     const r = solveMatching([A, B], opts())

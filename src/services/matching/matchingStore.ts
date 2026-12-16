@@ -1,4 +1,5 @@
 import { readSetting, writeSetting } from '@/services/storage/local'
+import type { MatchZone } from '@/services/matching/matching'
 import type { RacquetRef } from '@/services/racqix'
 
 /**
@@ -36,8 +37,8 @@ export interface SavedRacquet {
 
 /** Configuración de la pantalla (objetivo, tolerancias, techos, modo). */
 export interface SavedConfig {
-  /** Reparto: solo objetivo · zonas con paso · continuo. */
-  mode: 'none' | 'stepped' | 'live'
+  /** Reparto: solo objetivo · con plan. */
+  mode: 'none' | 'live'
   /** Origen del objetivo. */
   targetMode: 'auto' | 'reference' | 'manual'
   /** Raqueta de referencia (modo `reference`). */
@@ -57,6 +58,8 @@ export interface SavedConfig {
   stepG: number
   /** Modo pro: el TW entra como cuarta métrica. */
   pro: boolean
+  /** Zonas vetadas: ahí no va masa (vacío = las cuatro valen). */
+  bannedZones: MatchZone['id'][]
   /** Techos configurables: `null` = sin techo. */
   limitWeightG: number | null
   limitBalanceCm: number | null
@@ -98,6 +101,14 @@ function isStr(value: unknown): value is string {
   return typeof value === 'string'
 }
 
+/** Identificadores de zona que sabe el motor. */
+const ZONE_IDS: readonly string[] = ['handle', 'throat', 'wide', 'head']
+
+/** ¿Es una lista de zonas válida? Lo ausente también vale (= nada vetado). */
+function isZoneList(value: unknown): boolean {
+  return Array.isArray(value) && value.every((z) => ZONE_IDS.includes(z as string))
+}
+
 /** ¿Tiene la forma de una ficha del catálogo (lo opcional, opcional)? */
 function isRef(value: unknown): boolean {
   if (value === undefined) return true
@@ -133,7 +144,11 @@ export function parseMatching(raw: string): MatchingSaved | null {
   }
 
   const c = data.config
-  if (c.mode !== 'none' && c.mode !== 'stepped' && c.mode !== 'live') return null
+  // `stepped` era el tercer modo, idéntico a `live`: se migra en vez de
+  // rechazar el snapshot, que así se perdería el lote entero al recargar.
+  const rawMode: unknown = c.mode === 'stepped' ? 'live' : c.mode
+  if (rawMode !== 'none' && rawMode !== 'live') return null
+  const mode = rawMode as SavedConfig['mode']
   if (c.targetMode !== 'auto' && c.targetMode !== 'reference' && c.targetMode !== 'manual') {
     return null
   }
@@ -154,6 +169,8 @@ export function parseMatching(raw: string): MatchingSaved | null {
   if (!isNum(c.stepG) || typeof c.pro !== 'boolean') return null
   if (!isNullableNum(c.limitWeightG) || !isNullableNum(c.limitBalanceCm)) return null
   if (!isNullableNum(c.limitSw) || !isNullableNum(c.limitTw)) return null
+  // ausente = nada vetado (snapshots antiguos y copias previas)
+  if (c.bannedZones !== undefined && !isZoneList(c.bannedZones)) return null
 
   // `null` y ausente dicen lo mismo («sin ese dato»): se normaliza aquí
   // para que la pantalla pueda mirar `!== undefined` sin sorpresas.
@@ -167,7 +184,11 @@ export function parseMatching(raw: string): MatchingSaved | null {
   return {
     at: data.at,
     racquets,
-    config: c as unknown as SavedConfig,
+    config: {
+      ...(c as unknown as SavedConfig),
+      mode,
+      bannedZones: (c.bannedZones as MatchZone['id'][] | undefined) ?? [],
+    },
   }
 }
 

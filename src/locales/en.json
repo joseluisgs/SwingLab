@@ -181,8 +181,7 @@
         },
         "mode": {
           "none": "Target only",
-          "stepped": "With a stepped plan",
-          "live": "With a continuous plan"
+          "live": "With a plan"
         },
         "tauto": "Automatic (lot median)",
         "treference": "Reference racquet",
@@ -204,8 +203,7 @@
         "tip": {
           "mode": {
             "none": "Target only: the common weight and how much each racquet is missing, with no distribution plan.",
-            "stepped": "On top of the common weight, a plan that spreads the mass across zones, snapped to the mass step.",
-            "live": "On top of the common weight, the distribution plan with its alternatives to compare."
+            "live": "On top of the common weight, the distribution plan across zones, snapped to the mass step you set, with its alternatives to compare."
           },
           "target": {
             "auto": "The target comes from the lot median: neither the heaviest nor the lightest drags the rest.",
@@ -228,8 +226,13 @@
             "tw": "Final twistweight ceiling per racquet: the system warns if the plan goes past it."
           }
         },
+        "zones": {
+          "title": "Banned zones",
+          "lead": "No mass goes here: the engine spreads the rest outside that zone. All four are allowed by default; if banning one leaves no distribution, the result says so.",
+          "tip": "{zone}: no mass here; the rest is spread across the other zones."
+        },
         "limits": {
-          "title": "3 · Ceilings",
+          "title": "3 · Ceilings and zones",
           "lead": "Ceiling per racquet: if the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
           "weight": "Maximum weight (g)",
           "balance": "Maximum balance (cm)",
@@ -251,7 +254,8 @@
           "empty": "The lot is empty.",
           "missingTw": "In pro mode every racquet needs twistweight: fill it in or turn pro mode off.",
           "noTarget": "No target: check the mode or the reference racquet.",
-          "snap": "The plan could not be snapped to the chosen mass step: try a smaller step."
+          "snap": "The plan could not be snapped to the chosen mass step: try a smaller step.",
+          "banned": "With the banned zones there is no distribution for some racquet: remove a zone from the list or relax the tolerance."
         },
         "warn": {
           "missingTw": "A racquet is missing twistweight: pro mode cannot be calculated.",
