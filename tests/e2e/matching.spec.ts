@@ -59,7 +59,7 @@ test('M1 · excluir una raqueta recalcula al vuelo', async ({ page }) => {
   await expect(page.locator('.sl-mch__needs li')).toHaveCount(1)
 
   // «restaurar todas» vuelve a meterla en el cálculo
-  await page.getByRole('button', { name: 'Restaurar todas' }).click()
+  await page.getByRole('button', { name: 'Incluir todas' }).click()
   await expect(page.locator('.sl-mch__needs li')).toHaveCount(2)
 })
 

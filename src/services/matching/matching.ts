@@ -56,6 +56,65 @@ export interface LotRacquet {
   sw: number
   /** Twistweight actual (modo pro); si falta, el pro no puede calcularse. */
   tw?: number
+  /**
+   * Zonas vetadas **solo para esta raqueta**: las que quedan ocupadas por
+   * su masa fija. Se suman a las vetadas para todo el lote.
+   */
+  banned?: readonly MatchZone['id'][]
+}
+
+/** Masa fija por el técnico en una raqueta («condicionar el resultado»). */
+export interface MatchingPin {
+  /** Masa de la colocación, en gramos. */
+  massG: number
+  /** Posición desde la base del puño, en cm. */
+  xCm: number
+}
+
+/** Zona del catálogo que contiene una posición: la que queda ocupada. */
+function zoneOfCm(xCm: number): MatchZone['id'] {
+  if (xCm < 19) return 'handle'
+  if (xCm < 33) return 'throat'
+  if (xCm < 60) return 'wide'
+  return 'head'
+}
+
+/** La masa fija convertida en pieza del plan: para listarla y pintarla. */
+export function pinAddition(pin: MatchingPin): MatchingAddition {
+  return { zone: zoneOfCm(pin.xCm), xCm: pin.xCm, rCm: lateralRAt(pin.xCm), massG: pin.massG }
+}
+
+/**
+ * Aplica la masa fija de una raqueta y devuelve su **nuevo estado base**:
+ * lo que el técnico ya ha decidido cuenta como punto de partida (peso,
+ * balance, SW y TW con lo puesto) y las zonas ocupadas quedan vetadas para
+ * el resto del reparto — «a partir de ahora, mídeme el resto de parámetros
+ * y dime dónde lo tengo que poner» (encordador, audio 3).
+ */
+export function applyPins(r: LotRacquet, pins: readonly MatchingPin[]): LotRacquet {
+  if (pins.length === 0) return r
+  let weightG = r.weightG
+  let balanceCm = r.balanceCm
+  let sw = r.sw
+  let tw = r.tw
+  const banned = new Set<MatchZone['id']>(r.banned ?? [])
+  for (const p of pins) {
+    const placements: MassPlacement[] = [{ massG: p.massG, positionCm: p.xCm }]
+    const nuevo = weightG + p.massG
+    balanceCm = computeBalanceCm(weightG, balanceCm, placements)
+    weightG = nuevo
+    sw += deltaSw(p.massG, p.xCm)
+    if (tw !== undefined) tw += deltaTw(p.massG, lateralRAt(p.xCm))
+    banned.add(zoneOfCm(p.xCm))
+  }
+  return {
+    ...r,
+    weightG,
+    balanceCm,
+    sw,
+    ...(tw !== undefined ? { tw } : {}),
+    banned: [...banned],
+  }
 }
 
 /** Objetivo común del lote (cada eje es opcional: el que no venga, se busca). */
@@ -359,9 +418,11 @@ function boxRows(
   }
   // Zonas vetadas: la variable de esa zona se fija a 0 (x ≤ 0 y −x ≤ 0),
   // así el reparto sale solo de las demás y las métricas se recalculan con
-  // lo que queda (encordador: «no me gusta poner en el cuello»).
+  // lo que queda (encordador: «no me gusta poner en el cuello»). Se suman
+  // las vetadas para todo el lote y las propias de la raqueta (masa fija).
+  const bans = rq.banned && rq.banned.length > 0 ? [...banned, ...rq.banned] : banned
   MATCH_ZONES.forEach((z, i) => {
-    if (!banned.includes(z.id)) return
+    if (!bans.includes(z.id)) return
     const e = MATCH_ZONES.map((_, j) => (i === j ? 1 : 0))
     rows.push({ a: e, b: 0 })
     rows.push({ a: e.map((v) => -v), b: 0 })

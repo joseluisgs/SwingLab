@@ -116,4 +116,17 @@ describe('matchingStore', () => {
     delete viejo.config.bannedZones
     expect(parseMatching(JSON.stringify(viejo))?.config.bannedZones).toEqual([])
   })
+
+  it('la masa fija va y vuelve en el snapshot', () => {
+    const con = snapshot([{ ...RAQUETA, pins: [{ massG: 5, xCm: 67 }] }])
+    const leido = parseMatching(JSON.stringify(con))
+    expect(leido?.racquets[0]?.pins).toEqual([{ massG: 5, xCm: 67 }])
+  })
+
+  it('rechaza una masa fija sin masa o sin posición', () => {
+    const mala = snapshot([{ ...RAQUETA, pins: [{ massG: '5' as unknown as number, xCm: 67 }] }])
+    expect(parseMatching(JSON.stringify(mala))).toBeNull()
+    const sinPos = snapshot([{ ...RAQUETA, pins: [{ massG: 5 }] as unknown as [] }])
+    expect(parseMatching(JSON.stringify(sinPos))).toBeNull()
+  })
 })

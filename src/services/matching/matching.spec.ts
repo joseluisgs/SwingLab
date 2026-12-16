@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyPins,
   solveMatching,
   type LotRacquet,
   type MatchingOptions,
@@ -207,6 +208,27 @@ describe('matching · zonas vetadas (T2)', () => {
 
     const sinVeto = solveMatching([A, B], opts({ target: { balanceCm: 31, sw: 300 } }))
     expect(sinVeto.feasible).toBe(true)
+  })
+})
+
+describe('matching · masa fija (T4)', () => {
+  it('la masa fija pasa al estado base y su zona queda vetada para el resto', () => {
+    // «Pongo 2 g en la garganta y a partir de aquí mídeme el resto»
+    const base: LotRacquet = { id: 'A', weightG: 300, balanceCm: 32, sw: 300, tw: 6.4 }
+    const conFija = applyPins(base, [{ massG: 2, xCm: 25 }])
+    expect(conFija.weightG).toBeCloseTo(302, 6)
+    expect(conFija.banned).toContain('throat')
+
+    const otra: LotRacquet = { id: 'B', weightG: 306, balanceCm: 32, sw: 306, tw: 6.4 }
+    const r = solveMatching([conFija, otra], opts({ reparto: 'live' }))
+    expect(r.feasible).toBe(true)
+
+    const rpA = r.plans[0]?.perRacquet.find((p) => p.racquetId === 'A')
+    expect(rpA).toBeDefined()
+    // lo fijo ya está en el estado base: llega al peso común y no vuelve a
+    // la garganta, que está vetada por llevar masa
+    expect(rpA?.after.weightG).toBeGreaterThanOrEqual(306 - 1e-6)
+    expect(rpA?.additions.some((a) => a.zone === 'throat')).toBe(false)
   })
 })
 

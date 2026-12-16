@@ -1,5 +1,5 @@
 import { readSetting, writeSetting } from '@/services/storage/local'
-import type { MatchZone } from '@/services/matching/matching'
+import type { MatchZone, MatchingPin } from '@/services/matching/matching'
 import type { RacquetRef } from '@/services/racqix'
 
 /**
@@ -33,6 +33,8 @@ export interface SavedRacquet {
   tw?: number
   /** Excluida temporalmente del cálculo. */
   excluded: boolean
+  /** Masa fija ya puesta por el técnico (masa + posición en cm). */
+  pins?: MatchingPin[]
 }
 
 /** Configuración de la pantalla (objetivo, tolerancias, techos, modo). */
@@ -115,6 +117,13 @@ function isZoneList(value: unknown): boolean {
   return Array.isArray(value) && value.every((z) => ZONE_IDS.includes(z as string))
 }
 
+/** ¿Es una lista de masa fija válida? Lo ausente también vale. */
+function isPinList(value: unknown): boolean {
+  if (value === undefined) return true
+  if (!Array.isArray(value)) return false
+  return value.every((p) => isObject(p) && isNum(p.massG) && isNum(p.xCm))
+}
+
 /** ¿Tiene la forma de una ficha del catálogo (lo opcional, opcional)? */
 function isRef(value: unknown): boolean {
   if (value === undefined) return true
@@ -145,6 +154,7 @@ export function parseMatching(raw: string): MatchingSaved | null {
     if (!isStr(rq.id) || !isStr(rq.name)) return null
     if (!isNum(rq.weightG) || !isNum(rq.balanceCm)) return null
     if (!isOptNum(rq.sw) || !isOptNum(rq.tw)) return null
+    if (!isPinList(rq.pins)) return null
     if (typeof rq.excluded !== 'boolean') return null
     if (!isRef(rq.ref)) return null
   }

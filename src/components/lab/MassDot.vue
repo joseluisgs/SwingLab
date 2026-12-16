@@ -27,9 +27,10 @@ const props = withDefaults(
     /**
      * Color de la bola: `a` = azul de la app (por defecto) · `b` = naranja
      * del «después». La comparativa A/B pinta las de A en azul y las de B
-     * en naranja, la misma pareja de colores de siempre.
+     * en naranja, la misma pareja de colores de siempre. `c` = verde, para
+     * lo que ya está fijo por el técnico (matching).
      */
-    tone?: 'a' | 'b'
+    tone?: 'a' | 'b' | 'c'
     /**
      * Momento de interacción (Exp 5): mientras la bola se arrastra, la
      * transición de `transform` se apaga. Con ella, la bola llegaría a su
@@ -53,7 +54,7 @@ const fontSize = computed(() => {
 <template>
   <g
     class="sl-massdot"
-    :class="{ 'is-active': active, 'is-b': tone === 'b' }"
+    :class="{ 'is-active': active, 'is-b': tone === 'b', 'is-c': tone === 'c' }"
     :style="{ transform: `translate(${x}px, ${y}px)` }"
   >
     <circle :r="r" />
@@ -78,6 +79,11 @@ const fontSize = computed(() => {
    naranja con la misma letra blanca que la azul. */
 .sl-massdot.is-b circle {
   fill: var(--sl-after);
+}
+/* Masa ya fijada por el técnico (matching): bola verde, para distinguirla
+   de la que acaba de calcular el motor. */
+.sl-massdot.is-c circle {
+  fill: var(--sl-success);
 }
 .sl-massdot text {
   fill: var(--sl-accent-contrast);

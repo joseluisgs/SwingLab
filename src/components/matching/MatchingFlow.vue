@@ -2,7 +2,14 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCopy, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCheck,
+  faCopy,
+  faPen,
+  faTrash,
+  faWeightHanging,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
@@ -11,12 +18,13 @@ import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
 import { isPaired } from '@/services/experiment/compute'
 import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
-import { solveMatching } from '@/services/matching/matching'
+import { applyPins, MATCH_ZONES, pinAddition, solveMatching } from '@/services/matching/matching'
 import type {
   LotRacquet,
   MatchZone,
   MatchingAddition,
   MatchingOptions,
+  MatchingPin,
   MatchingPlan,
   MatchingResult,
   MatchingTarget,
@@ -314,6 +322,68 @@ function duplicate(r: SavedRacquet): void {
   startEdit(copy)
 }
 
+/* ------------------------------ masa fija ------------------------------ */
+
+/** Raqueta con el formulario de masa fija abierto, y sus valores. */
+const pinFormId = ref('')
+const pinDraft = reactive({ massG: '', where: 'throat', xCm: '25', all: false })
+const pinHint = ref('')
+
+/** Posición en cm de una zona del catálogo. */
+function zoneX(id: MatchZone['id']): number {
+  return MATCH_ZONES.find((z) => z.id === id)?.xCm ?? 0
+}
+
+/** Abre o cierra el formulario de masa fija de esa raqueta (T4a). */
+function togglePinForm(r: SavedRacquet): void {
+  if (pinFormId.value === r.id) {
+    pinFormId.value = ''
+    return
+  }
+  pinFormId.value = r.id
+  pinDraft.massG = ''
+  pinDraft.where = 'throat'
+  pinDraft.xCm = String(zoneX('throat'))
+  pinDraft.all = false
+  pinHint.value = ''
+}
+
+/** Guarda la masa fija: ya cuenta en el estado base y veta su zona. */
+function savePin(r: SavedRacquet): void {
+  const massG = Number(fieldValue(pinDraft.massG))
+  const xCm =
+    pinDraft.where === 'libre'
+      ? Number(fieldValue(pinDraft.xCm))
+      : zoneX(pinDraft.where as MatchZone['id'])
+  if (!Number.isFinite(massG) || massG <= 0 || !Number.isFinite(xCm) || xCm <= 0) {
+    pinHint.value = 'pinCheck'
+    return
+  }
+  const pin: MatchingPin = { massG, xCm }
+  // «1 g en la punta a todas» (encordador, audio 3): si está marcado, la
+  // misma masa fija se pone en todas las raquetas del lote (E2).
+  const destinos = pinDraft.all ? racquets.value : [r]
+  for (const dest of destinos) dest.pins = [...(dest.pins ?? []), pin]
+  pinFormId.value = ''
+  pinDraft.all = false
+  pinHint.value = ''
+}
+
+function removePin(r: SavedRacquet, index: number): void {
+  r.pins = (r.pins ?? []).filter((_, i) => i !== index)
+}
+
+/** Piezas de la masa fija de una raqueta, para pintarlas con el resto. */
+function pinsOf(racquetId: string): MatchingAddition[] {
+  const r = racquetOf(racquetId)
+  return (r?.pins ?? []).map(pinAddition)
+}
+
+/** Cuántas piezas de esa raqueta están fijas (para marcarlas en la lista). */
+function pinCount(racquetId: string): number {
+  return racquetOf(racquetId)?.pins?.length ?? 0
+}
+
 function restoreAll(): void {
   for (const r of racquets.value) r.excluded = false
 }
@@ -414,13 +484,14 @@ const options = computed<MatchingOptions>(() => {
 
 const result = computed<MatchingResult | null>(() => {
   if (!racquets.value.length || !included.value.length || !ready.value) return null
-  const lot: LotRacquet[] = included.value.map((r) => ({
-    id: r.id,
-    weightG: r.weightG,
-    balanceCm: r.balanceCm,
-    sw: r.sw as number,
-    tw: r.tw,
-  }))
+  // la masa fija ya está en el estado base de cada raqueta (T4b): lo que
+  // el técnico ha decidido cuenta como punto de partida
+  const lot: LotRacquet[] = included.value.map((r) =>
+    applyPins(
+      { id: r.id, weightG: r.weightG, balanceCm: r.balanceCm, sw: r.sw as number, tw: r.tw },
+      r.pins ?? [],
+    ),
+  )
   return solveMatching(lot, options.value)
 })
 
@@ -428,7 +499,27 @@ const nameById = computed(() => new Map(racquets.value.map((r) => [r.id, nameOf(
 
 const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find((r) => r.id === id)
 
-const plans = computed<MatchingPlan[]>(() => result.value?.plans ?? [])
+/**
+ * Planes con la masa fija delante: las piezas que ya ha decidido el
+ * técnico se listan y se pintan con las demás, y los totales las cuentan.
+ */
+const plans = computed<MatchingPlan[]>(() => {
+  const out: MatchingPlan[] = []
+  for (const p of result.value?.plans ?? []) {
+    let total = p.totalAddedG
+    let pieces = p.pieces
+    let hoop = p.hoopPieces
+    const perRacquet = p.perRacquet.map((rp) => {
+      const fijas = pinsOf(rp.racquetId)
+      total += fijas.reduce((s, a) => s + a.massG, 0)
+      pieces += fijas.length
+      hoop += fijas.filter((a) => a.zone === 'wide' || a.zone === 'head').length
+      return { ...rp, additions: [...fijas, ...rp.additions] }
+    })
+    out.push({ ...p, totalAddedG: total, pieces, hoopPieces: hoop, perRacquet })
+  }
+  return out
+})
 
 /** Tolerancia de balance o de SW puesta a 0: no hay red de seguridad. */
 const sinRed = computed(() => cfg.tolBalanceMm === 0 || cfg.tolSw === 0)
@@ -584,38 +675,35 @@ function gramos(v: number): string {
   return `+${fmt(v, dec)} g`
 }
 
-type Bola = { id: string; x: number; y: number; label: string }
+type Bola = { id: string; x: number; y: number; label: string; tone: 'a' | 'c' }
 
 /**
  * Bolas a pintar en el dibujo de una raqueta: la MISMA regla del
  * laboratorio (`isPaired`), para que lo que se vea sea lo que hay que
- * montar en el banco.
+ * montar en el banco. Las que ya ha fijado el técnico salen en verde.
  *
  *  · posición que admite pareja → **dos** bolas simétricas a ±r, con la
  *    mitad de la masa cada una (así no se mueve el twistweight);
  *  · el resto → **una** bola con toda la masa sobre el eje largo.
  */
 function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
+  const fijas = pinCount(rp.racquetId)
   return rp.additions.flatMap((a: MatchingAddition, i: number): Bola[] => {
+    const tone: 'a' | 'c' = i < fijas ? 'c' : 'a'
     if (isPaired(a)) {
       const half = a.massG / 2
       return [
-        { id: `${i}-3`, x: cmToX(a.xCm), y: lateralToY(a.rCm, 1), label: gramos(half) },
-        { id: `${i}-9`, x: cmToX(a.xCm), y: lateralToY(a.rCm, -1), label: gramos(half) },
+        { id: `${i}-3`, x: cmToX(a.xCm), y: lateralToY(a.rCm, 1), label: gramos(half), tone },
+        { id: `${i}-9`, x: cmToX(a.xCm), y: lateralToY(a.rCm, -1), label: gramos(half), tone },
       ]
     }
-    return [{ id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG) }]
+    return [{ id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG), tone }]
   })
 }
 </script>
 
 <template>
   <section class="sl-mch">
-    <header class="sl-mch__head">
-      <h2 class="sl-mch__title">{{ t('sections.igualacion.flow.title') }}</h2>
-      <p class="sl-mch__small">{{ t('sections.igualacion.flow.intro') }}</p>
-    </header>
-
     <!-- 1 · el lote: la ficha entra por el buscador y se corrige a mano -->
     <div class="sl-mch__card">
       <div class="sl-mch__head">
@@ -781,6 +869,16 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               <FontAwesomeIcon :icon="faPen" aria-hidden="true" />
             </button>
             <button
+              class="sl-mch__icon"
+              :class="{ 'sl-mch__icon--on': pinFormId === r.id }"
+              type="button"
+              :title="t('sections.igualacion.flow.lot.pinTip')"
+              :aria-label="t('sections.igualacion.flow.lot.pin')"
+              @click="togglePinForm(r)"
+            >
+              <FontAwesomeIcon :icon="faWeightHanging" aria-hidden="true" />
+            </button>
+            <button
               class="sl-mch__icon sl-mch__icon--danger"
               type="button"
               :title="t('sections.igualacion.flow.lot.remove')"
@@ -789,6 +887,89 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             >
               <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
             </button>
+          </div>
+
+          <!-- masa fija ya puesta en esta raqueta -->
+          <ul v-if="r.pins && r.pins.length" class="sl-mch__pins">
+            <li v-for="(p, i) in r.pins" :key="i" class="sl-mch__chip sl-mch__chip--pin">
+              <span class="sl-mch__chipLabel">{{ t('sections.igualacion.flow.lot.pinned') }}</span>
+              <strong class="sl-mch__num">+{{ fmt(p.massG, 1) }} g</strong>
+              <span class="sl-mch__num">{{ fmt(p.xCm, 1) }} cm</span>
+              <button
+                class="sl-mch__chipDel"
+                type="button"
+                :aria-label="t('sections.igualacion.flow.lot.pinRemove')"
+                @click="removePin(r, i)"
+              >
+                ×
+              </button>
+            </li>
+          </ul>
+
+          <!-- alta de masa fija -->
+          <div v-if="pinFormId === r.id" class="sl-mch__pinForm">
+            <div class="sl-mch__pinRow">
+              <label class="sl-mch__field">
+                <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.pinMass') }}</span>
+                <input
+                  v-model="pinDraft.massG"
+                  class="sl-mch__input"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.1"
+                  :placeholder="t('sections.igualacion.flow.lot.pinMassPh')"
+                />
+              </label>
+              <label class="sl-mch__field">
+                <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.pinPos') }}</span>
+                <select v-model="pinDraft.where" class="sl-mch__input">
+                  <option v-for="z in ZONES" :key="z" :value="z">{{ t(zoneKey(z)) }}</option>
+                  <option value="libre">{{ t('sections.igualacion.flow.lot.pinFree') }}</option>
+                </select>
+              </label>
+              <label v-if="pinDraft.where === 'libre'" class="sl-mch__field">
+                <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.pinCm') }}</span>
+                <input
+                  v-model="pinDraft.xCm"
+                  class="sl-mch__input"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="68.5"
+                  step="0.1"
+                />
+              </label>
+              <div class="sl-mch__pinActions">
+                <button
+                  class="sl-mch__icon sl-mch__icon--ok"
+                  type="button"
+                  :title="t('sections.igualacion.flow.lot.pinSave')"
+                  :aria-label="t('sections.igualacion.flow.lot.pinSave')"
+                  @click="savePin(r)"
+                >
+                  <FontAwesomeIcon :icon="faCheck" aria-hidden="true" />
+                </button>
+                <button
+                  class="sl-mch__icon"
+                  type="button"
+                  :title="t('sections.igualacion.flow.lot.cancel')"
+                  :aria-label="t('sections.igualacion.flow.lot.cancel')"
+                  @click="pinFormId = ''"
+                >
+                  <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <label class="sl-mch__check sl-mch__pinAll">
+              <input v-model="pinDraft.all" type="checkbox" />
+              <span>{{ t('sections.igualacion.flow.lot.pinAll') }}</span>
+            </label>
+
+            <p v-if="pinHint" class="sl-mch__hint">
+              {{ t(`sections.igualacion.flow.lot.${pinHint}`) }}
+            </p>
           </div>
         </li>
       </ul>
@@ -1343,6 +1524,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                   <li v-for="(a, k) in rp.additions" :key="k">
                     <span>{{ t(zoneKey(a.zone)) }}</span>
                     <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
+                    <span v-if="k < pinCount(rp.racquetId)" class="sl-mch__pinTag">
+                      {{ t('sections.igualacion.flow.lot.pinned') }}
+                    </span>
                     <span class="sl-mch__small">
                       <template v-if="isPaired(a)">
                         {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
@@ -1372,6 +1556,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                         :x="b.x"
                         :y="b.y"
                         :label="b.label"
+                        :tone="b.tone"
                       />
                     </svg>
                   </div>
@@ -1397,11 +1582,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__head {
   display: grid;
   gap: var(--sl-space-2);
-}
-
-.sl-mch__title {
-  margin: 0;
-  font-size: var(--sl-text-h3);
 }
 
 .sl-mch__h3 {
@@ -1679,6 +1859,92 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__name {
   font-weight: var(--sl-weight-bold);
   overflow-wrap: anywhere;
+}
+
+/* Masa fija (T4a): píldoras de lo ya puesto y su formulario de alta. */
+.sl-mch__pins {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-mch__chip--pin {
+  padding-right: var(--sl-space-1);
+}
+
+.sl-mch__chipDel {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--sl-text-mute);
+  font: inherit;
+  font-size: var(--sl-text-md, 1rem);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sl-mch__chipDel:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 1px;
+}
+
+/* Masa fija: una fila de campos con los iconos al final y, debajo, el
+   «en todas las raquetas» (E2). */
+.sl-mch__pinForm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sl-space-2);
+  padding: var(--sl-space-3);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg);
+}
+
+.sl-mch__pinRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--sl-space-3);
+}
+
+.sl-mch__pinRow .sl-mch__field {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.sl-mch__pinActions {
+  display: flex;
+  gap: var(--sl-space-2);
+  flex: 0 0 auto;
+}
+
+/* El «en todas» va a su línea, a la izquierda. */
+.sl-mch__pinAll {
+  justify-self: start;
+}
+
+.sl-mch__icon--ok {
+  border-color: var(--sl-success);
+  color: var(--sl-success);
+}
+
+.sl-mch__icon--on {
+  border-color: var(--sl-accent);
+  color: var(--sl-accent);
+}
+
+.sl-mch__pinTag {
+  padding: 1px var(--sl-space-2);
+  border: 1px solid var(--sl-accent);
+  border-radius: var(--sl-radius-pill);
+  color: var(--sl-accent);
+  font-size: var(--sl-text-xs);
+  white-space: nowrap;
 }
 
 .sl-mch__specs {
