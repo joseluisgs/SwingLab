@@ -42,3 +42,11 @@ public/img/svg-candidates/
 public/img/svg-icons/
 public/img/racquet-fs.svg
 public/img/racquet-wm.svg
+
+# Notas de voz y transcripciones del encordador: se quedan en disco, no
+# entran al repo nunca (autor, 16/12/2026). Las tareas que salen de ellos
+# viven en docs/PENDIENTES.md.
+*.ogg
+docs/estudio-twu/matching/00-IDEAS-AUDIO.md
+docs/estudio-twu/matching/03-AUDIO-2-CONDICIONAR.md
+docs/estudio-twu/matching/04-AUDIO-3-ESTUDIO-MODIFICACION.md
