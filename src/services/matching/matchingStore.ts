@@ -49,6 +49,12 @@ export interface SavedConfig {
   manualTw: number | null
   /** Nivel del preset de tolerancia, o `null` si se ha tocado a mano. */
   preset: 'beginner' | 'advanced' | 'pro' | null
+  /**
+   * Igualación: `exacta` (todas llegan al objetivo y el peso común puede
+   * subir) o `tolerancia` (manda la caja del usuario y el peso queda en el
+   * mínimo). Decisión del autor, 16/12/2026.
+   */
+  igualacion: 'exacta' | 'tolerancia'
   /** Tolerancias: peso en g, balance en mm, SW y TW. */
   tolWeightG: number
   tolBalanceMm: number
@@ -163,6 +169,9 @@ export function parseMatching(raw: string): MatchingSaved | null {
   ) {
     return null
   }
+  // ausente en snapshots antiguos = el valor por defecto (exacta)
+  const igualacion: unknown = c.igualacion ?? 'exacta'
+  if (igualacion !== 'exacta' && igualacion !== 'tolerancia') return null
   if (!isNum(c.tolWeightG) || !isNum(c.tolBalanceMm) || !isNum(c.tolSw) || !isNum(c.tolTw)) {
     return null
   }
@@ -187,6 +196,7 @@ export function parseMatching(raw: string): MatchingSaved | null {
     config: {
       ...(c as unknown as SavedConfig),
       mode,
+      igualacion: igualacion as SavedConfig['igualacion'],
       bannedZones: (c.bannedZones as MatchZone['id'][] | undefined) ?? [],
     },
   }

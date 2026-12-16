@@ -154,7 +154,9 @@
           "empty": "No racquets in the lot yet. Search for an entry or add one by hand.",
           "remove": "Remove this racquet from the lot",
           "restore": "Restore all",
-          "clear": "Clear lot"
+          "restoreTip": "Puts every racquet you unchecked back into the calculation. It deletes nothing.",
+          "clear": "Clear lot",
+          "clearTip": "Removes every racquet from the lot. This cannot be undone."
         },
         "summary": {
           "title": "Set summary",
@@ -191,12 +193,21 @@
           "weight": "Weight between racquets (± g)",
           "balance": "Balance (± mm)",
           "sw": "Swingweight (± kg·cm²)",
-          "tw": "Twistweight (± kg·cm²)"
+          "tw": "Twistweight (± kg·cm²)",
+          "both": "the balance and the swingweight",
+          "balanceName": "the balance",
+          "swName": "the swingweight",
+          "noNet": "No safety net: {campos} at 0 and, if a tight case does not work out, there will be no plan. Try ±6 mm of balance and ±3 of SW."
         },
         "preset": {
           "beginner": "Beginner",
           "advanced": "Advanced",
           "pro": "Pro"
+        },
+        "equal": {
+          "title": "Equalisation",
+          "exacta": "Exact",
+          "tolerancia": "Within tolerance"
         },
         "step": "Mass step (g)",
         "pro": "Pro mode: require twistweight",
@@ -211,6 +222,10 @@
             "manual": "You set the balance and swingweight to reach; the common weight is still worked out on its own."
           },
           "preset": "Tolerances of this preset: ",
+          "equal": {
+            "exacta": "Every racquet ends on the target. The common weight may rise above the heaviest; the tolerances above only act as a fallback when exact equalisation is not possible.",
+            "tolerancia": "Uses the margin you set above: the common weight stays at the minimum and each racquet gets as close to the target as its mass allows."
+          },
           "tol": {
             "weight": "Maximum weight difference allowed between racquets in the lot.",
             "balance": "Maximum balance difference allowed, in millimetres.",
@@ -254,7 +269,9 @@
         "reason": {
           "empty": "The lot is empty.",
           "missingTw": "In pro mode every racquet needs twistweight: fill it in or turn pro mode off.",
-          "noTarget": "No target: check the mode or the reference racquet.",
+          "noTarget": "There is no target every racquet can reach with what you have set: relax a tolerance or change the target.",
+          "noTargetZero": "There is no target every racquet can reach: {campos} at 0 with no safety net. Relax them (try ±6 mm and ±3) or change the target.",
+          "snapZero": "The plan could not be snapped to the chosen mass step: {campos} at 0 leaves no margin. Relax them (try ±6 mm and ±3) or try a smaller step.",
           "snap": "The plan could not be snapped to the chosen mass step: try a smaller step.",
           "banned": "With the banned zones there is no distribution for some racquet: remove a zone from the list or relax the tolerance."
         },

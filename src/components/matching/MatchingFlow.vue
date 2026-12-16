@@ -68,6 +68,8 @@ const UNIT_ST = ' kg·cm²'
 const MODES = ['none', 'live'] as const
 /** Las cuatro zonas de adhesión, para los interruptores de zona vetada. */
 const ZONES: readonly MatchZone['id'][] = ['handle', 'throat', 'wide', 'head']
+/** Los dos modos de igualación: exacta · dentro de la tolerancia. */
+const IGUALACION: readonly SavedConfig['igualacion'][] = ['exacta', 'tolerancia']
 /** Los tres modos de objetivo (doc 23 §2, FR-3). */
 const TARGET_MODES = ['auto', 'reference', 'manual'] as const
 /** Los presets de tolerancia (doc 23 §4, FR-4). */
@@ -106,6 +108,7 @@ const cfg = reactive<SavedConfig>(
     limitSw: null,
     limitTw: null,
     bannedZones: [] as MatchZone['id'][],
+    igualacion: 'exacta' as SavedConfig['igualacion'],
   },
 )
 
@@ -402,6 +405,7 @@ const options = computed<MatchingOptions>(() => {
     stepG: cfg.stepG,
     reparto: cfg.mode,
     bannedZones: cfg.bannedZones,
+    igualacion: cfg.igualacion,
   }
 })
 
@@ -425,6 +429,18 @@ const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find(
 
 const plans = computed<MatchingPlan[]>(() => result.value?.plans ?? [])
 
+/** Tolerancia de balance o de SW puesta a 0: no hay red de seguridad. */
+const sinRed = computed(() => cfg.tolBalanceMm === 0 || cfg.tolSw === 0)
+
+/** «el balance», «el swingweight» o «el balance y el swingweight». */
+const camposCero = computed<string>(() => {
+  const b = cfg.tolBalanceMm === 0
+  const s = cfg.tolSw === 0
+  if (b && s) return t('sections.igualacion.flow.tol.both')
+  if (b) return t('sections.igualacion.flow.tol.balanceName')
+  return t('sections.igualacion.flow.tol.swName')
+})
+
 const reasonKey = computed(() => {
   const reason = result.value?.reason
   const map = {
@@ -434,7 +450,16 @@ const reasonKey = computed(() => {
     snap: 'sections.igualacion.flow.reason.snap',
     banned: 'sections.igualacion.flow.reason.banned',
   } as const
-  return reason ? (map[reason] ?? map['no-target']) : map['no-target']
+  const key = reason ? (map[reason] ?? map['no-target']) : map['no-target']
+  // Sin red de seguridad se dice qué campo relajar, en vez de un consejo
+  // que no toca la causa («revisa el modo» o «prueba con otro paso»).
+  if (sinRed.value && (reason === undefined || reason === 'no-target')) {
+    return 'sections.igualacion.flow.reason.noTargetZero'
+  }
+  if (sinRed.value && reason === 'snap') {
+    return 'sections.igualacion.flow.reason.snapZero'
+  }
+  return key
 })
 
 const zoneKey = (zone: string): string => `sections.igualacion.flow.zone.${zone}`
@@ -716,10 +741,20 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
       </ul>
 
       <div v-if="racquets.length" class="sl-mch__actions">
-        <button class="sl-mch__btn sl-mch__btn--ghost" type="button" @click="restoreAll">
+        <button
+          class="sl-mch__btn sl-mch__btn--ghost"
+          type="button"
+          :title="t('sections.igualacion.flow.lot.restoreTip')"
+          @click="restoreAll"
+        >
           {{ t('sections.igualacion.flow.lot.restore') }}
         </button>
-        <button class="sl-mch__btn sl-mch__btn--ghost" type="button" @click="clearAll">
+        <button
+          class="sl-mch__btn sl-mch__btn--ghost"
+          type="button"
+          :title="t('sections.igualacion.flow.lot.clearTip')"
+          @click="clearAll"
+        >
           {{ t('sections.igualacion.flow.lot.clear') }}
         </button>
       </div>
@@ -947,6 +982,11 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           </label>
         </div>
 
+        <!-- sin red de seguridad: tolerancias a0 (T3) -->
+        <p v-if="sinRed" class="sl-mch__hint">
+          {{ t('sections.igualacion.flow.tol.noNet', { campos: camposCero }) }}
+        </p>
+
         <label class="sl-mch__field sl-mch__field--wide">
           <span class="sl-mch__label">{{ t('sections.igualacion.flow.step') }}</span>
           <input
@@ -968,6 +1008,25 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           <input v-model="cfg.pro" type="checkbox" />
           <span>{{ t('sections.igualacion.flow.pro') }}</span>
         </label>
+      </div>
+
+      <!-- igualación: exacta o dentro de la tolerancia (C4) -->
+      <div class="sl-mch__block">
+        <p class="sl-mch__label">{{ t('sections.igualacion.flow.equal.title') }}</p>
+        <div class="sl-mch__seg" role="group">
+          <button
+            v-for="m in IGUALACION"
+            :key="m"
+            class="sl-mch__segBtn"
+            :class="{ 'sl-mch__segBtn--on': cfg.igualacion === m }"
+            type="button"
+            :aria-pressed="cfg.igualacion === m"
+            :title="t(`sections.igualacion.flow.tip.equal.${m}`)"
+            @click="cfg.igualacion = m"
+          >
+            {{ t(`sections.igualacion.flow.equal.${m}`) }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1077,7 +1136,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
       </p>
 
       <template v-else-if="!result.feasible">
-        <p class="sl-mch__empty">{{ t(reasonKey) }}</p>
+        <p class="sl-mch__empty">{{ t(reasonKey, { campos: camposCero }) }}</p>
       </template>
 
       <template v-else>

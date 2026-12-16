@@ -50,7 +50,9 @@ describe('matching · viabilidad y ley de mínimos', () => {
   })
 
   it('la ley de mínimos: el peso del lote lo marca la más pesada y todas igualan', () => {
-    const r = solveMatching([A, B], opts())
+    // modo «dentro de tolerancia»: la caja del usuario manda y el peso
+    // común queda en el mínimo posible
+    const r = solveMatching([A, B], opts({ igualacion: 'tolerancia' }))
     expect(r.feasible).toBe(true)
     // la más pesada (B, 301 g) marca el suelo del lote
     expect(r.weightTargetG).toBeGreaterThanOrEqual(301 - 1e-6)
@@ -75,14 +77,99 @@ describe('matching · viabilidad y ley de mínimos', () => {
     }
   })
 
-  it('si una raqueta está por encima de lo que la caja permite, es inviable y señala al SW', () => {
+  it('en igualación exacta todas terminan en el objetivo, aunque el peso común suba', () => {
+    const r = solveMatching([A, B], opts({ igualacion: 'exacta' }))
+    expect(r.feasible).toBe(true)
+    expect(r.weightTargetG).toBeGreaterThanOrEqual(301 - 1e-6)
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThan(0.1)
+        expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThan(1)
+      }
+    }
+  })
+
+  it('con el SW repartido y las tolerancias a cero, iguala en vez de no tener objetivo', () => {
+    // el lote del autor (16/12/2026): cuatro raquetas a 300 g y 32 cm con
+    // el SW de 286,2 a 296,2 y las tres tolerancias a cero
+    const lote: LotRacquet[] = [
+      { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
+      { id: 'D', weightG: 300, balanceCm: 32, sw: 288.2 },
+      { id: 'A', weightG: 300, balanceCm: 32, sw: 291.2 },
+      { id: 'V', weightG: 300, balanceCm: 32, sw: 296.2 },
+    ]
+    const r = solveMatching(
+      lote,
+      opts({
+        tolerance: { weightG: 0, balanceCm: 0, sw: 0, tw: 0 },
+        igualacion: 'exacta',
+      }),
+    )
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        expect(Math.abs(rp.after.weightG - r.weightTargetG)).toBeLessThan(1e-6)
+        expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThan(0.6)
+        expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThan(0.15)
+      }
+    }
+  })
+
+  it('con el lote del autor, tolerancias 4/6/3 y «Dentro de tolerancia», con plan sale el plan', () => {
+    const lote: LotRacquet[] = [
+      { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
+      { id: 'D', weightG: 300, balanceCm: 32, sw: 288.2 },
+      { id: 'A', weightG: 300, balanceCm: 32, sw: 291.2 },
+      { id: 'V', weightG: 300, balanceCm: 32, sw: 296.2 },
+    ]
+    const r = solveMatching(
+      lote,
+      opts({
+        tolerance: { weightG: 4, balanceCm: 0.6, sw: 3, tw: 0.1 },
+        igualacion: 'tolerancia',
+        reparto: 'live',
+      }),
+    )
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    expect(r.plans[0]?.pieces).toBeGreaterThan(0)
+  })
+
+  it('con la garganta vetada, con tolerancia de SW moderada sí sale reparto', () => {
+    const lote: LotRacquet[] = [
+      { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
+      { id: 'D', weightG: 300, balanceCm: 32, sw: 288.2 },
+      { id: 'A', weightG: 300, balanceCm: 32, sw: 291.2 },
+      { id: 'V', weightG: 300, balanceCm: 32, sw: 296.2 },
+    ]
+    const r = solveMatching(
+      lote,
+      opts({
+        tolerance: { weightG: 0, balanceCm: 0.6, sw: 3, tw: 0.1 },
+        bannedZones: ['throat'],
+        igualacion: 'exacta',
+      }),
+    )
+    expect(r.feasible).toBe(true)
+    expect(pieces(r).some((a) => a.zone === 'throat')).toBe(false)
+  })
+
+  it('si una raqueta está muy por encima, el objetivo sube para incluirla en vez de darlo por imposible', () => {
     const hi: LotRacquet = { id: 'H', weightG: 300, balanceCm: 32, sw: 310 }
     const lo: LotRacquet = { id: 'L', weightG: 300, balanceCm: 32, sw: 300 }
     const r = solveMatching([hi, lo], opts())
-    expect(r.feasible).toBe(false)
-    expect(r.bottleneck?.racquetId).toBe('H')
-    expect(r.bottleneck?.metric).toBe('sw')
-    expect(r.plans).toHaveLength(0)
+    // el SW no baja: la única forma de igualar es subir el objetivo hasta
+    // la de arriba y que la de abajo lo alcance con masa
+    expect(r.feasible).toBe(true)
+    expect(r.target.sw).toBeGreaterThanOrEqual(309)
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const p of r.plans) {
+      for (const rp of p.perRacquet) {
+        expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThan(0.6)
+      }
+    }
   })
 
   it('con tolerancia de peso de ±1 el lote sigue cuadrando', () => {

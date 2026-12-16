@@ -154,7 +154,9 @@
           "empty": "Aún no hay raquetas en el lote. Busca una ficha o añade una a mano.",
           "remove": "Quitar esta raqueta del lote",
           "restore": "Restaurar todas",
-          "clear": "Vaciar lote"
+          "restoreTip": "Vuelve a incluir en el cálculo todas las raquetas que hayas desmarcado con su casilla. No borra nada.",
+          "clear": "Vaciar lote",
+          "clearTip": "Quita todas las raquetas del lote. No se puede deshacer."
         },
         "summary": {
           "title": "Resumen del set",
@@ -191,12 +193,21 @@
           "weight": "Peso entre raquetas (± g)",
           "balance": "Balance (± mm)",
           "sw": "Swingweight (± kg·cm²)",
-          "tw": "Twistweight (± kg·cm²)"
+          "tw": "Twistweight (± kg·cm²)",
+          "both": "el balance y el swingweight",
+          "balanceName": "el balance",
+          "swName": "el swingweight",
+          "noNet": "Sin red de seguridad: {campos} en 0 y, si algún caso justo no da plan, no habrá solución. Prueba con ±6 mm de balance y ±3 de SW."
         },
         "preset": {
           "beginner": "Principiante",
           "advanced": "Avanzado",
           "pro": "Pro"
+        },
+        "equal": {
+          "title": "Igualación",
+          "exacta": "Exacta",
+          "tolerancia": "Dentro de tolerancia"
         },
         "step": "Paso de masa (g)",
         "pro": "Modo pro: exigir twistweight",
@@ -211,6 +222,10 @@
             "manual": "Fijas tú el balance y el swingweight que quieres alcanzar; el peso común se sigue calculando solo."
           },
           "preset": "Tolerancias de este preset: ",
+          "equal": {
+            "exacta": "Todas las raquetas terminan en el objetivo. El peso común puede subir por encima de la más pesada; las tolerancias de arriba solo valen de recurso si la igualación exacta no es posible.",
+            "tolerancia": "Aprovecha el margen que fijes arriba: el peso común queda en el mínimo posible y cada raqueta se acerca al objetivo lo que su masa permite."
+          },
           "tol": {
             "weight": "Diferencia de peso máxima admitida entre raquetas del set.",
             "balance": "Diferencia de balance máxima admitida, en milímetros.",
@@ -254,7 +269,9 @@
         "reason": {
           "empty": "El lote está vacío.",
           "missingTw": "En modo pro todas las raquetas necesitan twistweight: complétalo o desactiva el modo pro.",
-          "noTarget": "No hay objetivo: revisa el modo o la raqueta de referencia.",
+          "noTarget": "No hay objetivo que todas las raquetas alcancen con lo que has fijado: relaja alguna tolerancia o cambia el objetivo.",
+          "noTargetZero": "No hay objetivo que todas alcancen: {campos} en 0 y no hay red de seguridad. Relájalos (prueba ±6 mm y ±3) o cambia el objetivo.",
+          "snapZero": "No se pudo ajustar el plan al paso de masa: {campos} en 0 no da margen. Relájalos (prueba ±6 mm y ±3) o prueba con un paso menor.",
           "snap": "No se pudo ajustar el plan al paso de masa elegido: prueba con un paso menor.",
           "banned": "Con las zonas vetadas no sale reparto para alguna raqueta: quita una zona de la lista o relaja la tolerancia."
         },

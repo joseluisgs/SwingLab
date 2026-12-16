@@ -30,6 +30,7 @@ function snapshot(racquets: SavedRacquet[]): MatchingSaved {
       manualSw: null,
       manualTw: null,
       preset: 'advanced',
+      igualacion: 'exacta',
       tolWeightG: 0,
       tolBalanceMm: 6,
       tolSw: 5,

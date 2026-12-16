@@ -104,6 +104,16 @@ export interface MatchingOptions {
    * reparte el resto fuera de ellas. Vacío = las cuatro valen.
    */
   bannedZones?: readonly MatchZone['id'][]
+  /**
+   * Cómo de estricta es la igualación (decisión del autor, 16/12/2026):
+   *
+   *  · `exacta` (por defecto) — todas las raquetas terminan en el objetivo;
+   *    para conseguirlo el peso común puede subir por encima de la más
+   *    pesada. Si en alguna métrica no es posible, se cae a la tolerancia.
+   *  · `tolerancia` — la caja que fija el usuario manda y el peso común
+   *    queda en el mínimo posible (ley de mínimos).
+   */
+  igualacion?: 'exacta' | 'tolerancia'
 }
 
 /** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */
@@ -327,24 +337,24 @@ interface Row {
 function boxRows(
   rq: LotRacquet,
   target: FullTarget,
-  tol: MatchingTolerance,
+  box: MatchingTolerance,
   pro: boolean,
   eff: readonly { sw: number; tw: number }[],
   banned: readonly MatchZone['id'][],
 ): Row[] {
-  const hi = target.balanceCm + tol.balanceCm
-  const lo = target.balanceCm - tol.balanceCm
+  const hi = target.balanceCm + box.balanceCm
+  const lo = target.balanceCm - box.balanceCm
   const rows: Row[] = [
     { a: MATCH_ZONES.map((z) => z.xCm - hi), b: rq.weightG * (hi - rq.balanceCm) },
     { a: MATCH_ZONES.map((z) => lo - z.xCm), b: rq.weightG * (rq.balanceCm - lo) },
-    { a: eff.map((e) => e.sw), b: target.sw + tol.sw - rq.sw },
+    { a: eff.map((e) => e.sw), b: target.sw + box.sw - rq.sw },
   ]
-  const swLo = target.sw - tol.sw - rq.sw
+  const swLo = target.sw - box.sw - rq.sw
   if (swLo > 0) rows.push({ a: eff.map((e) => -e.sw), b: -swLo })
   if (pro) {
-    const twHi = (target.tw as number) + (tol.tw ?? 0) - (rq.tw as number)
+    const twHi = (target.tw as number) + (box.tw ?? 0) - (rq.tw as number)
     rows.push({ a: eff.map((e) => e.tw), b: twHi })
-    const twLo = (target.tw as number) - (tol.tw ?? 0) - (rq.tw as number)
+    const twLo = (target.tw as number) - (box.tw ?? 0) - (rq.tw as number)
     if (twLo > 0) rows.push({ a: eff.map((e) => -e.tw), b: -twLo })
   }
   // Zonas vetadas: la variable de esa zona se fija a 0 (x ≤ 0 y −x ≤ 0),
@@ -420,14 +430,14 @@ interface Window {
 function windowOf(
   rq: LotRacquet,
   target: FullTarget,
-  tol: MatchingTolerance,
+  box: MatchingTolerance,
   pro: boolean,
   eff: readonly { sw: number; tw: number }[],
   banned: readonly MatchZone['id'][],
 ): Window | null {
-  if (rq.sw > target.sw + tol.sw + EPS) return null
-  if (pro && (rq.tw as number) > (target.tw as number) + (tol.tw ?? 0) + EPS) return null
-  const vertices = activeVertices(boxRows(rq, target, tol, pro, eff, banned), MATCH_ZONES.length)
+  if (rq.sw > target.sw + box.sw + EPS) return null
+  if (pro && (rq.tw as number) > (target.tw as number) + (box.tw ?? 0) + EPS) return null
+  const vertices = activeVertices(boxRows(rq, target, box, pro, eff, banned), MATCH_ZONES.length)
   if (vertices.length === 0) return null
   const sums = vertices.map((m) => m.reduce((s, v) => s + v, 0))
   return { sMin: Math.min(...sums), sMax: Math.max(...sums) }
@@ -441,14 +451,14 @@ function windowOf(
 function solutionsOf(
   rq: LotRacquet,
   target: FullTarget,
-  tol: MatchingTolerance,
+  box: MatchingTolerance,
   pro: boolean,
   eff: readonly { sw: number; tw: number }[],
   dW: number,
   weightTol: number,
   banned: readonly MatchZone['id'][],
 ): number[][] {
-  const rows = boxRows(rq, target, tol, pro, eff, banned)
+  const rows = boxRows(rq, target, box, pro, eff, banned)
   const ones = MATCH_ZONES.map(() => 1)
   rows.push({ a: ones, b: dW + weightTol })
   if (dW - weightTol > 0) rows.push({ a: ones.map((v) => -v), b: -(dW - weightTol) })
@@ -604,7 +614,7 @@ interface Eval {
 function evaluate(
   racquets: readonly LotRacquet[],
   target: FullTarget,
-  tol: MatchingTolerance,
+  box: MatchingTolerance,
   pro: boolean,
   eff: readonly { sw: number; tw: number }[],
   tolW: number,
@@ -616,7 +626,7 @@ function evaluate(
   let capRacquet: LotRacquet | null = null
 
   for (const rq of racquets) {
-    const win = windowOf(rq, target, tol, pro, eff, banned)
+    const win = windowOf(rq, target, box, pro, eff, banned)
     windows.push(win)
     if (!win) {
       return {
@@ -690,6 +700,7 @@ function searchTarget(
   racquets: readonly LotRacquet[],
   nominal: MatchingTarget,
   tol: MatchingTolerance,
+  box: MatchingTolerance,
   pro: boolean,
   eff: readonly { sw: number; tw: number }[],
   tolW: number,
@@ -699,11 +710,30 @@ function searchTarget(
   const nS = nominal.sw ?? median(racquets.map((r) => r.sw))
   const nT = nominal.tw ?? (pro ? median(racquets.map((r) => r.tw ?? 0)) : 0)
 
+  // Recorrido de la rejilla: no puede ser solo la tolerancia. Con
+  // tolerancia 0 solo se probaría la mediana y, como el SW no baja, si
+  // alguna raqueta ya está por encima no habría objetivo (el caso de un
+  // lote con el SW repartido y las tolerancias a cero). Se ensancha al
+  // recorrido real del lote.
+  const spread = (get: (r: LotRacquet) => number): number => {
+    const values = racquets.map(get)
+    return Math.max(...values) - Math.min(...values)
+  }
+  const halfB = Math.max(
+    tol.balanceCm,
+    spread((r) => r.balanceCm),
+  )
+  const halfS = Math.max(
+    tol.sw,
+    spread((r) => r.sw),
+  )
+  const halfT = Math.max(tol.tw ?? 0, pro ? spread((r) => r.tw ?? 0) : 0)
+
   // contenedor en vez de variable: las asignaciones ocurren dentro del
   // closure y TypeScript no las sigue en el flujo exterior
   const holder: { best: { target: FullTarget; eval: Eval; dist: number } | null } = { best: null }
   const consider = (target: FullTarget): void => {
-    const ev = evaluate(racquets, target, tol, pro, eff, tolW, banned)
+    const ev = evaluate(racquets, target, box, pro, eff, tolW, banned)
     const dist =
       Math.abs(target.balanceCm - nB) / Math.max(tol.balanceCm, EPS) +
       Math.abs(target.sw - nS) / Math.max(tol.sw, EPS) +
@@ -721,10 +751,10 @@ function searchTarget(
 
   // pasada gruesa (7×7 [×5]): con la salida O(1) de `windowOf`, los
   // puntos imposibles (SW por encima de la caja) se descartan sin politopo
-  for (const b of gridAxis(nB, tol.balanceCm, 6)) {
-    for (const s of gridAxis(nS, tol.sw, 6)) {
+  for (const b of gridAxis(nB, halfB, 6)) {
+    for (const s of gridAxis(nS, halfS, 6)) {
       if (pro) {
-        for (const t of gridAxis(nT, tol.tw ?? 0, 4)) {
+        for (const t of gridAxis(nT, halfT, 4)) {
           consider({ balanceCm: b, sw: s, tw: t })
         }
       } else {
@@ -737,9 +767,9 @@ function searchTarget(
 
   // refino local alrededor del mejor: paso = grueso / 6 (9×9 [×7])
   const center = holder.best.target
-  const stepB = tol.balanceCm > EPS ? (2 * tol.balanceCm) / 6 / 6 : 0
-  const stepS = tol.sw > EPS ? (2 * tol.sw) / 6 / 6 : 0
-  const stepT = pro && (tol.tw ?? 0) > EPS ? (2 * (tol.tw as number)) / 4 / 6 : 0
+  const stepB = halfB > EPS ? (2 * halfB) / 6 / 6 : 0
+  const stepS = halfS > EPS ? (2 * halfS) / 6 / 6 : 0
+  const stepT = pro && halfT > EPS ? (2 * halfT) / 4 / 6 : 0
   const around = (c: number, step: number, n: number): number[] => {
     if (step <= EPS) return [c]
     const out: number[] = []
@@ -798,8 +828,30 @@ export function solveMatching(
   }
 
   const eff = zoneEffects(pro)
-  const found = searchTarget(racquets, opts.target ?? {}, tol, pro, eff, tolW, banned)
+  // Caja de igualación: en modo `exacta` se busca primero el objetivo con
+  // el margen más fino que permite el paso (prácticamente al punto: eso
+  // obliga a subir el peso común hasta que todas lleguen) y, solo si no es
+  // posible, se cae a la tolerancia del usuario. En modo `tolerancia` la
+  // caja del usuario manda desde el principio.
+  const exacta: MatchingTolerance = { weightG: 0, balanceCm: 0.1, sw: 0.5, tw: 0.5 }
+  const modo = opts.igualacion ?? 'exacta'
+  let box = modo === 'exacta' ? exacta : tol
+  let found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
+  if (modo === 'exacta' && !found?.eval.feasible) {
+    box = tol
+    found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
+  }
   if (!found) return empty('no-target')
+
+  // Verificación del plan: se acepta lo que cumpla la caja MÁS ANCHA de
+  // las dos (la de igualación y la del usuario). Si el usuario admite más
+  // margen, su palabra manda; si la suya está a cero, manda la caja fina.
+  const verif: MatchingTolerance = {
+    weightG: Math.max(box.weightG, tol.weightG),
+    balanceCm: Math.max(box.balanceCm, tol.balanceCm),
+    sw: Math.max(box.sw, tol.sw),
+    tw: Math.max(box.tw ?? 0, tol.tw ?? 0),
+  }
 
   const target = found.target
   const ev = found.eval
@@ -821,7 +873,7 @@ export function solveMatching(
     // ¿Lo ha causado el veto? Si sin zonas vetadas cabía, el motivo es el
     // veto y se dice así (si no, el usuario vería «no hay objetivo»).
     if (banned.length > 0) {
-      const sinVeto = searchTarget(racquets, opts.target ?? {}, tol, pro, eff, tolW, [])
+      const sinVeto = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, [])
       if (sinVeto?.eval.feasible) return { ...base, reason: 'banned' }
     }
     return base
@@ -855,11 +907,11 @@ export function solveMatching(
     const rq = racquets[i] as LotRacquet
     const dW = ev.wStar - rq.weightG
     if (dW < -EPS) return { ...base, feasible: false, reason: 'snap' }
-    const raws = solutionsOf(rq, target, tol, pro, eff, dW, tolW, banned)
+    const raws = solutionsOf(rq, target, box, pro, eff, dW, tolW, banned)
     const seen = new Set<string>()
     const pool: Candidate[] = []
     for (const raw of raws) {
-      const vec = snapAndVerify(rq, raw, target, ev.wStar, pro, step, tol, tolW, banned)
+      const vec = snapAndVerify(rq, raw, target, ev.wStar, pro, step, verif, tolW, banned)
       if (!vec) continue
       const key = vec.map((x) => x.toFixed(4)).join('|')
       if (seen.has(key)) continue
@@ -879,7 +931,7 @@ export function solveMatching(
       const avg = (pool[0] as Candidate).vec.map(
         (_, zi) => pool.reduce((s, c) => s + (c.vec[zi] as number), 0) / pool.length,
       )
-      const vec = snapAndVerify(rq, avg, target, ev.wStar, pro, step, tol, tolW, banned)
+      const vec = snapAndVerify(rq, avg, target, ev.wStar, pro, step, verif, tolW, banned)
       if (vec) {
         const key = vec.map((x) => x.toFixed(4)).join('|')
         if (!seen.has(key)) {
