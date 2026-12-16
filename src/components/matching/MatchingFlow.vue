@@ -371,12 +371,24 @@ const target = computed<MatchingTarget | undefined>(() => {
   return undefined
 })
 
+/**
+ * Tope: 0, vacío o no numérico = **sin techo**. Antes un0 escrito a mano
+ * seguía contando como techo y el aviso se quedaba marcado.
+ */
+function techo(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
+}
+
 const options = computed<MatchingOptions>(() => {
   const limits: MatchingOptions['limits'] = {}
-  if (cfg.limitWeightG !== null) limits.weightG = cfg.limitWeightG
-  if (cfg.limitBalanceCm !== null) limits.balanceCm = cfg.limitBalanceCm
-  if (cfg.limitSw !== null) limits.sw = cfg.limitSw
-  if (cfg.pro && cfg.limitTw !== null) limits.tw = cfg.limitTw
+  const w = techo(cfg.limitWeightG)
+  const b = techo(cfg.limitBalanceCm)
+  const s = techo(cfg.limitSw)
+  const tw = techo(cfg.limitTw)
+  if (w !== undefined) limits.weightG = w
+  if (b !== undefined) limits.balanceCm = b
+  if (s !== undefined) limits.sw = s
+  if (cfg.pro && tw !== undefined) limits.tw = tw
   return {
     target: target.value,
     tolerance: {
@@ -964,8 +976,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
       <div class="sl-mch__head">
         <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.limits.title') }}</h3>
         <p class="sl-mch__small sl-mch__small--strong">
-          {{ t('sections.igualacion.flow.limits.lead') }}
+          {{ t('sections.igualacion.flow.limits.sub') }}
         </p>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.limits.lead') }}</p>
       </div>
       <div class="sl-mch__grid">
         <label class="sl-mch__field">
@@ -979,6 +992,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             step="1"
             placeholder="—"
             :title="t('sections.igualacion.flow.tip.limit.weight')"
+            @change="cfg.limitWeightG = techo(cfg.limitWeightG) ?? null"
           />
         </label>
         <label class="sl-mch__field">
@@ -992,6 +1006,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             step="0.1"
             placeholder="—"
             :title="t('sections.igualacion.flow.tip.limit.balance')"
+            @change="cfg.limitBalanceCm = techo(cfg.limitBalanceCm) ?? null"
           />
         </label>
         <label class="sl-mch__field">
@@ -1005,6 +1020,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             step="1"
             placeholder="—"
             :title="t('sections.igualacion.flow.tip.limit.sw')"
+            @change="cfg.limitSw = techo(cfg.limitSw) ?? null"
           />
         </label>
         <label class="sl-mch__field">
@@ -1018,13 +1034,14 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             step="1"
             placeholder="—"
             :title="t('sections.igualacion.flow.tip.limit.tw')"
+            @change="cfg.limitTw = techo(cfg.limitTw) ?? null"
           />
         </label>
       </div>
 
       <!-- zonas vetadas: dónde NO va masa (T2) -->
-      <div class="sl-mch__block">
-        <p class="sl-mch__label sl-mch__label--strong">
+      <div class="sl-mch__block sl-mch__block--sep">
+        <p class="sl-mch__small sl-mch__small--strong">
           {{ t('sections.igualacion.flow.zones.title') }}
         </p>
         <p class="sl-mch__small">{{ t('sections.igualacion.flow.zones.lead') }}</p>
@@ -1363,10 +1380,16 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   color: var(--sl-text-mute);
 }
 
-/* Seminegrita (peso medio) en los dos textos que el autor pidió así. */
-.sl-mch__small--strong,
-.sl-mch__label--strong {
+/* Los dos textos que el autor pidió en seminegrita: mismo tamaño que el
+   resto de párrafos de la pantalla (16 px) y peso medio. */
+.sl-mch__small--strong {
   font-weight: var(--sl-weight-medium);
+}
+
+/* Respiración extra encima del bloque de zonas: separa los topes numéricos
+   de la condición espacial. */
+.sl-mch__block--sep {
+  margin-top: var(--sl-space-5);
 }
 
 .sl-mch__input {

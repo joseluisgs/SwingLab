@@ -118,7 +118,7 @@ export interface MatchZone {
  * de la geometría de la app (`zoneAt`: grip hasta 19 cm, garganta 19-33,
  * cabeza 33-66,2, punta desde ahí). El lateral de cada una lo da
  * `lateralRAt` — la MISMA regla que el arrastre de la Directa: donde el
- * aro da para las dos bolas, dos bolas; si no, sobre el eje.
+ * aro da para las dos masas, dos masas; si no, sobre el eje.
  */
 export const MATCH_ZONES: readonly MatchZone[] = [
   { id: 'handle', xCm: 5 },

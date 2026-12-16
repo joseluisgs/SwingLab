@@ -141,7 +141,7 @@ describe('matching · alternativas (frente de Pareto)', () => {
       expect(a.massG).toBeLessThanOrEqual(5 + 1e-9)
       expect(a.xCm).toBeGreaterThanOrEqual(0)
       expect(a.xCm).toBeLessThanOrEqual(68.5)
-      // el lateral es el de la app (donde el aro da, dos bolas)
+      // el lateral es el de la app (donde el aro da, dos masas)
       expect(a.rCm).toBeCloseTo(lateralRAt(a.xCm), 6)
     }
   })

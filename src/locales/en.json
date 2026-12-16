@@ -233,7 +233,8 @@
         },
         "limits": {
           "title": "3 · Ceilings and zones",
-          "lead": "Ceiling per racquet: if the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
+          "sub": "Ceiling per racquet",
+          "lead": "If the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
           "weight": "Maximum weight (g)",
           "balance": "Maximum balance (cm)",
           "sw": "Maximum swingweight (kg·cm²)",
@@ -275,7 +276,7 @@
         "zone": {
           "handle": "Handle",
           "throat": "Throat",
-          "wide": "3/9",
+          "wide": "9/3",
           "head": "12"
         },
         "plan": {
@@ -285,7 +286,7 @@
           "hoop": "{n} touch the hoop",
           "before": "Before",
           "after": "After",
-          "pair": "two balls at ±{r} cm from the axis",
+          "pair": "two masses at ±{r} cm from the axis",
           "axis": "on the axis",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
@@ -732,7 +733,7 @@
       "empty": "You have not placed any weight yet: pick a mass and a position and hit «add weight».",
       "lateral": "Lateral offset",
       "axis": "On the axis",
-      "paired": "Splits into two weights of {mass} g (3 and 9)",
+      "paired": "Splits into two weights of {mass} g (9 and 3)",
       "twoBalls": "2 × {mass} g",
       "deselect": "Stop editing"
     },
@@ -748,7 +749,7 @@
         "hint": "Effect on a 300 g, 32.0 cm unstrung racquet"
       },
       "side": {
-        "title": "Stability on off-centre hits: 3 and 9",
+        "title": "Stability on off-centre hits: 9 and 3",
         "text": "Weight at the sides is what buys the most twistweight per gram: it moves away from the long axis and the racquet resists turning when the ball lands off centre. Split the grams evenly on both sides so the racquet stays level.",
         "care": "It costs swingweight in return: what the tip charges double, this charges half. If you also miss high on the strings, try 10 and 2 instead."
       },
@@ -779,7 +780,7 @@
       },
       "small": {
         "title": "Start small and check",
-        "text": "Technicians agree: 1 or 2 g at the tip, 3 or 4 at 3 and 9, about 5 in the handle; and two sessions per step before deciding. A gram where the SW barely moves is hard to feel; the same gram at the tip is not.",
+        "text": "Technicians agree: 1 or 2 g at the tip, 3 or 4 at 9 and 3, about 5 in the handle; and two sessions per step before deciding. A gram where the SW barely moves is hard to feel; the same gram at the tip is not.",
         "care": "Adding too much at once is the common mistake: if your timing slips, remove mass instead of adding."
       },
       "match": {
@@ -788,9 +789,9 @@
         "care": "If the two are strung differently, change the strings before comparing numbers."
       },
       "gentle": {
-        "title": "Stability without paying for swing: light 3 and 9",
-        "text": "With half the mass of the full 3 and 9 tip you gain lateral stability at a small SW cost: the starting point for players who cannot afford a heavier racquet.",
-        "care": "Few grams change little: if you feel nothing, try the full 3 and 9 tip."
+        "title": "Stability without paying for swing: light 9 and 3",
+        "text": "With half the mass of the full 9 and 3 tip you gain lateral stability at a small SW cost: the starting point for players who cannot afford a heavier racquet.",
+        "care": "Few grams change little: if you feel nothing, try the full 9 and 3 tip."
       },
       "hoop": {
         "title": "Power spread around: 12 and 10-2 together",
@@ -921,7 +922,7 @@
         "what": "Torsional inertia: the head's resistance to twisting when the ball does not hit the centre of the stringbed.",
         "up": "More TW → the head does not twist: more stability on off-centre hits.",
         "down": "Less TW → the frame twists and loses direction.",
-        "changes": "Lead at 3 and 9 (biggest effect); nothing at 12, because it sits on the axis."
+        "changes": "Lead at 9 and 3 (biggest effect); nothing at 12, because it sits on the axis."
       },
       "sweet": {
         "title": "Sweet spot",
@@ -933,7 +934,7 @@
       "lead": {
         "title": "Lead",
         "what": "Adhesive lead or tungsten tape to adjust weight, balance and swingweight precisely, gram by gram.",
-        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 3 and 9 it raises the twistweight; at the base of the grip it lowers the balance.",
+        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 9 and 3 it raises the twistweight; at the base of the grip it lowers the balance.",
         "down": "The only way down is to remove mass or counterweight at the opposite end.",
         "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
       },
@@ -998,19 +999,19 @@
     "axisNS": "North ↔ South (tip ↔ base of the grip)",
     "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
     "axisNSFeel": "«Dragging» is the polarized mode (MGR/I below 20.5): the mass lives at the ends and the racquet comes along by itself with the arm, with more whip, but you have to carry it. «Pushing» is the depolarized mode (above 21.5): the mass gathers towards the centre and offers a solid block and more control. You feel it in the effort of the serve and in groundstrokes.",
-    "axisEW": "East ↔ West (3/9 ↔ 12)",
+    "axisEW": "East ↔ West (9/3 ↔ 12)",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
     "crossLabel": "Three key observations",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
-    "cross3": "Lead at 3 and 9 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
+    "cross3": "Lead at 9 and 3 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
     "zone": {
       "butt": "Base of the grip",
       "grip": "Grip",
       "throat": "Throat",
       "head": "Head",
-      "threeNine": "3 and 9",
+      "threeNine": "9 and 3",
       "tenTwo": "10 and 2",
       "tip": "Tip"
     },
