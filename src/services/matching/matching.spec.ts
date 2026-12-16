@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyPins,
   solveMatching,
+  studySw,
   type LotRacquet,
   type MatchingOptions,
   type MatchingResult,
@@ -229,6 +230,53 @@ describe('matching · masa fija (T4)', () => {
     // la garganta, que está vetada por llevar masa
     expect(rpA?.after.weightG).toBeGreaterThanOrEqual(306 - 1e-6)
     expect(rpA?.additions.some((a) => a.zone === 'throat')).toBe(false)
+  })
+})
+
+describe('matching · estudio de dos parámetros (E1)', () => {
+  const rq: LotRacquet = { id: 'A', weightG: 300, balanceCm: 32, sw: 300 }
+
+  it('con peso y balance fijados devuelve el SW mínimo', () => {
+    const r = studySw([rq], 305, 32)
+    // 5 g: 3,75 g en la garganta (barata en SW) y 1,25 g en 9/3 para no
+    // mover el balance → SW mínimo3,155 por encima del actual
+    expect(r.sw).not.toBeNull()
+    expect(r.sw as number).toBeCloseTo(303.155, 3)
+    expect(r.perRacquet[0]?.addedG).toBeCloseTo(5, 6)
+  })
+
+  it('no se puede si hay que quitar masa', () => {
+    expect(studySw([rq], 295, 32).sw).toBeNull()
+  })
+
+  it('el lote se queda con la raqueta más exigente', () => {
+    const otra: LotRacquet = { id: 'B', weightG: 300, balanceCm: 32, sw: 320 }
+    const r = studySw([rq, otra], 305, 32)
+    expect(r.sw).not.toBeNull()
+    expect(r.sw as number).toBeGreaterThan(320)
+    expect(r.perRacquet).toHaveLength(2)
+  })
+
+  it('con la garganta vetada sube el SW mínimo', () => {
+    const libre = studySw([rq], 305, 32).sw
+    const sinGarganta = studySw([rq], 305, 32, ['throat']).sw
+    expect(libre).not.toBeNull()
+    expect(sinGarganta).not.toBeNull()
+    expect(sinGarganta as number).toBeGreaterThan(libre as number)
+  })
+
+  it('en modo pro devuelve también el TW mínimo', () => {
+    const conTw: LotRacquet = { ...rq, tw: 6.4 }
+    const r = studySw([conTw], 305, 32, [], true)
+    expect(r.sw).not.toBeNull()
+    expect(r.tw).not.toBeNull()
+    expect(r.tw as number).toBeGreaterThanOrEqual(6.4)
+  })
+
+  it('si falta el twistweight no tira del estudio: responde con el SW', () => {
+    const r = studySw([rq], 305, 32, [], true)
+    expect(r.sw).not.toBeNull()
+    expect(r.tw).toBeNull()
   })
 })
 

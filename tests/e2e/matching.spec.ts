@@ -16,10 +16,13 @@ async function add(
   balance: string,
   sw: string,
 ): Promise<void> {
-  await page.getByLabel('Marca y modelo').fill(name)
-  await page.getByLabel('Peso (g)').fill(weight)
-  await page.getByLabel('Balance (cm)').fill(balance)
-  await page.getByLabel('Swingweight (kg·cm²)').fill(sw)
+  // solo el formulario de la ficha: en la tarjeta 2 hay otro «Peso (g)»
+  // y otro «Balance (cm)», los del estudio de dos parámetros (E1)
+  const form = page.locator('form.sl-mch__form')
+  await form.getByLabel('Marca y modelo').fill(name)
+  await form.getByLabel('Peso (g)').fill(weight)
+  await form.getByLabel('Balance (cm)').fill(balance)
+  await form.getByLabel('Swingweight (kg·cm²)').fill(sw)
   await page.getByRole('button', { name: 'Añadir raqueta' }).click()
 }
 

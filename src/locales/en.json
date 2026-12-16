@@ -219,6 +219,19 @@
           "exacta": "Exact",
           "tolerancia": "Within tolerance"
         },
+        "study": {
+          "title": "Study: two parameters",
+          "lead": "Set weight and balance and we tell you the lot's minimum swingweight.",
+          "phWeight": "307",
+          "phBalance": "31,5",
+          "need": "Fill in weight and balance to see the minimum swingweight.",
+          "solution": "Solution",
+          "tooLight": "That weight does not work: the lot has heavier racquets. The minimum is {min} g.",
+          "no": "That does not work: some racquet cannot get there (it cannot lose mass, or the balance cannot be squared).",
+          "ok": "Minimum swingweight: {sw} kg·cm².",
+          "okPro": "Minimum swingweight: {sw} kg·cm² · Minimum twistweight: {tw} kg·cm².",
+          "noTw": "Twistweight missing on some racquets: only the SW can be worked out."
+        },
         "step": "Mass step (g)",
         "pro": "Pro mode: require twistweight",
         "tip": {

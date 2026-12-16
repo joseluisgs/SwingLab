@@ -855,6 +855,116 @@ function searchTarget(
 
 /* ------------------------------- público -------------------------------- */
 
+/** Resultado del estudio de dos parámetros (E1). */
+export interface StudyResult {
+  /** SW mínimo que tiene que alcanzar el lote; `null` = no se puede. */
+  sw: number | null
+  /**
+   * TW mínimo (solo en modo pro y si todas las raquetas traen twistweight).
+   * Si no, `null`: **no tira del estudio para atrás**, se responde con el SW.
+   */
+  tw: number | null
+  /** Masa que le falta por poner a cada raqueta para llegar ahí. */
+  perRacquet: { racquetId: string; addedG: number }[]
+  /**
+   * Peso más pesado del lote: por debajo de él el estudio no se puede
+   * (habría que quitar masa), así que sirve de suelo para avisar.
+   */
+  minWeightG: number | null
+}
+
+/**
+ * Estudio (E1, encordador audio 3): con **el peso y el balance fijados**,
+ * ¿cuál es el **swingweight mínimo** al que llega el lote?
+ *
+ * Por raqueta: la masa ya está determinada por el peso (`Σm = W − W₀`) y el
+ * balance da la segunda ecuación (`Σ m·(x − B) = W₀·(B − B₀)`). Como son
+ * dos ecuaciones lineales, el mínimo de SW se alcanza en un vértice: basta
+ * probar **cada zona sola** y **cada par de zonas** con las demás a cero.
+ * Si una raqueta no llega (no puede quitar masa o no hay dónde cuadrar el
+ * balance), todo el estudio sale como no viable.
+ */
+function minSwOf(
+  rq: LotRacquet,
+  weightG: number,
+  balanceCm: number,
+  banned: readonly MatchZone['id'][],
+  pro: boolean,
+): { sw: number; tw: number } | null {
+  const dW = weightG - rq.weightG
+  if (dW < -EPS) return null // no se puede quitar masa
+  const rhs = rq.weightG * (balanceCm - rq.balanceCm)
+  const zonas = MATCH_ZONES.filter((z) => !banned.includes(z.id))
+  if (zonas.length === 0) return null
+
+  // se queda con el mínimo de cada métrica por separado: son dos objetivos
+  // lineales distintos y el mínimo de cada uno cae en un vértice, que es
+  // justo lo que se enumera abajo (una zona sola y cada par)
+  let mejorSw: number | null = null
+  let mejorTw: number | null = null
+  const prueba = (m: number[]): void => {
+    const suma = m.reduce((s, v) => s + v, 0)
+    if (Math.abs(suma - dW) > 1e-6) return
+    if (m.some((v) => v < -1e-6)) return
+    const bal = m.reduce((s, v, i) => s + v * ((zonas[i] as MatchZone).xCm - balanceCm), 0)
+    if (Math.abs(bal - rhs) > 1e-6) return
+    const sw = rq.sw + m.reduce((s, v, i) => s + deltaSw(v, (zonas[i] as MatchZone).xCm), 0)
+    if (mejorSw === null || sw < mejorSw) mejorSw = sw
+    if (pro && rq.tw !== undefined) {
+      const tw =
+        rq.tw + m.reduce((s, v, i) => s + deltaTw(v, lateralRAt((zonas[i] as MatchZone).xCm)), 0)
+      if (mejorTw === null || tw < mejorTw) mejorTw = tw
+    }
+  }
+
+  // una sola zona con toda la masa
+  for (let i = 0; i < zonas.length; i += 1) {
+    prueba(zonas.map((_, j) => (i === j ? dW : 0)))
+  }
+  // cada par de zonas (las demás a cero)
+  for (let i = 0; i < zonas.length; i += 1) {
+    for (let j = i + 1; j < zonas.length; j += 1) {
+      const xi = (zonas[i] as MatchZone).xCm
+      const xj = (zonas[j] as MatchZone).xCm
+      const det = xi - xj
+      if (Math.abs(det) < 1e-9) continue
+      const mi = (rhs - dW * (xj - balanceCm)) / det
+      const mj = dW - mi
+      prueba(zonas.map((_, k) => (k === i ? mi : k === j ? mj : 0)))
+    }
+  }
+  if (mejorSw === null) return null
+  return { sw: mejorSw, tw: mejorTw ?? rq.tw ?? 0 }
+}
+
+/** Estudio de dos parámetros sobre todo el lote (ver `minSwOf`). */
+export function studySw(
+  lot: readonly LotRacquet[],
+  weightG: number,
+  balanceCm: number,
+  banned: readonly MatchZone['id'][] = [],
+  pro = false,
+): StudyResult {
+  const out: StudyResult = { sw: null, tw: null, perRacquet: [], minWeightG: null }
+  if (lot.length === 0) return out
+  out.minWeightG = Math.max(...lot.map((r) => r.weightG))
+  let maxSw = -Infinity
+  let maxTw = -Infinity
+  let twCompleto = true
+  for (const rq of lot) {
+    const bans = rq.banned && rq.banned.length > 0 ? [...banned, ...rq.banned] : banned
+    const r = minSwOf(rq, weightG, balanceCm, bans, pro)
+    if (!r) return out
+    if (r.sw > maxSw) maxSw = r.sw
+    if (rq.tw === undefined) twCompleto = false
+    else if (r.tw > maxTw) maxTw = r.tw
+    out.perRacquet.push({ racquetId: rq.id, addedG: weightG - rq.weightG })
+  }
+  out.sw = Number.isFinite(maxSw) ? maxSw : null
+  out.tw = pro && twCompleto && Number.isFinite(maxTw) ? maxTw : null
+  return out
+}
+
 /**
  * Resuelve el matching del lote. Ver `24-MATCHING-ALGORITMICA.md` para el
  * detalle del método y por qué es el óptimo computable para este problema.

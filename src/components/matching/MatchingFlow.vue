@@ -18,7 +18,13 @@ import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
 import { isPaired } from '@/services/experiment/compute'
 import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
-import { applyPins, MATCH_ZONES, pinAddition, solveMatching } from '@/services/matching/matching'
+import {
+  applyPins,
+  MATCH_ZONES,
+  pinAddition,
+  solveMatching,
+  studySw,
+} from '@/services/matching/matching'
 import type {
   LotRacquet,
   MatchZone,
@@ -160,6 +166,16 @@ watch(
 /* --------------------------------- lote -------------------------------- */
 
 const included = computed(() => racquets.value.filter((r) => !r.excluded))
+
+/** El lote incluido con su masa fija ya aplicada: lo que usa el motor. */
+function lotOf(): LotRacquet[] {
+  return included.value.map((r) =>
+    applyPins(
+      { id: r.id, weightG: r.weightG, balanceCm: r.balanceCm, sw: r.sw as number, tw: r.tw },
+      r.pins ?? [],
+    ),
+  )
+}
 
 /** El SW es obligatorio para calcular (doc 23 §3): sin él no hay lote. */
 const ready = computed(() => included.value.every((r) => r.sw !== undefined))
@@ -486,13 +502,7 @@ const result = computed<MatchingResult | null>(() => {
   if (!racquets.value.length || !included.value.length || !ready.value) return null
   // la masa fija ya está en el estado base de cada raqueta (T4b): lo que
   // el técnico ha decidido cuenta como punto de partida
-  const lot: LotRacquet[] = included.value.map((r) =>
-    applyPins(
-      { id: r.id, weightG: r.weightG, balanceCm: r.balanceCm, sw: r.sw as number, tw: r.tw },
-      r.pins ?? [],
-    ),
-  )
-  return solveMatching(lot, options.value)
+  return solveMatching(lotOf(), options.value)
 })
 
 const nameById = computed(() => new Map(racquets.value.map((r) => [r.id, nameOf(r)])))
@@ -609,6 +619,55 @@ function deltasOf(rp: RacquetPlan): Delta[] {
   }
   return out
 }
+
+/* ------------------- estudio: dos parámetros (E1) ---------------------- */
+
+const estudio = reactive({ weightG: '', balanceCm: '' })
+
+/**
+ * Los dos campos arrancan con el **peso y el balance más bajos del lote**
+ * (el punto de partida más exigente). Solo se rellenan si están vacíos:
+ * lo que el técnico haya escrito a mano no se toca.
+ */
+watch(
+  included,
+  () => {
+    if (!included.value.length) return
+    const w = Math.min(...included.value.map((r) => r.weightG))
+    const b = Math.min(...included.value.map((r) => r.balanceCm))
+    if (fieldValue(estudio.weightG) === '') estudio.weightG = String(w)
+    if (fieldValue(estudio.balanceCm) === '') estudio.balanceCm = String(b)
+  },
+  { immediate: true },
+)
+
+/**
+ * Respuesta del estudio: con el peso y el balance fijados, el SW mínimo que
+ * tiene que alcanzar el lote. `vacio` mientras no haya los dos números y
+ * `no` cuando alguna raqueta no llega (no puede quitar masa o no hay dónde
+ * cuadrar el balance).
+ */
+const estudioRes = computed<{
+  estado: 'vacio' | 'peso' | 'no' | 'ok'
+  sw: number | null
+  tw: number | null
+  minPeso: number | null
+}>(() => {
+  const w = Number(fieldValue(estudio.weightG))
+  const b = Number(fieldValue(estudio.balanceCm))
+  if (!included.value.length || !Number.isFinite(w) || w <= 0 || !Number.isFinite(b)) {
+    return { estado: 'vacio', sw: null, tw: null, minPeso: null }
+  }
+  const res = studySw(lotOf(), w, b, cfg.bannedZones, cfg.pro)
+  if (res.sw !== null) {
+    return { estado: 'ok', sw: res.sw, tw: res.tw, minPeso: res.minWeightG }
+  }
+  // el motivo más frecuente: hay raquetas más pesadas que el peso pedido
+  if (res.minWeightG !== null && w < res.minWeightG - 1e-9) {
+    return { estado: 'peso', sw: null, tw: null, minPeso: res.minWeightG }
+  }
+  return { estado: 'no', sw: null, tw: null, minPeso: res.minWeightG }
+})
 
 /* ------------------------------- resumen ------------------------------- */
 
@@ -1262,6 +1321,73 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           </button>
         </div>
       </div>
+
+      <!-- estudio: dos parámetros (E1) -->
+      <div class="sl-mch__block sl-mch__block--sep">
+        <p class="sl-mch__small sl-mch__small--strong">
+          {{ t('sections.igualacion.flow.study.title') }}
+        </p>
+        <p class="sl-mch__small sl-mch__studyLead">
+          {{ t('sections.igualacion.flow.study.lead') }}
+        </p>
+        <div class="sl-mch__row4">
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.weight') }}</span>
+            <input
+              v-model="estudio.weightG"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="1"
+              :placeholder="t('sections.igualacion.flow.study.phWeight')"
+            />
+          </label>
+          <label class="sl-mch__field">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.lot.balance') }}</span>
+            <input
+              v-model="estudio.balanceCm"
+              class="sl-mch__input"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              :placeholder="t('sections.igualacion.flow.study.phBalance')"
+            />
+          </label>
+        </div>
+        <p v-if="estudioRes.estado === 'vacio'" class="sl-mch__small">
+          {{ t('sections.igualacion.flow.study.need') }}
+        </p>
+        <p v-else-if="estudioRes.estado === 'peso'" class="sl-mch__hint">
+          {{
+            t('sections.igualacion.flow.study.tooLight', {
+              min: fmt(estudioRes.minPeso ?? 0, 1),
+            })
+          }}
+        </p>
+        <p v-else-if="estudioRes.estado === 'no'" class="sl-mch__hint">
+          {{ t('sections.igualacion.flow.study.no') }}
+        </p>
+        <p v-else class="sl-mch__studyOut">
+          <span class="sl-mch__studyTag">{{ t('sections.igualacion.flow.study.solution') }}</span>
+          <strong class="sl-mch__studyValue">
+            {{
+              estudioRes.tw !== null
+                ? t('sections.igualacion.flow.study.okPro', {
+                    sw: fmt(estudioRes.sw ?? 0, 1),
+                    tw: fmt(estudioRes.tw, 1),
+                  })
+                : t('sections.igualacion.flow.study.ok', {
+                    sw: fmt(estudioRes.sw ?? 0, 1),
+                  })
+            }}
+          </strong>
+          <span v-if="cfg.pro && estudioRes.tw === null" class="sl-mch__small">
+            {{ t('sections.igualacion.flow.study.noTw') }}
+          </span>
+        </p>
+      </div>
     </div>
 
     <!-- 3 · techos -->
@@ -1697,6 +1823,32 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__label {
   font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
+}
+
+/* Respuesta del estudio: centrada, con el dato en color de acento y en
+   negrita — sin recuadro, que el bloque azul quedaba como un pegote. */
+.sl-mch__studyOut {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+}
+
+.sl-mch__studyTag {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-mch__studyValue {
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-weight-bold);
+  color: var(--sl-accent);
+}
+
+/* El texto de entrada ocupa todo el ancho de la tarjeta: con el tope de
+   68ch se partía en dos líneas y parecía una columna. */
+.sl-mch__studyLead {
+  max-width: none;
 }
 
 /* Los dos textos que el autor pidió en seminegrita: mismo tamaño que el

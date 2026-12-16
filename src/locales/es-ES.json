@@ -219,6 +219,19 @@
           "exacta": "Exacta",
           "tolerancia": "Dentro de tolerancia"
         },
+        "study": {
+          "title": "Estudio: dos parámetros",
+          "lead": "Fija el peso y el balance y te decimos el swingweight mínimo del lote.",
+          "phWeight": "307",
+          "phBalance": "31,5",
+          "need": "Rellena peso y balance para ver el swingweight mínimo.",
+          "solution": "Solución",
+          "tooLight": "No se puede con ese peso: hay raquetas más pesadas en el lote. El mínimo es {min} g.",
+          "no": "Con esos valores no se puede: alguna raqueta no llega (no puede quitar masa o no hay dónde cuadrar el balance).",
+          "ok": "Swingweight mínimo: {sw} kg·cm².",
+          "okPro": "Swingweight mínimo: {sw} kg·cm² · Twistweight mínimo: {tw} kg·cm².",
+          "noTw": "Sin twistweight en todas las raquetas: solo se puede calcular el SW."
+        },
         "step": "Paso de masa (g)",
         "pro": "Modo pro: exigir twistweight",
         "tip": {
