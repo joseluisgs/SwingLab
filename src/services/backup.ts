@@ -63,13 +63,15 @@ const JSON_LIST_KEYS: readonly string[] = [
   'swinglab.analysis.comparisons',
   'swinglab.experiment.saved',
   'swinglab.experiment.comparisons',
+  'swinglab.matching.saved',
 ]
 
 /**
- * Últimos estados: viajan **comprimidos** con lz-string (el mismo payload
- * del QR), así que se validan con el **propio codec de la app**: si no
- * decodifica, el fichero no es íntegro — o se estarían restaurando datos
- * que la app no va a poder leer.
+ * Últimos estados: viajan **comprimidos** con el envoltorio común
+ * (`services/codec.ts`: deflate + base64url, el mismo payload del QR), así
+ * que se validan con el **propio codec de la app**: si no decodifica, el
+ * fichero no es íntegro — o se estarían restaurando datos que la app no
+ * va a poder leer.
  *
  * La Inversa entra también (petición del autor, 15/12/2026): su snapshot
  * se valida con el parser de `inverseStore`, que a su vez pasa el escena

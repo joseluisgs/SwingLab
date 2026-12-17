@@ -14,6 +14,8 @@ import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetArt from '@/components/lab/RacquetArt.vue'
 import MassDot from '@/components/lab/MassDot.vue'
+import QrPanel from '@/components/analysis/QrPanel.vue'
+import SavedList from '@/components/analysis/SavedList.vue'
 import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
 import { isPaired } from '@/services/experiment/compute'
 import { useSettingsStore } from '@/stores/settings'
@@ -36,8 +38,14 @@ import type {
   MatchingTarget,
   RacquetPlan,
 } from '@/services/matching/matching'
-import { readMatching, writeMatching } from '@/services/matching/matchingStore'
+import {
+  defaultConfig,
+  readMatching,
+  saveNamedMatching,
+  writeMatching,
+} from '@/services/matching/matchingStore'
 import type { MatchingSaved, SavedConfig, SavedRacquet } from '@/services/matching/matchingStore'
+import { decodeMatching, matchingPayloadFromSearch, matchingUrl } from '@/services/matching/codec'
 import { racquetRefOf, type RacquetEntry, type RacquetRef } from '@/services/racqix'
 
 /**
@@ -66,6 +74,22 @@ onMounted(() => {
   // Catálogo de raquetas (perezoso: se descarga una vez y queda en IndexedDB).
   // Sin esto el buscador no encuentra nada: `search` lee del catálogo cargado.
   void catalog.ensureCatalog()
+
+  // Un enlace/QR de igualación (`?m=`) manda sobre el estado guardado.
+  const payload = matchingPayloadFromSearch(window.location.search)
+  if (payload !== null) {
+    const snap = decodeMatching(payload)
+    if (snap) {
+      applySnapshot(snap)
+      shareError.value = false
+    } else {
+      shareError.value = true
+    }
+    // La URL se limpia al abrirla: una recarga no debe volver a montar el
+    // informe viejo (mismo criterio que en Análisis). El estado ya está en
+    // pantalla y lo recoge `swinglab.matching.last`.
+    window.history.replaceState(null, '', window.location.pathname)
+  }
 })
 
 /** Número con los decimales pedidos y el separador del idioma activo. */
@@ -103,29 +127,7 @@ const PRESETS = {
   pro: { tolWeightG: 0, tolBalanceMm: 4, tolSw: 3, tolTw: 2 },
 } as const
 
-const cfg = reactive<SavedConfig>(
-  saved?.config ?? {
-    mode: 'none',
-    targetMode: 'auto',
-    referenceId: '',
-    manualBalanceCm: null,
-    manualSw: null,
-    manualTw: null,
-    preset: 'advanced',
-    tolWeightG: PRESETS.advanced.tolWeightG,
-    tolBalanceMm: PRESETS.advanced.tolBalanceMm,
-    tolSw: PRESETS.advanced.tolSw,
-    tolTw: PRESETS.advanced.tolTw,
-    stepG: 0.1,
-    pro: false,
-    limitWeightG: null,
-    limitBalanceCm: null,
-    limitSw: null,
-    limitTw: null,
-    bannedZones: [] as MatchZone['id'][],
-    igualacion: 'exacta' as SavedConfig['igualacion'],
-  },
-)
+const cfg = reactive<SavedConfig>(saved?.config ?? defaultConfig())
 
 /**
  * Ficha en edición: la rellena el buscador con la de serie y el técnico la
@@ -668,6 +670,53 @@ const estudioRes = computed<{
   }
   return { estado: 'no', sw: null, tw: null, minPeso: res.minWeightG }
 })
+
+/* -------------------------- guardar y compartir ------------------------- */
+
+/** Contador para refrescar la lista de guardados al salvar (T9). */
+const savedTick = ref(0)
+/** El enlace `?m=` que se abrió no decodifica: se dice en pantalla. */
+const shareError = ref(false)
+
+/** Snapshot completo de lo que hay en pantalla. */
+function snapshotOf(): MatchingSaved {
+  return {
+    at: new Date().toISOString(),
+    racquets: [...racquets.value],
+    config: { ...cfg },
+  }
+}
+
+/** URL del QR y de «Copiar enlace»: se recalcula al tocar cualquier cosa. */
+const shareUrl = computed(() => matchingUrl(snapshotOf(), window.location.origin))
+
+/** «Guardar como»: el nombre escrito, o el por defecto si se queda vacío. */
+function saveMatching(name: string): void {
+  const clean =
+    name.trim() ||
+    t('sections.igualacion.flow.save.defaultName', { n: String(racquets.value.length) })
+  saveNamedMatching(clean, snapshotOf())
+  savedTick.value += 1
+}
+
+/**
+ * Monta un snapshot en la pantalla (lista guardada o enlace `?m=`).
+ *
+ * `seq` se reajusta para que los ids nuevos no pisen a los cargados, y el
+ * estudio se vacía: sus dos campos se vuelven a llenar con el peso y el
+ * balance más bajos DEL LOTE NUEVO (el watch de relleno solo pinta en
+ * campos vacíos).
+ */
+function applySnapshot(snap: MatchingSaved): void {
+  racquets.value = [...snap.racquets]
+  Object.assign(cfg, defaultConfig(), snap.config)
+  seq = racquets.value.reduce((m, r) => Math.max(m, Number(r.id.replace(/\D/g, '')) || 0), 0)
+  editingId.value = ''
+  hint.value = ''
+  pinFormId.value = ''
+  estudio.weightG = ''
+  estudio.balanceCm = ''
+}
 
 /* ------------------------------- resumen ------------------------------- */
 
@@ -1692,6 +1741,41 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           </details>
         </div>
       </template>
+    </div>
+
+    <!-- 5 · guardar y compartir (T9): enlace y QR sin pintar la URL, y la
+         lista de guardados — siempre visible, que es por si se vacía el
+         lote y quieres recuperar uno -->
+    <div class="sl-mch__card">
+      <p v-if="shareError" class="sl-mch__hint" role="alert">
+        {{ t('sections.igualacion.flow.save.badLink') }}
+      </p>
+
+      <h3 v-if="!racquets.length" class="sl-mch__h3">
+        {{ t('sections.igualacion.flow.save.title') }}
+      </h3>
+      <QrPanel
+        v-else
+        :url="shareUrl"
+        :pdf="false"
+        title-key="sections.igualacion.flow.save.title"
+        hint-key="sections.igualacion.flow.save.hint"
+        name-key="sections.igualacion.flow.save.name"
+        file-name-base="swinglab-igualacion"
+        @save="saveMatching"
+      />
+
+      <p v-if="!racquets.length" class="sl-mch__empty">
+        {{ t('sections.igualacion.flow.save.needLot') }}
+      </p>
+
+      <SavedList
+        :key="savedTick"
+        kind="matching"
+        title-key="sections.igualacion.flow.save.list"
+        empty-key="sections.igualacion.flow.save.empty"
+        @load-matching="applySnapshot"
+      />
     </div>
   </section>
 </template>

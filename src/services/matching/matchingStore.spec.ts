@@ -1,6 +1,16 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { MATCHING_KEY, parseMatching, readMatching, writeMatching } from './matchingStore'
+import {
+  MATCHING_KEY,
+  MATCHING_SAVED_KEY,
+  loadSavedMatching,
+  parseMatching,
+  readMatching,
+  readSavedMatching,
+  removeSavedMatching,
+  saveNamedMatching,
+  writeMatching,
+} from './matchingStore'
 import type { MatchingSaved, SavedRacquet } from './matchingStore'
 
 /**
@@ -128,5 +138,57 @@ describe('matchingStore', () => {
     expect(parseMatching(JSON.stringify(mala))).toBeNull()
     const sinPos = snapshot([{ ...RAQUETA, pins: [{ massG: 5 }] as unknown as [] }])
     expect(parseMatching(JSON.stringify(sinPos))).toBeNull()
+  })
+})
+
+describe('matchingStore — guardados con nombre (T9)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => localStorage.clear())
+
+  it('guarda, lista y vuelve a cargar el informe entero', () => {
+    const snap = snapshot([{ ...RAQUETA, sw: 318, pins: [{ massG: 3, xCm: 67 }] }])
+    const lista = saveNamedMatching('Set del sábado', snap)
+    expect(lista).toHaveLength(1)
+    expect(lista[0]?.name).toBe('Set del sábado')
+    expect(readSavedMatching()).toHaveLength(1)
+    expect(loadSavedMatching(lista[0]!)).toEqual(snap)
+  })
+
+  it('el mismo nombre reemplaza el anterior, no duplica', () => {
+    saveNamedMatching('Set del sábado', snapshot([RAQUETA]))
+    saveNamedMatching('Set del sábado', snapshot([{ ...RAQUETA, id: 'r9' }]))
+    const lista = readSavedMatching()
+    expect(lista).toHaveLength(1)
+    expect(lista[0]?.payload).toContain('"r9"')
+  })
+
+  it('un nombre vacío no guarda nada', () => {
+    expect(saveNamedMatching('   ', snapshot([RAQUETA]))).toEqual([])
+    expect(readSavedMatching()).toEqual([])
+  })
+
+  it('una entrada corrupta se descarta al leer, la buena se queda', () => {
+    const bueno = {
+      id: 'b',
+      name: 'Bueno',
+      payload: JSON.stringify(snapshot([RAQUETA])),
+      at: '2026-12-17T10:00:00.000Z',
+    }
+    const roto = {
+      id: 'r',
+      name: 'Roto',
+      payload: 'esto no es un snapshot',
+      at: '2026-12-17T10:00:00.000Z',
+    }
+    localStorage.setItem(MATCHING_SAVED_KEY, JSON.stringify([roto, bueno]))
+    expect(readSavedMatching().map((i) => i.name)).toEqual(['Bueno'])
+  })
+
+  it('borrar por id no toca a los demás ni al último', () => {
+    const a = saveNamedMatching('A', snapshot([RAQUETA]))
+    saveNamedMatching('B', snapshot([RAQUETA]))
+    const trasBorrar = removeSavedMatching(a[0]!.id)
+    expect(trasBorrar.map((i) => i.name)).toEqual(['B'])
+    expect(readMatching()).toBeNull() // el «último» no se toca
   })
 })

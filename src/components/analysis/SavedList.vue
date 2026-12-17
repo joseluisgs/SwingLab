@@ -33,18 +33,25 @@ import {
   type ExperimentPair,
   type SavedExperimentPair,
 } from '@/services/experiment/comparison'
+import {
+  loadSavedMatching,
+  readSavedMatching,
+  removeSavedMatching,
+  type SavedMatching,
+} from '@/services/matching/matchingStore'
+import type { MatchingSaved } from '@/services/matching/matchingStore'
 
 /**
  * Lista de lo guardado con «salvar como» en este dispositivo.
  *
- * **Una sola pieza para las cuatro listas** (petición del autor, 12/12/2026:
+ * **Una sola pieza para las cinco listas** (petición del autor, 12/12/2026:
  * «debes unificar la experiencia de usuario y la funcionalidad», y
  * 14/12/2026 para las comparativas: «tampoco sale el listado de comparativas
  * guardadas como en análisis, debes unificar eso también»): Análisis,
- * Experimentación y las dos comparativas (A/B de análisis y A/B de
- * experimentos) pintan exactamente lo mismo, con su almacén y sus rótulos.
- * Todas tienen la misma forma (`id`, `name`, `at`), así que no hace falta
- * duplicar nada.
+ * Experimentación, las dos comparativas (A/B de análisis y A/B de
+ * experimentos) e Igualación pintan exactamente lo mismo, con su almacén y
+ * sus rótulos. Todas tienen la misma forma (`id`, `name`, `at`), así que no
+ * hace falta duplicar nada.
  *
  * Cargar uno vuelve a la pinta; borrar no toca el último.
  */
@@ -53,8 +60,8 @@ const settings = useSettingsStore()
 
 const props = withDefaults(
   defineProps<{
-    /** Cuál de las cuatro listas es. */
-    kind?: 'analysis' | 'experiment' | 'comparison' | 'experiment-pair'
+    /** Cuál de las cinco listas es. */
+    kind?: 'analysis' | 'experiment' | 'comparison' | 'experiment-pair' | 'matching'
     /** Clave del título. */
     titleKey?: string
     /** Clave del texto cuando la lista está vacía. */
@@ -75,14 +82,17 @@ const emit = defineEmits<{
   loadComparison: [value: Comparison]
   /** La comparativa de experimentos son DOS experimentos. */
   loadExperimentPair: [value: ExperimentPair]
+  /** El informe de Igualación: lote + configuración. */
+  loadMatching: [value: MatchingSaved]
 }>()
 
-type Item = SavedAnalysis | SavedExperiment | SavedComparison | SavedExperimentPair
+type Item = SavedAnalysis | SavedExperiment | SavedComparison | SavedExperimentPair | SavedMatching
 
 function readOf(kind: string): Item[] {
   if (kind === 'experiment') return readExperiment()
   if (kind === 'comparison') return readComparisons()
   if (kind === 'experiment-pair') return readExperimentPairs()
+  if (kind === 'matching') return readSavedMatching()
   return readAnalysis()
 }
 
@@ -92,6 +102,7 @@ function remove(id: string): void {
   if (props.kind === 'experiment') items.value = removeExperiment(id)
   else if (props.kind === 'comparison') items.value = removeComparison(id)
   else if (props.kind === 'experiment-pair') items.value = removeExperimentPair(id)
+  else if (props.kind === 'matching') items.value = removeSavedMatching(id)
   else items.value = removeAnalysis(id)
 }
 
@@ -109,6 +120,11 @@ function load(item: Item): void {
   if (props.kind === 'experiment-pair') {
     const value = loadExperimentPair(item as SavedExperimentPair)
     if (value) emit('loadExperimentPair', value)
+    return
+  }
+  if (props.kind === 'matching') {
+    const value = loadSavedMatching(item as SavedMatching)
+    if (value) emit('loadMatching', value)
     return
   }
   const input = loadAnalysis(item as SavedAnalysis)

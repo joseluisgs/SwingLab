@@ -75,6 +75,40 @@ export interface SavedConfig {
   limitTw: number | null
 }
 
+/**
+ * Configuración por defecto: la misma que arranca la pantalla. Es la
+ * **fuente única** — el codec de la URL omite de su payload todo campo
+ * que coincida con esto (para acortar el enlace) y quien lo lee la
+ * rellena de vuelta con esta función.
+ *
+ * Se devuelve como **objeto nuevo** en cada llamada: `bannedZones` es un
+ * array y, si se compartiera una referencia, mutar el veto de la pantalla
+ * corrompería el default para siempre.
+ */
+export function defaultConfig(): SavedConfig {
+  return {
+    mode: 'none',
+    targetMode: 'auto',
+    referenceId: '',
+    manualBalanceCm: null,
+    manualSw: null,
+    manualTw: null,
+    preset: 'advanced',
+    igualacion: 'exacta',
+    tolWeightG: 0,
+    tolBalanceMm: 6,
+    tolSw: 5,
+    tolTw: 3,
+    stepG: 0.1,
+    pro: false,
+    bannedZones: [],
+    limitWeightG: null,
+    limitBalanceCm: null,
+    limitSw: null,
+    limitTw: null,
+  }
+}
+
 /** Snapshot completo de la pantalla. */
 export interface MatchingSaved {
   /** ISO de cuándo se guardó. */
@@ -221,4 +255,83 @@ export function readMatching(): MatchingSaved | null {
 /** Guarda el último estado (snapshot ya montado por la vista). */
 export function writeMatching(saved: MatchingSaved): void {
   writeSetting(MATCHING_KEY, JSON.stringify(saved))
+}
+
+/* ------------------------- guardados con nombre ------------------------- */
+
+/** Clave de la lista de «salvar como» (entra en la copia de seguridad). */
+export const MATCHING_SAVED_KEY = 'swinglab.matching.saved'
+
+/** Un informe de igualación guardado con nombre. */
+export interface SavedMatching {
+  /** Identificador estable (para borrar sin recorrer la lista). */
+  id: string
+  /** Nombre que le puso el técnico. */
+  name: string
+  /** Snapshot en JSON plano, validado con `parseMatching` al cargar. */
+  payload: string
+  /** Fecha ISO de guardado. */
+  at: string
+}
+
+/** Nueva fecha de guardado, en ISO. */
+function now(): string {
+  return new Date().toISOString()
+}
+
+function newId(): string {
+  const c = globalThis.crypto as { randomUUID?: () => string } | undefined
+  if (c?.randomUUID) return c.randomUUID()
+  return `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+}
+
+function isSavedMatching(value: unknown): value is SavedMatching {
+  if (!value || typeof value !== 'object') return false
+  const item = value as Partial<SavedMatching>
+  return (
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    typeof item.payload === 'string' &&
+    typeof item.at === 'string' &&
+    !Number.isNaN(Date.parse(item.at)) &&
+    parseMatching(item.payload) !== null
+  )
+}
+
+/** Lista de guardados, descartando cualquier entrada corrupta. */
+export function readSavedMatching(): SavedMatching[] {
+  const raw = readSetting(MATCHING_SAVED_KEY)
+  if (!raw) return []
+  try {
+    const data: unknown = JSON.parse(raw)
+    if (!Array.isArray(data)) return []
+    return data.filter(isSavedMatching)
+  } catch {
+    return []
+  }
+}
+
+/** Añade (o reemplaza por nombre) un informe a la lista. Devuelve la nueva. */
+export function saveNamedMatching(name: string, snap: MatchingSaved): SavedMatching[] {
+  const clean = name.trim()
+  if (!clean) return readSavedMatching()
+  const list = readSavedMatching().filter((item) => item.name !== clean)
+  const next: SavedMatching[] = [
+    { id: newId(), name: clean, payload: JSON.stringify(snap), at: now() },
+    ...list,
+  ].slice(0, 30)
+  writeSetting(MATCHING_SAVED_KEY, JSON.stringify(next))
+  return next
+}
+
+/** Elimina un guardado por id. Devuelve la nueva lista. */
+export function removeSavedMatching(id: string): SavedMatching[] {
+  const next = readSavedMatching().filter((item) => item.id !== id)
+  writeSetting(MATCHING_SAVED_KEY, JSON.stringify(next))
+  return next
+}
+
+/** Recupera el snapshot de un guardado (`null` si está roto). */
+export function loadSavedMatching(item: SavedMatching): MatchingSaved | null {
+  return parseMatching(item.payload)
 }

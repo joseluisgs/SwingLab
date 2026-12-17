@@ -89,3 +89,41 @@ test('el lote y la configuración quedan guardados en la copia de seguridad', as
   await page.reload({ waitUntil: 'networkidle' })
   await expect(page.getByText('Raqueta A').first()).toBeVisible()
 })
+
+test('T9 · guardar el informe, la lista lo recupera y el QR abre esta pantalla', async ({
+  page,
+}) => {
+  await add(page, 'Raqueta A', '300', '32.5', '318')
+
+  // el QR apunta a ESTA pantalla con su parámetro m, y el enlace es corto
+  // (el payload va deflate, con el config por omisión — T9)
+  const qr = page.locator('.sl-qr__img')
+  await expect(qr).toBeVisible()
+  const dataUrl = await qr.getAttribute('data-url')
+  expect(dataUrl).toContain('/igualacion?m=z.')
+  expect(dataUrl!.length).toBeLessThan(800)
+
+  // sin botón de PDF: la impresión de /igualacion la define T8
+  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(0)
+
+  // «Guardar como» con nombre → aparece en la lista
+  await page.locator('#sl-save-name').fill('Set del sábado')
+  await page.locator('.sl-qr__save button[type="submit"]').click()
+  await expect(page.getByText('Set del sábado')).toBeVisible()
+
+  // sin nombre, el informe guarda con el nombre por defecto
+  await page.locator('.sl-qr__save button[type="submit"]').click()
+  await expect(page.getByText('Lote de 1 raquetas')).toBeVisible()
+
+  // el enlace, en un navegador limpio, monta el lote y limpia la URL
+  await page.evaluate(() => localStorage.clear())
+  await page.goto(dataUrl!, { waitUntil: 'networkidle' })
+  await expect(page.getByText('Raqueta A').first()).toBeVisible()
+  expect(new URL(page.url()).search).toBe('')
+
+  // un enlace roto no inventa nada: avisa en pantalla
+  await page.goto('/igualacion?m=z.basura', { waitUntil: 'networkidle' })
+  await expect(
+    page.getByText('El enlace no es válido: no se puede abrir esta igualación.'),
+  ).toBeVisible()
+})

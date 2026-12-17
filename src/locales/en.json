@@ -335,6 +335,16 @@
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
           "summaryTip": "Total mass to add to the set, how many pieces and how many go on the hoop."
+        },
+        "save": {
+          "title": "Save and share",
+          "hint": "Scan the QR with another phone, share the link, or save it with a name to open it again whenever you want.",
+          "name": "Report name",
+          "defaultName": "Lot of {n} racquets",
+          "list": "Your saved equalisations",
+          "empty": "You have not saved any equalisation yet",
+          "needLot": "Add at least one racquet to the lot to save and share.",
+          "badLink": "This link is not valid: this equalisation cannot be opened."
         }
       }
     },

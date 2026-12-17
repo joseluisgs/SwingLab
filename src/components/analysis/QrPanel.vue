@@ -21,25 +21,35 @@ import type { AnalysisInput } from '@/services/analysis/schema'
  */
 const { t } = useI18n({ useScope: 'global' })
 
-const props = defineProps<{
-  /**
-   * Análisis del que derivar la URL/nombre. **Obligatorio salvo** que se
-   * pase `url` a mano (la comparativa A/B comparte su propia URL).
-   */
-  input?: AnalysisInput
-  /**
-   * URL a compartir. Por defecto, la del análisis (`/analisis?d=`); la
-   * experimentación pasa la suya (`/experimentacion?e=`) y la comparativa
-   * la suya (`/analisis?c=`) para que el QR abra lo que se ve en pantalla.
-   */
-  url?: string
-  /** Claves i18n del título, la ayuda y el campo de nombre. */
-  titleKey?: string
-  hintKey?: string
-  nameKey?: string
-  /** Base del nombre de archivo descargado (por defecto, el alias). */
-  fileNameBase?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    /**
+     * Análisis del que derivar la URL/nombre. **Obligatorio salvo** que se
+     * pase `url` a mano (la comparativa A/B comparte su propia URL).
+     */
+    input?: AnalysisInput
+    /**
+     * URL a compartir. Por defecto, la del análisis (`/analisis?d=`); la
+     * experimentación pasa la suya (`/experimentacion?e=`), la comparativa
+     * la suya (`/analisis?c=`) y la igualación la suya (`/igualacion?m=`)
+     * para que el QR abra lo que se ve en pantalla.
+     */
+    url?: string
+    /** Claves i18n del título, la ayuda y el campo de nombre. */
+    titleKey?: string
+    hintKey?: string
+    nameKey?: string
+    /** Base del nombre de archivo descargado (por defecto, el alias). */
+    fileNameBase?: string
+    /**
+     * Mostrar el botón «Descargar PDF» (por defecto, sí). La igualación lo
+     * apaga hasta la tarea T8 (PDF y QR de la fase C), que es cuando se
+     * define qué imprime su pantalla.
+     */
+    pdf?: boolean
+  }>(),
+  { pdf: true },
+)
 
 const emit = defineEmits<{ save: [name: string] }>()
 
@@ -162,7 +172,7 @@ watch(shareUrl, render)
             <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
             {{ copied ? t('analysis.save.copied') : t('analysis.save.share') }}
           </button>
-          <button type="button" class="sl-btn sl-btn--primary" @click="printReport">
+          <button v-if="pdf" type="button" class="sl-btn sl-btn--primary" @click="printReport">
             <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
             {{ t('analysis.save.pdf') }}
           </button>

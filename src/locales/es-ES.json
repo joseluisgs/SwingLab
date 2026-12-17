@@ -335,6 +335,16 @@
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
           "summaryTip": "Masa total a añadir en el set, cuántas piezas son y cuántas van en el aro."
+        },
+        "save": {
+          "title": "Guardar y compartir",
+          "hint": "Escanea el QR con otro móvil, comparte el enlace o guárdalo con nombre para recuperarlo cuando quieras.",
+          "name": "Nombre del informe",
+          "defaultName": "Lote de {n} raquetas",
+          "list": "Tus igualaciones guardadas",
+          "empty": "Aún no has guardado ninguna igualación",
+          "needLot": "Añade al menos una raqueta al lote para guardar y compartir.",
+          "badLink": "El enlace no es válido: no se puede abrir esta igualación."
         }
       }
     },
