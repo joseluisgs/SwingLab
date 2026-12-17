@@ -849,6 +849,7 @@ const diagramLegend = computed(() => ({
       title-key="experiment.compare.savedList"
       empty-key="experiment.compare.emptySaved"
       @load-experiment-pair="loadPair"
+      @update="saveAs"
     />
   </section>
 </template>

@@ -294,14 +294,14 @@ watch(
             {{ t('analysis.scan.bad') }}
           </p>
         </div>
-        <SavedList v-if="mode === 'form'" @load="loadNamed" />
+        <SavedList v-if="mode === 'form'" @load="loadNamed" @update="saveAs" />
 
         <template v-else-if="report">
           <AnalysisReport :report="report" @edit="edit" @reset="resetAll" @save="saveAs" />
 
           <!-- guardados junto al informe: al guardar aparecen sin volver al
                formulario ni recargar, igual que en experimentación -->
-          <SavedList :key="savedTick" @load="loadNamed" />
+          <SavedList :key="savedTick" @load="loadNamed" @update="saveAs" />
         </template>
       </template>
 

@@ -775,6 +775,7 @@ function photoOf(input: AnalysisInput | null): RacquetRef | null {
       title-key="analysis.compare.savedList"
       empty-key="analysis.compare.emptySaved"
       @load-comparison="loadPair"
+      @update="saveAs"
     />
   </section>
 </template>

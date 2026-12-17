@@ -626,6 +626,15 @@ function tendency(plan: MatchingPlan): string {
   return t(k + 'tendMid')
 }
 
+/** Copia lo que propone el motor (sin las fijas) para retocarlo encima. */
+function copiaMotor(plan: MatchingPlan): Record<string, MatchingAddition[]> {
+  const copia: Record<string, MatchingAddition[]> = {}
+  for (const rp of plan.perRacquet) {
+    copia[rp.racquetId] = rp.additions.slice(pinCount(rp.racquetId)).map((a) => ({ ...a }))
+  }
+  return copia
+}
+
 /** Abre o cierra el retoque de un plan; al abrir, copia sus piezas. */
 function toggleEdit(plan: MatchingPlan): void {
   if (editPlanId.value === plan.id) {
@@ -634,9 +643,21 @@ function toggleEdit(plan: MatchingPlan): void {
   }
   editPlanId.value = plan.id
   if (edits.value[plan.id]) return
+  edits.value = { ...edits.value, [plan.id]: copiaMotor(plan) }
+}
+
+/**
+ * Deshacer del retoque (petición del autor, 17/12/2026): se vuelve a lo
+ * que propuso el motor. Se copia desde el plan CRUDO del motor (el de la
+ * pantalla ya lleva los retoques encima), y sin las fijas delante: las
+ * copias de edición solo contienen las piezas del motor.
+ */
+function resetEdit(plan: MatchingPlan): void {
+  const motor = result.value?.plans.find((p) => p.id === plan.id)
+  if (!motor) return
   const copia: Record<string, MatchingAddition[]> = {}
-  for (const rp of plan.perRacquet) {
-    copia[rp.racquetId] = rp.additions.slice(pinCount(rp.racquetId)).map((a) => ({ ...a }))
+  for (const rp of motor.perRacquet) {
+    copia[rp.racquetId] = rp.additions.map((a) => ({ ...a }))
   }
   edits.value = { ...edits.value, [plan.id]: copia }
 }
@@ -2004,6 +2025,15 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                     )
                   }}
                 </button>
+                <button
+                  v-if="editPlanId === plan.id"
+                  type="button"
+                  class="sl-btn sl-btn--ghost"
+                  data-testid="plan-reset"
+                  @click="resetEdit(plan)"
+                >
+                  {{ t('sections.igualacion.flow.plan.resetEdit') }}
+                </button>
               </div>
               <ul v-if="editWarnings(plan).length" class="sl-mch__warns">
                 <li v-for="w in editWarnings(plan)" :key="w" role="alert">{{ w }}</li>
@@ -2264,6 +2294,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
         title-key="sections.igualacion.flow.save.list"
         empty-key="sections.igualacion.flow.save.empty"
         @load-matching="applySnapshot"
+        @update="saveMatching"
       />
     </div>
   </section>

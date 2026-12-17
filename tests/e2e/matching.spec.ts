@@ -141,6 +141,10 @@ test('T8 · la pieza se arrastra en el esquema y el PDF abre los gráficos', asy
   await page.mouse.up()
   await expect(bola).not.toHaveAttribute('aria-label', antes)
 
+  // «Volver a la propuesta del motor» deshace el retoque
+  await page.getByTestId('plan-reset').click()
+  await expect(bola).toHaveAttribute('aria-label', antes)
+
   // el PDF: el botón está y, al imprimir, los esquemas salen abiertos
   await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(1)
   const todosAbiertos = await page.evaluate(() => {
@@ -187,6 +191,12 @@ test('T9 · guardar el informe, la lista lo recupera y el QR abre esta pantalla'
   // sin nombre, el informe guarda con el nombre por defecto
   await page.locator('.sl-qr__save button[type="submit"]').click()
   await expect(page.getByText('Lote de 1 raquetas')).toBeVisible()
+
+  // «Actualizar» sobrescribe ese nombre sin duplicarlo (la fecha manda)
+  const guardado = page.locator('.sl-saved__item', { hasText: 'Set del sábado' })
+  expect(await guardado.count()).toBe(1)
+  await guardado.getByTestId('saved-update').click()
+  expect(await page.locator('.sl-saved__item', { hasText: 'Set del sábado' }).count()).toBe(1)
 
   // el enlace, en un navegador limpio, monta el lote y limpia la URL
   await page.evaluate(() => localStorage.clear())

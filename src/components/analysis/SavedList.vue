@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faBoxOpen, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
+import { faArrowsRotate, faBoxOpen, faTrash, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
 import type { AnalysisInput } from '@/services/analysis/schema'
 import type { Comparison } from '@/services/analysis/comparison'
@@ -84,6 +84,12 @@ const emit = defineEmits<{
   loadExperimentPair: [value: ExperimentPair]
   /** El informe de Igualación: lote + configuración. */
   loadMatching: [value: MatchingSaved]
+  /**
+   * «Actualizar guardado» (petición del autor, 17/12/2026): sobrescribe
+   * ese nombre con lo que hay ahora en pantalla. Los cinco «salvar como»
+   * ya reemplazan por nombre, así que la vista solo repite su guardado.
+   */
+  update: [name: string]
 }>()
 
 type Item = SavedAnalysis | SavedExperiment | SavedComparison | SavedExperimentPair | SavedMatching
@@ -97,6 +103,16 @@ function readOf(kind: string): Item[] {
 }
 
 const items = ref<Item[]>(readOf(props.kind))
+
+/**
+ * «Actualizar guardado»: la vista guarda de forma síncrona al recibir el
+ * evento, así que al volver a leer la lista ya está con la fecha nueva
+ * (los cinco «salvar como» reemplazan por nombre: no se duplica nada).
+ */
+function actualizar(name: string): void {
+  emit('update', name)
+  items.value = readOf(props.kind)
+}
 
 function remove(id: string): void {
   if (props.kind === 'experiment') items.value = removeExperiment(id)
@@ -168,6 +184,16 @@ function formatDate(iso: string): string {
           <button type="button" class="sl-btn sl-btn--ghost" @click="load(item)">
             <FontAwesomeIcon :icon="faUpload" aria-hidden="true" />
             {{ t('analysis.save.load') }}
+          </button>
+          <button
+            type="button"
+            class="sl-btn sl-btn--ghost"
+            :aria-label="`${t('analysis.save.update')}: ${item.name}`"
+            data-testid="saved-update"
+            @click="actualizar(item.name)"
+          >
+            <FontAwesomeIcon :icon="faArrowsRotate" aria-hidden="true" />
+            {{ t('analysis.save.update') }}
           </button>
           <button
             type="button"
