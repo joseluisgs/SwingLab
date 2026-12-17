@@ -125,6 +125,14 @@
       "textMetric": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±1 g, ±1-2 mm y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
       "textImperial": "La más pesada marca la referencia y la masa solo se añade. Se iguala peso → balance → swingweight dentro de tolerancia (±0,04 oz, ±0,04-0,08 plg y ±3-5 SW), con tabla de desviaciones y receta de igualación por marco.",
       "flow": {
+        "phase": {
+          "studyTag": "Fase 1",
+          "study": "Estudio",
+          "studyLead": "Qué tienes y qué quieres: el lote, el resumen, el objetivo con sus tolerancias y los techos.",
+          "editTag": "Fase 2",
+          "edit": "Modificación",
+          "editLead": "Dónde va cada gramo: las zonas vetadas, el plan con su retoque y guardar o compartir el informe."
+        },
         "lot": {
           "title": "1 · El lote",
           "lead": "Busca la ficha en el catálogo y corrige con lo que mida tu máquina; a mano solo si no está. Con «Fijar masa» marcas lo que esa raqueta ya lleva puesta y el plan calcula el resto.",
@@ -265,12 +273,12 @@
           }
         },
         "zones": {
-          "title": "Zonas vetadas",
+          "title": "4 · Zonas vetadas",
           "lead": "Aquí no va masa: el motor reparte el resto fuera de esa zona. Por defecto valen las cuatro; si al vetar alguna no sale reparto, el resultado lo avisa.",
           "tip": "{zone}: aquí no va masa; el resto se reparte en las demás zonas."
         },
         "limits": {
-          "title": "3 · Techos y zonas",
+          "title": "3 · Techos",
           "sub": "Topes por raqueta",
           "lead": "Si al aplicar el plan alguna se pasa de aquí, el sistema avisa en el resultado. Déjalos vacíos si no quieres techo.",
           "weight": "Peso máximo (g)",
@@ -279,7 +287,7 @@
           "tw": "Twistweight máximo (kg·cm²)"
         },
         "result": {
-          "title": "4 · Resultado",
+          "title": "5 · Resultado",
           "needLot": "Añade al menos una raqueta al lote para calcular.",
           "needSw": "A alguna raqueta le falta el swingweight: complétalo en la fila para poder calcular.",
           "needIncluded": "Marca al menos una raqueta del lote para calcular.",

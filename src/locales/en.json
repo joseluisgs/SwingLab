@@ -125,6 +125,14 @@
       "textMetric": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame recipe.",
       "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe.",
       "flow": {
+        "phase": {
+          "studyTag": "Phase 1",
+          "study": "Study",
+          "studyLead": "What you have and what you want: the lot, the summary, the target with its tolerances and the ceilings.",
+          "editTag": "Phase 2",
+          "edit": "Modification",
+          "editLead": "Where each gram goes: the banned zones, the plan with its tweaks and saving or sharing the report."
+        },
         "lot": {
           "title": "1 · The lot",
           "lead": "Search the entry in the catalogue and correct it with what your machine measures; by hand only if it is not there. With “Fix mass” you mark what that racquet already carries and the plan works out the rest.",
@@ -270,7 +278,7 @@
           "tip": "{zone}: no mass here; the rest is spread across the other zones."
         },
         "limits": {
-          "title": "3 · Ceilings and zones",
+          "title": "3 · Ceilings",
           "sub": "Ceiling per racquet",
           "lead": "If the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
           "weight": "Maximum weight (g)",
@@ -279,7 +287,7 @@
           "tw": "Maximum twistweight (kg·cm²)"
         },
         "result": {
-          "title": "4 · Result",
+          "title": "5 · Result",
           "needLot": "Add at least one racquet to the lot to calculate.",
           "needSw": "A racquet is missing its swingweight: fill it in in the row to be able to calculate.",
           "needIncluded": "Tick at least one racquet in the lot to calculate.",

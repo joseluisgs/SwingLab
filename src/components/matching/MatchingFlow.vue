@@ -1002,6 +1002,17 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 
 <template>
   <section class="sl-mch">
+    <!-- fase 1 · estudio (E3): primero qué se tiene y qué se quiere -->
+    <header class="sl-mch__phase">
+      <span class="sl-mch__phaseTag">{{ t('sections.igualacion.flow.phase.studyTag') }}</span>
+      <div class="sl-mch__phaseText">
+        <h2 class="sl-mch__phaseTitle">
+          {{ t('sections.igualacion.flow.phase.study') }}
+        </h2>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.phase.studyLead') }}</p>
+      </div>
+    </header>
+
     <!-- 1 · el lote: la ficha entra por el buscador y se corrige a mano -->
     <div class="sl-mch__card">
       <div class="sl-mch__head">
@@ -1696,27 +1707,36 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           />
         </label>
       </div>
+    </div>
 
-      <!-- zonas vetadas: dónde NO va masa (T2) -->
-      <div class="sl-mch__block sl-mch__block--sep">
-        <p class="sl-mch__small sl-mch__small--strong">
-          {{ t('sections.igualacion.flow.zones.title') }}
-        </p>
+    <!-- fase 2 · modificación (E3): dónde va cada gramo -->
+    <header class="sl-mch__phase">
+      <span class="sl-mch__phaseTag">{{ t('sections.igualacion.flow.phase.editTag') }}</span>
+      <div class="sl-mch__phaseText">
+        <h2 class="sl-mch__phaseTitle">{{ t('sections.igualacion.flow.phase.edit') }}</h2>
+        <p class="sl-mch__small">{{ t('sections.igualacion.flow.phase.editLead') }}</p>
+      </div>
+    </header>
+
+    <!-- zonas vetadas: dónde NO va masa (T2) -->
+    <div class="sl-mch__card">
+      <div class="sl-mch__head">
+        <h3 class="sl-mch__h3">{{ t('sections.igualacion.flow.zones.title') }}</h3>
         <p class="sl-mch__small">{{ t('sections.igualacion.flow.zones.lead') }}</p>
-        <div class="sl-mch__seg" role="group">
-          <button
-            v-for="z in ZONES"
-            :key="z"
-            class="sl-mch__segBtn"
-            :class="{ 'sl-mch__segBtn--on': cfg.bannedZones.includes(z) }"
-            type="button"
-            :aria-pressed="cfg.bannedZones.includes(z)"
-            :title="t('sections.igualacion.flow.zones.tip', { zone: t(zoneKey(z)) })"
-            @click="toggleZone(z)"
-          >
-            {{ t(zoneKey(z)) }}
-          </button>
-        </div>
+      </div>
+      <div class="sl-mch__seg" role="group">
+        <button
+          v-for="z in ZONES"
+          :key="z"
+          class="sl-mch__segBtn"
+          :class="{ 'sl-mch__segBtn--on': cfg.bannedZones.includes(z) }"
+          type="button"
+          :aria-pressed="cfg.bannedZones.includes(z)"
+          :title="t('sections.igualacion.flow.zones.tip', { zone: t(zoneKey(z)) })"
+          @click="toggleZone(z)"
+        >
+          {{ t(zoneKey(z)) }}
+        </button>
       </div>
     </div>
 
@@ -2124,6 +2144,39 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   border: 1px solid var(--sl-border);
   border-radius: var(--sl-radius-md);
   background: var(--sl-bg-alt);
+}
+
+/* Cabecera de fase (E3): separa el estudio de la modificación sin
+   tarjeta, para que no se confunda con un paso más. */
+.sl-mch__phase {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-space-3);
+  margin-top: var(--sl-space-3);
+  padding: var(--sl-space-3) var(--sl-space-4);
+  border-left: 3px solid var(--sl-accent);
+  background: var(--sl-bg-alt);
+  border-radius: 0 var(--sl-radius-md) var(--sl-radius-md) 0;
+}
+
+.sl-mch__phaseTag {
+  flex: 0 0 auto;
+  padding: 2px var(--sl-space-2);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-accent);
+  color: var(--sl-bg);
+  font-size: var(--sl-text-sm);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-mch__phaseText {
+  display: grid;
+  gap: 2px;
+}
+
+.sl-mch__phaseTitle {
+  margin: 0;
+  font-size: var(--sl-text-lg);
 }
 
 .sl-mch__empty {
