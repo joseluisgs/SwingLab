@@ -123,7 +123,257 @@
       "title": "Matching",
       "text": "Match your racquets: different setups, get the common factor that matches weight, balance and swingweight.",
       "textMetric": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±1 g, ±1-2 mm and ±3-5 SW), with a deviation table and a per-frame recipe.",
-      "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe."
+      "textImperial": "The heaviest racquet sets the reference and mass is only ever added. Weight → balance → swingweight are matched within tolerance (±0.04 oz, ±0.04-0.08 in and ±3-5 SW), with a deviation table and a per-frame recipe.",
+      "flow": {
+        "phase": {
+          "studyTag": "Phase 1",
+          "study": "Study",
+          "studyLead": "What you have and what you want: the lot, the summary, the target with its tolerances and the ceilings.",
+          "editTag": "Phase 2",
+          "edit": "Modification",
+          "editLead": "Where each gram goes: the banned zones, the plan with its tweaks and saving or sharing the report."
+        },
+        "lot": {
+          "title": "1 · The lot",
+          "lead": "Search the entry in the catalogue and correct it with what your machine measures; by hand only if it is not there. With “Fix mass” you mark what that racquet already carries and the plan works out the rest.",
+          "manualTitle": "Entry by hand",
+          "new": "New racquet",
+          "editing": "Correcting a racquet from the lot",
+          "fromSearch": "Catalogue entry: review the measures and save",
+          "name": "Brand and model",
+          "weight": "Weight (g)",
+          "balance": "Balance (cm)",
+          "sw": "Swingweight (kg·cm²)",
+          "tw": "Twistweight (kg·cm²)",
+          "weightShort": "Weight",
+          "balanceShort": "Balance",
+          "swShort": "SW",
+          "twShort": "TW",
+          "needBalance": "The entry has no balance: fill it in in the form and add the racquet.",
+          "needSw": "The entry has no swingweight: fill it in in the form and add the racquet.",
+          "check": "Review the fields: name, weight, balance and swingweight need a valid value (a decimal comma is accepted).",
+          "add": "Add racquet",
+          "save": "Save changes",
+          "cancel": "Cancel",
+          "edit": "Edit",
+          "copy": "Duplicate this racquet",
+          "pin": "Fix mass",
+          "pinAll": "On every racquet in the lot",
+          "pinTip": "Marks a mass that racquet already carries (weight, position): the plan counts it as the starting point and works out the rest outside that zone. Tick “on every racquet” to put it on the whole set.",
+          "pinMass": "Mass (g)",
+          "pinMassPh": "5",
+          "pinPos": "Position",
+          "pinFree": "Free position (cm)",
+          "pinCm": "Position in cm from the butt",
+          "pinSave": "Fix",
+          "pinned": "Fixed by you",
+          "pinRemove": "Remove this fixed mass",
+          "pinCheck": "Review the fields: the mass must be above 0 and the position between 0 and 68.5 cm.",
+          "empty": "No racquets in the lot yet. Search for an entry or add one by hand.",
+          "remove": "Remove this racquet from the lot",
+          "restore": "Include all",
+          "restoreTip": "Puts every racquet you unchecked back into the calculation. It deletes nothing.",
+          "clear": "Clear lot",
+          "clearTip": "Removes every racquet from the lot. This cannot be undone."
+        },
+        "summary": {
+          "title": "Set summary",
+          "lead": "What is in the lot right now, with the spread of every measure.",
+          "n": "Racquets",
+          "wStar": "Common weight (W*)",
+          "spread": "Spread",
+          "needLot": "Add racquets to see the set summary."
+        },
+        "measures": {
+          "ra": "Racket angle (°)",
+          "pattern": "String pattern",
+          "head": "Head size",
+          "length": "Length",
+          "beam": "Beam (mm)",
+          "composition": "Composition"
+        },
+        "target": {
+          "title": "2 · Target and tolerances",
+          "mode": "Matching mode",
+          "type": "Common target",
+          "ref": "Reference racquet",
+          "pick": "Pick a racquet from the lot"
+        },
+        "mode": {
+          "none": "Target only",
+          "live": "With a plan"
+        },
+        "tauto": "Automatic (lot median)",
+        "treference": "Reference racquet",
+        "tmanual": "Manual",
+        "tol": {
+          "title": "Tolerances",
+          "weight": "Weight between racquets (± g)",
+          "balance": "Balance between racquets (± mm)",
+          "sw": "Swingweight between racquets (± kg·cm²)",
+          "tw": "Twistweight between racquets (± kg·cm²)",
+          "both": "the balance and the swingweight",
+          "balanceName": "the balance",
+          "swName": "the swingweight",
+          "noNet": "No safety net: {campos} at 0 and, if a tight case does not work out, there will be no plan. Try ±6 mm of balance and ±3 of SW."
+        },
+        "preset": {
+          "beginner": "Beginner",
+          "advanced": "Advanced",
+          "pro": "Pro"
+        },
+        "equal": {
+          "title": "Equalisation",
+          "exacta": "Exact",
+          "tolerancia": "Within tolerance"
+        },
+        "study": {
+          "title": "Study: two parameters",
+          "lead": "Set weight and balance and we tell you the lot's minimum swingweight.",
+          "phWeight": "307",
+          "phBalance": "31,5",
+          "need": "Fill in weight and balance to see the minimum swingweight.",
+          "solution": "Solution",
+          "tooLight": "That weight does not work: the lot has heavier racquets. The minimum is {min} g.",
+          "no": "That does not work: some racquet cannot get there (it cannot lose mass, or the balance cannot be squared).",
+          "ok": "Minimum swingweight: {sw} kg·cm².",
+          "okPro": "Minimum swingweight: {sw} kg·cm² · Minimum twistweight: {tw} kg·cm².",
+          "noTw": "Twistweight missing on some racquets: only the SW can be worked out."
+        },
+        "step": "Mass step (g)",
+        "pro": "Pro mode: require twistweight",
+        "tip": {
+          "mode": {
+            "none": "Target only: the common weight and how much each racquet is missing, with no distribution plan.",
+            "live": "On top of the common weight, the distribution plan across zones, snapped to the mass step you set, with its alternatives to compare."
+          },
+          "target": {
+            "auto": "The target comes from the lot median: neither the heaviest nor the lightest drags the rest.",
+            "reference": "Takes the balance and swingweight of the racquet you pick from the lot.",
+            "manual": "You set the balance and swingweight to reach; the common weight is still worked out on its own."
+          },
+          "preset": "Tolerances of this preset: ",
+          "equal": {
+            "exacta": "Every racquet ends on the target. The common weight may rise above the heaviest; the tolerances above only act as a fallback when exact equalisation is not possible.",
+            "tolerancia": "Uses the margin you set above: the common weight stays at the minimum and each racquet gets as close to the target as its mass allows."
+          },
+          "tol": {
+            "weight": "Maximum weight difference between the racquets in the lot. At 0 they all weigh the same.",
+            "balance": "Maximum balance difference between two racquets in the lot (not versus the target).",
+            "sw": "Maximum swingweight difference between two racquets in the lot: two opposite ones never go past this figure.",
+            "tw": "Maximum twistweight difference between two racquets in the lot."
+          },
+          "step": "How often the mass is rounded when it is distributed (0.1 = to the decimal).",
+          "pro": "Requires twistweight on every racquet and matches it as a fourth metric.",
+          "limit": {
+            "weight": "Final weight ceiling per racquet: the system warns if the plan goes past it.",
+            "balance": "Final balance ceiling per racquet: the system warns if the plan goes past it.",
+            "sw": "Final swingweight ceiling per racquet: the system warns if the plan goes past it.",
+            "tw": "Final twistweight ceiling per racquet: the system warns if the plan goes past it."
+          }
+        },
+        "zones": {
+          "title": "Banned zones",
+          "lead": "No mass goes here: the engine spreads the rest outside that zone. All five are allowed by default; if banning one leaves no distribution, the result says so.",
+          "tip": "{zone}: no mass here; the rest is spread across the other zones."
+        },
+        "limits": {
+          "title": "3 · Ceilings",
+          "sub": "Ceiling per racquet",
+          "lead": "If the plan pushes any racquet past these, the system warns you in the result. Leave them empty for no ceiling.",
+          "weight": "Maximum weight (g)",
+          "balance": "Maximum balance (cm)",
+          "sw": "Maximum swingweight (kg·cm²)",
+          "tw": "Maximum twistweight (kg·cm²)"
+        },
+        "result": {
+          "title": "5 · Result",
+          "needLot": "Add at least one racquet to the lot to calculate.",
+          "needSw": "A racquet is missing its swingweight: fill it in in the row to be able to calculate.",
+          "needIncluded": "Tick at least one racquet in the lot to calculate.",
+          "wStar": "Common weight (law of minima)",
+          "target": "Chosen target",
+          "bottleneck": "Who sets the common weight",
+          "bottleneckBy": "Held back by {metric}",
+          "bottleneckTip": "The racquet that needs the most mass to reach the target: it raises the common weight (W*) and that is the metric holding it back.",
+          "needs": "Mass each racquet is missing",
+          "onlyTargetNote": "Target only mode: only the common weight and how much each racquet is missing are worked out. To see where every gram goes and each racquet's scheme, pick “With a plan” above."
+        },
+        "reason": {
+          "empty": "The lot is empty.",
+          "missingTw": "In pro mode every racquet needs twistweight: fill it in or turn pro mode off.",
+          "noTarget": "There is no target every racquet can reach with what you have set: relax a tolerance or change the target.",
+          "noTargetZero": "There is no target every racquet can reach: {campos} at 0 with no safety net. Relax them (try ±6 mm and ±3) or change the target.",
+          "snapZero": "The plan could not be snapped to the chosen mass step: {campos} at 0 leaves no margin. Relax them (try ±6 mm and ±3) or try a smaller step.",
+          "snap": "The plan could not be snapped to the chosen mass step: try a smaller step.",
+          "banned": "With the banned zones there is no distribution for some racquet: remove a zone from the list or relax the tolerance."
+        },
+        "warn": {
+          "missingTw": "A racquet is missing twistweight: pro mode cannot be calculated.",
+          "limit": {
+            "weight": "{racquet} lands at {value} g, above the {limit} g ceiling.",
+            "balance": "{racquet} lands at {value} cm, above the {limit} cm ceiling.",
+            "sw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling.",
+            "tw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling."
+          }
+        },
+        "metric": {
+          "weight": "weight",
+          "balance": "balance",
+          "sw": "swingweight",
+          "tw": "twistweight"
+        },
+        "zone": {
+          "handle": "Handle",
+          "throat": "Throat",
+          "wide": "9/3",
+          "shoulder": "10/2",
+          "head": "12"
+        },
+        "plan": {
+          "title": "Plan {n}",
+          "total": "+{g} g added to the lot",
+          "pieces": "{n} pieces",
+          "hoop": "{n} touch the hoop",
+          "before": "Before",
+          "after": "After",
+          "pair": "two masses at ±{r} cm from the axis",
+          "axis": "on the axis",
+          "vsTarget": "Versus the target",
+          "deltaOk": "within tolerance",
+          "deltaOff": "outside tolerance",
+          "drawing": "See the configuration scheme",
+          "drawingAria": "Configuration scheme of the racquet",
+          "dragHint": "Drag a piece to move it along the racquet; position, zone and the after state recalculate on their own. Arrow keys move 0.1 cm (1 cm with shift).",
+          "summaryTip": "Total mass to add to the set, how many pieces, how many go on the hoop and how far from the throat the mass sits on average.",
+          "order": "Sort plans by",
+          "orderPolar": "Polarization (distance from the throat)",
+          "orderPieces": "Fewest pieces",
+          "orderEven": "Even spread",
+          "neck": "{cm} cm from the throat",
+          "tendPolar": "more polarized",
+          "tendThroat": "closer to the throat",
+          "tendMid": "in between",
+          "edit": "Edit plan",
+          "editDone": "Done",
+          "addPiece": "Add piece",
+          "zoneAria": "Piece position",
+          "massAria": "Piece mass in grams",
+          "posCm": "Position (cm)",
+          "delPiece": "Remove piece",
+          "zoneVetoed": "Banned zone: remove it from the banned zones to pick it."
+        },
+        "save": {
+          "title": "Save and share",
+          "hint": "Scan the QR with another phone, share the link, or save it with a name to open it again whenever you want.",
+          "name": "Report name",
+          "defaultName": "Lot of {n} racquets",
+          "list": "Your saved equalisations",
+          "empty": "You have not saved any equalisation yet",
+          "needLot": "Add at least one racquet to the lot to save and share.",
+          "badLink": "This link is not valid: this equalisation cannot be opened."
+        }
+      }
     },
     "analisis": {
       "title": "Analysis",
@@ -564,7 +814,7 @@
       "empty": "You have not placed any weight yet: pick a mass and a position and hit «add weight».",
       "lateral": "Lateral offset",
       "axis": "On the axis",
-      "paired": "Splits into two weights of {mass} g (3 and 9)",
+      "paired": "Splits into two weights of {mass} g (9 and 3)",
       "twoBalls": "2 × {mass} g",
       "deselect": "Stop editing"
     },
@@ -580,7 +830,7 @@
         "hint": "Effect on a 300 g, 32.0 cm unstrung racquet"
       },
       "side": {
-        "title": "Stability on off-centre hits: 3 and 9",
+        "title": "Stability on off-centre hits: 9 and 3",
         "text": "Weight at the sides is what buys the most twistweight per gram: it moves away from the long axis and the racquet resists turning when the ball lands off centre. Split the grams evenly on both sides so the racquet stays level.",
         "care": "It costs swingweight in return: what the tip charges double, this charges half. If you also miss high on the strings, try 10 and 2 instead."
       },
@@ -611,7 +861,7 @@
       },
       "small": {
         "title": "Start small and check",
-        "text": "Technicians agree: 1 or 2 g at the tip, 3 or 4 at 3 and 9, about 5 in the handle; and two sessions per step before deciding. A gram where the SW barely moves is hard to feel; the same gram at the tip is not.",
+        "text": "Technicians agree: 1 or 2 g at the tip, 3 or 4 at 9 and 3, about 5 in the handle; and two sessions per step before deciding. A gram where the SW barely moves is hard to feel; the same gram at the tip is not.",
         "care": "Adding too much at once is the common mistake: if your timing slips, remove mass instead of adding."
       },
       "match": {
@@ -620,9 +870,9 @@
         "care": "If the two are strung differently, change the strings before comparing numbers."
       },
       "gentle": {
-        "title": "Stability without paying for swing: light 3 and 9",
-        "text": "With half the mass of the full 3 and 9 tip you gain lateral stability at a small SW cost: the starting point for players who cannot afford a heavier racquet.",
-        "care": "Few grams change little: if you feel nothing, try the full 3 and 9 tip."
+        "title": "Stability without paying for swing: light 9 and 3",
+        "text": "With half the mass of the full 9 and 3 tip you gain lateral stability at a small SW cost: the starting point for players who cannot afford a heavier racquet.",
+        "care": "Few grams change little: if you feel nothing, try the full 9 and 3 tip."
       },
       "hoop": {
         "title": "Power spread around: 12 and 10-2 together",
@@ -753,7 +1003,7 @@
         "what": "Torsional inertia: the head's resistance to twisting when the ball does not hit the centre of the stringbed.",
         "up": "More TW → the head does not twist: more stability on off-centre hits.",
         "down": "Less TW → the frame twists and loses direction.",
-        "changes": "Lead at 3 and 9 (biggest effect); nothing at 12, because it sits on the axis."
+        "changes": "Lead at 9 and 3 (biggest effect); nothing at 12, because it sits on the axis."
       },
       "sweet": {
         "title": "Sweet spot",
@@ -765,7 +1015,7 @@
       "lead": {
         "title": "Lead",
         "what": "Adhesive lead or tungsten tape to adjust weight, balance and swingweight precisely, gram by gram.",
-        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 3 and 9 it raises the twistweight; at the base of the grip it lowers the balance.",
+        "up": "At the tip it raises SW a lot: one gram at 12 adds about 3 kg·cm². At 9 and 3 it raises the twistweight; at the base of the grip it lowers the balance.",
         "down": "The only way down is to remove mass or counterweight at the opposite end.",
         "changes": "Its density: lead 11.34 g/cm³ against tungsten 19.25 g/cm³ for the same volume."
       },
@@ -830,19 +1080,19 @@
     "axisNS": "North ↔ South (tip ↔ base of the grip)",
     "axisNSWhat": "Polarization: MGR/I, RW and the position of the sweet-spot band",
     "axisNSFeel": "«Dragging» is the polarized mode (MGR/I below 20.5): the mass lives at the ends and the racquet comes along by itself with the arm, with more whip, but you have to carry it. «Pushing» is the depolarized mode (above 21.5): the mass gathers towards the centre and offers a solid block and more control. You feel it in the effort of the serve and in groundstrokes.",
-    "axisEW": "East ↔ West (3/9 ↔ 12)",
+    "axisEW": "East ↔ West (9/3 ↔ 12)",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
     "crossLabel": "Three key observations",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
-    "cross3": "Lead at 3 and 9 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
+    "cross3": "Lead at 9 and 3 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
     "zone": {
       "butt": "Base of the grip",
       "grip": "Grip",
       "throat": "Throat",
       "head": "Head",
-      "threeNine": "3 and 9",
+      "threeNine": "9 and 3",
       "tenTwo": "10 and 2",
       "tip": "Tip"
     },

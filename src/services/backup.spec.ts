@@ -4,6 +4,7 @@ import { BACKUP_APP, BACKUP_VERSION, createBackup, parseBackup, restoreBackup } 
 import { ANALYSIS_INITIAL } from './analysis/schema'
 import { encodeExperiment } from './experiment/codec'
 import { parseInverse } from './experiment/inverseStore'
+import { parseMatching } from './matching/matchingStore'
 import { EXPERIMENT_VERSION } from './experiment/schema'
 
 /** Copia mínima bien formada. */
@@ -108,6 +109,39 @@ describe('backup', () => {
         targets: { sw: 330 },
         solutions: [{ id: 'sol-1', weights: [], comparison: {}, complete: true }],
       }),
+      'swinglab.matching.last': JSON.stringify({
+        at: '2026-12-15T10:00:00.000Z',
+        racquets: [
+          {
+            id: 'r1',
+            name: 'Babolat Pure Drive 2021',
+            weightG: 300,
+            balanceCm: 32.5,
+            sw: 318,
+            tw: null,
+            excluded: false,
+          },
+        ],
+        config: {
+          mode: 'none',
+          targetMode: 'auto',
+          referenceId: '',
+          manualBalanceCm: null,
+          manualSw: null,
+          manualTw: null,
+          preset: 'advanced',
+          tolWeightG: 0,
+          tolBalanceMm: 6,
+          tolSw: 5,
+          tolTw: 3,
+          stepG: 0.1,
+          pro: false,
+          limitWeightG: null,
+          limitBalanceCm: null,
+          limitSw: null,
+          limitTw: null,
+        },
+      }),
     }
     for (const [key, value] of Object.entries(informes)) localStorage.setItem(key, value)
 
@@ -122,6 +156,15 @@ describe('backup', () => {
     expect(localStorage.getItem('swinglab.experiment.last')).toBe(escena)
     expect(localStorage.getItem('swinglab.experiment.saved')).toContain('Mi informe')
     expect(parseInverse(localStorage.getItem('swinglab.inverse.last') ?? '')).not.toBeNull()
+    expect(parseMatching(localStorage.getItem('swinglab.matching.last') ?? '')).not.toBeNull()
+  })
+
+  it('rechaza una copia cuyo lote del matching está roto', () => {
+    const roto = JSON.stringify({
+      ...JSON.parse(copia()),
+      local: { 'swinglab.matching.last': 'esto no es un snapshot' },
+    })
+    expect(parseBackup(roto)).toBeNull()
   })
 
   it('rechaza una copia cuyo informe de la Inversa está roto', () => {

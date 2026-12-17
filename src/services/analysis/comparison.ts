@@ -1,4 +1,4 @@
-import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
+import { packJson, unpackJson } from '@/services/codec'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeAnalysis, encodeAnalysis } from './codec'
 import { ANALYSIS_VERSION, type AnalysisInput } from './schema'
@@ -9,9 +9,10 @@ import { validateInput } from './validate'
  *
  * Mismo contrato que el informe único, aplicado a la pareja:
  *
- *  · **URL** — `?c=<payload>` comprimido con `lz-string`: el enlace y el QR
- *    abren la comparativa completa en otro dispositivo (mismo camino que
- *    `?d=` pero con los dos lados dentro);
+ *  · **URL** — `?c=<payload>` con el envoltorio común (`services/codec.ts`,
+ *    deflate + base64url): el enlace y el QR abren la comparativa completa
+ *    en otro dispositivo (mismo camino que `?d=` pero con los dos lados
+ *    dentro);
  *  · **guardados** — lista con nombre en este dispositivo, con la misma
  *    forma (`id`, `name`, `at`) que los análisis y experimentos, para que
  *    la experiencia de «salvar como» sea idéntica en las tres piezas;
@@ -49,16 +50,14 @@ function validSide(value: unknown): AnalysisInput | null {
 
 /** Serializa la pareja para `?c=` (una sola pieza comprimida). */
 export function encodeComparison(c: Comparison): string {
-  return compressToEncodedURIComponent(JSON.stringify(c))
+  return packJson(c)
 }
 
 /** Parsea y valida `?c=`. Devuelve `null` si no es fiable. */
 export function decodeComparison(payload: string): Comparison | null {
   if (!payload || payload.length > 8192) return null
   try {
-    const json = decompressFromEncodedURIComponent(payload)
-    if (!json) return null
-    const data = JSON.parse(json) as Partial<Comparison>
+    const data = unpackJson(payload) as Partial<Comparison> | null
     if (!data || typeof data !== 'object') return null
     return { a: validSide(data.a), b: validSide(data.b) }
   } catch {

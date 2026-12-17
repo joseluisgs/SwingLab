@@ -368,12 +368,15 @@
 @media print {
   .sl-cmp {
     gap: 8px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .sl-cmp__head,
   .sl-cmp__fill,
   .sl-cmp__clear,
-  .sl-cmp__need {
+  .sl-cmp__need,
+  .sl-cmp__rowControls {
     display: none;
   }
 
@@ -387,6 +390,15 @@
 
   .sl-cmp__tableWrap {
     overflow: visible;
+  }
+
+  /* la cabecera se repite en cada página que siga */
+  .sl-cmp__table thead {
+    display: table-header-group;
+  }
+
+  .sl-cmp__table tr {
+    break-inside: avoid;
   }
 
   .sl-cmp__table th,

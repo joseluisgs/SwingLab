@@ -35,6 +35,28 @@ function syncHeaderHeight(): void {
   if (h) document.documentElement.style.setProperty('--sl-header-real', `${h}px`)
 }
 
+/**
+ * Informes (PDF de toda la app): al imprimir se abren TODOS los
+ * `<details>` cerrados para que salga su contenido —los esquemas de
+ * `/igualacion`, los acordeones de los informes— y al terminar vuelven
+ * exactamente como estaban.
+ */
+let detallesCerrados: HTMLDetailsElement[] = []
+
+function abrirDetalles(): void {
+  detallesCerrados = [...document.querySelectorAll<HTMLDetailsElement>('details:not([open])')]
+  detallesCerrados.forEach((d) => {
+    d.open = true
+  })
+}
+
+function restaurarDetalles(): void {
+  detallesCerrados.forEach((d) => {
+    d.open = false
+  })
+  detallesCerrados = []
+}
+
 onMounted(() => {
   syncHeaderHeight()
   const el = document.querySelector<HTMLElement>('.sl-header')
@@ -43,11 +65,15 @@ onMounted(() => {
     headerObserver.observe(el)
   }
   window.addEventListener('resize', syncHeaderHeight)
+  window.addEventListener('beforeprint', abrirDetalles)
+  window.addEventListener('afterprint', restaurarDetalles)
 })
 
 onBeforeUnmount(() => {
   headerObserver?.disconnect()
   window.removeEventListener('resize', syncHeaderHeight)
+  window.removeEventListener('beforeprint', abrirDetalles)
+  window.removeEventListener('afterprint', restaurarDetalles)
 })
 
 const year = new Date().getFullYear()

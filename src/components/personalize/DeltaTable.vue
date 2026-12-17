@@ -245,6 +245,8 @@ const readouts = computed(() => {
   .sl-duo__row {
     background: #fff;
     border: 1px solid #ddd;
+    /* una fila entera: nunca a caballo entre dos páginas */
+    break-inside: avoid;
   }
 }
 </style>

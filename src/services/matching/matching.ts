@@ -1,0 +1,1242 @@
+import { computeBalanceCm, type MassPlacement } from '@/services/physics/balance'
+import { deltaSw } from '@/services/physics/swingweight'
+import { deltaTw } from '@/services/physics/twistweight'
+import { lateralRAt } from '@/services/experiment/compute'
+import { MASS_RULE } from '@/services/experiment/schema'
+
+/**
+ * Matching de set — **la fórmula y el método** (docs
+ * `estudio-twu/23-MATCHING-IDEAS.md` y `24-MATCHING-ALGORITMICA.md`).
+ *
+ * Problema: N raquetas (peso, balance, SW y, en modo pro, TW) · caja de
+ * tolerancias alrededor de un objetivo común · **solo se añade masa** ·
+ * techos configurables. Decidir: el objetivo, el reparto por raqueta y si
+ * el lote es igualable — con cuello de botella si no lo es.
+ *
+ * El método (todo exacto, sin metaheurísticas, porque el problema es
+ * pequeño y lineal):
+ *
+ *  1. **Linealización**: con el objetivo fijado, balance y SW son
+ *     lineales en las masas — `Σ m·(x − B*) = W(B* − B)` y
+ *     `Σ m·g(x) = ΔSW` con `g(x) = (x−10)²/1000` (= `deltaSw` por gramo).
+ *  2. **Ventana por raqueta**: `Σm` vive en `[S_min, S_max]` — extremos en
+ *     los **vértices** del politopo (enumeración de subconjuntos + sistema
+ *     pequeño). De ahí sale la **ley de mínimos**: `W* = max(W_i + S_min)`.
+ *  3. **Búsqueda del objetivo**: rejilla sobre la caja (gruesa + refino
+ *     local) — como la caja es minúscula, evaluarla entera **es** el óptimo
+ *     global de la caja, sin poda que hacer falta.
+ *  4. **Reparto**: con `ΔW = W* − W_i` fijado, el sistema (ecuaciones +
+ *     suma) se resuelve por **enumeración de vértices** → candidatos
+ *     exactos; de ahí salen las **alternativas** (mínimo piezas · sin aro ·
+ *     reparto más parejo) — planes **no dominados**, no estrategias
+ *     inventadas.
+ *  5. **Paso discreto**: redondeo al paso elegido con **reparación que
+ *     conserva el peso** y verificación con **el motor de la app**
+ *     (`computeBalanceCm`, `deltaSw`, `deltaTw`) — el plan entregado está
+ *     comprobado con las mismas fórmulas que la pantalla.
+ *
+ * Coste: N ≤ 10, k ≤ 4 zonas → todo por debajo de decenas de ms.
+ *
+ * Convención: SW **sin cuerdas** (como el resto de la app), balance en cm
+ * desde la base del puño, masas en gramos. Solo se añade masa.
+ */
+
+/** Objetivo ya resuelto: los ejes que se buscan, vienen rellenos. */
+type FullTarget = { balanceCm: number; sw: number; tw?: number }
+
+/** Raqueta del lote: lo mínimo que pide el audio (peso, balance, SW). */
+export interface LotRacquet {
+  /** Identificador estable (para mensajes y cuello de botella). */
+  id: string
+  /** Peso actual, en gramos. */
+  weightG: number
+  /** Balance actual, en cm desde la base del puño. */
+  balanceCm: number
+  /** Swingweight actual, en kg·cm² (sin cuerdas). */
+  sw: number
+  /** Twistweight actual (modo pro); si falta, el pro no puede calcularse. */
+  tw?: number
+  /**
+   * Zonas vetadas **solo para esta raqueta**: las que quedan ocupadas por
+   * su masa fija. Se suman a las vetadas para todo el lote.
+   */
+  banned?: readonly MatchZone['id'][]
+}
+
+/** Masa fija por el técnico en una raqueta («condicionar el resultado»). */
+export interface MatchingPin {
+  /** Masa de la colocación, en gramos. */
+  massG: number
+  /** Posición desde la base del puño, en cm. */
+  xCm: number
+}
+
+/** Zona a la que pertenece una posición (para la posición libre). */
+export function zoneOfCm(xCm: number): MatchZone['id'] {
+  if (xCm < 19) return 'handle'
+  if (xCm < 33) return 'throat'
+  if (xCm < 57.5) return 'wide'
+  if (xCm < 64.5) return 'shoulder'
+  return 'head'
+}
+
+/**
+ * Lejanía media de unas piezas al cuello, en cm (T5): la media ponderada
+ * por masa de la distancia al cuello (la posición de la zona `throat`).
+ * Cuanto mayor, más polarizada la masa (punta y base del puño); menor,
+ * más hacia el cuello (bloque, control).
+ */
+export function neckCmOf(adds: readonly MatchingAddition[]): number {
+  const masa = adds.reduce((s, a) => s + a.massG, 0)
+  if (masa <= 0) return 0
+  const cuello = (MATCH_ZONES.find((z) => z.id === 'throat') as MatchZone).xCm
+  return adds.reduce((s, a) => s + Math.abs(a.xCm - cuello) * a.massG, 0) / masa
+}
+
+/** La masa fija convertida en pieza del plan: para listarla y pintarla. */
+export function pinAddition(pin: MatchingPin): MatchingAddition {
+  return { zone: zoneOfCm(pin.xCm), xCm: pin.xCm, rCm: lateralRAt(pin.xCm), massG: pin.massG }
+}
+
+/**
+ * Aplica la masa fija de una raqueta y devuelve su **nuevo estado base**:
+ * lo que el técnico ya ha decidido cuenta como punto de partida (peso,
+ * balance, SW y TW con lo puesto) y las zonas ocupadas quedan vetadas para
+ * el resto del reparto — «a partir de ahora, mídeme el resto de parámetros
+ * y dime dónde lo tengo que poner» (encordador, audio 3).
+ */
+export function applyPins(r: LotRacquet, pins: readonly MatchingPin[]): LotRacquet {
+  if (pins.length === 0) return r
+  let weightG = r.weightG
+  let balanceCm = r.balanceCm
+  let sw = r.sw
+  let tw = r.tw
+  const banned = new Set<MatchZone['id']>(r.banned ?? [])
+  for (const p of pins) {
+    const placements: MassPlacement[] = [{ massG: p.massG, positionCm: p.xCm }]
+    const nuevo = weightG + p.massG
+    balanceCm = computeBalanceCm(weightG, balanceCm, placements)
+    weightG = nuevo
+    sw += deltaSw(p.massG, p.xCm)
+    if (tw !== undefined) tw += deltaTw(p.massG, lateralRAt(p.xCm))
+    banned.add(zoneOfCm(p.xCm))
+  }
+  return {
+    ...r,
+    weightG,
+    balanceCm,
+    sw,
+    ...(tw !== undefined ? { tw } : {}),
+    banned: [...banned],
+  }
+}
+
+/** Objetivo común del lote (cada eje es opcional: el que no venga, se busca). */
+export interface MatchingTarget {
+  balanceCm?: number
+  sw?: number
+  tw?: number
+}
+
+/** Caja de tolerancias alrededor del objetivo. */
+export interface MatchingTolerance {
+  /** Tolerancia de peso final entre raquetas (0 = igualdad estricta). */
+  weightG: number
+  balanceCm: number
+  sw: number
+  tw?: number
+}
+
+/** Techos configurables por el usuario, con aviso al superarlos. */
+export interface MatchingLimits {
+  weightG?: number
+  balanceCm?: number
+  sw?: number
+  tw?: number
+}
+
+export interface MatchingOptions {
+  /** Objetivo manual/referencia; sin eje → automático (mediana del lote). */
+  target?: MatchingTarget
+  tolerance: MatchingTolerance
+  /** Techos configurables → avisos. */
+  limits?: MatchingLimits
+  /** Modo pro: el TW entra como cuarta restricción. */
+  pro?: boolean
+  /** Paso de masa en gramos (0 o ausente = continuo). Ej.: 0,1. */
+  stepG?: number
+  /**
+   * Reparto: `none` = solo objetivo, `live` = con plan. El «paso de masa»
+   * (`stepG`) es el único regulador del redondeo — antes había un tercer
+   * modo `stepped` que hacía exactamente lo mismo que `live` (unificado
+   * por el autor, 16/12/2026).
+   */
+  reparto?: 'none' | 'live'
+  /**
+   * Zonas vetadas (encordador, 16/12/2026): ahí **no va masa** y el motor
+   * reparte el resto fuera de ellas. Vacío = las cuatro valen.
+   */
+  bannedZones?: readonly MatchZone['id'][]
+  /**
+   * Cómo de estricta es la igualación (decisión del autor, 16/12/2026):
+   *
+   *  · `exacta` (por defecto) — todas las raquetas terminan en el objetivo;
+   *    para conseguirlo el peso común puede subir por encima de la más
+   *    pesada. Si en alguna métrica no es posible, se cae a la tolerancia.
+   *  · `tolerancia` — la caja que fija el usuario manda y el peso común
+   *    queda en el mínimo posible (ley de mínimos).
+   */
+  igualacion?: 'exacta' | 'tolerancia'
+}
+
+/** Zonas de adhesión (decisión del autor, 15/12/2026): las cinco. */
+export interface MatchZone {
+  id: 'handle' | 'throat' | 'wide' | 'shoulder' | 'head'
+  /** Posición desde la base del puño, en cm (dentro de `POS_RULE`). */
+  xCm: number
+}
+
+/**
+ * Catálogo de posiciones: mango · garganta · 3/9 · 10/2 · 12. Los valores
+ * salen de la geometría de la app (`zoneAt`: grip hasta 19 cm, garganta
+ * 19-33, cabeza 33-66,2, punta desde ahí). El lateral de cada una lo da
+ * `lateralRAt` — la MISMA regla que el arrastre de la Directa: donde el
+ * aro da para las dos masas, dos masas; si no, sobre el eje.
+ *
+ * 10/2 (62 cm, decisión del autor 17/12/2026): la posición que recomienda
+ * TWU — SW casi como la 12 con la mitad de su pérdida de estabilidad.
+ * 11/1 queda fuera: sube el balance casi como la 12 y su única ganancia
+ * sobre mezclar 10/2 + 12 es ruido (informe T6).
+ */
+export const MATCH_ZONES: readonly MatchZone[] = [
+  { id: 'handle', xCm: 5 },
+  { id: 'throat', xCm: 25 },
+  { id: 'wide', xCm: 53 },
+  { id: 'shoulder', xCm: 62 },
+  { id: 'head', xCm: 67 },
+]
+
+/** ¿La pieza toca el aro (3/9, 10/2 o 12)? Lo usa el recuento del plan. */
+export function isHoopZone(zone: MatchZone['id']): boolean {
+  return zone === 'wide' || zone === 'shoulder' || zone === 'head'
+}
+
+/** Pieza del plan: masa en una zona. */
+export interface MatchingAddition {
+  zone: MatchZone['id']
+  xCm: number
+  /** Desplazamiento lateral (0 = sobre el eje; >0 = pareja a ±r). */
+  rCm: number
+  massG: number
+}
+
+/** Estado final de una raqueta tras su plan (motor de la app). */
+export interface AfterState {
+  weightG: number
+  balanceCm: number
+  sw: number
+  tw?: number
+}
+
+/** Plan de una raqueta dentro de un plan de lote. */
+export interface RacquetPlan {
+  racquetId: string
+  additions: MatchingAddition[]
+  after: AfterState
+}
+
+/** Un plan completo para el lote (una alternativa). */
+export interface MatchingPlan {
+  id: string
+  /** Masa total añadida en el lote (igual en todas las alternativas). */
+  totalAddedG: number
+  /** Nº de piezas del plan (tras dividir a la masa máxima por pieza). */
+  pieces: number
+  /** Piezas que tocan el aro (3/9 y 12). */
+  hoopPieces: number
+  /**
+   * Lejanía media de la masa al cuello, en cm (T5): la media ponderada por
+   * masa de `|xCm − 25|`. Cuanto mayor, más polarizada (masa en punta y
+   * base del puño); menor, más hacia el cuello (bloque, control).
+   */
+  neckCm: number
+  perRacquet: RacquetPlan[]
+}
+
+/** Aviso del plan (techos configurables, datos que faltan…). */
+export interface MatchingWarning {
+  code: 'limit.weight' | 'limit.balance' | 'limit.sw' | 'limit.tw' | 'missing-tw'
+  racquetId?: string
+  value?: number
+  limit?: number
+}
+
+/** Por qué no hay resultado. */
+export type MatchingFailReason =
+  | 'empty'
+  | 'missing-tw'
+  | 'no-target'
+  | 'snap'
+  /** Con las zonas vetadas no hay reparto admisible. */
+  | 'banned'
+
+/** Cuello de botella: qué raqueta y qué métrica impone el peso mínimo. */
+export interface Bottleneck {
+  racquetId: string
+  metric: 'weight' | 'balance' | 'sw' | 'tw'
+}
+
+export interface MatchingResult {
+  feasible: boolean
+  reason?: MatchingFailReason
+  /** Objetivo elegido dentro de la caja (el mejor de la rejilla). */
+  target: MatchingTarget
+  /** Peso al que hay que subir el lote (ley de mínimos). */
+  weightTargetG: number
+  /** Masa que necesita cada raqueta (M1: «solo objetivo»). */
+  needs: { racquetId: string; addedG: number }[]
+  bottleneck: Bottleneck | null
+  warnings: MatchingWarning[]
+  /** Hasta 3 planes no dominados (vacío si `reparto: 'none'`). */
+  plans: MatchingPlan[]
+}
+
+/* ------------------------------ constantes ------------------------------ */
+
+const EPS = 1e-9
+/** Un pieza no puede superar la masa máxima por colocación de la app. */
+const MAX_PIECE_G = MASS_RULE.max
+/** Tolerancia numérica al sumar/restar masas. */
+const SUM_EPS = 1e-6
+
+/* ----------------------------- álgebra chica ---------------------------- */
+
+/**
+ * Sistema cuadrado por eliminación gaussiana con pivote parcial.
+ * Devuelve `null` si la matriz es singular — el llamador prueba otro
+ * subconjunto (enumeración de vértices).
+ */
+function solveSquare(a: number[][], b: number[]): number[] | null {
+  const n = b.length
+  const m = a.map((row, i) => [...row, b[i] as number])
+  for (let col = 0; col < n; col += 1) {
+    let piv = col
+    for (let r = col + 1; r < n; r += 1) {
+      if (
+        Math.abs((m[r] as number[])[col] as number) > Math.abs((m[piv] as number[])[col] as number)
+      ) {
+        piv = r
+      }
+    }
+    const rowPiv = m[piv] as number[]
+    if (Math.abs(rowPiv[col] as number) < 1e-12) return null
+    ;[m[col], m[piv]] = [m[piv] as number[], m[col] as number[]]
+    const rowCol = m[col] as number[]
+    const pivot = rowCol[col] as number
+    for (let c = col; c <= n; c += 1) rowCol[c] = (rowCol[c] as number) / pivot
+    for (let r = 0; r < n; r += 1) {
+      if (r === col) continue
+      const row = m[r] as number[]
+      const factor = row[col] as number
+      if (factor === 0) continue
+      for (let c = col; c <= n; c += 1) row[c] = (row[c] as number) - factor * (rowCol[c] as number)
+    }
+  }
+  return m.map((row) => row[n] as number)
+}
+
+/** Todos los subconjuntos de `idx` de tamaño `k`. */
+function subsetsOfSize(idx: readonly number[], k: number): number[][] {
+  if (k === 0) return [[]]
+  if (idx.length < k) return []
+  const [first, ...rest] = idx
+  if (first === undefined) return []
+  const withFirst = subsetsOfSize(rest, k - 1).map((s) => [first, ...s])
+  const withoutFirst = subsetsOfSize(rest, k)
+  return [...withFirst, ...withoutFirst]
+}
+
+/**
+ * Vértices de un politopo por **activación de restricciones**: se prueban
+ * todos los subconjuntos de `n` restricciones activas, se resuelve el
+ * sistema y se verifica el resto. Cubre también los vértices degenerados
+ * (más restricciones activas de las necesarias) porque los tamaños
+ * menores se prueban aparte.
+ *
+ * Se añaden solas las restricciones `m ≥ 0` (−eₖ·m ≤ 0).
+ */
+function activeVertices(rows: readonly Row[], n: number): number[][] {
+  const all: Row[] = [...rows]
+  for (let k = 0; k < n; k += 1) {
+    const a = new Array<number>(n).fill(0)
+    a[k] = -1
+    all.push({ a, b: 0 })
+  }
+  const idx = all.map((_, i) => i)
+  const seen = new Set<string>()
+  const out: number[][] = []
+  for (const cols of subsetsOfSize(idx, n)) {
+    const sub = cols.map((c) => (all[c] as Row).a)
+    const rhs = cols.map((c) => (all[c] as Row).b)
+    const x = solveSquare(sub, rhs)
+    if (!x) continue
+    const m = x.map((v) => (Math.abs(v) < 1e-9 ? 0 : v))
+    if (m.some((v) => v < -1e-7)) continue
+    if (!all.every((r) => dot(r.a, m) <= r.b + 1e-7)) continue
+    const key = m.map((v) => v.toFixed(6)).join('|')
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(m)
+  }
+  return out
+}
+
+function dot(a: readonly number[], b: readonly number[]): number {
+  let s = 0
+  for (let i = 0; i < a.length; i += 1) s += (a[i] as number) * (b[i] as number)
+  return s
+}
+
+/* ------------------------- efectos por gramo ---------------------------- */
+
+/** Efectos por gramo de cada zona (SW y TW son lineales en la masa). */
+function zoneEffects(pro: boolean): { sw: number; tw: number }[] {
+  return MATCH_ZONES.map((z) => {
+    const r = lateralRAt(z.xCm)
+    return { sw: deltaSw(1, z.xCm), tw: pro ? deltaTw(1, r) : 0 }
+  })
+}
+
+/** Restricción lineal `a·m ≤ b`. */
+interface Row {
+  a: number[]
+  b: number
+}
+
+/**
+ * Restricciones de **caja** de una raqueta: el final tiene que caer dentro
+ * de `objetivo ± tolerancia` en cada métrica (ese es el significado del
+ * audio: «igualar dentro de una caja», no al punto exacto).
+ *
+ * Balance (linealizado con el borde que toca):
+ *  · `final ≤ hi` ⇔ `Σ m·(x − hi) ≤ W·(hi − B)`
+ *  · `final ≥ lo` ⇔ `Σ m·(lo − x) ≤ W·(B − lo)`
+ * SW/TW: `Σ m·s ≤ alto − actual` y `Σ m·s ≥ bajo − actual` (esta última se
+ * descarta si ya se cumple de serie, que es lo normal: solo se añade masa).
+ */
+function boxRows(
+  rq: LotRacquet,
+  target: FullTarget,
+  box: MatchingTolerance,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+  banned: readonly MatchZone['id'][],
+): Row[] {
+  const hi = target.balanceCm + box.balanceCm
+  const lo = target.balanceCm - box.balanceCm
+  const rows: Row[] = [
+    { a: MATCH_ZONES.map((z) => z.xCm - hi), b: rq.weightG * (hi - rq.balanceCm) },
+    { a: MATCH_ZONES.map((z) => lo - z.xCm), b: rq.weightG * (rq.balanceCm - lo) },
+    { a: eff.map((e) => e.sw), b: target.sw + box.sw - rq.sw },
+  ]
+  const swLo = target.sw - box.sw - rq.sw
+  if (swLo > 0) rows.push({ a: eff.map((e) => -e.sw), b: -swLo })
+  if (pro) {
+    const twHi = (target.tw as number) + (box.tw ?? 0) - (rq.tw as number)
+    rows.push({ a: eff.map((e) => e.tw), b: twHi })
+    const twLo = (target.tw as number) - (box.tw ?? 0) - (rq.tw as number)
+    if (twLo > 0) rows.push({ a: eff.map((e) => -e.tw), b: -twLo })
+  }
+  // Zonas vetadas: la variable de esa zona se fija a 0 (x ≤ 0 y −x ≤ 0),
+  // así el reparto sale solo de las demás y las métricas se recalculan con
+  // lo que queda (encordador: «no me gusta poner en el cuello»). Se suman
+  // las vetadas para todo el lote y las propias de la raqueta (masa fija).
+  const bans = rq.banned && rq.banned.length > 0 ? [...banned, ...rq.banned] : banned
+  MATCH_ZONES.forEach((z, i) => {
+    if (!bans.includes(z.id)) return
+    const e = MATCH_ZONES.map((_, j) => (i === j ? 1 : 0))
+    rows.push({ a: e, b: 0 })
+    rows.push({ a: e.map((v) => -v), b: 0 })
+  })
+  return rows
+}
+
+/** Masa necesaria (cota inferior admisible) por métrica — para explicar. */
+function dominantMetric(
+  rq: LotRacquet,
+  target: FullTarget,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+): Bottleneck['metric'] {
+  const balSens = Math.max(...MATCH_ZONES.map((z) => z.xCm - target.balanceCm))
+  const needB = balSens > 0 ? (rq.weightG * (target.balanceCm - rq.balanceCm)) / balSens : 0
+  const swSens = Math.max(...eff.map((e) => e.sw))
+  const needS = swSens > 0 ? (target.sw - rq.sw) / swSens : 0
+  let needT = 0
+  if (pro && rq.tw !== undefined) {
+    const twSens = Math.max(...eff.map((e) => e.tw))
+    needT = twSens > 0 ? ((target.tw as number) - rq.tw) / twSens : 0
+  }
+  const entries: [Bottleneck['metric'], number][] = [
+    ['balance', needB],
+    ['sw', needS],
+    ['tw', needT],
+  ]
+  // manda la métrica que MÁS masa pide; si ninguna pide (todo el objetivo
+  // está por debajo del actual), la que MÁS se queda corta — así un «no se
+  // puede bajar el SW» señala al SW y no al peso.
+  let bestMetric: Bottleneck['metric'] = 'weight'
+  let best = 0
+  let worstMetric: Bottleneck['metric'] = 'weight'
+  let worst = 0
+  for (const [metric, need] of entries) {
+    if (need > best + EPS) {
+      best = need
+      bestMetric = metric
+    }
+    if (need < worst - EPS) {
+      worst = need
+      worstMetric = metric
+    }
+  }
+  if (best > EPS) return bestMetric
+  if (worst < -EPS) return worstMetric
+  return 'weight'
+}
+
+/* --------------------- ventana y soluciones por raqueta ------------------ */
+
+interface Window {
+  sMin: number
+  sMax: number
+}
+
+/**
+ * Ventana de `Σm` de una raqueta para un objetivo **con tolerancia**:
+ * `[S_min, S_max]` sobre el politopo de la caja (los extremos, en sus
+ * vértices). `null` = la raqueta no puede caer dentro de la caja.
+ *
+ * O(1) cuando el SW actual ya pasa del techo de la caja: solo se añade
+ * masa, así que nada lo baja — es el caso más común en la rejilla.
+ */
+function windowOf(
+  rq: LotRacquet,
+  target: FullTarget,
+  box: MatchingTolerance,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+  banned: readonly MatchZone['id'][],
+): Window | null {
+  if (rq.sw > target.sw + box.sw + EPS) return null
+  if (pro && (rq.tw as number) > (target.tw as number) + (box.tw ?? 0) + EPS) return null
+  const vertices = activeVertices(boxRows(rq, target, box, pro, eff, banned), MATCH_ZONES.length)
+  if (vertices.length === 0) return null
+  const sums = vertices.map((m) => m.reduce((s, v) => s + v, 0))
+  return { sMin: Math.min(...sums), sMax: Math.max(...sums) }
+}
+
+/**
+ * Candidatos con la masa total dentro de su ventana (± tolerancia de
+ * peso): vértices del politopo caja + suma. Todos cumplen la caja por
+ * construcción; la verificación final la hace el motor de la app.
+ */
+function solutionsOf(
+  rq: LotRacquet,
+  target: FullTarget,
+  box: MatchingTolerance,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+  dW: number,
+  weightTol: number,
+  banned: readonly MatchZone['id'][],
+): number[][] {
+  const rows = boxRows(rq, target, box, pro, eff, banned)
+  const ones = MATCH_ZONES.map(() => 1)
+  rows.push({ a: ones, b: dW + weightTol })
+  if (dW - weightTol > 0) rows.push({ a: ones.map((v) => -v), b: -(dW - weightTol) })
+  return activeVertices(rows, MATCH_ZONES.length)
+}
+
+/* --------------------------- motor de cálculo --------------------------- */
+
+/**
+ * Estado final con LAS MISMAS fórmulas que la app (verificación real).
+ *
+ * Exportado para el retoque a mano del plan (T8): la pantalla cambia piezas
+ * y vuelve a calcular el «después» con esto, nunca con fórmulas paralelas.
+ */
+export function afterOf(rq: LotRacquet, additions: readonly MatchingAddition[]): AfterState {
+  const placements: MassPlacement[] = additions.map((a) => ({
+    massG: a.massG,
+    positionCm: a.xCm,
+  }))
+  let sw = rq.sw
+  let tw = rq.tw
+  for (const a of additions) {
+    sw += deltaSw(a.massG, a.xCm)
+    if (tw !== undefined) tw += deltaTw(a.massG, a.rCm)
+  }
+  return {
+    weightG: rq.weightG + additions.reduce((s, a) => s + a.massG, 0),
+    balanceCm: computeBalanceCm(rq.weightG, rq.balanceCm, placements),
+    sw,
+    ...(tw !== undefined ? { tw } : {}),
+  }
+}
+
+/** ¿El estado cabe en la caja (con la tolerancia de peso real dada)? */
+function inBox(
+  after: AfterState,
+  target: FullTarget,
+  wStar: number,
+  tol: MatchingTolerance,
+  weightTol: number,
+  pro: boolean,
+): boolean {
+  if (Math.abs(after.balanceCm - target.balanceCm) > tol.balanceCm + EPS) return false
+  if (Math.abs(after.sw - target.sw) > tol.sw + EPS) return false
+  if (pro && after.tw !== undefined && target.tw !== undefined) {
+    if (Math.abs(after.tw - target.tw) > (tol.tw ?? 0) + EPS) return false
+  }
+  if (Math.abs(after.weightG - wStar) > weightTol + EPS) return false
+  return true
+}
+
+/** Puntuación de violación (0 = dentro de caja): para guiar la reparación. */
+function violationScore(
+  after: AfterState,
+  target: FullTarget,
+  wStar: number,
+  tol: MatchingTolerance,
+  weightTol: number,
+  pro: boolean,
+): number {
+  const over = (dev: number, t: number) => Math.max(0, Math.abs(dev) - t) / Math.max(t, EPS)
+  let score = over(after.balanceCm - target.balanceCm, tol.balanceCm)
+  score += over(after.sw - target.sw, tol.sw)
+  if (pro && after.tw !== undefined && target.tw !== undefined) {
+    score += over(after.tw - target.tw, tol.tw ?? 0)
+  }
+  score += over(after.weightG - wStar, weightTol)
+  return score
+}
+
+/**
+ * Divide una masa en piezas de a lo sumo `MAX_PIECE_G` (la app no admite
+ * más de 5 g por colocación) — misma posición, mismos efectos.
+ */
+function splitPieces(zone: MatchZone, xCm: number, rCm: number, massG: number): MatchingAddition[] {
+  const out: MatchingAddition[] = []
+  let rest = massG
+  while (rest > EPS) {
+    const chunk = Math.min(rest, MAX_PIECE_G)
+    out.push({ zone: zone.id, xCm, rCm, massG: chunk })
+    rest -= chunk
+  }
+  return out
+}
+
+/**
+ * Redondea un vector al paso elegido **conservando el peso**: el residuo
+ * (múltiplo del paso) se reparte con movimientos de ±paso que minimizan la
+ * deriva de balance/SW, evaluada con el motor. Devuelve `null` si tras la
+ * reparación no cabe en la caja.
+ */
+function snapAndVerify(
+  rq: LotRacquet,
+  raw: readonly number[],
+  target: FullTarget,
+  wStar: number,
+  pro: boolean,
+  step: number,
+  tol: MatchingTolerance,
+  weightTol: number,
+  banned: readonly MatchZone['id'][],
+): number[] | null {
+  const v = raw.map((m) => (step > 0 ? Math.round(m / step) * step : m))
+  // peso deseado redondeado al paso: la igualdad de peso se cumple a paso/2
+  const dW = wStar - rq.weightG
+  const wantSum = step > 0 ? Math.round(dW / step) * step : dW
+  let residual = wantSum - v.reduce((s, x) => s + x, 0)
+
+  const buildAdds = (vec: readonly number[]): MatchingAddition[] =>
+    vec.flatMap((m, i) => {
+      const z = MATCH_ZONES[i] as MatchZone
+      if (banned.includes(z.id)) return []
+      return m > EPS ? splitPieces(z, z.xCm, lateralRAt(z.xCm), m) : []
+    })
+
+  // reparto del residuo: movimientos de ±paso que menos perturban
+  let guard = 0
+  while (Math.abs(residual) > SUM_EPS && guard < 64) {
+    guard += 1
+    const dir = residual > 0 ? 1 : -1
+    let bestIdx = -1
+    let bestScore = Infinity
+    for (let i = 0; i < v.length; i += 1) {
+      if (banned.includes((MATCH_ZONES[i] as MatchZone).id)) continue
+      const current = v[i] as number
+      const next = current + dir * step
+      if (next < -EPS) continue
+      if (next > MAX_PIECE_G + EPS && dir > 0) continue
+      const trial = [...v]
+      trial[i] = Math.max(0, next)
+      const after = afterOf(rq, buildAdds(trial))
+      const score = violationScore(after, target, wStar, tol, weightTol, pro)
+      if (score < bestScore - EPS) {
+        bestScore = score
+        bestIdx = i
+      }
+    }
+    if (bestIdx < 0) break
+    const trialV = [...v]
+    trialV[bestIdx] = Math.max(0, (v[bestIdx] as number) + dir * step)
+    v.splice(0, v.length, ...trialV)
+    residual = wantSum - v.reduce((s, x) => s + x, 0)
+  }
+
+  const after = afterOf(rq, buildAdds(v))
+  return inBox(after, target, wStar, tol, weightTol, pro) ? v : null
+}
+
+/* ------------------------ objetivo: rejilla + refino -------------------- */
+
+interface Eval {
+  feasible: boolean
+  wStar: number
+  windows: (Window | null)[]
+  blocker: { racquetId: string; metric: Bottleneck['metric'] } | null
+}
+
+function evaluate(
+  racquets: readonly LotRacquet[],
+  target: FullTarget,
+  box: MatchingTolerance,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+  tolW: number,
+  banned: readonly MatchZone['id'][],
+): Eval {
+  const windows: (Window | null)[] = []
+  let wStar = -Infinity
+  let sMaxMin = Infinity
+  let capRacquet: LotRacquet | null = null
+
+  for (const rq of racquets) {
+    const win = windowOf(rq, target, box, pro, eff, banned)
+    windows.push(win)
+    if (!win) {
+      return {
+        feasible: false,
+        wStar: Number.isFinite(wStar) ? wStar : rq.weightG,
+        windows,
+        blocker: { racquetId: rq.id, metric: dominantMetric(rq, target, pro, eff) },
+      }
+    }
+    const top = rq.weightG + win.sMax
+    if (top < sMaxMin) {
+      sMaxMin = top
+      capRacquet = rq
+    }
+    const bottom = rq.weightG + win.sMin
+    if (bottom > wStar) wStar = bottom
+  }
+
+  // ley de mínimos + capacidad: ¿todas llegan al peso objetivo?
+  if (capRacquet && wStar > sMaxMin + tolW + EPS) {
+    return {
+      feasible: false,
+      wStar,
+      windows,
+      blocker: { racquetId: capRacquet.id, metric: dominantMetric(capRacquet, target, pro, eff) },
+    }
+  }
+  return { feasible: true, wStar, windows, blocker: null }
+}
+
+/** La raqueta que impone `W*` (ley de mínimos) y la métrica que manda. */
+function bindingBottleneck(
+  racquets: readonly LotRacquet[],
+  ev: Eval,
+  target: FullTarget,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+): Bottleneck | null {
+  let bind: LotRacquet | null = null
+  let top = -Infinity
+  for (let i = 0; i < racquets.length; i += 1) {
+    const rq = racquets[i] as LotRacquet
+    const win = ev.windows[i]
+    if (!win) continue
+    const bottom = rq.weightG + win.sMin
+    if (bottom > top) {
+      top = bottom
+      bind = rq
+    }
+  }
+  if (!bind) return null
+  return { racquetId: bind.id, metric: dominantMetric(bind, target, pro, eff) }
+}
+
+function median(values: readonly number[]): number {
+  const s = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  if (s.length % 2 === 1) return s[mid] as number
+  return ((s[mid - 1] as number) + (s[mid] as number)) / 2
+}
+
+function gridAxis(nominal: number, tol: number, steps: number): number[] {
+  if (tol <= EPS) return [nominal]
+  const out: number[] = []
+  for (let i = 0; i <= steps; i += 1) out.push(nominal - tol + (2 * tol * i) / steps)
+  return out
+}
+
+/** Mejor objetivo de la caja: rejilla gruesa + refino local (ε final ≈ tol/40). */
+function searchTarget(
+  racquets: readonly LotRacquet[],
+  nominal: MatchingTarget,
+  tol: MatchingTolerance,
+  box: MatchingTolerance,
+  pro: boolean,
+  eff: readonly { sw: number; tw: number }[],
+  tolW: number,
+  banned: readonly MatchZone['id'][],
+): { target: FullTarget; eval: Eval } | null {
+  const nB = nominal.balanceCm ?? median(racquets.map((r) => r.balanceCm))
+  const nS = nominal.sw ?? median(racquets.map((r) => r.sw))
+  const nT = nominal.tw ?? (pro ? median(racquets.map((r) => r.tw ?? 0)) : 0)
+
+  // Recorrido de la rejilla: no puede ser solo la tolerancia. Con
+  // tolerancia 0 solo se probaría la mediana y, como el SW no baja, si
+  // alguna raqueta ya está por encima no habría objetivo (el caso de un
+  // lote con el SW repartido y las tolerancias a cero). Se ensancha al
+  // recorrido real del lote.
+  const spread = (get: (r: LotRacquet) => number): number => {
+    const values = racquets.map(get)
+    return Math.max(...values) - Math.min(...values)
+  }
+  const halfB = Math.max(
+    tol.balanceCm,
+    spread((r) => r.balanceCm),
+  )
+  const halfS = Math.max(
+    tol.sw,
+    spread((r) => r.sw),
+  )
+  const halfT = Math.max(tol.tw ?? 0, pro ? spread((r) => r.tw ?? 0) : 0)
+
+  // contenedor en vez de variable: las asignaciones ocurren dentro del
+  // closure y TypeScript no las sigue en el flujo exterior
+  const holder: { best: { target: FullTarget; eval: Eval; dist: number } | null } = { best: null }
+  const consider = (target: FullTarget): void => {
+    const ev = evaluate(racquets, target, box, pro, eff, tolW, banned)
+    const dist =
+      Math.abs(target.balanceCm - nB) / Math.max(tol.balanceCm, EPS) +
+      Math.abs(target.sw - nS) / Math.max(tol.sw, EPS) +
+      (pro ? Math.abs((target.tw as number) - nT) / Math.max(tol.tw ?? 0, EPS) : 0)
+    const prevBest = holder.best
+    if (ev.feasible) {
+      const score = ev.wStar + dist * 1e-6
+      const prev =
+        prevBest && prevBest.eval.feasible ? prevBest.eval.wStar + prevBest.dist * 1e-6 : Infinity
+      if (score < prev - EPS) holder.best = { target, eval: ev, dist }
+    } else if (!prevBest) {
+      holder.best = { target, eval: ev, dist }
+    }
+  }
+
+  // pasada gruesa (7×7 [×5]): con la salida O(1) de `windowOf`, los
+  // puntos imposibles (SW por encima de la caja) se descartan sin politopo
+  for (const b of gridAxis(nB, halfB, 6)) {
+    for (const s of gridAxis(nS, halfS, 6)) {
+      if (pro) {
+        for (const t of gridAxis(nT, halfT, 4)) {
+          consider({ balanceCm: b, sw: s, tw: t })
+        }
+      } else {
+        consider({ balanceCm: b, sw: s })
+      }
+    }
+  }
+
+  if (!holder.best) return null
+
+  // refino local alrededor del mejor: paso = grueso / 6 (9×9 [×7])
+  const center = holder.best.target
+  const stepB = halfB > EPS ? (2 * halfB) / 6 / 6 : 0
+  const stepS = halfS > EPS ? (2 * halfS) / 6 / 6 : 0
+  const stepT = pro && halfT > EPS ? (2 * halfT) / 4 / 6 : 0
+  const around = (c: number, step: number, n: number): number[] => {
+    if (step <= EPS) return [c]
+    const out: number[] = []
+    for (let i = -n; i <= n; i += 1) out.push(c + step * i)
+    return out
+  }
+  for (const b of around(center.balanceCm, stepB, 4)) {
+    for (const s of around(center.sw, stepS, 4)) {
+      if (pro) {
+        for (const t of around(center.tw ?? nT, stepT, 3)) {
+          consider({ balanceCm: b, sw: s, tw: t })
+        }
+      } else {
+        consider({ balanceCm: b, sw: s })
+      }
+    }
+  }
+
+  if (!holder.best) return null
+  return { target: holder.best.target, eval: holder.best.eval }
+}
+
+/* ------------------------------- público -------------------------------- */
+
+/** Resultado del estudio de dos parámetros (E1). */
+export interface StudyResult {
+  /** SW mínimo que tiene que alcanzar el lote; `null` = no se puede. */
+  sw: number | null
+  /**
+   * TW mínimo (solo en modo pro y si todas las raquetas traen twistweight).
+   * Si no, `null`: **no tira del estudio para atrás**, se responde con el SW.
+   */
+  tw: number | null
+  /** Masa que le falta por poner a cada raqueta para llegar ahí. */
+  perRacquet: { racquetId: string; addedG: number }[]
+  /**
+   * Peso más pesado del lote: por debajo de él el estudio no se puede
+   * (habría que quitar masa), así que sirve de suelo para avisar.
+   */
+  minWeightG: number | null
+}
+
+/**
+ * Estudio (E1, encordador audio 3): con **el peso y el balance fijados**,
+ * ¿cuál es el **swingweight mínimo** al que llega el lote?
+ *
+ * Por raqueta: la masa ya está determinada por el peso (`Σm = W − W₀`) y el
+ * balance da la segunda ecuación (`Σ m·(x − B) = W₀·(B − B₀)`). Como son
+ * dos ecuaciones lineales, el mínimo de SW se alcanza en un vértice: basta
+ * probar **cada zona sola** y **cada par de zonas** con las demás a cero.
+ * Si una raqueta no llega (no puede quitar masa o no hay dónde cuadrar el
+ * balance), todo el estudio sale como no viable.
+ */
+function minSwOf(
+  rq: LotRacquet,
+  weightG: number,
+  balanceCm: number,
+  banned: readonly MatchZone['id'][],
+  pro: boolean,
+): { sw: number; tw: number } | null {
+  const dW = weightG - rq.weightG
+  if (dW < -EPS) return null // no se puede quitar masa
+  const rhs = rq.weightG * (balanceCm - rq.balanceCm)
+  const zonas = MATCH_ZONES.filter((z) => !banned.includes(z.id))
+  if (zonas.length === 0) return null
+
+  // se queda con el mínimo de cada métrica por separado: son dos objetivos
+  // lineales distintos y el mínimo de cada uno cae en un vértice, que es
+  // justo lo que se enumera abajo (una zona sola y cada par)
+  let mejorSw: number | null = null
+  let mejorTw: number | null = null
+  const prueba = (m: number[]): void => {
+    const suma = m.reduce((s, v) => s + v, 0)
+    if (Math.abs(suma - dW) > 1e-6) return
+    if (m.some((v) => v < -1e-6)) return
+    const bal = m.reduce((s, v, i) => s + v * ((zonas[i] as MatchZone).xCm - balanceCm), 0)
+    if (Math.abs(bal - rhs) > 1e-6) return
+    const sw = rq.sw + m.reduce((s, v, i) => s + deltaSw(v, (zonas[i] as MatchZone).xCm), 0)
+    if (mejorSw === null || sw < mejorSw) mejorSw = sw
+    if (pro && rq.tw !== undefined) {
+      const tw =
+        rq.tw + m.reduce((s, v, i) => s + deltaTw(v, lateralRAt((zonas[i] as MatchZone).xCm)), 0)
+      if (mejorTw === null || tw < mejorTw) mejorTw = tw
+    }
+  }
+
+  // una sola zona con toda la masa
+  for (let i = 0; i < zonas.length; i += 1) {
+    prueba(zonas.map((_, j) => (i === j ? dW : 0)))
+  }
+  // cada par de zonas (las demás a cero)
+  for (let i = 0; i < zonas.length; i += 1) {
+    for (let j = i + 1; j < zonas.length; j += 1) {
+      const xi = (zonas[i] as MatchZone).xCm
+      const xj = (zonas[j] as MatchZone).xCm
+      const det = xi - xj
+      if (Math.abs(det) < 1e-9) continue
+      const mi = (rhs - dW * (xj - balanceCm)) / det
+      const mj = dW - mi
+      prueba(zonas.map((_, k) => (k === i ? mi : k === j ? mj : 0)))
+    }
+  }
+  if (mejorSw === null) return null
+  return { sw: mejorSw, tw: mejorTw ?? rq.tw ?? 0 }
+}
+
+/** Estudio de dos parámetros sobre todo el lote (ver `minSwOf`). */
+export function studySw(
+  lot: readonly LotRacquet[],
+  weightG: number,
+  balanceCm: number,
+  banned: readonly MatchZone['id'][] = [],
+  pro = false,
+): StudyResult {
+  const out: StudyResult = { sw: null, tw: null, perRacquet: [], minWeightG: null }
+  if (lot.length === 0) return out
+  out.minWeightG = Math.max(...lot.map((r) => r.weightG))
+  let maxSw = -Infinity
+  let maxTw = -Infinity
+  let twCompleto = true
+  for (const rq of lot) {
+    const bans = rq.banned && rq.banned.length > 0 ? [...banned, ...rq.banned] : banned
+    const r = minSwOf(rq, weightG, balanceCm, bans, pro)
+    if (!r) return out
+    if (r.sw > maxSw) maxSw = r.sw
+    if (rq.tw === undefined) twCompleto = false
+    else if (r.tw > maxTw) maxTw = r.tw
+    out.perRacquet.push({ racquetId: rq.id, addedG: weightG - rq.weightG })
+  }
+  out.sw = Number.isFinite(maxSw) ? maxSw : null
+  out.tw = pro && twCompleto && Number.isFinite(maxTw) ? maxTw : null
+  return out
+}
+
+/**
+ * Resuelve el matching del lote. Ver `24-MATCHING-ALGORITMICA.md` para el
+ * detalle del método y por qué es el óptimo computable para este problema.
+ */
+export function solveMatching(
+  racquets: readonly LotRacquet[],
+  opts: MatchingOptions,
+): MatchingResult {
+  const pro = opts.pro === true
+  const step = opts.stepG && opts.stepG > 0 ? opts.stepG : 0
+  const reparto = opts.reparto ?? 'live'
+  const banned = opts.bannedZones ?? []
+  const tol = opts.tolerance
+  const tolW = Math.max(tol.weightG / 2, step > 0 ? step / 2 : 0)
+  const empty = (reason: MatchingFailReason): MatchingResult => ({
+    feasible: false,
+    reason,
+    target: {},
+    weightTargetG: 0,
+    needs: [],
+    bottleneck: null,
+    warnings: [],
+    plans: [],
+  })
+
+  if (racquets.length === 0) return empty('empty')
+
+  const warnings: MatchingWarning[] = []
+  if (pro && racquets.some((r) => r.tw === undefined)) {
+    const first = racquets.find((r) => r.tw === undefined)
+    return { ...empty('missing-tw'), warnings: [{ code: 'missing-tw', racquetId: first?.id }] }
+  }
+
+  const eff = zoneEffects(pro)
+  // Caja de igualación: en modo `exacta` se busca primero el objetivo con
+  // el margen más fino que permite el paso (prácticamente al punto: eso
+  // obliga a subir el peso común hasta que todas lleguen) y, solo si no es
+  // posible, se cae a la tolerancia del usuario. En modo `tolerancia` la
+  // caja del usuario manda desde el principio.
+  const exacta: MatchingTolerance = { weightG: 0, balanceCm: 0.1, sw: 0.5, tw: 0.5 }
+  const modo = opts.igualacion ?? 'exacta'
+  // La tolerancia del usuario es «entre raquetas» (el campo se llama «Peso
+  // entre raquetas»): para que dos no se pasen de ella, cada raqueta se
+  // mide contra el objetivo con la MITAD. Sin esto, dos opuestas podían
+  // diferir el doble de la tolerancia (autor, 16/12/2026).
+  const userBox: MatchingTolerance = {
+    weightG: tol.weightG,
+    balanceCm: tol.balanceCm / 2,
+    sw: tol.sw / 2,
+    tw: (tol.tw ?? 0) / 2,
+  }
+  let box = modo === 'exacta' ? exacta : userBox
+  let found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
+  if (modo === 'exacta' && !found?.eval.feasible) {
+    box = userBox
+    found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
+  }
+  if (!found) return empty('no-target')
+
+  // Verificación del plan: se acepta lo que cumpla la caja MÁS ANCHA de
+  // las dos (la de igualación y la del usuario). Si el usuario admite más
+  // margen, su palabra manda; si la suya está a cero, manda la caja fina.
+  const verif: MatchingTolerance = {
+    weightG: Math.max(box.weightG, userBox.weightG),
+    balanceCm: Math.max(box.balanceCm, userBox.balanceCm),
+    sw: Math.max(box.sw, userBox.sw),
+    tw: Math.max(box.tw ?? 0, userBox.tw ?? 0),
+  }
+
+  const target = found.target
+  const ev = found.eval
+  const weightG = Number.isFinite(ev.wStar) ? ev.wStar : Math.max(...racquets.map((r) => r.weightG))
+  const base: MatchingResult = {
+    feasible: ev.feasible,
+    target: { balanceCm: target.balanceCm, sw: target.sw, ...(pro ? { tw: target.tw } : {}) },
+    weightTargetG: weightG,
+    needs: racquets.map((r) => ({
+      racquetId: r.id,
+      addedG: Math.max(0, weightG - r.weightG),
+    })),
+    bottleneck: ev.feasible ? bindingBottleneck(racquets, ev, target, pro, eff) : ev.blocker,
+    warnings,
+    plans: [],
+  }
+
+  if (!ev.feasible) {
+    // ¿Lo ha causado el veto? Si sin zonas vetadas cabía, el motivo es el
+    // veto y se dice así (si no, el usuario vería «no hay objetivo»).
+    if (banned.length > 0) {
+      const sinVeto = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, [])
+      if (sinVeto?.eval.feasible) return { ...base, reason: 'banned' }
+    }
+    return base
+  }
+
+  // peso objetivo con el techo del usuario: si lo supera, aviso (no corta)
+  for (const rq of racquets) {
+    const limit = opts.limits?.weightG
+    const finalG = rq.weightG + Math.max(0, ev.wStar - rq.weightG)
+    if (limit !== undefined && finalG > limit + EPS) {
+      warnings.push({ code: 'limit.weight', racquetId: rq.id, value: finalG, limit })
+    }
+  }
+  if (opts.limits?.balanceCm !== undefined && target.balanceCm > opts.limits.balanceCm + EPS) {
+    warnings.push({ code: 'limit.balance', value: target.balanceCm, limit: opts.limits.balanceCm })
+  }
+  if (opts.limits?.sw !== undefined && target.sw > opts.limits.sw + EPS) {
+    warnings.push({ code: 'limit.sw', value: target.sw, limit: opts.limits.sw })
+  }
+  if (pro && opts.limits?.tw !== undefined && (target.tw as number) > opts.limits.tw + EPS) {
+    warnings.push({ code: 'limit.tw', value: target.tw, limit: opts.limits.tw })
+  }
+
+  if (reparto === 'none') return base
+
+  /* ------------------- reparto: candidatos por raqueta ------------------ */
+
+  type Candidate = { vec: number[]; adds: MatchingAddition[] }
+  const pools: Candidate[][] = []
+  for (let i = 0; i < racquets.length; i += 1) {
+    const rq = racquets[i] as LotRacquet
+    const dW = ev.wStar - rq.weightG
+    if (dW < -EPS) return { ...base, feasible: false, reason: 'snap' }
+    const raws = solutionsOf(rq, target, box, pro, eff, dW, tolW, banned)
+    const seen = new Set<string>()
+    const pool: Candidate[] = []
+    for (const raw of raws) {
+      const vec = snapAndVerify(rq, raw, target, ev.wStar, pro, step, verif, tolW, banned)
+      if (!vec) continue
+      const key = vec.map((x) => x.toFixed(4)).join('|')
+      if (seen.has(key)) continue
+      seen.add(key)
+      const adds = vec.flatMap((m, zi) => {
+        const z = MATCH_ZONES[zi] as MatchZone
+        return m > EPS ? splitPieces(z, z.xCm, lateralRAt(z.xCm), m) : []
+      })
+      pool.push({ vec, adds })
+    }
+    if (pool.length === 0) {
+      return { ...base, feasible: false, reason: banned.length > 0 ? 'banned' : 'snap' }
+    }
+
+    // variante «parejo»: media de los candidatos (convexidad: sigue válida)
+    if (pool.length >= 2) {
+      const avg = (pool[0] as Candidate).vec.map(
+        (_, zi) => pool.reduce((s, c) => s + (c.vec[zi] as number), 0) / pool.length,
+      )
+      const vec = snapAndVerify(rq, avg, target, ev.wStar, pro, step, verif, tolW, banned)
+      if (vec) {
+        const key = vec.map((x) => x.toFixed(4)).join('|')
+        if (!seen.has(key)) {
+          seen.add(key)
+          const adds = vec.flatMap((m, zi) => {
+            const z = MATCH_ZONES[zi] as MatchZone
+            return m > EPS ? splitPieces(z, z.xCm, lateralRAt(z.xCm), m) : []
+          })
+          pool.push({ vec, adds })
+        }
+      }
+    }
+    pools.push(pool)
+  }
+
+  /* -------------------- alternativas: frente de Pareto ------------------ */
+
+  const isHoop = (a: MatchingAddition): boolean => isHoopZone(a.zone)
+  const stats = (
+    adds: readonly MatchingAddition[],
+  ): { pieces: number; hoop: number; max: number } => ({
+    pieces: adds.length,
+    hoop: adds.filter(isHoop).length,
+    max: adds.reduce((m, a) => Math.max(m, a.massG), 0),
+  })
+
+  type Rank = (adds: readonly MatchingAddition[]) => [number, number, number]
+  const byPieces: Rank = (adds) => {
+    const s = stats(adds)
+    return [s.pieces, s.hoop, s.max]
+  }
+  const byNoHoop: Rank = (adds) => {
+    const s = stats(adds)
+    return [s.hoop, s.pieces, s.max]
+  }
+  const byEven: Rank = (adds) => {
+    const s = stats(adds)
+    return [s.max, s.pieces, s.hoop]
+  }
+
+  const pickPool = (rank: Rank): MatchingPlan | null => {
+    const perRacquet: RacquetPlan[] = []
+    let total = 0
+    for (let i = 0; i < racquets.length; i += 1) {
+      const rq = racquets[i] as LotRacquet
+      const pool = pools[i] as Candidate[]
+      let bestC = pool[0] as Candidate
+      let bestKey = rank(bestC.adds)
+      for (const c of pool.slice(1)) {
+        const key = rank(c.adds)
+        if (
+          key[0] < bestKey[0] ||
+          (key[0] === bestKey[0] &&
+            (key[1] < bestKey[1] || (key[1] === bestKey[1] && key[2] < bestKey[2])))
+        ) {
+          bestC = c
+          bestKey = key
+        }
+      }
+      const after = afterOf(rq, bestC.adds)
+      total += after.weightG - rq.weightG
+      perRacquet.push({ racquetId: rq.id, additions: bestC.adds, after })
+    }
+    const all = perRacquet.flatMap((p) => p.additions)
+    return {
+      id: '',
+      totalAddedG: total,
+      pieces: all.length,
+      hoopPieces: all.filter(isHoop).length,
+      neckCm: neckCmOf(all),
+      perRacquet,
+    }
+  }
+
+  const rawPlans = [pickPool(byPieces), pickPool(byNoHoop), pickPool(byEven)].filter(
+    (p): p is MatchingPlan => p !== null,
+  )
+  const seenSig = new Set<string>()
+  const plans: MatchingPlan[] = []
+  for (const p of rawPlans) {
+    const sig = p.perRacquet
+      .map((r) => r.additions.map((a) => `${a.zone}:${a.massG.toFixed(3)}`).join(','))
+      .join('|')
+    if (seenSig.has(sig)) continue
+    seenSig.add(sig)
+    plans.push({ ...p, id: `plan-${plans.length + 1}` })
+    if (plans.length === 3) break
+  }
+
+  return { ...base, plans }
+}

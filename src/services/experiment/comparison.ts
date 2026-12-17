@@ -1,4 +1,4 @@
-import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
+import { packJson, unpackJson } from '@/services/codec'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeExperiment, encodeExperiment, parseExperiment } from './codec'
 import type { ExperimentInput } from './schema'
@@ -9,9 +9,10 @@ import type { ExperimentInput } from './schema'
  * Espejo exacto de `analysis/comparison.ts` (petición del autor, 14/12/2026:
  * «replicar esto en Experimentos»), con el mismo contrato:
  *
- *  · **URL** — `?c=<payload>` comprimido con `lz-string`: el enlace y el QR
- *    abren la pareja completa en otro dispositivo (mismo camino que `?e=`
- *    pero con los dos experimentos dentro);
+ *  · **URL** — `?c=<payload>` con el envoltorio común (`services/codec.ts`,
+ *    deflate + base64url): el enlace y el QR abren la pareja completa en
+ *    otro dispositivo (mismo camino que `?e=` pero con los dos
+ *    experimentos dentro);
  *  · **guardados** — lista con nombre en este dispositivo, con la misma
  *    forma (`id`, `name`, `at`) que el resto de piezas guardadas;
  *  · **nunca inventa** — cada lado se valida por separado con
@@ -45,16 +46,14 @@ function validSide(value: unknown): ExperimentInput | null {
 
 /** Serializa la pareja para `?c=` (una sola pieza comprimida). */
 export function encodeExperimentPair(p: ExperimentPair): string {
-  return compressToEncodedURIComponent(JSON.stringify(p))
+  return packJson(p)
 }
 
 /** Parsea y valida `?c=`. Devuelve `null` si no es fiable. */
 export function decodeExperimentPair(payload: string): ExperimentPair | null {
   if (!payload || payload.length > 16384) return null
   try {
-    const json = decompressFromEncodedURIComponent(payload)
-    if (!json) return null
-    const data = JSON.parse(json) as Partial<ExperimentPair>
+    const data = unpackJson(payload) as Partial<ExperimentPair> | null
     if (!data || typeof data !== 'object') return null
     return { a: validSide(data.a), b: validSide(data.b) }
   } catch {

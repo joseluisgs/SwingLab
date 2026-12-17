@@ -161,6 +161,8 @@ const balanceText = computed(() =>
 
 @media print {
   .sl-table__row {
+    /* una fila entera: nunca a caballo entre dos páginas */
+    break-inside: avoid;
     border-bottom: 1px solid #ddd;
   }
 
