@@ -3,13 +3,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faCode, faMoon, faSun, faUser } from '@fortawesome/free-solid-svg-icons'
 import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
 import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
+import { authUser, startAuthWatching } from '@/services/backend/auth'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
 
@@ -18,6 +19,12 @@ const route = useRoute()
 const settings = useSettingsStore()
 
 const drawerOpen = ref(false)
+
+/** Si la foto de Google no carga, el botón de cuenta vuelve al icono. */
+const fotoRotaCab = ref(false)
+watch(authUser, () => {
+  fotoRotaCab.value = false
+})
 
 /**
  * Altura REAL de la cabecera → `--sl-header-real`.
@@ -67,6 +74,8 @@ onMounted(() => {
   window.addEventListener('resize', syncHeaderHeight)
   window.addEventListener('beforeprint', abrirDetalles)
   window.addEventListener('afterprint', restaurarDetalles)
+  // sesión del backend (fase 1): sin configuración no hace nada
+  startAuthWatching()
 })
 
 onBeforeUnmount(() => {
@@ -140,6 +149,23 @@ watch(
         >
           {{ settings.locale === 'en' ? 'EN' : 'ES' }}
         </button>
+        <RouterLink
+          :to="{ name: 'cuenta' }"
+          class="sl-iconbtn"
+          :aria-label="t('nav.cuenta')"
+          :title="t('nav.cuenta')"
+        >
+          <!-- con Google: su foto; si falla la carga o no la trae, el icono -->
+          <img
+            v-if="authUser?.photoURL && !fotoRotaCab"
+            class="sl-header__avatar"
+            :src="authUser.photoURL"
+            alt=""
+            referrerpolicy="no-referrer"
+            @error="fotoRotaCab = true"
+          />
+          <FontAwesomeIcon v-else :icon="faUser" aria-hidden="true" />
+        </RouterLink>
         <button
           type="button"
           class="sl-burger"
@@ -309,6 +335,14 @@ watch(
   flex: none;
   /* Empuja los controles al extremo derecho de la fila (la marca ocupa la izquierda) */
   margin-left: auto;
+}
+
+/* Foto de Google en el botón de cuenta (si la trae). */
+.sl-header__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .sl-iconbtn {

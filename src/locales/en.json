@@ -6,7 +6,8 @@
     "close": "Close",
     "soon": "Under construction",
     "skipContent": "Skip to content",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "cancel": "Cancel"
   },
   "nav": {
     "label": "Main navigation",
@@ -19,7 +20,49 @@
     "aprendizaje": "Learn",
     "acerca": "About",
     "advertencias": "Warnings",
-    "configuracion": "Settings"
+    "configuracion": "Settings",
+    "cuenta": "My account"
+  },
+  "backend": {
+    "title": "My account",
+    "lead": "Sign in or create an account to save and sync your reports across all your devices.",
+    "notConfigured": "The backend is not configured in this copy yet: copy .env.example to .env.local with your Firebase project data and restart the server.",
+    "loading": "Loading…",
+    "login": "Sign in",
+    "signup": "Create account",
+    "email": "Email",
+    "emailPh": "you{'@'}email.com",
+    "password": "Password",
+    "newPassword": "New password",
+    "passPh": "At least 6 characters",
+    "showPass": "Show password",
+    "hidePass": "Hide password",
+    "enter": "Sign in",
+    "create": "Create account",
+    "google": "Continue with Google",
+    "or": "or",
+    "forgot": "I forgot my password",
+    "resetSend": "Send recovery email",
+    "resetSent": "We have emailed you a link to change your password.",
+    "back": "Back to sign in",
+    "changePass": "Change password",
+    "addPass": "Add a password for the web",
+    "passHint": "It is your password for this site: it does not touch your Google account or its password.",
+    "passChanged": "Password updated.",
+    "logout": "Sign out",
+    "err": {
+      "invalidEmail": "That email does not look valid.",
+      "emailInUse": "An account already exists with that email.",
+      "weakPassword": "The password is too short: at least 6 characters.",
+      "badCredentials": "Wrong email or password.",
+      "popupClosed": "The Google window was closed before finishing.",
+      "popupBlocked": "The browser blocked the Google window: allow pop-ups.",
+      "network": "No connection to the server: try again.",
+      "tooMany": "Too many attempts: wait a moment and try again.",
+      "recentLogin": "For security, sign in again to do this.",
+      "noUser": "No user signed in.",
+      "generic": "Something went wrong: try again."
+    }
   },
   "theme": {
     "label": "Theme",

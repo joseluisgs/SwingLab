@@ -1,0 +1,597 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faEye, faEyeSlash, faKey, faRightFromBracket } from '@fortawesome/free-solid-svg-icons'
+import { faGoogle } from '@fortawesome/free-brands-svg-icons'
+import SwingMark from '@/components/ui/SwingMark.vue'
+import {
+  authErrorKey,
+  authReady,
+  authUser,
+  changePassword,
+  sendResetEmail,
+  signInEmail,
+  signInGoogle,
+  signOutSession,
+  signUpEmail,
+} from '@/services/backend/auth'
+import { backendConfigured } from '@/services/backend/firebase'
+
+/**
+ * Zona privada (backend · fase 1): entrar, crear cuenta, la contraseña de
+ * la web y cerrar sesión. Sin configuración (`VITE_FB_*` ausente) la
+ * tarjeta lo dice y el resto de la app sigue viva en local.
+ *
+ * Todo error de Firebase pasa por `authErrorKey`: en pantalla solo sale
+ * un texto traducido, nunca un código crudo.
+ */
+const { t } = useI18n({ useScope: 'global' })
+
+type Modo = 'login' | 'signup' | 'reset'
+
+const modo = ref<Modo>('login')
+const email = ref('')
+const password = ref('')
+const nuevaPass = ref('')
+const ocupado = ref(false)
+const error = ref('')
+const ok = ref('')
+/** Mostrar la contraseña en claro mientras se escribe. */
+const verPass = ref(false)
+/** La foto de Google puede fallar (bloqueos): se cae a la inicial. */
+const fotoRota = ref(false)
+/** El formulario de contraseña está detrás de un botón: nunca se impone. */
+const revelarPass = ref(false)
+
+/**
+ * ¿La sesión tiene contraseña propia? Solo las cuentas de email — con
+ * Google la contraseña es de Google y aquí no se toca (ni se pide nada
+ * al entrar).
+ */
+const tienePassword = computed(() =>
+  (authUser.value?.providerData ?? []).some((p) => p.providerId === 'password'),
+)
+
+// al cambiar de usuario, la foto vuelve a intentarse y el formulario se cierra
+watch(authUser, () => {
+  fotoRota.value = false
+  revelarPass.value = false
+  verPass.value = false
+})
+
+function limpiar(): void {
+  error.value = ''
+  ok.value = ''
+}
+
+function irA(m: Modo): void {
+  modo.value = m
+  limpiar()
+}
+
+/** Cierra el formulario de contraseña sin guardar nada. */
+function cancelarPass(): void {
+  revelarPass.value = false
+  nuevaPass.value = ''
+  limpiar()
+}
+
+async function enviar(): Promise<void> {
+  limpiar()
+  ocupado.value = true
+  try {
+    if (modo.value === 'reset') {
+      await sendResetEmail(email.value)
+      ok.value = t('backend.resetSent')
+      modo.value = 'login'
+      return
+    }
+    if (modo.value === 'signup') await signUpEmail(email.value, password.value)
+    else await signInEmail(email.value, password.value)
+    password.value = ''
+    verPass.value = false
+  } catch (e) {
+    error.value = t(authErrorKey(e))
+  } finally {
+    ocupado.value = false
+  }
+}
+
+async function google(): Promise<void> {
+  limpiar()
+  ocupado.value = true
+  try {
+    await signInGoogle()
+  } catch (e) {
+    error.value = t(authErrorKey(e))
+  } finally {
+    ocupado.value = false
+  }
+}
+
+async function cambiarPassword(): Promise<void> {
+  limpiar()
+  ocupado.value = true
+  try {
+    await changePassword(nuevaPass.value)
+    nuevaPass.value = ''
+    revelarPass.value = false
+    ok.value = t('backend.passChanged')
+  } catch (e) {
+    error.value = t(authErrorKey(e))
+  } finally {
+    ocupado.value = false
+  }
+}
+
+async function salir(): Promise<void> {
+  limpiar()
+  try {
+    await signOutSession()
+  } catch (e) {
+    error.value = t(authErrorKey(e))
+  }
+}
+
+/** Iniciales para el avatar sin foto: el nombre de Google o el correo. */
+const inicial = computed(() => {
+  const origen = authUser.value?.displayName ?? authUser.value?.email ?? '?'
+  return origen.trim().charAt(0).toUpperCase()
+})
+</script>
+
+<template>
+  <section class="sl-account sl-container sl-rise">
+    <div class="sl-account__panel">
+      <header class="sl-account__brand">
+        <SwingMark :size="38" />
+        <h1 class="sl-account__title">{{ t('backend.title') }}</h1>
+        <p class="sl-account__sub">{{ t('backend.lead') }}</p>
+      </header>
+
+      <!-- sin configurar: la app vive en local como hasta hoy -->
+      <div v-if="!backendConfigured()" class="sl-account__card" role="status">
+        <p class="sl-account__note">{{ t('backend.notConfigured') }}</p>
+      </div>
+
+      <!-- sesión iniciada: identidad y controles -->
+      <div v-else-if="authUser" class="sl-account__card">
+        <div class="sl-account__identity">
+          <img
+            v-if="authUser.photoURL && !fotoRota"
+            class="sl-account__avatar"
+            :src="authUser.photoURL"
+            alt=""
+            referrerpolicy="no-referrer"
+            @error="fotoRota = true"
+          />
+          <span v-else class="sl-account__avatar sl-account__avatar--init" aria-hidden="true">
+            {{ inicial }}
+          </span>
+          <span class="sl-account__who">
+            <strong v-if="authUser.displayName" class="sl-account__name">
+              {{ authUser.displayName }}
+            </strong>
+            <span class="sl-account__email">{{ authUser.email }}</span>
+          </span>
+        </div>
+
+        <div class="sl-account__stack">
+          <button
+            v-if="!revelarPass"
+            type="button"
+            class="sl-btn sl-btn--ghost sl-account__full"
+            @click="revelarPass = true"
+          >
+            <FontAwesomeIcon :icon="faKey" aria-hidden="true" />
+            {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
+          </button>
+
+          <div v-if="revelarPass" class="sl-account__block">
+            <p class="sl-account__note">{{ t('backend.passHint') }}</p>
+            <label class="sl-account__field">
+              <span class="sl-account__label">{{ t('backend.newPassword') }}</span>
+              <span class="sl-account__control">
+                <input
+                  v-model="nuevaPass"
+                  class="sl-account__input sl-account__input--eye"
+                  :type="verPass ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  :placeholder="t('backend.passPh')"
+                />
+                <button
+                  type="button"
+                  class="sl-account__eye"
+                  :aria-label="verPass ? t('backend.hidePass') : t('backend.showPass')"
+                  @click="verPass = !verPass"
+                >
+                  <FontAwesomeIcon :icon="verPass ? faEyeSlash : faEye" aria-hidden="true" />
+                </button>
+              </span>
+            </label>
+            <div class="sl-account__row">
+              <button
+                type="button"
+                class="sl-btn sl-btn--primary"
+                :disabled="ocupado || nuevaPass.length < 6"
+                @click="cambiarPassword"
+              >
+                {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
+              </button>
+              <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarPass">
+                {{ t('common.cancel') }}
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="sl-btn sl-btn--ghost sl-account__full" @click="salir">
+            <FontAwesomeIcon :icon="faRightFromBracket" aria-hidden="true" />
+            {{ t('backend.logout') }}
+          </button>
+        </div>
+
+        <p v-if="ok" class="sl-account__alert sl-account__alert--ok" role="status">{{ ok }}</p>
+        <p v-if="error" class="sl-account__alert sl-account__alert--err" role="alert">
+          {{ error }}
+        </p>
+      </div>
+
+      <!-- Firebase aún no ha dicho nada: sin parpadeos de login -->
+      <div v-else-if="!authReady" class="sl-account__card" role="status">
+        <p class="sl-account__note">{{ t('backend.loading') }}</p>
+      </div>
+
+      <!-- entrar / crear cuenta / recuperar contraseña -->
+      <div v-else class="sl-account__card">
+        <div class="sl-account__modes">
+          <button
+            type="button"
+            class="sl-btn sl-account__mode"
+            :class="{ 'is-on': modo === 'login' }"
+            @click="irA('login')"
+          >
+            {{ t('backend.login') }}
+          </button>
+          <button
+            type="button"
+            class="sl-btn sl-account__mode"
+            :class="{ 'is-on': modo === 'signup' }"
+            @click="irA('signup')"
+          >
+            {{ t('backend.signup') }}
+          </button>
+        </div>
+
+        <form class="sl-account__form" @submit.prevent="enviar">
+          <label class="sl-account__field">
+            <span class="sl-account__label">{{ t('backend.email') }}</span>
+            <input
+              v-model="email"
+              class="sl-account__input"
+              type="email"
+              autocomplete="email"
+              :placeholder="t('backend.emailPh')"
+              required
+            />
+          </label>
+
+          <label v-if="modo !== 'reset'" class="sl-account__field">
+            <span class="sl-account__label">{{ t('backend.password') }}</span>
+            <span class="sl-account__control">
+              <input
+                v-model="password"
+                class="sl-account__input sl-account__input--eye"
+                :type="verPass ? 'text' : 'password'"
+                :autocomplete="modo === 'signup' ? 'new-password' : 'current-password'"
+                required
+              />
+              <button
+                type="button"
+                class="sl-account__eye"
+                :aria-label="verPass ? t('backend.hidePass') : t('backend.showPass')"
+                @click="verPass = !verPass"
+              >
+                <FontAwesomeIcon :icon="verPass ? faEyeSlash : faEye" aria-hidden="true" />
+              </button>
+            </span>
+          </label>
+
+          <p v-if="ok" class="sl-account__alert sl-account__alert--ok" role="status">{{ ok }}</p>
+          <p v-if="error" class="sl-account__alert sl-account__alert--err" role="alert">
+            {{ error }}
+          </p>
+
+          <button
+            type="submit"
+            class="sl-btn sl-btn--primary sl-account__submit"
+            :disabled="ocupado"
+          >
+            {{
+              modo === 'login'
+                ? t('backend.enter')
+                : modo === 'signup'
+                  ? t('backend.create')
+                  : t('backend.resetSend')
+            }}
+          </button>
+
+          <template v-if="modo !== 'reset'">
+            <div class="sl-account__divider" aria-hidden="true">
+              <span>{{ t('backend.or') }}</span>
+            </div>
+            <button
+              type="button"
+              class="sl-btn sl-account__google"
+              :disabled="ocupado"
+              @click="google"
+            >
+              <FontAwesomeIcon :icon="faGoogle" aria-hidden="true" />
+              {{ t('backend.google') }}
+            </button>
+          </template>
+
+          <button
+            v-if="modo === 'login'"
+            type="button"
+            class="sl-account__link"
+            @click="irA('reset')"
+          >
+            {{ t('backend.forgot') }}
+          </button>
+          <button v-else type="button" class="sl-account__link" @click="irA('login')">
+            {{ t('backend.back') }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+/* Vertical corta: en un portátil de ~800 px de alto la tarjeta entera
+   (hasta «He olvidado la contraseña») tiene que caber sin hacer scroll
+   (petición del autor, 17/12/2026: «se corta por abajo»). */
+.sl-account {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--sl-space-4);
+}
+
+/* Panel centrado: la columna única de toda la pantalla */
+.sl-account__panel {
+  display: grid;
+  gap: var(--sl-space-4);
+  width: min(100%, 420px);
+}
+
+.sl-account__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-space-2);
+  text-align: center;
+}
+
+.sl-account__title {
+  margin: 0;
+}
+
+.sl-account__sub {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-account__card {
+  display: grid;
+  gap: var(--sl-space-3);
+  width: 100%;
+  padding: var(--sl-space-4);
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-lg);
+  background: var(--sl-bg-elv);
+}
+
+/* Pestañas Entrar / Crear cuenta: la misma píldora de toda la app */
+.sl-account__modes {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--sl-radius-pill);
+  background: var(--sl-bg-alt);
+}
+
+.sl-account__modes .sl-btn {
+  flex: 1 1 0;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: var(--sl-text-mute);
+}
+
+.sl-account__modes .sl-btn.is-on {
+  background: var(--sl-bg-elv);
+  color: var(--sl-text);
+  box-shadow: 0 1px 2px var(--sl-shadow);
+}
+
+.sl-account__form,
+.sl-account__stack {
+  display: grid;
+  gap: var(--sl-space-3);
+  width: 100%;
+}
+
+.sl-account__field {
+  display: grid;
+  gap: var(--sl-space-1);
+  min-width: 0;
+}
+
+.sl-account__label {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+/* El ojo de mostrar/ocultar va dentro del campo, a la derecha */
+.sl-account__control {
+  position: relative;
+  display: block;
+}
+
+.sl-account__input {
+  width: 100%;
+  min-height: var(--sl-tap);
+  padding: 0 var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+.sl-account__input--eye {
+  padding-right: 46px;
+}
+
+.sl-account__eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--sl-text-mute);
+  cursor: pointer;
+}
+
+.sl-account__eye:hover {
+  color: var(--sl-text);
+}
+
+.sl-account__submit,
+.sl-account__google,
+.sl-account__full {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Separador «o» entre el correo y Google */
+.sl-account__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-3);
+  color: var(--sl-text-subtle);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-account__divider::before,
+.sl-account__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--sl-divider);
+}
+
+.sl-account__link {
+  justify-self: center;
+  padding: var(--sl-space-1);
+  border: 0;
+  background: none;
+  color: var(--sl-accent);
+  font-size: var(--sl-text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sl-account__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-3);
+  min-width: 0;
+}
+
+.sl-account__avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sl-account__avatar--init {
+  display: inline-grid;
+  place-items: center;
+  background: var(--sl-accent-soft);
+  color: var(--sl-accent);
+  font-size: var(--sl-text-lg);
+  font-weight: var(--sl-weight-bold);
+}
+
+.sl-account__who {
+  display: grid;
+  min-width: 0;
+}
+
+.sl-account__name {
+  font-weight: var(--sl-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.sl-account__email {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+  overflow-wrap: anywhere;
+}
+
+.sl-account__stack {
+  gap: var(--sl-space-2);
+}
+
+.sl-account__block {
+  display: grid;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-3);
+  border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-md);
+}
+
+.sl-account__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+}
+
+.sl-account__note {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+/* Avisos con caja: error en rojo, éxito en verde (nada de texto suelto) */
+.sl-account__alert {
+  margin: 0;
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border: 1px solid;
+  border-radius: var(--sl-radius-sm);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-account__alert--err {
+  border-color: var(--sl-danger);
+  background: var(--sl-danger-bg);
+  color: var(--sl-danger);
+}
+
+.sl-account__alert--ok {
+  border-color: var(--sl-success);
+  background: var(--sl-success-bg);
+  color: var(--sl-success);
+}
+</style>

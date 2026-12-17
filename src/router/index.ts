@@ -72,6 +72,13 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'nav.configuracion', transition: 'sl-fade-up' },
   },
   {
+    // Zona privada (backend · fase 1): sesión y cuenta
+    path: '/cuenta',
+    name: 'cuenta',
+    component: () => import('@/views/CuentaView.vue'),
+    meta: { titleKey: 'nav.cuenta', transition: 'sl-fade-up' },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),

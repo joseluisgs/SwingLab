@@ -1,0 +1,130 @@
+import { ref } from 'vue'
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  updatePassword,
+  type Auth,
+  type User,
+} from 'firebase/auth'
+import { getFirebase } from './firebase'
+
+/**
+ * Sesión de Firebase (backend · fase 1): email+contraseña y Google.
+ *
+ * `authUser` es la única fuente de verdad de la sesión: null mientras no
+ * haya backend configurado o nadie dentro. Todas las operaciones lanzan el
+ * error de Firebase tal cual; para la UI está `authErrorKey` que lo
+ * traduce a una clave i18n (`backend.err.*`).
+ */
+export const authUser = ref<User | null>(null)
+
+/** true en cuanto Firebase confirma el estado (para no parpadear el login). */
+export const authReady = ref(false)
+
+let escuchando = false
+
+/**
+ * Empieza a escuchar el estado de la sesión (una sola vez). Sin backend
+ * configurado no hace nada: la app vive en local como siempre.
+ */
+export function startAuthWatching(): void {
+  const fb = getFirebase()
+  if (!fb || escuchando) return
+  escuchando = true
+  onAuthStateChanged(getAuth(fb), (user) => {
+    authUser.value = user
+    authReady.value = true
+  })
+}
+
+function authOrNull(): Auth | null {
+  const fb = getFirebase()
+  return fb ? getAuth(fb) : null
+}
+
+/** Cuenta nueva con email y contraseña. */
+export async function signUpEmail(email: string, password: string): Promise<void> {
+  const a = authOrNull()
+  if (!a) throw new Error('backend/not-configured')
+  await createUserWithEmailAndPassword(a, email.trim(), password)
+}
+
+/** Entrar con email y contraseña. */
+export async function signInEmail(email: string, password: string): Promise<void> {
+  const a = authOrNull()
+  if (!a) throw new Error('backend/not-configured')
+  await signInWithEmailAndPassword(a, email.trim(), password)
+}
+
+/** Entrar con Google (popup; si el navegador lo bloquea, el código lo dice). */
+export async function signInGoogle(): Promise<void> {
+  const a = authOrNull()
+  if (!a) throw new Error('backend/not-configured')
+  await signInWithPopup(a, new GoogleAuthProvider())
+}
+
+/** Cerrar sesión (lo local no se borra: la app sigue en modo local). */
+export async function signOutSession(): Promise<void> {
+  const a = authOrNull()
+  if (!a) throw new Error('backend/not-configured')
+  await firebaseSignOut(a)
+}
+
+/** Enviar el email de «he olvidado la contraseña». */
+export async function sendResetEmail(email: string): Promise<void> {
+  const a = authOrNull()
+  if (!a) throw new Error('backend/not-configured')
+  await sendPasswordResetEmail(a, email.trim())
+}
+
+/** Cambiar la contraseña del usuario de la sesión. */
+export async function changePassword(newPassword: string): Promise<void> {
+  const user = authUser.value
+  if (!user) throw new Error('auth/no-user')
+  await updatePassword(user, newPassword)
+}
+
+/**
+ * Error de Firebase → clave i18n `backend.err.*`. Lo que no se reconoce
+ * cae en la genérica: nunca se enseña un código crudo en pantalla.
+ */
+export function authErrorKey(error: unknown): string {
+  const code =
+    typeof error === 'object' && error && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : ''
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'backend.err.invalidEmail'
+    case 'auth/email-already-in-use':
+      return 'backend.err.emailInUse'
+    case 'auth/weak-password':
+      return 'backend.err.weakPassword'
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'backend.err.badCredentials'
+    case 'auth/popup-closed-by-user':
+      return 'backend.err.popupClosed'
+    case 'auth/popup-blocked':
+      return 'backend.err.popupBlocked'
+    case 'auth/network-request-failed':
+      return 'backend.err.network'
+    case 'auth/too-many-requests':
+      return 'backend.err.tooMany'
+    case 'auth/requires-recent-login':
+      return 'backend.err.recentLogin'
+    case 'backend/not-configured':
+      return 'backend.notConfigured'
+    case 'auth/no-user':
+      return 'backend.err.noUser'
+    default:
+      return 'backend.err.generic'
+  }
+}

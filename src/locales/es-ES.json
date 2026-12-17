@@ -6,7 +6,8 @@
     "close": "Cerrar",
     "soon": "En construcción",
     "skipContent": "Saltar al contenido",
-    "backToTop": "Volver arriba"
+    "backToTop": "Volver arriba",
+    "cancel": "Cancelar"
   },
   "nav": {
     "label": "Navegación principal",
@@ -19,7 +20,49 @@
     "aprendizaje": "Aprendizaje",
     "acerca": "Acerca de",
     "advertencias": "Advertencias",
-    "configuracion": "Configuración"
+    "configuracion": "Configuración",
+    "cuenta": "Mi cuenta"
+  },
+  "backend": {
+    "title": "Mi cuenta",
+    "lead": "Entra o crea tu cuenta para guardar y sincronizar tus informes en todos tus dispositivos.",
+    "notConfigured": "El backend todavía no está configurado en esta copia: copia .env.example a .env.local con los datos de tu proyecto de Firebase y reinicia el servidor.",
+    "loading": "Cargando…",
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "email": "Correo electrónico",
+    "emailPh": "tu{'@'}correo.com",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "passPh": "Mínimo 6 caracteres",
+    "showPass": "Mostrar contraseña",
+    "hidePass": "Ocultar contraseña",
+    "enter": "Entrar",
+    "create": "Crear cuenta",
+    "google": "Continuar con Google",
+    "or": "o",
+    "forgot": "He olvidado la contraseña",
+    "resetSend": "Enviar email de recuperación",
+    "resetSent": "Te hemos enviado un email para cambiar la contraseña.",
+    "back": "Volver a iniciar sesión",
+    "changePass": "Cambiar contraseña",
+    "addPass": "Añadir contraseña de la web",
+    "passHint": "Es tu contraseña para entrar en esta web: no toca tu cuenta de Google ni su contraseña.",
+    "passChanged": "Contraseña actualizada.",
+    "logout": "Cerrar sesión",
+    "err": {
+      "invalidEmail": "El correo no tiene un formato válido.",
+      "emailInUse": "Ese correo ya tiene una cuenta.",
+      "weakPassword": "La contraseña es demasiado corta: mínimo 6 caracteres.",
+      "badCredentials": "Correo o contraseña incorrectos.",
+      "popupClosed": "Se cerró la ventana de Google antes de terminar.",
+      "popupBlocked": "El navegador bloqueó la ventana de Google: permite las ventanas emergentes.",
+      "network": "Sin conexión con el servidor: inténtalo otra vez.",
+      "tooMany": "Demasiados intentos: espera un momento y prueba.",
+      "recentLogin": "Por seguridad, vuelve a iniciar sesión para hacer esto.",
+      "noUser": "No hay sesión iniciada.",
+      "generic": "Algo ha fallado: inténtalo otra vez."
+    }
   },
   "theme": {
     "label": "Tema",
