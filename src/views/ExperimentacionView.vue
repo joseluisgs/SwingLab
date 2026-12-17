@@ -17,6 +17,7 @@ import ExperimentComparisonPanel from '@/components/experiment/ExperimentCompari
 import ReportData from '@/components/analysis/ReportData.vue'
 import { buildReport, type AnalysisReport } from '@/services/analysis/report'
 import { readLast, saveNamed, writeLast } from '@/services/experiment/store'
+import { saveNamed as saveAnalysisNamed } from '@/services/analysis/store'
 import { formatBalance } from '@/services/physics/units'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
 import { pickRacquet } from '@/services/analysis/fromCatalog'
@@ -104,6 +105,15 @@ function loadNamed(next: AnalysisInput): void {
   scanError.value = false
   tab.value = 'weights'
   scrollToTop()
+}
+
+/**
+ * «Actualizar» en la lista de ANÁLISIS que hay en esta pantalla: guarda la
+ * ficha actual con ese nombre (el de análisis reemplaza por nombre, no
+ * duplica). La lista de experimentos va por `saveExperiment`.
+ */
+function updateAnalysis(name: string): void {
+  saveAnalysisNamed(name, base.value)
 }
 
 /** Rellena la ficha con una raqueta del catálogo (badge «De serie»). */
@@ -522,7 +532,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
         <p class="sl-exp__scanHint">{{ t('analysis.scan.hint') }}</p>
         <QrScanner @scan="onScan" />
       </div>
-      <SavedList @load="loadNamed" />
+      <SavedList @load="loadNamed" @update="updateAnalysis" />
     </template>
 
     <!-- ======================= pestaña: pesos ======================= -->
@@ -578,6 +588,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
           title-key="experiment.save.list"
           empty-key="experiment.save.empty"
           @load-experiment="loadExperiment"
+          @update="saveExperiment"
         />
       </div>
     </template>
