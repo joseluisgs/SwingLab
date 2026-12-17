@@ -1,5 +1,5 @@
 import { readSetting, writeSetting } from '@/services/storage/local'
-import type { MatchZone, MatchingPin } from '@/services/matching/matching'
+import type { MatchZone, MatchingAddition, MatchingPin } from '@/services/matching/matching'
 import type { RacquetRef } from '@/services/racqix'
 
 /**
@@ -115,7 +115,15 @@ export interface MatchingSaved {
   at: string
   racquets: SavedRacquet[]
   config: SavedConfig
+  /**
+   * Retoques del plan (T8): piezas movidas o cambiadas a mano, por plan y
+   * raqueta. Lo opcional, opcional: sin esto el snapshot es el de antes.
+   */
+  edits?: MatchingEdits
 }
+
+/** `plan-1` → raqueta → piezas del motor retocadas a mano. */
+export type MatchingEdits = Record<string, Record<string, MatchingAddition[]>>
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -156,6 +164,31 @@ function isPinList(value: unknown): boolean {
   if (value === undefined) return true
   if (!Array.isArray(value)) return false
   return value.every((p) => isObject(p) && isNum(p.massG) && isNum(p.xCm))
+}
+
+/** ¿Es una pieza válida (zona, posición y masa)? */
+function isPiece(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    ZONE_IDS.includes(value.zone as string) &&
+    isNum(value.xCm) &&
+    isNum(value.rCm) &&
+    isNum(value.massG)
+  )
+}
+
+/**
+ * ¿Es un mapa de retoques válido? Lo ausente también vale. Si viene roto,
+ * se descarta SOLO el retoque: el lote y la configuración siguen valiendo.
+ */
+function isEdits(value: unknown): value is MatchingEdits | undefined {
+  if (value === undefined) return true
+  if (!isObject(value)) return false
+  return Object.values(value).every(
+    (porRaqueta) =>
+      isObject(porRaqueta) &&
+      Object.values(porRaqueta).every((piezas) => Array.isArray(piezas) && piezas.every(isPiece)),
+  )
 }
 
 /** ¿Tiene la forma de una ficha del catálogo (lo opcional, opcional)? */
@@ -224,6 +257,8 @@ export function parseMatching(raw: string): MatchingSaved | null {
   if (!isNullableNum(c.limitSw) || !isNullableNum(c.limitTw)) return null
   // ausente = nada vetado (snapshots antiguos y copias previas)
   if (c.bannedZones !== undefined && !isZoneList(c.bannedZones)) return null
+  // retoques rotos: se caen ellos, no el snapshot entero
+  const edits = isEdits(data.edits) ? (data.edits as MatchingEdits | undefined) : undefined
 
   // `null` y ausente dicen lo mismo («sin ese dato»): se normaliza aquí
   // para que la pantalla pueda mirar `!== undefined` sin sorpresas.
@@ -237,6 +272,7 @@ export function parseMatching(raw: string): MatchingSaved | null {
   return {
     at: data.at,
     racquets,
+    ...(edits ? { edits } : {}),
     config: {
       ...(c as unknown as SavedConfig),
       mode,

@@ -285,8 +285,9 @@
           "needIncluded": "Marca al menos una raqueta del lote para calcular.",
           "wStar": "Peso común (ley de mínimos)",
           "target": "Objetivo elegido",
-          "bottleneck": "Peso común impuesto por",
-          "bottleneckTip": "La raqueta que fija el peso común (W*) y la métrica que la está limitando.",
+          "bottleneck": "Quién fija el peso común",
+          "bottleneckBy": "Limitado por {metric}",
+          "bottleneckTip": "La raqueta que más masa necesita para llegar al objetivo: ella sube el peso común (W*) y esa es la métrica que la está frenando.",
           "needs": "Masa que le falta a cada raqueta",
           "onlyTargetNote": "Modo «Solo objetivo»: solo se calcula el peso común y la masa que le falta a cada una. Para ver dónde va cada gramo y el esquema de cada raqueta, elige «Con plan» arriba."
         },
@@ -334,7 +335,16 @@
           "deltaOff": "fuera de la tolerancia",
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
-          "summaryTip": "Masa total a añadir en el set, cuántas piezas son y cuántas van en el aro."
+          "summaryTip": "Masa total a añadir en el set, cuántas piezas son y cuántas van en el aro.",
+          "edit": "Retocar el plan",
+          "editDone": "Hecho",
+          "editNote": "Los retoques son de esta sesión: no viajan en el enlace ni se guardan con el informe, y si cambias el lote el plan vuelve a proponerse.",
+          "addPiece": "Añadir pieza",
+          "zoneAria": "Posición de la pieza",
+          "massAria": "Masa de la pieza en gramos",
+          "posCm": "Posición (cm)",
+          "delPiece": "Quitar pieza",
+          "zoneVetoed": "Zona vetada: quítala de las zonas vetadas para poder elegirla."
         },
         "save": {
           "title": "Guardar y compartir",

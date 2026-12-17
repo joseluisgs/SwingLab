@@ -285,8 +285,9 @@
           "needIncluded": "Tick at least one racquet in the lot to calculate.",
           "wStar": "Common weight (law of minima)",
           "target": "Chosen target",
-          "bottleneck": "Common weight set by",
-          "bottleneckTip": "The racquet that sets the common weight (W*) and the metric holding it back.",
+          "bottleneck": "Who sets the common weight",
+          "bottleneckBy": "Held back by {metric}",
+          "bottleneckTip": "The racquet that needs the most mass to reach the target: it raises the common weight (W*) and that is the metric holding it back.",
           "needs": "Mass each racquet is missing",
           "onlyTargetNote": "Target only mode: only the common weight and how much each racquet is missing are worked out. To see where every gram goes and each racquet's scheme, pick “With a plan” above."
         },
@@ -334,7 +335,16 @@
           "deltaOff": "outside tolerance",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
-          "summaryTip": "Total mass to add to the set, how many pieces and how many go on the hoop."
+          "summaryTip": "Total mass to add to the set, how many pieces and how many go on the hoop.",
+          "edit": "Edit plan",
+          "editDone": "Done",
+          "editNote": "Tweaks are for this session: they do not travel in the link or get saved with the report, and if you change the lot the plan is proposed again.",
+          "addPiece": "Add piece",
+          "zoneAria": "Piece position",
+          "massAria": "Piece mass in grams",
+          "posCm": "Position (cm)",
+          "delPiece": "Remove piece",
+          "zoneVetoed": "Banned zone: remove it from the banned zones to pick it."
         },
         "save": {
           "title": "Save and share",

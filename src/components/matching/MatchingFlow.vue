@@ -6,6 +6,7 @@ import {
   faCheck,
   faCopy,
   faPen,
+  faPlus,
   faTrash,
   faWeightHanging,
   faXmark,
@@ -17,15 +18,17 @@ import MassDot from '@/components/lab/MassDot.vue'
 import QrPanel from '@/components/analysis/QrPanel.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
-import { isPaired } from '@/services/experiment/compute'
+import { isPaired, lateralRAt } from '@/services/experiment/compute'
 import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
 import {
+  afterOf,
   applyPins,
   MATCH_ZONES,
   pinAddition,
   solveMatching,
   studySw,
+  zoneOfCm,
 } from '@/services/matching/matching'
 import type {
   LotRacquet,
@@ -44,7 +47,12 @@ import {
   saveNamedMatching,
   writeMatching,
 } from '@/services/matching/matchingStore'
-import type { MatchingSaved, SavedConfig, SavedRacquet } from '@/services/matching/matchingStore'
+import type {
+  MatchingEdits,
+  MatchingSaved,
+  SavedConfig,
+  SavedRacquet,
+} from '@/services/matching/matchingStore'
 import { decodeMatching, matchingPayloadFromSearch, matchingUrl } from '@/services/matching/codec'
 import { racquetRefOf, type RacquetEntry, type RacquetRef } from '@/services/racqix'
 
@@ -511,27 +519,205 @@ const nameById = computed(() => new Map(racquets.value.map((r) => [r.id, nameOf(
 
 const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find((r) => r.id === id)
 
+/* --------------------------- retoque del plan (T8) -------------------- */
+
 /**
- * Planes con la masa fija delante: las piezas que ya ha decidido el
- * técnico se listan y se pintan con las demás, y los totales las cuentan.
+ * Piezas del motor (sin las fijas) que el técnico ha retocado, por plan y
+ * raqueta. Los retoques son de esta sesión: si el motor propone otra cosa
+ * (lote o ajustes nuevos) se vacían, porque lo retocado ya no es un
+ * reparto válido para ese nuevo resultado — así se dice también en
+ * pantalla (`plan.editNote`).
+ */
+const edits = ref<MatchingEdits>(
+  // los retoques guardados se montan con el lote (el watch del motor solo
+  // se vacía ante un cambio real del usuario)
+  saved?.edits ?? {},
+)
+/** Plan que se está retocando ahora (su id; vacío = ninguno). */
+const editPlanId = ref('')
+/** Retoques que acaban de llegar de un snapshot: se montan al calcular. */
+const pendientes = ref<MatchingEdits | undefined>(undefined)
+
+/** Un cambio del motor (lote, objetivo, tolerancias…) deja el retoque viejo. */
+watch(result, () => {
+  if (pendientes.value) {
+    // viene de un guardado o de un enlace: se respeta lo que trae
+    edits.value = pendientes.value
+    pendientes.value = undefined
+    return
+  }
+  edits.value = {}
+  editPlanId.value = ''
+})
+
+/** Piezas retocadas de esa raqueta en ese plan (vacío = lo propuso el motor). */
+function editedOf(planId: string, racquetId: string): MatchingAddition[] | undefined {
+  return edits.value[planId]?.[racquetId]
+}
+
+/** Índice dentro de las piezas del motor: en pantalla van tras las fijas. */
+function motorIndex(rp: RacquetPlan, k: number): number {
+  return k - pinCount(rp.racquetId)
+}
+
+/**
+ * Planes con la masa fija delante, y con el retoque encima si hay: las
+ * piezas que ya ha decidido el técnico se listan y se pintan con las
+ * demás, los totales las cuentan, y un «después» retocado se vuelve a
+ * calcular con `afterOf` (las MISMAS fórmulas del motor).
  */
 const plans = computed<MatchingPlan[]>(() => {
   const out: MatchingPlan[] = []
+  const lot = new Map(lotOf().map((r) => [r.id, r]))
   for (const p of result.value?.plans ?? []) {
-    let total = p.totalAddedG
-    let pieces = p.pieces
-    let hoop = p.hoopPieces
+    let total = 0
+    let pieces = 0
+    let hoop = 0
     const perRacquet = p.perRacquet.map((rp) => {
       const fijas = pinsOf(rp.racquetId)
-      total += fijas.reduce((s, a) => s + a.massG, 0)
-      pieces += fijas.length
-      hoop += fijas.filter((a) => a.zone === 'wide' || a.zone === 'head').length
-      return { ...rp, additions: [...fijas, ...rp.additions] }
+      const tocado = editedOf(p.id, rp.racquetId)
+      const motor = tocado ?? rp.additions
+      const all = [...fijas, ...motor]
+      const base = lot.get(rp.racquetId)
+      const after = tocado && base ? afterOf(base, all) : rp.after
+      total += all.reduce((s, a) => s + a.massG, 0)
+      pieces += all.length
+      hoop += all.filter((a) => a.zone === 'wide' || a.zone === 'head').length
+      return { ...rp, additions: all, after }
     })
     out.push({ ...p, totalAddedG: total, pieces, hoopPieces: hoop, perRacquet })
   }
   return out
 })
+
+/** Abre o cierra el retoque de un plan; al abrir, copia sus piezas. */
+function toggleEdit(plan: MatchingPlan): void {
+  if (editPlanId.value === plan.id) {
+    editPlanId.value = ''
+    return
+  }
+  editPlanId.value = plan.id
+  if (edits.value[plan.id]) return
+  const copia: Record<string, MatchingAddition[]> = {}
+  for (const rp of plan.perRacquet) {
+    copia[rp.racquetId] = rp.additions.slice(pinCount(rp.racquetId)).map((a) => ({ ...a }))
+  }
+  edits.value = { ...edits.value, [plan.id]: copia }
+}
+
+/** Masa para el campo: redondeada al paso, sin restos de coma flotante. */
+function massInput(value: number): string {
+  const paso = cfg.stepG > 0 ? cfg.stepG : 0.1
+  const dec = paso >= 1 ? 0 : paso >= 0.1 ? 1 : 2
+  return (Math.round(value / paso) * paso).toFixed(dec)
+}
+
+/** Posición para el campo: un decimal, como el resto de la pantalla. */
+function cmInput(value: number): string {
+  return (Math.round(value * 10) / 10).toFixed(1)
+}
+
+/**
+ * Posición libre en cm desde la base del mango: la zona sale sola de la
+ * posición (mismo criterio que el motor) y el lateral lo da `lateralRAt`,
+ * igual que en la masa fija.
+ */
+function setPieceCm(plan: MatchingPlan, rp: RacquetPlan, k: number, ev: Event): void {
+  const el = ev.target as HTMLInputElement
+  const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
+  if (!pieza) return
+  const v = Number(el.value)
+  if (!Number.isFinite(v) || v < 0 || v > 68.5) {
+    el.value = cmInput(pieza.xCm)
+    return
+  }
+  const x = Math.round(v * 10) / 10
+  pieza.xCm = x
+  pieza.zone = zoneOfCm(x)
+  pieza.rCm = lateralRAt(x)
+  el.value = cmInput(x)
+}
+
+/** Masa de una pieza: al paso del formulario; un 0 o basura no la cambia. */
+function setPieceMass(plan: MatchingPlan, rp: RacquetPlan, k: number, ev: Event): void {
+  const el = ev.target as HTMLInputElement
+  const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
+  if (!pieza) return
+  const paso = cfg.stepG > 0 ? cfg.stepG : 0.1
+  const v = Number(el.value)
+  if (!Number.isFinite(v) || v <= 0) {
+    el.value = String(pieza.massG) // se vuelve a pintar lo que había
+    return
+  }
+  const masa = Math.round(Math.max(paso, v) / paso) * paso
+  pieza.massG = Math.round(masa * 1000) / 1000 // sin restos de coma flotante
+  el.value = String(pieza.massG) // el paso redondeado, visible en el campo
+}
+
+/** Mueve una pieza a otra zona: con la posición y el lateral de esa zona. */
+function movePiece(plan: MatchingPlan, rp: RacquetPlan, k: number, zoneId: MatchZone['id']): void {
+  const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
+  const z = MATCH_ZONES.find((x) => x.id === zoneId)
+  if (!pieza || !z) return
+  pieza.zone = z.id
+  pieza.xCm = z.xCm
+  pieza.rCm = lateralRAt(z.xCm)
+}
+
+/** Quita una pieza retocada. */
+function removePiece(plan: MatchingPlan, rp: RacquetPlan, k: number): void {
+  const arr = editedOf(plan.id, rp.racquetId)
+  const i = motorIndex(rp, k)
+  if (arr && i >= 0) arr.splice(i, 1)
+}
+
+/** Añade una pieza: en la primera zona sin vetar, con la masa de la primera. */
+function addPiece(plan: MatchingPlan, rp: RacquetPlan): void {
+  const arr = editedOf(plan.id, rp.racquetId)
+  if (!arr) return
+  const z = MATCH_ZONES.find((x) => !cfg.bannedZones.includes(x.id)) ?? MATCH_ZONES[0]
+  if (!z) return
+  const paso = cfg.stepG > 0 ? cfg.stepG : 0.1
+  arr.push({
+    zone: z.id,
+    xCm: z.xCm,
+    rCm: lateralRAt(z.xCm),
+    massG: arr[0]?.massG ?? paso,
+  })
+}
+
+/**
+ * Techos que el retoque ha hecho saltar: se dicen mientras se edita, con
+ * los mismos mensajes que los avisos del motor (nada queda sin decir).
+ */
+function editWarnings(plan: MatchingPlan): string[] {
+  if (editPlanId.value !== plan.id) return []
+  const out: string[] = []
+  const aviso = (lim: number | undefined, value: number, code: string, racquetId: string): void => {
+    if (lim === undefined) return
+    out.push(
+      t(`sections.igualacion.flow.warn.${code}`, {
+        racquet: nameById.value.get(racquetId) ?? racquetId,
+        value: fmt(value, 1),
+        limit: fmt(lim, 1),
+      }),
+    )
+  }
+  const w = techo(cfg.limitWeightG)
+  const b = techo(cfg.limitBalanceCm)
+  const s = techo(cfg.limitSw)
+  const tw = cfg.pro ? techo(cfg.limitTw) : undefined
+  for (const rp of plan.perRacquet) {
+    if (w !== undefined && rp.after.weightG > w)
+      aviso(w, rp.after.weightG, 'limit.weight', rp.racquetId)
+    if (b !== undefined && rp.after.balanceCm > b)
+      aviso(b, rp.after.balanceCm, 'limit.balance', rp.racquetId)
+    if (s !== undefined && rp.after.sw > s) aviso(s, rp.after.sw, 'limit.sw', rp.racquetId)
+    if (tw !== undefined && (rp.after.tw ?? 0) > tw)
+      aviso(tw, rp.after.tw ?? 0, 'limit.tw', rp.racquetId)
+  }
+  return out
+}
 
 /** Tolerancia de balance o de SW puesta a 0: no hay red de seguridad. */
 const sinRed = computed(() => cfg.tolBalanceMm === 0 || cfg.tolSw === 0)
@@ -678,12 +864,13 @@ const savedTick = ref(0)
 /** El enlace `?m=` que se abrió no decodifica: se dice en pantalla. */
 const shareError = ref(false)
 
-/** Snapshot completo de lo que hay en pantalla. */
+/** Snapshot completo de lo que hay en pantalla (lote, config y retoques). */
 function snapshotOf(): MatchingSaved {
   return {
     at: new Date().toISOString(),
     racquets: [...racquets.value],
     config: { ...cfg },
+    ...(Object.keys(edits.value).length ? { edits: edits.value } : {}),
   }
 }
 
@@ -708,6 +895,9 @@ function saveMatching(name: string): void {
  * campos vacíos).
  */
 function applySnapshot(snap: MatchingSaved): void {
+  // los retoques viajan en el snapshot: se cargan DESPUÉS de montar el
+  // lote, porque al cambiar este el watch del motor los vaciaría
+  pendientes.value = snap.edits ?? {}
   racquets.value = [...snap.racquets]
   Object.assign(cfg, defaultConfig(), snap.config)
   seq = racquets.value.reduce((m, r) => Math.max(m, Number(r.id.replace(/\D/g, '')) || 0), 0)
@@ -1581,8 +1771,14 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             <span class="sl-mch__label">{{ t('sections.igualacion.flow.result.bottleneck') }}</span>
             <strong class="sl-mch__big">
               {{ nameById.get(result.bottleneck.racquetId) ?? result.bottleneck.racquetId }}
-              · {{ t(metricKey(result.bottleneck.metric)) }}
             </strong>
+            <span class="sl-mch__small">
+              {{
+                t('sections.igualacion.flow.result.bottleneckBy', {
+                  metric: t(metricKey(result.bottleneck.metric)),
+                })
+              }}
+            </span>
           </div>
         </div>
 
@@ -1632,6 +1828,28 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             </summary>
 
             <div class="sl-mch__planBody">
+              <!-- retoque a mano (T8): el botón, lo que no se guarda y los
+                   techos que el retoque haya hecho saltar -->
+              <div class="sl-mch__planTools">
+                <button
+                  type="button"
+                  class="sl-btn"
+                  :class="editPlanId === plan.id ? 'sl-btn--primary' : 'sl-btn--ghost'"
+                  @click="toggleEdit(plan)"
+                >
+                  {{
+                    t(
+                      editPlanId === plan.id
+                        ? 'sections.igualacion.flow.plan.editDone'
+                        : 'sections.igualacion.flow.plan.edit',
+                    )
+                  }}
+                </button>
+              </div>
+              <ul v-if="editWarnings(plan).length" class="sl-mch__warns">
+                <li v-for="w in editWarnings(plan)" :key="w" role="alert">{{ w }}</li>
+              </ul>
+
               <div v-for="rp in plan.perRacquet" :key="rp.racquetId" class="sl-mch__rp">
                 <p class="sl-mch__name">{{ nameById.get(rp.racquetId) ?? rp.racquetId }}</p>
 
@@ -1696,18 +1914,110 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                 </div>
 
                 <ul class="sl-mch__adds">
-                  <li v-for="(a, k) in rp.additions" :key="k">
-                    <span>{{ t(zoneKey(a.zone)) }}</span>
-                    <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
-                    <span v-if="k < pinCount(rp.racquetId)" class="sl-mch__pinTag">
-                      {{ t('sections.igualacion.flow.lot.pinned') }}
-                    </span>
-                    <span class="sl-mch__small">
-                      <template v-if="isPaired(a)">
-                        {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
-                      </template>
-                      <template v-else>{{ t('sections.igualacion.flow.plan.axis') }}</template>
-                    </span>
+                  <li
+                    v-for="(a, k) in rp.additions"
+                    :key="k"
+                    :class="
+                      editPlanId === plan.id && k >= pinCount(rp.racquetId)
+                        ? 'sl-mch__pieceEdit'
+                        : ''
+                    "
+                  >
+                    <!-- masa fija: intocable aquí, ya tiene su editor en el lote -->
+                    <template v-if="editPlanId !== plan.id || k < pinCount(rp.racquetId)">
+                      <span>{{ t(zoneKey(a.zone)) }}</span>
+                      <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
+                      <span v-if="k < pinCount(rp.racquetId)" class="sl-mch__pinTag">
+                        {{ t('sections.igualacion.flow.lot.pinned') }}
+                      </span>
+                      <span class="sl-mch__small">
+                        <template v-if="isPaired(a)">
+                          {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
+                        </template>
+                        <template v-else>{{ t('sections.igualacion.flow.plan.axis') }}</template>
+                      </span>
+                    </template>
+
+                    <!-- retocable (T8): mismo dibujo que la masa fija —
+                         campo con etiqueta, posición (con libre en cm) y
+                         la papelera al final -->
+                    <template v-else>
+                      <label class="sl-mch__field">
+                        <span class="sl-mch__label">
+                          {{ t('sections.igualacion.flow.lot.pinMass') }}
+                        </span>
+                        <input
+                          class="sl-mch__input"
+                          type="number"
+                          inputmode="decimal"
+                          :min="cfg.stepG"
+                          :step="cfg.stepG"
+                          :value="massInput(a.massG)"
+                          @change="setPieceMass(plan, rp, k, $event)"
+                        />
+                      </label>
+                      <label class="sl-mch__field">
+                        <span class="sl-mch__label">
+                          {{ t('sections.igualacion.flow.lot.pinPos') }}
+                        </span>
+                        <select
+                          class="sl-mch__input"
+                          :value="a.zone"
+                          @change="
+                            movePiece(
+                              plan,
+                              rp,
+                              k,
+                              ($event.target as HTMLSelectElement).value as MatchZone['id'],
+                            )
+                          "
+                        >
+                          <option
+                            v-for="z in MATCH_ZONES"
+                            :key="z.id"
+                            :value="z.id"
+                            :disabled="cfg.bannedZones.includes(z.id)"
+                            :title="
+                              cfg.bannedZones.includes(z.id)
+                                ? t('sections.igualacion.flow.plan.zoneVetoed')
+                                : ''
+                            "
+                          >
+                            {{ t(zoneKey(z.id)) }}
+                          </option>
+                        </select>
+                      </label>
+                      <label class="sl-mch__field">
+                        <span class="sl-mch__label">
+                          {{ t('sections.igualacion.flow.plan.posCm') }}
+                        </span>
+                        <input
+                          class="sl-mch__input"
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          max="68.5"
+                          step="0.1"
+                          :value="cmInput(a.xCm)"
+                          @change="setPieceCm(plan, rp, k, $event)"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        class="sl-mch__icon"
+                        :aria-label="t('sections.igualacion.flow.plan.delPiece')"
+                        :title="t('sections.igualacion.flow.plan.delPiece')"
+                        @click="removePiece(plan, rp, k)"
+                      >
+                        <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
+                      </button>
+                    </template>
+                  </li>
+                  <li v-if="editPlanId === plan.id" class="sl-mch__addRow">
+                    <button type="button" class="sl-btn sl-btn--ghost" @click="addPiece(plan, rp)">
+                      <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
+                      {{ t('sections.igualacion.flow.plan.addPiece') }}
+                    </button>
                   </li>
                 </ul>
 
@@ -2406,6 +2716,47 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   display: grid;
   gap: var(--sl-space-3);
   margin-top: var(--sl-space-3);
+}
+
+/* Retoque del plan (T8): el botón; la fila de piezas usa el mismo
+   dibujo que la masa fija (campos con etiqueta + icono). */
+.sl-mch__planTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2);
+}
+
+/* Pieza retocable: tres campos iguales y la papelera al final, todo en
+   la misma línea de base (rejilla: las columnas cuadran entre filas). */
+.sl-mch__adds li.sl-mch__pieceEdit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--sl-space-3);
+  width: 100%;
+  padding: var(--sl-space-2) var(--sl-space-3);
+  border-radius: var(--sl-radius-md);
+}
+
+.sl-mch__pieceEdit .sl-mch__field {
+  min-width: 0;
+}
+
+.sl-mch__pieceEdit .sl-mch__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sl-mch__pieceEdit .sl-mch__icon {
+  margin-bottom: 6px;
+}
+
+/* «Añadir pieza»: sin píldora, pegada a la izquierda. */
+.sl-mch__adds li.sl-mch__addRow {
+  padding: 0;
+  border: 0;
 }
 
 .sl-mch__planTitle {

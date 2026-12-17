@@ -72,7 +72,8 @@ export interface MatchingPin {
 }
 
 /** Zona del catálogo que contiene una posición: la que queda ocupada. */
-function zoneOfCm(xCm: number): MatchZone['id'] {
+/** Zona a la que pertenece una posición (para la posición libre). */
+export function zoneOfCm(xCm: number): MatchZone['id'] {
   if (xCm < 19) return 'handle'
   if (xCm < 33) return 'throat'
   if (xCm < 60) return 'wide'
@@ -175,8 +176,7 @@ export interface MatchingOptions {
   igualacion?: 'exacta' | 'tolerancia'
 }
 
-/** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */
-export interface MatchZone {
+/** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */ export interface MatchZone {
   id: 'handle' | 'throat' | 'wide' | 'head'
   /** Posición desde la base del puño, en cm (dentro de `POS_RULE`). */
   xCm: number
@@ -528,8 +528,13 @@ function solutionsOf(
 
 /* --------------------------- motor de cálculo --------------------------- */
 
-/** Estado final con LAS MISMAS fórmulas que la app (verificación real). */
-function afterOf(rq: LotRacquet, additions: readonly MatchingAddition[]): AfterState {
+/**
+ * Estado final con LAS MISMAS fórmulas que la app (verificación real).
+ *
+ * Exportado para el retoque a mano del plan (T8): la pantalla cambia piezas
+ * y vuelve a calcular el «después» con esto, nunca con fórmulas paralelas.
+ */
+export function afterOf(rq: LotRacquet, additions: readonly MatchingAddition[]): AfterState {
   const placements: MassPlacement[] = additions.map((a) => ({
     massG: a.massG,
     positionCm: a.xCm,
