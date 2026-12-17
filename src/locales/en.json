@@ -274,7 +274,7 @@
         },
         "zones": {
           "title": "Banned zones",
-          "lead": "No mass goes here: the engine spreads the rest outside that zone. All four are allowed by default; if banning one leaves no distribution, the result says so.",
+          "lead": "No mass goes here: the engine spreads the rest outside that zone. All five are allowed by default; if banning one leaves no distribution, the result says so.",
           "tip": "{zone}: no mass here; the rest is spread across the other zones."
         },
         "limits": {
@@ -327,6 +327,7 @@
           "handle": "Handle",
           "throat": "Throat",
           "wide": "9/3",
+          "shoulder": "10/2",
           "head": "12"
         },
         "plan": {
@@ -343,6 +344,7 @@
           "deltaOff": "outside tolerance",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
+          "dragHint": "Drag a piece to move it along the racquet; position, zone and the after state recalculate on their own. Arrow keys move 0.1 cm (1 cm with shift).",
           "summaryTip": "Total mass to add to the set, how many pieces, how many go on the hoop and how far from the throat the mass sits on average.",
           "order": "Sort plans by",
           "orderPolar": "Polarization (distance from the throat)",

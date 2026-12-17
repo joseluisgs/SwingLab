@@ -220,6 +220,83 @@ a {
     display: none !important;
   }
 
+  /* Papel A4 con el MISMO margen en todos los informes (el de cada
+     informe puede repetirlo, pero nunca contradecirlo). */
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* Salto de página limpio: un título nunca queda solo al final de la
+     página, y las tablas repiten su cabecera en la que sigue. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  p,
+  li,
+  dt,
+  dd {
+    orphans: 3;
+    widows: 3;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  figure {
+    break-inside: avoid;
+  }
+
+  /* Ningún control va al papel: los botones son de pantalla. */
+  button {
+    display: none !important;
+  }
+
+  /* Las tarjetas y el escenario de la raqueta, enteros: una tarjeta que
+     quepa en una página no se parte a la mitad (si no cabe, el navegador
+     la parte igual — la preferencia es preferencia). */
+  .sl-card,
+  .sl-stage {
+    break-inside: avoid;
+  }
+
+  /* Nada recortado: en papel no hay scroll que valga — las tablas y las
+     fórmulas se abren a su ancho de página. */
+  .sl-mch__tableWrap,
+  .sl-cmp__tableWrap,
+  .sl-formula {
+    overflow: visible !important;
+  }
+
+  /* Los gráficos nunca a medias: caben en una página o empiezan otra. */
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  /* Modales (aviso de primera visita, visor de foto, cajón de menú) y
+     buscadores: nunca van al papel. */
+  .sl-notice,
+  .sl-photo__overlay,
+  .sl-drawer,
+  .sl-search {
+    display: none !important;
+  }
+
+  input[type='text'],
+  input[type='search'] {
+    display: none !important;
+  }
+
   /* Papel siempre blanco y sin animaciones: al conmutar a `print` el fondo
      del body cambia de tema (oscuro → claro) y con la transición de 260 ms
      la impresión puede pillar el color a medias y salir una página gris o

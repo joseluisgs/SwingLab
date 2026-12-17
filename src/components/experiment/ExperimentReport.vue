@@ -536,4 +536,21 @@ const summary = useExperimentSummary(() => props.comparison)
   color: var(--sl-text-mute);
   text-decoration: line-through;
 }
+
+/* --------------------------- impresión ---------------------------
+   El informe de experimentación va por secciones enteras: ni la receta
+   ni el dibujo se parten a caballo de dos páginas, y el rótulo nunca
+   queda solo al final de una. */
+@media print {
+  .sl-exprep__head {
+    break-after: avoid;
+  }
+
+  .sl-exprep__sec,
+  .sl-exprep__bars,
+  .sl-readouts,
+  .sl-exprep__summary {
+    break-inside: avoid;
+  }
+}
 </style>

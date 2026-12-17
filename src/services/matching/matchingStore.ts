@@ -161,7 +161,7 @@ function isStr(value: unknown): value is string {
 }
 
 /** Identificadores de zona que sabe el motor. */
-const ZONE_IDS: readonly string[] = ['handle', 'throat', 'wide', 'head']
+const ZONE_IDS: readonly string[] = ['handle', 'throat', 'wide', 'shoulder', 'head']
 
 /** ¿Es una lista de zonas válida? Lo ausente también vale (= nada vetado). */
 function isZoneList(value: unknown): boolean {

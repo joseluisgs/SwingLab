@@ -17,13 +17,14 @@ import RacquetArt from '@/components/lab/RacquetArt.vue'
 import MassDot from '@/components/lab/MassDot.vue'
 import QrPanel from '@/components/analysis/QrPanel.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
-import { RACQUET, cmToX, lateralToY } from '@/components/lab/racquet'
+import { RACQUET, cmToX, lateralToY, SVG_PER_CM } from '@/components/lab/racquet'
 import { isPaired, lateralRAt } from '@/services/experiment/compute'
 import { useSettingsStore } from '@/stores/settings'
 import { useRacquetsStore } from '@/stores/racquets'
 import {
   afterOf,
   applyPins,
+  isHoopZone,
   MATCH_ZONES,
   neckCmOf,
   pinAddition,
@@ -115,7 +116,7 @@ const UNIT_ST = ' kg·cm²'
 /** Los dos modos de reparto: solo objetivo · con plan (T1, unificados). */
 const MODES = ['none', 'live'] as const
 /** Las cuatro zonas de adhesión, para los interruptores de zona vetada. */
-const ZONES: readonly MatchZone['id'][] = ['handle', 'throat', 'wide', 'head']
+const ZONES: readonly MatchZone['id'][] = ['handle', 'throat', 'wide', 'shoulder', 'head']
 /** Los dos modos de igualación: exacta · dentro de la tolerancia. */
 const IGUALACION: readonly SavedConfig['igualacion'][] = ['exacta', 'tolerancia']
 /** Los tres modos de objetivo (doc 23 §2, FR-3). */
@@ -583,7 +584,7 @@ const plans = computed<MatchingPlan[]>(() => {
       const after = tocado && base ? afterOf(base, all) : rp.after
       total += all.reduce((s, a) => s + a.massG, 0)
       pieces += all.length
-      hoop += all.filter((a) => a.zone === 'wide' || a.zone === 'head').length
+      hoop += all.filter((a) => isHoopZone(a.zone)).length
       return { ...rp, additions: all, after }
     })
     out.push({
@@ -653,10 +654,20 @@ function cmInput(value: number): string {
 }
 
 /**
- * Posición libre en cm desde la base del mango: la zona sale sola de la
- * posición (mismo criterio que el motor) y el lateral lo da `lateralRAt`,
- * igual que en la masa fija.
+ * Mueve una pieza a una posición (campo o arrastre): la zona sale sola
+ * de la posición (mismo criterio que el motor) y el lateral lo da
+ * `lateralRAt`, igual que en la masa fija.
  */
+function placePieceCm(plan: MatchingPlan, rp: RacquetPlan, k: number, v: number): void {
+  const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
+  if (!pieza) return
+  const x = Math.min(68.5, Math.max(0, Math.round(v * 10) / 10))
+  pieza.xCm = x
+  pieza.zone = zoneOfCm(x)
+  pieza.rCm = lateralRAt(x)
+}
+
+/** Posición libre en cm desde la base del mango, desde el campo. */
 function setPieceCm(plan: MatchingPlan, rp: RacquetPlan, k: number, ev: Event): void {
   const el = ev.target as HTMLInputElement
   const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
@@ -666,11 +677,74 @@ function setPieceCm(plan: MatchingPlan, rp: RacquetPlan, k: number, ev: Event): 
     el.value = cmInput(pieza.xCm)
     return
   }
-  const x = Math.round(v * 10) / 10
-  pieza.xCm = x
-  pieza.zone = zoneOfCm(x)
-  pieza.rCm = lateralRAt(x)
-  el.value = cmInput(x)
+  placePieceCm(plan, rp, k, v)
+  el.value = cmInput(pieza.xCm)
+}
+
+/* ---------------------- arrastre en el esquema (T8) ------------------- */
+
+type BallDrag = { plan: MatchingPlan; rp: RacquetPlan; k: number } | null
+const ballDrag = ref<BallDrag>(null)
+
+/** Índice de pieza a partir del id de la bola (`3-9` → pieza 3). */
+function ballPiece(id: string): number {
+  return Number(id.slice(0, id.indexOf('-')))
+}
+
+/** ¿Se puede mover esta bola? Solo en el plan que se está retocando. */
+function ballMovable(plan: MatchingPlan, rp: RacquetPlan, k: number): boolean {
+  return editPlanId.value === plan.id && k >= pinCount(rp.racquetId)
+}
+
+/** Coordenada x del puntero en cm desde la base del puño (un decimal). */
+function ballCm(evt: PointerEvent): number | null {
+  const svg = (evt.currentTarget as SVGElement).ownerSVGElement
+  const ctm = svg?.getScreenCTM()
+  if (!svg || !ctm) return null
+  const p = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(ctm.inverse())
+  return (p.x - RACQUET.buttX) / SVG_PER_CM
+}
+
+function startBallDrag(evt: PointerEvent, plan: MatchingPlan, rp: RacquetPlan, id: string): void {
+  const k = ballPiece(id)
+  if (!ballMovable(plan, rp, k)) return
+  evt.preventDefault()
+  try {
+    ;(evt.currentTarget as Element).setPointerCapture?.(evt.pointerId)
+  } catch {
+    // puntero no capturable (p. ej. eventos sintéticos): se arrastra igual
+  }
+  ballDrag.value = { plan, rp, k }
+}
+
+function moveBallDrag(evt: PointerEvent): void {
+  const d = ballDrag.value
+  if (!d) return
+  const cm = ballCm(evt)
+  if (cm === null || !Number.isFinite(cm)) return
+  placePieceCm(d.plan, d.rp, d.k, cm)
+}
+
+function endBallDrag(evt: PointerEvent): void {
+  if (!ballDrag.value) return
+  try {
+    ;(evt.currentTarget as Element).releasePointerCapture?.(evt.pointerId)
+  } catch {
+    // sin captura que soltar
+  }
+  ballDrag.value = null
+}
+
+/** Teclado: mueve la pieza 0,1 cm (1 cm con mayúsculas) sin ratón. */
+function ballKey(evt: KeyboardEvent, plan: MatchingPlan, rp: RacquetPlan, id: string): void {
+  if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return
+  const k = ballPiece(id)
+  if (!ballMovable(plan, rp, k)) return
+  evt.preventDefault()
+  const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
+  if (!pieza) return
+  const paso = evt.shiftKey ? 1 : 0.1
+  placePieceCm(plan, rp, k, pieza.xCm + (evt.key === 'ArrowRight' ? paso : -paso))
 }
 
 /** Masa de una pieza: al paso del formulario; un 0 o basura no la cambia. */
@@ -1008,7 +1082,7 @@ function gramos(v: number): string {
   return `+${fmt(v, dec)} g`
 }
 
-type Bola = { id: string; x: number; y: number; label: string; tone: 'a' | 'c' }
+type Bola = { id: string; x: number; y: number; label: string; tone: 'a' | 'c'; cm: number }
 
 /**
  * Bolas a pintar en el dibujo de una raqueta: la MISMA regla del
@@ -1026,11 +1100,27 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
     if (isPaired(a)) {
       const half = a.massG / 2
       return [
-        { id: `${i}-3`, x: cmToX(a.xCm), y: lateralToY(a.rCm, 1), label: gramos(half), tone },
-        { id: `${i}-9`, x: cmToX(a.xCm), y: lateralToY(a.rCm, -1), label: gramos(half), tone },
+        {
+          id: `${i}-3`,
+          x: cmToX(a.xCm),
+          y: lateralToY(a.rCm, 1),
+          label: gramos(half),
+          tone,
+          cm: a.xCm,
+        },
+        {
+          id: `${i}-9`,
+          x: cmToX(a.xCm),
+          y: lateralToY(a.rCm, -1),
+          label: gramos(half),
+          tone,
+          cm: a.xCm,
+        },
       ]
     }
-    return [{ id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG), tone }]
+    return [
+      { id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG), tone, cm: a.xCm },
+    ]
   })
 }
 </script>
@@ -2096,6 +2186,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                     {{ t('sections.igualacion.flow.plan.drawing') }}
                   </summary>
                   <div class="sl-mch__draw">
+                    <p v-if="editPlanId === plan.id" class="sl-mch__small">
+                      {{ t('sections.igualacion.flow.plan.dragHint') }}
+                    </p>
                     <svg
                       class="sl-mch__svg"
                       :viewBox="RACQUET.fullViewBox"
@@ -2104,14 +2197,32 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                       :aria-label="t('sections.igualacion.flow.plan.drawingAria')"
                     >
                       <RacquetArt inline :strings="true" />
-                      <MassDot
+                      <g
                         v-for="b in ballsOf(rp)"
                         :key="b.id"
-                        :x="b.x"
-                        :y="b.y"
-                        :label="b.label"
-                        :tone="b.tone"
-                      />
+                        class="sl-mch__ball"
+                        :class="{
+                          'sl-mch__ball--on':
+                            ballMovable(plan, rp, ballPiece(b.id)) &&
+                            ballDrag?.k === ballPiece(b.id),
+                          'sl-mch__ball--grab': ballMovable(plan, rp, ballPiece(b.id)),
+                        }"
+                        :tabindex="ballMovable(plan, rp, ballPiece(b.id)) ? 0 : -1"
+                        :aria-label="`${b.label} · ${fmt(b.cm, 1)} cm`"
+                        @pointerdown.prevent="startBallDrag($event, plan, rp, b.id)"
+                        @pointermove="moveBallDrag($event)"
+                        @pointerup="endBallDrag($event)"
+                        @pointercancel="endBallDrag($event)"
+                        @keydown="ballKey($event, plan, rp, b.id)"
+                      >
+                        <MassDot
+                          :x="b.x"
+                          :y="b.y"
+                          :label="b.label"
+                          :tone="b.tone"
+                          :active="ballDrag?.k === ballPiece(b.id)"
+                        />
+                      </g>
                     </svg>
                   </div>
                 </details>
@@ -2136,7 +2247,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
       <QrPanel
         v-else
         :url="shareUrl"
-        :pdf="false"
         title-key="sections.igualacion.flow.save.title"
         hint-key="sections.igualacion.flow.save.hint"
         name-key="sections.igualacion.flow.save.name"
@@ -2994,5 +3104,72 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   height: auto;
   max-width: 36rem;
   color: var(--sl-text);
+}
+
+/* Bola del esquema: arrastrable mientras se retoca el plan (T8). */
+.sl-mch__ball {
+  touch-action: none;
+}
+
+.sl-mch__ball--grab {
+  cursor: grab;
+}
+
+.sl-mch__ball--on {
+  cursor: grabbing;
+}
+
+.sl-mch__ball:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------- impresión (T8) ---------------------------
+   El PDF de /igualacion sale de `window.print()` (mismo flujo que el
+   informe de Análisis): A4, tema claro y los esquemas abiertos solos
+   (los abre el `beforeprint` global de App.vue). */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* tema claro fijo: en papel no manda el tema oscuro */
+  .sl-mch {
+    --sl-text: #111;
+    --sl-text-mute: #444;
+    --sl-bg: #fff;
+    --sl-bg-alt: #fff;
+    --sl-bg-elv: #fff;
+    --sl-bg-soft: #f2f2f2;
+    --sl-border: #999;
+    --sl-accent: #253c8d;
+    gap: 8px;
+    color: var(--sl-text);
+    background: var(--sl-bg);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* no van al papel: controles y edición; los valores siguen en sus campos */
+  .sl-mch button,
+  .sl-mch input:not([type='number']),
+  .sl-mch__seg,
+  .sl-mch__check,
+  .sl-mch__pinForm,
+  .sl-mch__form {
+    display: none !important;
+  }
+
+  .sl-mch__card,
+  .sl-mch__plan,
+  .sl-mch__rp,
+  .sl-mch__draw {
+    break-inside: avoid;
+  }
+
+  .sl-mch__card {
+    border: 1px solid var(--sl-border);
+  }
 }
 </style>

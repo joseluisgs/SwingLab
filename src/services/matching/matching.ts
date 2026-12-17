@@ -75,7 +75,8 @@ export interface MatchingPin {
 export function zoneOfCm(xCm: number): MatchZone['id'] {
   if (xCm < 19) return 'handle'
   if (xCm < 33) return 'throat'
-  if (xCm < 60) return 'wide'
+  if (xCm < 57.5) return 'wide'
+  if (xCm < 64.5) return 'shoulder'
   return 'head'
 }
 
@@ -188,26 +189,37 @@ export interface MatchingOptions {
   igualacion?: 'exacta' | 'tolerancia'
 }
 
-/** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */
+/** Zonas de adhesión (decisión del autor, 15/12/2026): las cinco. */
 export interface MatchZone {
-  id: 'handle' | 'throat' | 'wide' | 'head'
+  id: 'handle' | 'throat' | 'wide' | 'shoulder' | 'head'
   /** Posición desde la base del puño, en cm (dentro de `POS_RULE`). */
   xCm: number
 }
 
 /**
- * Catálogo de posiciones: mango · garganta · 3/9 · 12. Los valores salen
- * de la geometría de la app (`zoneAt`: grip hasta 19 cm, garganta 19-33,
- * cabeza 33-66,2, punta desde ahí). El lateral de cada una lo da
+ * Catálogo de posiciones: mango · garganta · 3/9 · 10/2 · 12. Los valores
+ * salen de la geometría de la app (`zoneAt`: grip hasta 19 cm, garganta
+ * 19-33, cabeza 33-66,2, punta desde ahí). El lateral de cada una lo da
  * `lateralRAt` — la MISMA regla que el arrastre de la Directa: donde el
  * aro da para las dos masas, dos masas; si no, sobre el eje.
+ *
+ * 10/2 (62 cm, decisión del autor 17/12/2026): la posición que recomienda
+ * TWU — SW casi como la 12 con la mitad de su pérdida de estabilidad.
+ * 11/1 queda fuera: sube el balance casi como la 12 y su única ganancia
+ * sobre mezclar 10/2 + 12 es ruido (informe T6).
  */
 export const MATCH_ZONES: readonly MatchZone[] = [
   { id: 'handle', xCm: 5 },
   { id: 'throat', xCm: 25 },
   { id: 'wide', xCm: 53 },
+  { id: 'shoulder', xCm: 62 },
   { id: 'head', xCm: 67 },
 ]
+
+/** ¿La pieza toca el aro (3/9, 10/2 o 12)? Lo usa el recuento del plan. */
+export function isHoopZone(zone: MatchZone['id']): boolean {
+  return zone === 'wide' || zone === 'shoulder' || zone === 'head'
+}
 
 /** Pieza del plan: masa en una zona. */
 export interface MatchingAddition {
@@ -1154,7 +1166,7 @@ export function solveMatching(
 
   /* -------------------- alternativas: frente de Pareto ------------------ */
 
-  const isHoop = (a: MatchingAddition): boolean => a.zone === 'wide' || a.zone === 'head'
+  const isHoop = (a: MatchingAddition): boolean => isHoopZone(a.zone)
   const stats = (
     adds: readonly MatchingAddition[],
   ): { pieces: number; hoop: number; max: number } => ({

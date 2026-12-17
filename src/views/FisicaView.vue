@@ -218,7 +218,8 @@ n &\approx 0{,}314
    ------------------------------------------------------------------ */
 @media print {
   @page {
-    margin: 12mm;
+    size: A4;
+    margin: 14mm;
   }
 
   .sl-physics {

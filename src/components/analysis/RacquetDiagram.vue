@@ -730,6 +730,11 @@ const beforeDistance = computed(() =>
 @media print {
   /* Sin `max-height`: la escena y la regla tienen que compartir ancho para
      que un cm de la regla caiga debajo de ese mismo cm de la raqueta. */
+  .sl-diagram {
+    /* el dibujo de la raqueta, entero: nunca a caballo de dos páginas */
+    break-inside: avoid;
+  }
+
   .sl-diagram__rule {
     background: #f4f4f4;
   }

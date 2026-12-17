@@ -274,7 +274,7 @@
         },
         "zones": {
           "title": "4 · Zonas vetadas",
-          "lead": "Aquí no va masa: el motor reparte el resto fuera de esa zona. Por defecto valen las cuatro; si al vetar alguna no sale reparto, el resultado lo avisa.",
+          "lead": "Aquí no va masa: el motor reparte el resto fuera de esa zona. Por defecto valen las cinco; si al vetar alguna no sale reparto, el resultado lo avisa.",
           "tip": "{zone}: aquí no va masa; el resto se reparte en las demás zonas."
         },
         "limits": {
@@ -327,6 +327,7 @@
           "handle": "Mango",
           "throat": "Garganta",
           "wide": "9/3",
+          "shoulder": "10/2",
           "head": "12"
         },
         "plan": {
@@ -343,6 +344,7 @@
           "deltaOff": "fuera de la tolerancia",
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
+          "dragHint": "Arrastra una pieza para moverla por la raqueta; la posición, la zona y el «después» se recalculan solos. Las flechas del teclado mueven 0,1 cm (1 cm con mayúsculas).",
           "summaryTip": "Masa total a añadir en el set, cuántas piezas son, cuántas van en el aro y a qué distancia media del cuello va la masa.",
           "order": "Ordenar los planes por",
           "orderPolar": "Polarización (lejanía al cuello)",

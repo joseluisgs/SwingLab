@@ -42,9 +42,8 @@ const props = withDefaults(
     /** Base del nombre de archivo descargado (por defecto, el alias). */
     fileNameBase?: string
     /**
-     * Mostrar el botón «Descargar PDF» (por defecto, sí). La igualación lo
-     * apaga hasta la tarea T8 (PDF y QR de la fase C), que es cuando se
-     * define qué imprime su pantalla.
+     * Mostrar el botón «Descargar PDF» (por defecto, sí). Lo apagaba la
+     * igualación hasta T8; ya imprime su informe (con los gráficos).
      */
     pdf?: boolean
   }>(),

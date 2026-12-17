@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyPins,
+  isHoopZone,
+  MATCH_ZONES,
   neckCmOf,
   solveMatching,
   studySw,
+  zoneOfCm,
   type LotRacquet,
   type MatchingOptions,
   type MatchingResult,
@@ -441,5 +444,41 @@ describe('matching · lejanía al cuello (T5)', () => {
       expect(Number.isFinite(p.neckCm)).toBe(true)
       expect(p.neckCm).toBeGreaterThanOrEqual(0)
     }
+  })
+})
+
+describe('matching · zona 10/2 (T6)', () => {
+  it('el catálogo tiene cinco posiciones y 10/2 está entre 9/3 y 12', () => {
+    expect(MATCH_ZONES.map((z) => z.id)).toEqual(['handle', 'throat', 'wide', 'shoulder', 'head'])
+    expect(MATCH_ZONES.find((z) => z.id === 'shoulder')?.xCm).toBe(62)
+    expect(isHoopZone('shoulder')).toBe(true)
+    expect(isHoopZone('throat')).toBe(false)
+  })
+
+  it('la posición libre reparte los tramos: 58 va a 10/2 y 66 a la 12', () => {
+    expect(zoneOfCm(53)).toBe('wide')
+    expect(zoneOfCm(58)).toBe('shoulder')
+    expect(zoneOfCm(62)).toBe('shoulder')
+    expect(zoneOfCm(66)).toBe('head')
+  })
+
+  it('sin 9/3 ni 12 el SW sale de 10/2', () => {
+    const lote: LotRacquet[] = [
+      { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
+      { id: 'D', weightG: 300, balanceCm: 32, sw: 288.2 },
+      { id: 'A', weightG: 300, balanceCm: 32, sw: 291.2 },
+      { id: 'V', weightG: 300, balanceCm: 32, sw: 296.2 },
+    ]
+    const r = solveMatching(
+      lote,
+      opts({
+        tolerance: { weightG: 0, balanceCm: 0.6, sw: 3, tw: 0.1 },
+        bannedZones: ['wide', 'head', 'throat'],
+        igualacion: 'exacta',
+      }),
+    )
+    expect(r.feasible).toBe(true)
+    expect(pieces(r).some((a) => a.zone === 'shoulder')).toBe(true)
+    expect(pieces(r).some((a) => a.zone === 'wide' || a.zone === 'head')).toBe(false)
   })
 })

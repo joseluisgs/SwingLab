@@ -107,6 +107,51 @@ test('T5 · el combo presenta los planes por polarización y guarda la elección
   await expect(page.getByLabel('Ordenar los planes por')).toHaveValue('pieces')
 })
 
+test('T8 · la pieza se arrastra en el esquema y el PDF abre los gráficos', async ({ page }) => {
+  await add(page, 'Raqueta A', '300', '32.5', '318')
+  await add(page, 'Raqueta B', '295', '33', '325')
+  await page.getByRole('button', { name: 'Con plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Plan A' })).toBeVisible()
+
+  // abrir el esquema y entrar en modo retoque
+  await page.locator('summary', { hasText: 'Ver esquema de configuración' }).first().click()
+  await page.getByRole('button', { name: 'Retocar el plan' }).first().click()
+  await expect(page.getByText(/Arrastra una pieza/).first()).toBeVisible()
+
+  // arrastrar la primera bola movible: su posición cambia (hacia el centro,
+  // que en un extremo el arrastre se quedaría en el tope)
+  const bola = page.locator('.sl-mch__ball--grab').first()
+  const antes = (await bola.getAttribute('aria-label')) ?? ''
+  const cm = Number(
+    antes
+      .split('·')[1]
+      ?.replace(',', '.')
+      .replace(/[^\d.]/g, ''),
+  )
+  const dx = cm > 34 ? -45 : 45
+  const box = await bola.boundingBox()
+  expect(box).not.toBeNull()
+  await bola.scrollIntoViewIfNeeded()
+  const caja = await bola.boundingBox()
+  await page.mouse.move(caja!.x + caja!.width / 2, caja!.y + caja!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(caja!.x + caja!.width / 2 + dx, caja!.y + caja!.height / 2, {
+    steps: 5,
+  })
+  await page.mouse.up()
+  await expect(bola).not.toHaveAttribute('aria-label', antes)
+
+  // el PDF: el botón está y, al imprimir, los esquemas salen abiertos
+  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(1)
+  const todosAbiertos = await page.evaluate(() => {
+    window.dispatchEvent(new Event('beforeprint'))
+    return [...document.querySelectorAll<HTMLDetailsElement>('.sl-mch details')].every(
+      (d) => d.open,
+    )
+  })
+  expect(todosAbiertos).toBe(true)
+})
+
 test('el lote y la configuración quedan guardados en la copia de seguridad', async ({ page }) => {
   await add(page, 'Raqueta A', '300', '32.5', '318')
 
@@ -131,8 +176,8 @@ test('T9 · guardar el informe, la lista lo recupera y el QR abre esta pantalla'
   expect(dataUrl).toContain('/igualacion?m=z.')
   expect(dataUrl!.length).toBeLessThan(800)
 
-  // sin botón de PDF: la impresión de /igualacion la define T8
-  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(0)
+  // el botón de PDF (T8): la impresión de /igualacion ya existe
+  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(1)
 
   // «Guardar como» con nombre → aparece en la lista
   await page.locator('#sl-save-name').fill('Set del sábado')
