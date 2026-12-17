@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowDown, faArrowUp, faWrench } from '@fortawesome/free-solid-svg-icons'
@@ -28,10 +28,19 @@ type LearnId =
   | 'headsize'
   | 'shotspeed'
   | 'rigidez'
+  | 'tiposMono'
+  | 'tiposMulti'
+  | 'calibre'
+  | 'formaSpin'
+  | 'rigidezC'
+  | 'tension'
+  | 'vida'
+  | 'resiliencia'
 
 /**
- * 12 tarjetas = **múltiplo de 3**, que es el número de columnas de la rejilla
- * (P-1): con 9 quedaba un hueco suelto en la última fila.
+ * 12 tarjetas de Raquetas: **par**, que es lo que rellena la rejilla de2
+ * columnas (1 en móvil). Ojo: el comentario antiguo decía «múltiplo de3»
+ * por una rejilla de3 columnas que ya no existe.
  *
  * Cambios del autor (08/12/2026):
  *  · overgrip y antivibrador se **fusionan** en «Complementos» y el hueco lo
@@ -120,66 +129,50 @@ const EXPERIMENTS: readonly {
 
 const CROSS: readonly ('cross1' | 'cross2' | 'cross3')[] = ['cross1', 'cross2', 'cross3']
 
-/* --------------------- pestañas conceptos / laboratorios --------------------- */
-/**
- * Barra pegajosa con las dos secciones de la página. Sin ella había que
- * hacer mucho scroll a ciegas hasta encontrar el laboratorio (lo pidió el
- * autor): un clic lleva directo y la pestaña activa sigue el scroll.
- */
-type SectionKey = 'concepts' | 'labs'
+/** Observaciones de cordajes (17/12/2026): siguen la numeración,4-6. */
+const CROSS_STRINGS: readonly ('cross4' | 'cross5' | 'cross6')[] = ['cross4', 'cross5', 'cross6']
 
-const activeSection = ref<SectionKey>('concepts')
-
-const SECTION_IDS: Record<SectionKey, string> = {
-  concepts: 'conceptos',
-  labs: 'laboratorios',
-}
-
-function scrollToSection(key: SectionKey) {
-  const el = document.getElementById(SECTION_IDS[key])
-  if (!el) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-}
+/** La lista entera de la pestaña Observaciones:1 a6, sin agrupar. */
+const OBSERVACIONES: readonly string[] = [...CROSS, ...CROSS_STRINGS]
 
 /**
- * Pestaña activa = la sección cuya cabecera ya cruzó por debajo de las barras
- * pegajosas. El umbral se calcula con la altura REAL de la cabecera (variable
- * `--sl-header-real`, medida en App.vue) más la barra de pestañas: con el
- * valor fijo de 140 px la pestaña no se activaba en escritorio, donde la
- * cabecera mide 113 px y las barras llegan a 182.
- *
- * Antes iba con `IntersectionObserver` sobre las dos secciones y **no
- * funcionaba al volver**: en móvil la sección de conceptos es tan alta que su
- * borde inferior seguía dentro de la banda de observación mientras estabas en
- * el laboratorio, así que nunca «salía», no había cambio de estado y la
- * pestaña se quedaba en «Laboratorios». Con el cálculo directo el estado es
- * una función pura de la posición de scroll: siempre cuadra, en cualquier
- * altura de sección y en cualquier ancho.
+ * Fichas de la pestaña Cordajes (17/12/2026): **8, par** — la rejilla es
+ * de2 columnas (1 en móvil), así que el par rellena sin huecos (el
+ * «múltiplo de3» de las fichas de Raquetas era de una rejilla antigua de3
+ * columnas que ya no existe). Misma estructura `learn.items.*`.
  */
-function stickyOffset(): number {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--sl-header-real')
-  const header = Number.parseFloat(raw) || 60
-  const tabs = document.querySelector<HTMLElement>('.sl-learn__nav')?.offsetHeight ?? 68
-  return header + tabs + 8
-}
+const CORDAJES: readonly LearnId[] = [
+  'tiposMono',
+  'tiposMulti',
+  'calibre',
+  'formaSpin',
+  'rigidezC',
+  'tension',
+  'vida',
+  'resiliencia',
+]
 
-function updateActiveSection() {
-  const labs = document.getElementById(SECTION_IDS.labs)
-  if (!labs) return
-  activeSection.value = labs.getBoundingClientRect().top <= stickyOffset() ? 'labs' : 'concepts'
-}
+/* --------------------------- pestañas reales --------------------------- */
+/**
+ * Cuatro pestañas que **cargan su pantalla** (decisión del autor,
+ * 17/12/2026): antes la página era gigante, con todo apilado, y el estado
+ * de pestaña se seguía por la posición del scroll — con sus problemas en
+ * móvil. Ahora es un conmutador puro: un clic, un contenido.
+ */
+type SectionKey = 'raquetas' | 'cordajes' | 'labs' | 'observaciones'
 
-onMounted(() => {
-  updateActiveSection()
-  window.addEventListener('scroll', updateActiveSection, { passive: true })
-  window.addEventListener('resize', updateActiveSection)
-})
+const LEARN_TABS: readonly SectionKey[] = ['raquetas', 'cordajes', 'labs', 'observaciones']
 
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', updateActiveSection)
-  window.removeEventListener('resize', updateActiveSection)
-})
+const activeSection = ref<SectionKey>('raquetas')
+
+/** Raquetas y Cordajes comparten la misma rejilla de fichas. */
+const fichas = computed(() => (activeSection.value === 'cordajes' ? CORDAJES : ITEMS))
+const fichasTitle = computed(() =>
+  t(activeSection.value === 'cordajes' ? 'learn.cordajesTitle' : 'learn.routeLabel'),
+)
+const fichasLead = computed(() =>
+  activeSection.value === 'cordajes' ? t('learn.cordajesLead') : '',
+)
 </script>
 
 <template>
@@ -194,38 +187,39 @@ onBeforeUnmount(() => {
       </aside>
     </header>
 
-    <!-- ================== Pestañas: conceptos / laboratorios ================== -->
+    <!-- ====== Pestañas: raquetas · cordajes · laboratorios · observaciones ====== -->
     <nav class="sl-learn__nav" :aria-label="t('learn.navLabel')">
-      <!-- misma píldora que los tabs del laboratorio: .sl-tablist / .sl-tab
-           de lab.css. Se conserva `aria-current` (es navegación por secciones,
-           no un tabpanel que se conmuta). -->
-      <div class="sl-tablist">
+      <!-- misma píldora que el resto de la app (.sl-tablist / .sl-tab de
+           lab.css); ahora son pestañas de verdad: cada una carga su
+           pantalla y no hay scroll que sincronizar (decisión del autor,
+           17/12/2026) -->
+      <div class="sl-tablist" role="tablist" :aria-label="t('learn.navLabel')">
         <button
+          v-for="k in LEARN_TABS"
+          :key="k"
           type="button"
           class="sl-tab"
-          :class="{ 'is-active': activeSection === 'concepts' }"
-          :aria-current="activeSection === 'concepts' ? 'true' : undefined"
-          @click="scrollToSection('concepts')"
+          :class="{ 'is-active': activeSection === k }"
+          role="tab"
+          :aria-selected="activeSection === k"
+          :data-testid="`learn-tab-${k}`"
+          @click="activeSection = k"
         >
-          {{ t('learn.tabs.concepts') }}
-        </button>
-        <button
-          type="button"
-          class="sl-tab"
-          :class="{ 'is-active': activeSection === 'labs' }"
-          :aria-current="activeSection === 'labs' ? 'true' : undefined"
-          @click="scrollToSection('labs')"
-        >
-          {{ t('learn.tabs.labs') }}
+          {{ t(`learn.tabs.${k}`) }}
         </button>
       </div>
     </nav>
 
-    <!-- ===================== Conceptos (12 fichas) ===================== -->
-    <section id="conceptos" class="sl-learn__section" :aria-label="t('learn.routeLabel')">
-      <h2 class="sl-learn__h2">{{ t('learn.routeLabel') }}</h2>
+    <!-- ============ Raquetas / Cordajes: la misma rejilla de fichas ============ -->
+    <section
+      v-if="activeSection === 'raquetas' || activeSection === 'cordajes'"
+      role="tabpanel"
+      class="sl-learn__section"
+    >
+      <h2 class="sl-learn__h2">{{ fichasTitle }}</h2>
+      <p v-if="fichasLead" class="sl-learn__lead">{{ fichasLead }}</p>
       <div class="sl-learn__grid">
-        <article v-for="(id, i) in ITEMS" :key="id" class="sl-ficha">
+        <article v-for="(id, i) in fichas" :key="id" class="sl-ficha">
           <header class="sl-ficha__head">
             <span class="sl-ficha__num sl-num">{{ i + 1 }}</span>
             <h3>{{ t(`learn.items.${id}.title`) }}</h3>
@@ -266,7 +260,7 @@ onBeforeUnmount(() => {
     </section>
 
     <!-- ==================== Laboratorio: 6 experimentos ==================== -->
-    <section id="laboratorios" class="sl-learn__section">
+    <section v-else-if="activeSection === 'labs'" role="tabpanel" class="sl-learn__section">
       <h2 class="sl-learn__h2">{{ t('learn.expTitle', { n: EXPERIMENTS.length }) }}</h2>
       <p class="sl-learn__lead">{{ t('learn.expLead') }}</p>
 
@@ -290,11 +284,15 @@ onBeforeUnmount(() => {
       </ol>
     </section>
 
-    <!-- ==================== Las 3 observaciones ==================== -->
-    <section class="sl-learn__section">
+    <!-- ==================== Observaciones:6, numeración continua ==================== -->
+    <section
+      v-else-if="activeSection === 'observaciones'"
+      role="tabpanel"
+      class="sl-learn__section"
+    >
       <h2 class="sl-learn__h2">{{ t('learn.crossLabel') }}</h2>
       <ol class="sl-learn__cross">
-        <li v-for="(key, i) in CROSS" :key="key">
+        <li v-for="(key, i) in OBSERVACIONES" :key="key">
           <span class="sl-learn__crossNum sl-num">{{ i + 1 }}</span>
           <p>{{ t(`learn.${key}`) }}</p>
         </li>
