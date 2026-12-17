@@ -9,6 +9,7 @@ import QrScanner from '@/components/analysis/QrScanner.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
+import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
 import WeightStage from '@/components/experiment/WeightStage.vue'
 import WeightEditor from '@/components/experiment/WeightEditor.vue'
 import ExperimentReport from '@/components/experiment/ExperimentReport.vue'
@@ -431,6 +432,9 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
       <h1>{{ t('sections.experimentacion.title') }}</h1>
       <p class="sl-exp__intro">{{ t('sections.experimentacion.text') }}</p>
     </header>
+
+    <!-- calibración de la máquina (tarea 5): interruptor único -->
+    <CalibrationNotice />
 
     <!-- barra de pestañas centrada y pegajosa: misma píldora que el resto de
          la app (.sl-tablist / .sl-tab de lab.css) -->

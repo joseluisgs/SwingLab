@@ -1,12 +1,21 @@
 import { PENDULUM_CONSTANT, SW_AXIS_CM } from './constants'
 import { roundTo } from './units'
+import { calFactor } from './calFactors'
 
 /**
- * Distancia de una masa al **eje de swingweight** (10 cm de la base del puño).
- * `d = x − 10`
+ * Distancia de una masa al **eje de swingweight** (10 cm de la base del
+ * puño). `d = x − 10`
  */
 export function distanceFromAxisCm(positionFromButtCm: number): number {
   return positionFromButtCm - SW_AXIS_CM
+}
+
+/**
+ * ΔSW **en crudo** (sin calibración): lo usa la pantalla de calibración
+ * para comparar con lo que mide la máquina del usuario.
+ */
+export function deltaSwRaw(massG: number, positionFromButtCm: number): number {
+  return deltaSwFromAxis(massG, distanceFromAxisCm(positionFromButtCm))
 }
 
 /**
@@ -18,9 +27,12 @@ export function distanceFromAxisCm(positionFromButtCm: number): number {
  *
  * - 10 g en la punta (x = 68,58 cm): d = 58,58 → **+34,31 SW** (TWU: 315 → 349,3 ✓)
  * - 5,5 g de overgrip sobre el eje (x = 10 cm): d = 0 → **0 SW** ✓
+ *
+ * Con calibración activada se aplica el factor × de la máquina del
+ * usuario (tarea 5); sin calibración es idéntico al teórico.
  */
 export function deltaSw(massG: number, positionFromButtCm: number): number {
-  return deltaSwFromAxis(massG, distanceFromAxisCm(positionFromButtCm))
+  return deltaSwRaw(massG, positionFromButtCm) * calFactor('sw')
 }
 
 /** ΔSW conociendo ya la distancia al eje (útil para cálculos en lote). */

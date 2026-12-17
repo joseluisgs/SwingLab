@@ -312,37 +312,75 @@ const SUM_EPS = 1e-6
 /* ----------------------------- álgebra chica ---------------------------- */
 
 /**
- * Sistema cuadrado por eliminación gaussiana con pivote parcial.
- * Devuelve `null` si la matriz es singular — el llamador prueba otro
- * subconjunto (enumeración de vértices).
+ * Solver en crudo para la enumeración: n·(n+1) en un scratch compartido
+ * (el bucle lo llama ~10⁵ veces: sin asignaciones por sistema). Devuelve
+ * `false` si la matriz es singular — el llamador prueba otro subconjunto.
  */
-function solveSquare(a: number[][], b: number[]): number[] | null {
-  const n = b.length
-  const m = a.map((row, i) => [...row, b[i] as number])
+const MAX_N = 8
+const solveBuf = new Float64Array(MAX_N * (MAX_N + 1))
+
+function solveInto(
+  all: readonly Row[],
+  cols: readonly number[],
+  n: number,
+  out: Float64Array,
+): boolean {
+  const w = n + 1
+  for (let r = 0; r < n; r += 1) {
+    const row = all[cols[r] as number] as Row
+    const base = r * w
+    for (let c = 0; c < n; c += 1) solveBuf[base + c] = row.a[c] as number
+    solveBuf[base + n] = row.b
+  }
   for (let col = 0; col < n; col += 1) {
     let piv = col
     for (let r = col + 1; r < n; r += 1) {
-      if (
-        Math.abs((m[r] as number[])[col] as number) > Math.abs((m[piv] as number[])[col] as number)
-      ) {
+      if (Math.abs(solveBuf[r * w + col] as number) > Math.abs(solveBuf[piv * w + col] as number)) {
         piv = r
       }
     }
-    const rowPiv = m[piv] as number[]
-    if (Math.abs(rowPiv[col] as number) < 1e-12) return null
-    ;[m[col], m[piv]] = [m[piv] as number[], m[col] as number[]]
-    const rowCol = m[col] as number[]
-    const pivot = rowCol[col] as number
-    for (let c = col; c <= n; c += 1) rowCol[c] = (rowCol[c] as number) / pivot
+    const pBase = piv * w
+    if (Math.abs(solveBuf[pBase + col] as number) < 1e-12) return false
+    if (piv !== col) {
+      const cBase = col * w
+      for (let c = 0; c < w; c += 1) {
+        const tmp = solveBuf[cBase + c] as number
+        solveBuf[cBase + c] = solveBuf[pBase + c] as number
+        solveBuf[pBase + c] = tmp
+      }
+    }
+    const rBase = col * w
+    const pivot = solveBuf[rBase + col] as number
+    for (let c = col; c < w; c += 1) {
+      solveBuf[rBase + c] = (solveBuf[rBase + c] as number) / pivot
+    }
     for (let r = 0; r < n; r += 1) {
       if (r === col) continue
-      const row = m[r] as number[]
-      const factor = row[col] as number
+      const oBase = r * w
+      const factor = solveBuf[oBase + col] as number
       if (factor === 0) continue
-      for (let c = col; c <= n; c += 1) row[c] = (row[c] as number) - factor * (rowCol[c] as number)
+      for (let c = col; c < w; c += 1) {
+        solveBuf[oBase + c] =
+          (solveBuf[oBase + c] as number) - factor * (solveBuf[rBase + c] as number)
+      }
     }
   }
-  return m.map((row) => row[n] as number)
+  for (let c = 0; c < n; c += 1) out[c] = solveBuf[c * w + n] as number
+  return true
+}
+
+/** Subconjuntos de tamaño k de {0…m-1}, cacheados por (m, k). */
+const subsetsCache = new Map<string, readonly number[][]>()
+
+function cachedSubsets(m: number, k: number): readonly number[][] {
+  const key = `${m}:${k}`
+  const hit = subsetsCache.get(key)
+  if (hit) return hit
+  const idx: number[] = []
+  for (let i = 0; i < m; i += 1) idx.push(i)
+  const made = subsetsOfSize(idx, k)
+  subsetsCache.set(key, made)
+  return made
 }
 
 /** Todos los subconjuntos de `idx` de tamaño `k`. */
@@ -372,29 +410,37 @@ function activeVertices(rows: readonly Row[], n: number): number[][] {
     a[k] = -1
     all.push({ a, b: 0 })
   }
-  const idx = all.map((_, i) => i)
+  const subsets = cachedSubsets(all.length, n)
   const seen = new Set<string>()
   const out: number[][] = []
-  for (const cols of subsetsOfSize(idx, n)) {
-    const sub = cols.map((c) => (all[c] as Row).a)
-    const rhs = cols.map((c) => (all[c] as Row).b)
-    const x = solveSquare(sub, rhs)
-    if (!x) continue
-    const m = x.map((v) => (Math.abs(v) < 1e-9 ? 0 : v))
-    if (m.some((v) => v < -1e-7)) continue
-    if (!all.every((r) => dot(r.a, m) <= r.b + 1e-7)) continue
-    const key = m.map((v) => v.toFixed(6)).join('|')
+  const x = new Float64Array(n)
+  for (const cols of subsets) {
+    if (!solveInto(all, cols, n, x)) continue
+    let ok = true
+    for (let i = 0; i < n; i += 1) {
+      if (Math.abs(x[i] as number) < 1e-9) x[i] = 0
+      if ((x[i] as number) < -1e-7) {
+        ok = false
+        break
+      }
+    }
+    if (!ok) continue
+    for (const r of all) {
+      let d = 0
+      for (let i = 0; i < n; i += 1) d += (r.a[i] as number) * (x[i] as number)
+      if (d > r.b + 1e-7) {
+        ok = false
+        break
+      }
+    }
+    if (!ok) continue
+    let key = ''
+    for (let i = 0; i < n; i += 1) key += `${i ? '|' : ''}${(x[i] as number).toFixed(6)}`
     if (seen.has(key)) continue
     seen.add(key)
-    out.push(m)
+    out.push(Array.from(x))
   }
   return out
-}
-
-function dot(a: readonly number[], b: readonly number[]): number {
-  let s = 0
-  for (let i = 0; i < a.length; i += 1) s += (a[i] as number) * (b[i] as number)
-  return s
 }
 
 /* ------------------------- efectos por gramo ---------------------------- */

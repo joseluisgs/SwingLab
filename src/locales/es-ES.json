@@ -536,12 +536,76 @@
       "twu": "TWU"
     }
   },
+  "calibration": {
+    "notice": {
+      "on": "Calibración de la máquina: activada",
+      "disabled": "Calibración de la máquina: desactivada",
+      "none": "Sin calibrar: se usa el modelo teórico. Para calibrar resultados respecto a la máquina, ve a",
+      "go": "Configuración"
+    }
+  },
   "settings": {
     "tabs": {
       "general": "General",
       "unidades": "Unidades",
       "fuentes": "Fuentes de datos",
+      "calibracion": "Calibración",
       "backup": "Copia de seguridad"
+    },
+    "calibration": {
+      "hint": "Mide una raqueta con tu máquina, pega una masa conocida y vuelve a medir: la app compara lo que predice con lo que mide tu máquina y guarda la corrección para todos los cálculos.",
+      "racquet": "Tu raqueta, medida con tu máquina",
+      "hasTw": "Mi máquina mide el twistweight",
+      "length": "Longitud (cm)",
+      "weight": "Peso (g)",
+      "balance": "Balance (cm)",
+      "sw": "Swingweight (kg·cm²)",
+      "tw": "Twistweight (kg·cm²)",
+      "test12": "Prueba: 10 g a las 12",
+      "test12Hint": "Una tira de 10 g en el centro de la punta. Si solo vas a hacer una prueba, que sea esta.",
+      "pos": "Posición (cm)",
+      "after": "Posición de la masa y medidas después de ponerla:",
+      "add5": "Añadir control de 5 g",
+      "add39": "Añadir prueba de 3 y 9 (para el TW)",
+      "remove": "Quitar",
+      "test5": "Control: 5 g a las 12",
+      "test5Hint": "La misma posición con la mitad de masa: sirve para comprobar que las dos medidas concuerdan.",
+      "test39": "Prueba: 10 g a 3 y 9",
+      "test39Hint": "Un trozo a cada lado, 10 g en total: con esta el TW tiene señal de verdad.",
+      "calc": "Calcular y guardar",
+      "result": "Resultado",
+      "colMag": "Magnitud",
+      "colTheory": "Teórico",
+      "colReal": "Real",
+      "colDiff": "Diferencia",
+      "colFactor": "Factor",
+      "row": {
+        "weight": "Peso (g)",
+        "balance": "Balance (cm)",
+        "sw": "Swingweight (kg·cm²)",
+        "tw": "Twistweight (kg·cm²)"
+      },
+      "apply": "Aplicar siempre la calibración",
+      "delete": "Borrar calibración",
+      "error": "Revisa los datos: hace falta la raqueta completa y las medidas de la prueba.",
+      "warn": {
+        "balance": {
+          "range": "El factor de balance está fuera de 0,8–1,25: revisa las medidas antes de aplicarlo."
+        },
+        "sw": {
+          "range": "El factor de swingweight está fuera de 0,8–1,25: revisa las medidas antes de aplicarlo."
+        },
+        "tw": {
+          "range": "El factor de twistweight está fuera de 0,8–1,25: revisa las medidas antes de aplicarlo."
+        },
+        "weight": {
+          "offset": "La báscula no cuadra: con la masa puesta la raqueta pesa bastante más o menos de lo esperado."
+        },
+        "tests": {
+          "mismatch": "El control de 5 g y la prueba de 10 g no dan el mismo factor: revisa las medidas.",
+          "noSignal": "Hace falta al menos la prueba de 10 g a las 12."
+        }
+      }
     },
     "backup": {
       "hint": "Descarga todo lo que guardas en este navegador y vuelve a importarlo en otro dispositivo o después de limpiarlo.",

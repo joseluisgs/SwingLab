@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import MatchingFlow from '@/components/matching/MatchingFlow.vue'
+import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
 
 /**
  * Igualación — la pantalla del matching de set (fase B, doc 23 §7): el lote
@@ -19,6 +20,9 @@ const { t } = useI18n({ useScope: 'global' })
       <h1>{{ t('sections.igualacion.title') }}</h1>
       <p class="sl-flow__intro">{{ t('sections.igualacion.text') }}</p>
     </header>
+
+    <!-- calibración de la máquina (tarea 5): interruptor único -->
+    <CalibrationNotice />
 
     <MatchingFlow />
   </div>

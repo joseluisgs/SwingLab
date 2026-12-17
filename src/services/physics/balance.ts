@@ -1,3 +1,5 @@
+import { calFactor } from './calFactors'
+
 /** Componente de masa añadido, con su posición medida desde la base del puño. */
 export interface MassPlacement {
   /** Masa en gramos (≥ 0). */
@@ -7,16 +9,10 @@ export interface MassPlacement {
 }
 
 /**
- * Centro de masas (balance) tras añadir componentes.
- *
- * ```
- * h_nuevo = (M_base · h_base + Σ mᵢ · xᵢ) / (M_base + Σ mᵢ)
- * ```
- *
- * Verificado (TWU Worksheet, Ezone): 6 g de overgrip a x = 12,7 cm sobre
- * 300 g @ 32,00 cm → **31,62 cm** (−3,8 mm).
+ * Centro de masas (balance) **en crudo** (sin calibración): lo usa la
+ * pantalla de calibración para comparar con la máquina del usuario.
  */
-export function computeBalanceCm(
+export function computeBalanceCmRaw(
   baseMassG: number,
   baseBalanceCm: number,
   additions: readonly MassPlacement[] = [],
@@ -41,6 +37,31 @@ export function computeBalanceCm(
   }
 
   return moment / totalMass
+}
+
+/**
+ * Centro de masas (balance) tras añadir componentes.
+ *
+ * ```
+ * h_nuevo = (M_base · h_base + Σ mᵢ · xᵢ) / (M_base + Σ mᵢ)
+ * ```
+ *
+ * Verificado (TWU Worksheet, Ezone): 6 g de overgrip a x = 12,7 cm sobre
+ * 300 g @ 32,00 cm → **31,62 cm** (−3,8 mm).
+ *
+ * Con calibración activada solo se corrige el **cambio** (el balance que
+ * teclea el usuario es su dato, no se toca); sin calibración es idéntico
+ * al teórico.
+ */
+export function computeBalanceCm(
+  baseMassG: number,
+  baseBalanceCm: number,
+  additions: readonly MassPlacement[] = [],
+): number {
+  const bruto = computeBalanceCmRaw(baseMassG, baseBalanceCm, additions)
+  const k = calFactor('balance')
+  if (k === 1) return bruto
+  return baseBalanceCm + (bruto - baseBalanceCm) * k
 }
 
 /** Cambio de balance en mm (positivo = sube hacia la punta). */

@@ -9,6 +9,7 @@ import ComparisonPanel from '@/components/analysis/ComparisonPanel.vue'
 import QrScanner from '@/components/analysis/QrScanner.vue'
 import RacquetPhoto from '@/components/ui/RacquetPhoto.vue'
 import RacquetSearch from '@/components/ui/RacquetSearch.vue'
+import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
 import SavedList from '@/components/analysis/SavedList.vue'
 import SlTabs from '@/components/ui/SlTabs.vue'
 import { decodeAnalysis, payloadFromSearch } from '@/services/analysis/codec'
@@ -243,6 +244,9 @@ watch(
       <h1>{{ t('sections.analisis.title') }}</h1>
       <p class="sl-analysis__intro">{{ t('sections.analisis.text') }}</p>
     </header>
+
+    <!-- calibración de la máquina (tarea 5): interruptor único -->
+    <CalibrationNotice />
 
     <p v-if="loadError" class="sl-analysis__error" role="alert">
       {{ t('analysis.error.load') }}
