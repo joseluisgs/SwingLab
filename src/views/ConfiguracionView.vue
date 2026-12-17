@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   BALANCE_MODES,
@@ -19,6 +19,16 @@ import {
   restoreBackup,
   type BackupFile,
 } from '@/services/backup'
+import {
+  calibrate,
+  clearCalibration,
+  readCalibration,
+  writeCalibration,
+  type CalMeasure,
+  type CalRow,
+  type CalTest,
+  type CalWarning,
+} from '@/services/calibration'
 
 const { t } = useI18n({ useScope: 'global' })
 const settings = useSettingsStore()
@@ -29,11 +39,12 @@ const THEMES: ThemeMode[] = ['light', 'dark']
 /**
  * Pestañas de la vista (petición del autor, 13/12/2026): así no queda todo
  * apilado en una sola vista — tema e idioma en «General», unidades y balance
- * en «Unidades», el catálogo en «Fuentes de datos» y la copia de seguridad
+ * en «Unidades», el catálogo en «Fuentes de datos», la calibración de la
+ * máquina en «Calibración» (tarea 5, 17/12/2026) y la copia de seguridad
  * en «Copia de seguridad» (14/12/2026).
  */
-type SettingsTab = 'general' | 'unidades' | 'fuentes' | 'backup'
-const TABS: SettingsTab[] = ['general', 'unidades', 'fuentes', 'backup']
+type SettingsTab = 'general' | 'unidades' | 'fuentes' | 'calibracion' | 'backup'
+const TABS: SettingsTab[] = ['general', 'unidades', 'fuentes', 'calibracion', 'backup']
 const tab = ref<SettingsTab>('general')
 
 /** Ejemplo vivo del modo elegido: la misma raqueta de referencia (Ezone). */
@@ -179,9 +190,143 @@ watch(
   (value) => {
     if (value === 'fuentes') void racquets.ensureCatalog()
     if (value === 'backup') void refreshCurrentCounts()
+    if (value === 'calibracion') {
+      // lo que se haya cambiado desde las vistas se refleja al entrar
+      const g = readCalibration()
+      calAplicar.value = g?.enabled ?? false
+      calResultado.value = g?.data ? calibrate(g.data.tests) : null
+    }
   },
   { immediate: true },
 )
+
+/* --------------------- calibración de la máquina ---------------------- */
+
+/** Medida en los inputs (texto; se parsea al guardar). */
+type Medida = { weightG: string; balanceCm: string; sw: string; tw: string }
+const vacia = (): Medida => ({ weightG: '', balanceCm: '', sw: '', tw: '' })
+
+const cal = reactive({
+  lengthCm: '68.5',
+  tieneTw: false,
+  antes: vacia(),
+  /** Posición de la prueba en cm; vacío = L − 1,5 (12 en punto). */
+  posCm: '',
+  despues: vacia(),
+  control5: false,
+  after5: { weightG: '', balanceCm: '', sw: '' },
+  prueba39: false,
+  after39: vacia(),
+})
+
+/** Tabla en pantalla: la de ahora o la de lo ya guardado. */
+const calResultado = ref<{ rows: CalRow[]; warnings: CalWarning[] } | null>(null)
+/** El interruptor único (el mismo que enseñan las cuatro vistas). */
+const calAplicar = ref(false)
+const calError = ref('')
+
+/** Posición por defecto de la prueba: 12 en punto = L − 1,5 cm. */
+const posDefecto = computed(() => {
+  const L = Number(cal.lengthCm)
+  return Number.isFinite(L) && L > 0 ? Math.round((L - 1.5) * 10) / 10 : 67
+})
+
+function num(s: string): number | null {
+  const txt = String(s).replace(',', '.').trim()
+  // vacío = sin dato (nunca 0): la posición en blanco usa su defecto
+  if (!txt) return null
+  const v = Number(txt)
+  return Number.isFinite(v) ? v : null
+}
+
+function medida(m: Medida, conTw: boolean): CalMeasure | null {
+  const weightG = num(m.weightG)
+  const balanceCm = num(m.balanceCm)
+  const sw = num(m.sw)
+  const tw = conTw ? num(m.tw) : null
+  if (!weightG || weightG <= 0 || balanceCm === null || sw === null) return null
+  if (conTw && tw === null) return null
+  return { weightG, balanceCm, sw, tw }
+}
+
+/** Cifra de la tabla con los decimales de su magnitud. */
+function calCifra(v: number, key: CalRow['key']): string {
+  const dec = key === 'weight' ? 1 : key === 'balance' ? 3 : 2
+  return new Intl.NumberFormat(settings.locale, {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec,
+  }).format(v)
+}
+
+/** Calcula teórico vs real, guarda y enseña la tabla. */
+function guardarCalibracion(): void {
+  calError.value = ''
+  const antes = medida(cal.antes, cal.tieneTw)
+  const despues = medida(cal.despues, cal.tieneTw)
+  const L = num(cal.lengthCm)
+  if (!antes || !despues || !L || L <= 0) {
+    calError.value = t('settings.calibration.error')
+    return
+  }
+  const xCm = num(cal.posCm) ?? posDefecto.value
+  const tests: CalTest[] = [{ zone: 'head', massG: 10, xCm, before: antes, after: despues }]
+
+  if (cal.control5) {
+    const weightG = num(cal.after5.weightG)
+    const balanceCm = num(cal.after5.balanceCm)
+    const sw = num(cal.after5.sw)
+    if (weightG === null || !weightG || balanceCm === null || sw === null) {
+      calError.value = t('settings.calibration.error')
+      return
+    }
+    tests.push({
+      zone: 'head',
+      massG: 5,
+      xCm,
+      before: antes,
+      after: { weightG, balanceCm, sw, tw: null },
+    })
+  }
+
+  if (cal.prueba39 && cal.tieneTw) {
+    const after = medida(cal.after39, true)
+    if (!after) {
+      calError.value = t('settings.calibration.error')
+      return
+    }
+    tests.push({ zone: 'wide', massG: 10, xCm: 53, before: antes, after })
+  }
+
+  const { factors, rows, warnings } = calibrate(tests)
+  writeCalibration({
+    enabled: calAplicar.value,
+    data: { at: new Date().toISOString(), lengthCm: L, tests, factors, warnings },
+  })
+  calResultado.value = { rows, warnings }
+}
+
+/** El interruptor único: se cambia aquí y en las cuatro vistas. */
+function alternarCalibracion(): void {
+  const guardado = readCalibration()
+  if (!guardado?.data) {
+    calAplicar.value = false
+    return
+  }
+  writeCalibration({ enabled: calAplicar.value, data: guardado.data })
+}
+
+function borrarCalibracion(): void {
+  clearCalibration()
+  calAplicar.value = false
+  calResultado.value = null
+}
+
+// lo que ya está guardado se enseña al abrir la pestaña
+const calGuardada = readCalibration()
+if (calGuardada?.data) {
+  calAplicar.value = calGuardada.enabled
+  calResultado.value = calibrate(calGuardada.data.tests)
+}
 </script>
 
 <template>
@@ -374,6 +519,352 @@ watch(
       </fieldset>
     </template>
 
+    <!-- ==================== pestaña: calibración ====================
+         Tarea 5 (17/12/2026): el técnico mide con SU máquina, pone una
+         masa conocida y vuelve a medir; la app compara lo teórico con lo
+         real y guarda la corrección (offset en gramos, factores ×) junto
+         con el interruptor único que también se enseña en las cuatro
+         vistas. -->
+    <template v-else-if="tab === 'calibracion'">
+      <p class="sl-settings__intro">{{ t('settings.calibration.hint') }}</p>
+
+      <!-- la raqueta medida ANTES de poner nada -->
+      <fieldset class="sl-field sl-field--backup">
+        <legend>{{ t('settings.calibration.racquet') }}</legend>
+        <label class="sl-cal__check">
+          <input v-model="cal.tieneTw" type="checkbox" data-testid="cal-hasTw" />
+          {{ t('settings.calibration.hasTw') }}
+        </label>
+        <div class="sl-cal__grid">
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.length') }}</span>
+            <input
+              v-model="cal.lengthCm"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="50"
+              max="80"
+              step="0.1"
+              data-testid="cal-length"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.weight') }}</span>
+            <input
+              v-model="cal.antes.weightG"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              data-testid="cal-w0"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.balance') }}</span>
+            <input
+              v-model="cal.antes.balanceCm"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              data-testid="cal-b0"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.sw') }}</span>
+            <input
+              v-model="cal.antes.sw"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              data-testid="cal-sw0"
+            />
+          </label>
+          <label v-if="cal.tieneTw" class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.tw') }}</span>
+            <input
+              v-model="cal.antes.tw"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              data-testid="cal-tw0"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- la prueba: masa conocida a las 12 y las medidas de después -->
+      <fieldset class="sl-field sl-field--backup">
+        <legend>{{ t('settings.calibration.test12') }}</legend>
+        <p class="sl-settings__hint">{{ t('settings.calibration.test12Hint') }}</p>
+
+        <p class="sl-settings__hint">{{ t('settings.calibration.after') }}</p>
+        <div class="sl-cal__grid">
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.pos') }}</span>
+            <input
+              v-model="cal.posCm"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="68.5"
+              step="0.1"
+              :placeholder="String(posDefecto)"
+              data-testid="cal-pos"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.weight') }}</span>
+            <input
+              v-model="cal.despues.weightG"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              data-testid="cal-w1"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.balance') }}</span>
+            <input
+              v-model="cal.despues.balanceCm"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              data-testid="cal-b1"
+            />
+          </label>
+          <label class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.sw') }}</span>
+            <input
+              v-model="cal.despues.sw"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              data-testid="cal-sw1"
+            />
+          </label>
+          <label v-if="cal.tieneTw" class="sl-cal__field">
+            <span class="sl-cal__label">{{ t('settings.calibration.tw') }}</span>
+            <input
+              v-model="cal.despues.tw"
+              class="sl-cal__input sl-num"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              data-testid="cal-tw1"
+            />
+          </label>
+        </div>
+
+        <div class="sl-cal__ops">
+          <button
+            v-if="!cal.control5"
+            type="button"
+            class="sl-btn sl-btn--ghost"
+            data-testid="cal-add5"
+            @click="cal.control5 = true"
+          >
+            {{ t('settings.calibration.add5') }}
+          </button>
+          <button
+            v-if="cal.tieneTw && !cal.prueba39"
+            type="button"
+            class="sl-btn sl-btn--ghost"
+            data-testid="cal-add39"
+            @click="cal.prueba39 = true"
+          >
+            {{ t('settings.calibration.add39') }}
+          </button>
+        </div>
+
+        <!-- control de consistencia: la misma posición con 5 g -->
+        <div v-if="cal.control5" class="sl-cal__extra">
+          <p class="sl-settings__hint">{{ t('settings.calibration.test5') }}</p>
+          <p class="sl-settings__hint">{{ t('settings.calibration.test5Hint') }}</p>
+          <div class="sl-cal__grid">
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.weight') }}</span>
+              <input
+                v-model="cal.after5.weightG"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                data-testid="cal-w5"
+              />
+            </label>
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.balance') }}</span>
+              <input
+                v-model="cal.after5.balanceCm"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                data-testid="cal-b5"
+              />
+            </label>
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.sw') }}</span>
+              <input
+                v-model="cal.after5.sw"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                data-testid="cal-sw5"
+              />
+            </label>
+          </div>
+          <button type="button" class="sl-btn sl-btn--ghost" @click="cal.control5 = false">
+            {{ t('settings.calibration.remove') }}
+          </button>
+        </div>
+
+        <!-- la de 3 y 9: la única con señal para el TW -->
+        <div v-if="cal.prueba39" class="sl-cal__extra">
+          <p class="sl-settings__hint">{{ t('settings.calibration.test39') }}</p>
+          <p class="sl-settings__hint">{{ t('settings.calibration.test39Hint') }}</p>
+          <div class="sl-cal__grid">
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.weight') }}</span>
+              <input
+                v-model="cal.after39.weightG"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                data-testid="cal-w39"
+              />
+            </label>
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.balance') }}</span>
+              <input
+                v-model="cal.after39.balanceCm"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                data-testid="cal-b39"
+              />
+            </label>
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.sw') }}</span>
+              <input
+                v-model="cal.after39.sw"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.1"
+                data-testid="cal-sw39"
+              />
+            </label>
+            <label class="sl-cal__field">
+              <span class="sl-cal__label">{{ t('settings.calibration.tw') }}</span>
+              <input
+                v-model="cal.after39.tw"
+                class="sl-cal__input sl-num"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                data-testid="cal-tw39"
+              />
+            </label>
+          </div>
+          <button type="button" class="sl-btn sl-btn--ghost" @click="cal.prueba39 = false">
+            {{ t('settings.calibration.remove') }}
+          </button>
+        </div>
+
+        <p v-if="calError" class="sl-settings__error" role="alert" data-testid="cal-error">
+          {{ calError }}
+        </p>
+
+        <button
+          type="button"
+          class="sl-btn sl-btn--primary"
+          data-testid="cal-save"
+          @click="guardarCalibracion"
+        >
+          {{ t('settings.calibration.calc') }}
+        </button>
+      </fieldset>
+
+      <!-- teórico vs real, los avisos y el interruptor único -->
+      <fieldset v-if="calResultado" class="sl-field sl-field--backup">
+        <legend>{{ t('settings.calibration.result') }}</legend>
+        <table class="sl-cal__table" data-testid="cal-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('settings.calibration.colMag') }}</th>
+              <th scope="col">{{ t('settings.calibration.colTheory') }}</th>
+              <th scope="col">{{ t('settings.calibration.colReal') }}</th>
+              <th scope="col">{{ t('settings.calibration.colDiff') }}</th>
+              <th scope="col">{{ t('settings.calibration.colFactor') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in calResultado.rows" :key="r.key">
+              <th scope="row">{{ t(`settings.calibration.row.${r.key}`) }}</th>
+              <td class="sl-num">{{ calCifra(r.theory, r.key) }}</td>
+              <td class="sl-num">{{ calCifra(r.real, r.key) }}</td>
+              <td class="sl-num">{{ calCifra(r.diff, r.key) }}</td>
+              <td class="sl-num">
+                {{ r.factor === null ? '—' : `×${calCifra(r.factor, r.key)}` }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul
+          v-if="calResultado.warnings.length"
+          class="sl-cal__warns"
+          role="status"
+          data-testid="cal-warns"
+        >
+          <li v-for="w in calResultado.warnings" :key="w">
+            {{ t(`settings.calibration.warn.${w}`) }}
+          </li>
+        </ul>
+
+        <label class="sl-cal__check" data-testid="cal-apply">
+          <input v-model="calAplicar" type="checkbox" @change="alternarCalibracion" />
+          {{ t('settings.calibration.apply') }}
+        </label>
+
+        <button
+          type="button"
+          class="sl-btn sl-btn--ghost"
+          data-testid="cal-delete"
+          @click="borrarCalibracion"
+        >
+          {{ t('settings.calibration.delete') }}
+        </button>
+      </fieldset>
+    </template>
+
     <!-- ==================== pestaña: copia de seguridad ====================
          Exporta TODO lo del navegador (ajustes, informes de todos los lados,
          comparativas y catálogo) y lo vuelve a importar: primero se comprueba
@@ -550,6 +1041,7 @@ watch(
   grid-column: 1 / -1;
   justify-self: center;
   display: grid;
+  align-content: start;
   gap: var(--sl-space-4);
   justify-items: start;
 }
@@ -559,6 +1051,9 @@ watch(
    global deja los márgenes a cero, así que el aire va por `gap`. */
 .sl-field--backup {
   display: grid;
+  /* en pantalla ancha la tarjeta se estira a la de al lado: las filas
+     quedan pegadas arriba en vez de repartirse por el hueco */
+  align-content: start;
   gap: var(--sl-space-3);
   justify-items: start;
   width: min(100%, 640px);
@@ -582,6 +1077,139 @@ watch(
   margin: 0;
   font-size: var(--sl-text-sm);
   color: var(--sl-danger, #b3261e);
+}
+
+/* --------------------- calibración de la máquina ---------------------- */
+
+/* Los fieldsets de Configuración son cajas con `justify-items: start`:
+   la rejilla y la tabla necesitan su ancho entero. */
+.sl-cal__grid,
+.sl-cal__table,
+.sl-cal__ops,
+.sl-cal__extra,
+.sl-cal__warns,
+.sl-cal__check {
+  width: 100%;
+}
+
+.sl-cal__grid {
+  display: grid;
+  /* Tres columnas iguales en TODAS las rejillas (raqueta, medidas de
+     después, control y 3/9): así los campos miden lo mismo y las
+     columnas cuadran entre tarjetas — la posición suelta no se estira a
+     todo el ancho. En móvil, una columna. align-content: start porque en
+     pantalla ancha la tarjeta se estira con su vecina y las filas no
+     deben repartirse (labels pegadas a sus inputs). */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sl-space-3);
+}
+
+@media (min-width: 560px) {
+  .sl-cal__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sl-cal__field {
+  display: grid;
+  /* La etiqueta ocupa SIEMPRE dos líneas de alto (44 px) y su texto va
+     pegado abajo: las inputs arrancan a la misma altura en todas las
+     filas aunque una etiqueta se parta en dos — «siempre igual». */
+  grid-template-rows: 2.75rem auto;
+  align-content: start;
+  gap: var(--sl-space-1);
+  min-width: 0;
+}
+
+.sl-cal__label {
+  align-self: end;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-cal__input {
+  min-height: var(--sl-tap);
+  width: 100%;
+  padding: 0 var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: inherit;
+}
+
+.sl-cal__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2);
+  margin-top: var(--sl-space-3);
+}
+
+.sl-cal__extra {
+  display: grid;
+  gap: var(--sl-space-2);
+  justify-items: start;
+  margin-top: var(--sl-space-3);
+  padding-top: var(--sl-space-3);
+  border-top: 1px dashed var(--sl-border);
+}
+
+.sl-cal__table {
+  border-collapse: collapse;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-cal__table th,
+.sl-cal__table td {
+  padding: var(--sl-space-1) var(--sl-space-2);
+  border-bottom: 1px solid var(--sl-divider);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sl-cal__table th:first-child,
+.sl-cal__table td:first-child {
+  text-align: left;
+  padding-left: 0;
+  /* la magnitud se parte si hace falta: nada sale de la tarjeta */
+  white-space: normal;
+}
+
+.sl-cal__table thead th {
+  color: var(--sl-text-mute);
+  border-bottom: 1px solid var(--sl-border);
+}
+
+.sl-cal__table tbody th {
+  font-weight: var(--sl-weight-normal, 400);
+}
+
+.sl-cal__warns {
+  display: grid;
+  gap: var(--sl-space-1);
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-warning, #9a6700);
+}
+
+.sl-cal__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sl-space-2);
+  cursor: pointer;
+}
+
+.sl-cal__check input {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.sl-cal__hint {
+  display: block;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
 }
 
 /* Estado de cada fuente: etiqueta a la izquierda, fecha a la derecha. */

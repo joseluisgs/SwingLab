@@ -536,12 +536,76 @@
       "twu": "TWU"
     }
   },
+  "calibration": {
+    "notice": {
+      "on": "Machine calibration: active",
+      "disabled": "Machine calibration: off",
+      "none": "Not calibrated: the theoretical model is used. To calibrate results against your machine, go to",
+      "go": "Settings"
+    }
+  },
   "settings": {
     "tabs": {
       "general": "General",
       "unidades": "Units",
       "fuentes": "Data sources",
+      "calibracion": "Calibration",
       "backup": "Backup"
+    },
+    "calibration": {
+      "hint": "Measure a racquet with your machine, stick a known mass on it and measure again: the app compares what it predicts with what your machine reads and saves the correction for every calculation.",
+      "racquet": "Your racquet, measured with your machine",
+      "hasTw": "My machine measures twistweight",
+      "length": "Length (cm)",
+      "weight": "Weight (g)",
+      "balance": "Balance (cm)",
+      "sw": "Swingweight (kg·cm²)",
+      "tw": "Twistweight (kg·cm²)",
+      "test12": "Test: 10 g at 12 o'clock",
+      "test12Hint": "A 10 g strip at the centre of the tip. If you only do one test, make it this one.",
+      "pos": "Position (cm)",
+      "after": "Mass position and readings after adding it:",
+      "add5": "Add a 5 g control",
+      "add39": "Add a 3 and 9 test (for TW)",
+      "remove": "Remove",
+      "test5": "Control: 5 g at 12 o'clock",
+      "test5Hint": "The same position with half the mass: it checks that the two readings agree.",
+      "test39": "Test: 10 g at 3 and 9",
+      "test39Hint": "One piece on each side, 10 g in total: this is the one with real signal for TW.",
+      "calc": "Calculate and save",
+      "result": "Result",
+      "colMag": "Magnitude",
+      "colTheory": "Theoretical",
+      "colReal": "Measured",
+      "colDiff": "Difference",
+      "colFactor": "Factor",
+      "row": {
+        "weight": "Weight (g)",
+        "balance": "Balance (cm)",
+        "sw": "Swingweight (kg·cm²)",
+        "tw": "Twistweight (kg·cm²)"
+      },
+      "apply": "Always apply the calibration",
+      "delete": "Delete calibration",
+      "error": "Check the data: the racquet readings and the test readings are all required.",
+      "warn": {
+        "balance": {
+          "range": "The balance factor is outside 0.8–1.25: check the readings before applying it."
+        },
+        "sw": {
+          "range": "The swingweight factor is outside 0.8–1.25: check the readings before applying it."
+        },
+        "tw": {
+          "range": "The twistweight factor is outside 0.8–1.25: check the readings before applying it."
+        },
+        "weight": {
+          "offset": "The scale does not add up: with the mass on, the racquet weighs well above or below what is expected."
+        },
+        "tests": {
+          "mismatch": "The 5 g control and the 10 g test give different factors: check the readings.",
+          "noSignal": "At least the 10 g test at 12 o'clock is required."
+        }
+      }
     },
     "backup": {
       "hint": "Download everything you keep in this browser and import it again on another device or after clearing it.",

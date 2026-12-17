@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import DirectFlow from '@/components/personalize/DirectFlow.vue'
 import InverseFlow from '@/components/personalize/InverseFlow.vue'
+import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
 
 /**
  * Personalización — los DOS flujos en una vista con pestañas (decisión del
@@ -59,6 +60,9 @@ const TABS: readonly { id: Flow; labelKey: string }[] = [
       <h1>{{ t('sections.personalizacion.title') }}</h1>
       <p class="sl-flow__intro">{{ t('sections.personalizacion.text') }}</p>
     </header>
+
+    <!-- calibración de la máquina (tarea 5): interruptor único -->
+    <CalibrationNotice />
 
     <!-- misma píldora que el resto de la app: .sl-tablist / .sl-tab de
          lab.css. -->
