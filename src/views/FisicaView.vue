@@ -23,6 +23,8 @@ type PhysicsId =
   | 'copCross'
   | 'vibration'
   | 'power'
+  | 'strings'
+  | 'stiffness'
 
 interface FormulaItem {
   readonly id: PhysicsId
@@ -32,6 +34,7 @@ interface FormulaItem {
 /**
  * Fórmulas del doc 01 (`docs/estudio-twu/01-FORMULAS.md`).
  * Todas verificadas numéricamente con datos de TWU y literatura.
+ * Las dos últimas son de cordajes (17/12/2026) →14 en total.
  */
 const ITEMS: readonly FormulaItem[] = [
   {
@@ -113,6 +116,28 @@ d &= L - h - b
     tex: String.raw`\begin{aligned}
 v &= \frac{k\,(1 + e_{A})\,(A + L - x)}{\sqrt{I_{cm} + (A + h)^{2}}} \\
 n &\approx 0{,}314
+\end{aligned}`,
+  },
+  // --- cordajes (tarea de cordajes,17/12/2026) ---
+  {
+    // Peso de las cuerdas: la masa que suma encordar, con las mismas
+    // fórmulas de balance y SW que el resto (el informe de Análisis la
+    // llama «Peso de las cuerdas»: ~18 g a50 cm).
+    id: 'strings',
+    tex: String.raw`\begin{aligned}
+m_{c} &= L_{c} \cdot \mu \\
+\Delta h &= \frac{m_{c}\,(x_{c} - h)}{M + m_{c}} \\
+\Delta SW &= \frac{m_{c}}{1000}\, (x_{c} - 10)^{2}
+\end{aligned}`,
+  },
+  {
+    // Rigidez y elongación: tracción lenta (kg/mm) frente al impacto
+    // (g/mm); de ahí sale cuánto cede y qué cómoda es para el brazo.
+    id: 'stiffness',
+    tex: String.raw`\begin{aligned}
+\Delta L &= \frac{T}{k_{\mathrm{est}}} \quad [\mathrm{mm}] \\
+k_{\mathrm{est}} &: \text{tracción lenta} \\
+k_{\mathrm{din}} &: \text{impacto, inversa de la comodidad}
 \end{aligned}`,
   },
 ]

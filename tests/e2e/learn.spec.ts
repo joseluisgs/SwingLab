@@ -1,77 +1,58 @@
 import { expect, test } from '@playwright/test'
 
-test('Aprendizaje: 12 fichas, cada una enlaza a Física', async ({ page }) => {
+test('Aprendizaje: cuatro pestañas que cargan su pantalla', async ({ page }) => {
   await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprendizaje')
+
+  // las cuatro pestañas, en el orden pedido por el autor (17/12/2026)
+  const tabs = page.locator('.sl-learn__nav .sl-tab')
+  await expect(tabs).toHaveCount(4)
+  await expect(tabs.nth(0)).toHaveText('Raquetas')
+  await expect(tabs.nth(1)).toHaveText('Cordajes')
+  await expect(tabs.nth(2)).toHaveText('Laboratorios')
+  await expect(tabs.nth(3)).toHaveText('Observaciones')
+
+  // Raquetas (por defecto):12 fichas, cada una enlaza a Física
   await expect(page.locator('.sl-ficha')).toHaveCount(12)
   await expect(page.locator('.sl-ficha__link')).toHaveCount(12)
-
   const hrefs = await page
     .locator('.sl-ficha__link')
     .evaluateAll((els) => els.map((e) => e.getAttribute('href')))
   expect(hrefs).toEqual(Array(12).fill('/fisica'))
 
-  // Tres observaciones: la cuarta se quitó (el autor no la entendía)
-  await expect(page.locator('.sl-learn__cross li')).toHaveCount(3)
+  // Cordajes:8 fichas (par, la rejilla es de2 columnas) y su entradilla
+  await tabs.nth(1).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Cordajes')
+  await expect(page.locator('.sl-ficha')).toHaveCount(8)
+  await expect(page.getByText('Cómo se lee una ficha de cuerda')).toBeVisible()
+  await expect(page.locator('.sl-ficha__link')).toHaveCount(8)
 
-  // Laboratorio: 6 experimentos, cada uno con su pregunta y su gráfico
+  // Observaciones:6 en numeración continua, las de cordajes van del4 al6
+  await tabs.nth(3).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Observaciones clave')
+  await expect(page.locator('.sl-learn__cross li')).toHaveCount(6)
+  await expect(page.locator('.sl-learn__crossNum')).toHaveText(['1', '2', '3', '4', '5', '6'])
+  await expect(page.getByText(/fricción de superficie y vuelta elástica/)).toBeVisible()
+  await expect(page.getByText(/20 kg con 10 % son 18 kg/)).toBeVisible()
+  await expect(page.getByText(/muere con el tiempo, no con rotura/)).toBeVisible()
+
+  // Laboratorios:6 experimentos, cada uno con su pregunta y su gráfico
+  await tabs.nth(2).click()
   await expect(page.locator('.sl-exp')).toHaveCount(6)
   await expect(page.locator('.sl-exp__q')).toHaveCount(6)
   await expect(page.locator('.sl-exp__a')).toHaveCount(6)
   // los ejes conservan su subtítulo
   await expect(page.locator('.sl-exp__sub')).toHaveCount(2)
-
   // el título cuenta los experimentos desde el array, nunca un número fijo
-  await expect(page.getByRole('heading', { level: 2 }).nth(1)).toHaveText(
-    'Laboratorio · 6 experimentos',
-  )
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Laboratorio · 6 experimentos')
 
-  // pestañas de sección: la misma píldora que los tabs del laboratorio
-  const tabs = page.locator('.sl-learn__nav .sl-tab')
-  await expect(tabs).toHaveCount(2)
-  await expect(tabs.nth(0)).toHaveText('Conceptos')
-  await expect(tabs.nth(1)).toHaveText('Laboratorios')
-  await tabs.nth(1).click()
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
-    .toBeGreaterThan(200)
-  await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'true')
-  // la cabecera de la sección aterriza POR DEBAJO de las barras pegajosas
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const h = document.getElementById('laboratorios')!.querySelector('h2')!
-          const nav = document.querySelector('.sl-learn__nav')!
-          return h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom
-        }),
-      { timeout: 3000 },
-    )
-    .toBeGreaterThanOrEqual(0)
-
-  // VUELTA a «conceptos»: la pestaña tiene que seguir el scroll. Regresión:
-  // con el IntersectionObserver no lo hacía en móvil, porque la sección de
-  // conceptos es tan alta que no salía de la banda de observación.
-  const yLabs = await page.evaluate(() => window.scrollY)
+  // la conmutación no se hace por scroll: el contenido cambia en el sitio
+  const yAntes = await page.evaluate(() => window.scrollY)
   await tabs.nth(0).click()
-  await expect(tabs.nth(0)).toHaveAttribute('aria-current', 'true', { timeout: 3000 })
-  await expect(tabs.nth(1)).not.toHaveAttribute('aria-current')
-  // sube, y su cabecera queda visible por debajo de las barras pegajosas
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
-    .toBeLessThan(yLabs)
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const h = document.getElementById('conceptos')!.querySelector('h2')!
-          const nav = document.querySelector('.sl-learn__nav')!
-          return h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom
-        }),
-      { timeout: 3000 },
-    )
-    .toBeGreaterThanOrEqual(0)
+  await expect(page.locator('.sl-ficha')).toHaveCount(12)
+  const yDespues = await page.evaluate(() => window.scrollY)
+  expect(Math.abs(yDespues - yAntes)).toBeLessThan(50)
 })
 
 /**
@@ -82,6 +63,7 @@ test('Aprendizaje: BuildLab monta la raqueta y el antivibrador cae sin cuerdas',
   page,
 }) => {
   await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
+  await page.locator('.sl-learn__nav .sl-tab').nth(2).click()
 
   const exp1 = page.locator('.sl-exp').first()
   const readout = (k: string) =>
@@ -106,7 +88,7 @@ test('Aprendizaje: BuildLab monta la raqueta y el antivibrador cae sin cuerdas',
   await expect.poll(() => readout('Peso'), { timeout: 3000 }).toContain('327')
 
   // desmarcar las cuerdas se lleva por delante al antivibrador,
-  // pero el overgrip se queda: 306 g = 300 + 6 (sin las 18 ni las 3)
+  // pero el overgrip se queda: 306 g = 300 + 6 (sin las18 ni las3)
   await boxes.nth(0).uncheck()
   await expect(boxes.nth(2)).not.toBeChecked()
   await expect(boxes.nth(2)).toBeDisabled()
@@ -120,6 +102,7 @@ test('Aprendizaje: BuildLab monta la raqueta y el antivibrador cae sin cuerdas',
  */
 test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
   await page.goto('/aprendizaje', { waitUntil: 'networkidle' })
+  await page.locator('.sl-learn__nav .sl-tab').nth(2).click()
 
   /** `Intl` formatea con coma en es-ES («301,7») y el valor lleva unidad
    *  («301,7 kg·cm²»): extraemos solo la cifra. */
@@ -141,7 +124,7 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
     )
 
   const a = await readouts()
-  // 5 lecturas en una sola fila: las 3 de la ficha + las 2 que la ficha no
+  //5 lecturas en una sola fila: las3 de la ficha + las2 que la ficha no
   // cuenta (autor, 08/12/2026). La caja «Ficha» se quitó: era redundante.
   expect(a.map((s) => s.k)).toEqual([
     'Peso',

@@ -483,6 +483,14 @@
       "power": {
         "title": "Potencia de saque",
         "desc": "En el saque la velocidad de la cabeza pesa mucho más que el rebote: un 20 % más de velocidad de la cabeza da un 20 % más de saque, mientras que un 20 % más de coeficiente de rebote da solo un 5,7 %."
+      },
+      "strings": {
+        "title": "El peso de las cuerdas",
+        "desc": "Un cordaje típico son unos 10,5 m y la masa por metro (μ) depende del calibre y del material; el resultado son unos 18 g cuyo centro cae hacia la mitad de la plataforma (50 cm). Al encordar la raqueta gana esos gramos: suben el peso, el balance y el swingweight — por eso la misma raqueta desnuda y encordada no dan los mismos números. En el informe de Análisis esto es «Peso de las cuerdas»."
+      },
+      "stiffness": {
+        "title": "Rigidez y elongación de la cuerda",
+        "desc": "La rigidez estática (kg/mm) mide cuánto cede al traccionar: con la tensión T en kg, la elongación en mm es T/k — una cuerda con k = 0,92 kg/mm a 22,5 kg cede unos 24 mm. La rigidez dinámica (g/mm) es la del golpe: cuanto más baja, más cómoda para el brazo; por eso se combina una cuerda blanda con una tensión no muy alta. El comportamiento no es lineal: la rigidez cambia con la carga."
       }
     }
   },
@@ -1022,12 +1030,16 @@
     "intro": "Doce conceptos, de lo esencial a lo más técnico. Cada ficha te dice qué es, qué pasa si lo subes o lo bajas, qué lo cambia en tu raqueta y cómo se calcula.",
     "coreLabel": "La idea central",
     "coreText": "Peso, balance y swingweight son el resumen, no la descripción: son tres promedios de masa y por sí solos no dicen dónde está esa masa repartida a lo largo de la raqueta.",
-    "routeLabel": "Conceptos",
-    "navLabel": "Secciones de la página",
+    "routeLabel": "Raquetas",
+    "navLabel": "Pestañas de aprendizaje",
     "tabs": {
-      "concepts": "Conceptos",
-      "labs": "Laboratorios"
+      "raquetas": "Raquetas",
+      "cordajes": "Cordajes",
+      "labs": "Laboratorios",
+      "observaciones": "Observaciones"
     },
+    "cordajesTitle": "Cordajes",
+    "cordajesLead": "Cómo se lee una ficha de cuerda y qué manda de verdad en la pista: tipologías, calibre, forma, rigidez, tensión, vida útil y resiliencia — con las mediciones de laboratorio detrás de cada número.",
     "fields": {
       "what": "Qué es",
       "up": "Si lo subes",
@@ -1119,6 +1131,62 @@
         "up": "Más rigidez → potencia más fácil y sensación más dura al golpear, pero más exigente con el momento del golpe y menos amable para el brazo.",
         "down": "Menos rigidez → control, la bola se queda más tiempo en las cuerdas y el brazo lo nota menos, pero exige que el swing genere la potencia.",
         "changes": "El RA estático no lo mueven ni el encordado ni el plomo: lo que sí cambia es la rigidez que notas al golpear (más cuerdas o más masa cerca del punto = marco que flexiona más)."
+      },
+      "tiposMono": {
+        "title": "Monofilamento y copolímero",
+        "what": "Una sola hebra sólida, casi siempre de copolímero (poliéster). Es la cuerda de quien busca control y durabilidad: se deforma poco y aguanta muchas horas.",
+        "up": "Control, durabilidad y respuesta constante durante horas de juego.",
+        "down": "Comodidad y sensación: transmite más vibración al brazo que una cuerda blanda.",
+        "changes": "La plataforma se siente más dura: control a cambio de empuje."
+      },
+      "tiposMulti": {
+        "title": "Multifilamento, tripa e híbrido",
+        "what": "Multifilamento: muchos filamentos finos con nudo exterior, blando y cómodo. Tripa natural: la referencia en elasticidad y sensación. Híbrido: monofilamento en las verticales y blanda en las horizontales.",
+        "up": "Comodidad, sensación y protección del brazo; el híbrido combina control arriba y tacto abajo.",
+        "down": "Menos durabilidad que el monofilamento (y la tripa natural es cara).",
+        "changes": "Más empuje y una respuesta más elástica en el punto dulce."
+      },
+      "calibre": {
+        "title": "Calibre",
+        "what": "El grosor del cordaje en décimas de milímetro: del 1,10 al 1,30 (los códigos 110 a 130). Más calibre es más material.",
+        "up": "Más calibre: durabilidad, control y una plataforma más firme.",
+        "down": "Más calibre: menos spin, menos sensación y más peso.",
+        "changes": "La masa por metro sube, así que el calibre también mueve el peso, el balance y el swingweight de la raqueta."
+      },
+      "formaSpin": {
+        "title": "Forma y spin",
+        "what": "Redonda, pentagonal o hexagonal: lo que de verdad mueve el balón es el snapback — la cuerda se desplaza, agarra y vuelve a su sitio.",
+        "up": "Para spin mandan la fricción de superficie y la vuelta elástica de la cuerda.",
+        "down": "Cambiar de forma pensando que eso da spin casi no aporta: medido, la forma tiene incidencia mínima.",
+        "changes": "Busca rigidez media-alta que vuelva rápido y buena fricción; la forma sola no mueve la aguja."
+      },
+      "rigidezC": {
+        "title": "Rigidez: estática y dinámica",
+        "what": "La estática (kg/mm) mide cuánto cede al traccionar y define la firmeza de la plataforma; la dinámica (g/mm) es la del impacto con el balón.",
+        "up": "Cuerda rígida: control y consistencia, la plataforma se deforma menos.",
+        "down": "Cuerda rígida: golpe más seco y más carga para el brazo — la comodidad es inversa a la rigidez dinámica.",
+        "changes": "Elige la tensión junto a la rigidez: una cuerda blanda pide una tensión no muy alta."
+      },
+      "tension": {
+        "title": "Tensión",
+        "what": "Cada cuerda tiene un rango recomendado y un rango de máxima resiliencia, donde responde con más elasticidad y potencia. Por encima o por debajo, la respuesta se resiente.",
+        "up": "Bajar hacia el rango de resiliencia da más empuje; subir hacia el rango recomendado da más control y consistencia.",
+        "down": "Fuera de rango pierdes lo mejor de la cuerda: o te pasas de dura o dejas la plataforma floja.",
+        "changes": "El preestiramiento baja la tensión aplicada el mismo porcentaje: 20 kg con 10 % son 18 kg — si no, acabas tensando más de lo que crees."
+      },
+      "vida": {
+        "title": "Vida útil y plastificación",
+        "what": "Tras el encordado la cuerda asienta en los primeros minutos (un corte por debajo del 15 % va bien; por encima del 20 % es cuerda floja) y con las horas entra la plastificación progresiva: pierde elasticidad y snapback.",
+        "up": "Horas de juego con la tensión en su rango y preestiramiento = respuesta más constante.",
+        "down": "El poliéster muere por horas, no por rotura: se cambia cuando deja de responder, no cuando se corta.",
+        "changes": "Cuenta horas, no cortes: la vida útil la dan el rango, el asentamiento y la plastificación."
+      },
+      "resiliencia": {
+        "title": "Resiliencia",
+        "what": "Cuánta energía devuelve la cuerda en el ciclo de carga y descarga, referida a la tripa natural. El rango es donde responde mejor; el pico es su respuesta rápida («explosividad») y la media su comportamiento medio.",
+        "up": "Alta resiliencia: potencia, reacción rápida y bola que sale con vivacidad; suele ser más amable para el brazo.",
+        "down": "Baja resiliencia: comportamiento plástico, más control y sensación de bola pegada, pero menos empuje.",
+        "changes": "Se nota en la sensación del golpe: la resiliencia alta da «bola que sale» y la baja da «bola controlada»."
       }
     },
     "labLabel": "Mismo peso y mismo balance, SW distinto",
@@ -1149,10 +1217,13 @@
     "axisEW": "Este ↔ Oeste (9/3 ↔ 12)",
     "axisEWWhat": "Twistweight: si la cabeza se tuerce con un golpe descentrado. Es cuánta masa hay lejos del eje largo (r es cuánto se aleja de dicho eje)",
     "axisEWFeel": "Se nota más en la devolución, en la volea y en los golpes fuertes o que necesitan estabilidad.",
-    "crossLabel": "Tres observaciones clave",
+    "crossLabel": "Observaciones clave",
     "cross1": "El peso y el balance son momentos de primer orden; el SW es de segundo. Por eso hay SW distintos con el mismo peso y el mismo balance.",
     "cross2": "Encordar baja la frecuencia de vibración alrededor de un 8,5 %: la tensión de la cuerda reduce la rigidez transversal, no la aumenta.",
     "cross3": "El plomo en 9 y 3 es la zona más eficiente para la estabilidad: sube el twistweight sin apenas tocar el balance y ensancha el punto dulce en el otro eje, así que aguanta mejor los golpes descentrados.",
+    "cross4": "La forma casi no da spin: lo da el snapback — fricción de superficie y vuelta elástica. Lo pentagonal o hexagonal, por sí solo, casi no aporta.",
+    "cross5": "Si preestiras, baja la tensión el mismo porcentaje: 20 kg con 10 % son 18 kg. Si no, acabas tensando más de lo que crees.",
+    "cross6": "El poliéster muere con el tiempo, no con rotura: se plastifica por horas de juego y pierde snapback y tensión antes de cortarse. Mira las horas, no los cortes.",
     "zone": {
       "butt": "Base del puño",
       "grip": "Mango",

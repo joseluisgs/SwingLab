@@ -483,6 +483,14 @@
       "power": {
         "title": "Serve power",
         "desc": "On a serve the head speed matters far more than the rebound: +20 % of head speed gives +20 % of serve speed, while +20 % of coefficient of restitution gives only +5.7 %."
+      },
+      "strings": {
+        "title": "String weight",
+        "desc": "A typical bed is about 10.5 m and the mass per metre (μ) depends on the gauge and the material; the result is some 18 g whose centre falls around mid-stringbed (50 cm). Stringing adds those grams: weight, balance and swingweight all rise — that is why the same racquet gives different numbers strung and unstrung. In the Analysis report this is the «String weight» component."
+      },
+      "stiffness": {
+        "title": "String stiffness and elongation",
+        "desc": "Static stiffness (kg/mm) measures how much it stretches under a slow pull: with tension T in kg, elongation in mm is T/k — a string with k = 0.92 kg/mm at 22.5 kg stretches about 24 mm. Dynamic stiffness (g/mm) is the one at impact: the lower it is, the kinder on the arm; that is why a soft string goes with a tension that is not too high. Behaviour is not linear: stiffness changes with the load."
       }
     }
   },
@@ -1022,12 +1030,16 @@
     "intro": "Twelve concepts, from the essentials to the technical detail. Each card tells you what it is, what happens when you raise or lower it, what changes it on your racquet and how it is calculated.",
     "coreLabel": "The core idea",
     "coreText": "Weight, balance and swingweight are the summary, not the description: three mass averages that on their own say nothing about how that mass is distributed along the racquet.",
-    "routeLabel": "Concepts",
-    "navLabel": "Page sections",
+    "routeLabel": "Racquets",
+    "navLabel": "Learning tabs",
     "tabs": {
-      "concepts": "Concepts",
-      "labs": "Laboratories"
+      "raquetas": "Racquets",
+      "cordajes": "Strings",
+      "labs": "Laboratories",
+      "observaciones": "Observations"
     },
+    "cordajesTitle": "Strings",
+    "cordajesLead": "How to read a string sheet and what really rules on court: types, gauge, shape, stiffness, tension, lifespan and resilience — with the lab measurements behind every number.",
     "fields": {
       "what": "What it is",
       "up": "If you raise it",
@@ -1119,6 +1131,62 @@
         "up": "More stiffness → easier power and harder feedback, but more demanding on timing and less friendly to the arm.",
         "down": "Less stiffness → control, the ball stays longer on the strings and the arm feels it less, but your swing has to generate the power.",
         "changes": "The static RA is not moved by strings, lead or grip: what does change is the stiffness you feel on impact (more strings or more mass near the hit point = a frame that flexes more)."
+      },
+      "tiposMono": {
+        "title": "Monofilament and copolyester",
+        "what": "A single solid strand, almost always copolyester (polyester). It is the string for players after control and durability: it barely deforms and lasts for hours.",
+        "up": "Control, durability and a consistent response through hours of play.",
+        "down": "Comfort and feel: it transmits more vibration to the arm than a soft string.",
+        "changes": "The stringbed feels firmer: control in exchange for pop."
+      },
+      "tiposMulti": {
+        "title": "Multifilament, gut and hybrid",
+        "what": "Multifilament: many fine filaments with an outer wrap, soft and comfortable. Natural gut: the reference in elasticity and feel. Hybrid: monofilament in the mains and a soft string in the crosses.",
+        "up": "Comfort, feel and arm protection; a hybrid combines control up top and touch down below.",
+        "down": "Less durable than monofilament (and natural gut is expensive).",
+        "changes": "More pop and a more elastic response at the sweet spot."
+      },
+      "calibre": {
+        "title": "Gauge",
+        "what": "The thickness of the string in tenths of a millimetre: from 1.10 to 1.30 (codes 110 to 130). More gauge means more material.",
+        "up": "More gauge: durability, control and a firmer stringbed.",
+        "down": "More gauge: less spin, less feel and more weight.",
+        "changes": "Mass per metre rises, so the gauge also moves the racquet's weight, balance and swingweight."
+      },
+      "formaSpin": {
+        "title": "Shape and spin",
+        "what": "Round, pentagonal or hexagonal: what really moves the ball is snapback — the string displaces, grips and springs back.",
+        "up": "Spin is ruled by surface friction and the string's elastic return.",
+        "down": "Changing shape thinking it adds spin barely helps: measured, shape has minimal impact.",
+        "changes": "Look for medium-high stiffness that returns fast and good friction; shape alone does not move the needle."
+      },
+      "rigidezC": {
+        "title": "Stiffness: static and dynamic",
+        "what": "Static stiffness (kg/mm) measures stretch under a slow pull and defines stringbed firmness; dynamic stiffness (g/mm) is the one at ball impact.",
+        "up": "Stiff string: control and consistency, the stringbed deforms less.",
+        "down": "Stiff string: a drier hit and more load for the arm — comfort is inverse to dynamic stiffness.",
+        "changes": "Choose tension together with stiffness: a soft string wants a tension that is not too high."
+      },
+      "tension": {
+        "title": "Tension",
+        "what": "Every string has a recommended range and a maximum resilience range, where it responds with more elasticity and power. Outside it, the response suffers.",
+        "up": "Going down towards the resilience range gives more pop; going up towards the recommended range gives more control and consistency.",
+        "down": "Out of range you lose the best of the string: either too stiff or a floored stringbed.",
+        "changes": "Prestretching lowers the applied tension by the same percentage: 20 kg at 10 % is 18 kg — otherwise you end up stringing tighter than you think."
+      },
+      "vida": {
+        "title": "Lifespan and plasticization",
+        "what": "After stringing the string settles in the first minutes (a drop under 15 % is fine; above 20 % it is a soggy string) and with the hours progressive plasticization sets in: it loses elasticity and snapback.",
+        "up": "Playing hours with tension in range and prestretching = a more consistent response.",
+        "down": "Polyester dies with time, not with breakage: it is changed when it stops responding, not when it snaps.",
+        "changes": "Count hours, not breaks: lifespan comes from the range, settling and plasticization."
+      },
+      "resiliencia": {
+        "title": "Resilience",
+        "what": "How much energy the string returns in the load-unload cycle, referenced to natural gut. The range is where it responds best; the peak is its fast response («explosiveness») and the average its mid behaviour.",
+        "up": "High resilience: power, quick reaction and a lively ball; usually kinder to the arm.",
+        "down": "Low resilience: plastic behaviour, more control and a ball that feels stuck to the bed, but less pop.",
+        "changes": "You feel it on impact: high resilience gives a «ball that takes off» and low resilience gives a «controlled ball»."
       }
     },
     "labLabel": "Same weight and same balance, different swingweight",
@@ -1149,10 +1217,13 @@
     "axisEW": "East ↔ West (9/3 ↔ 12)",
     "axisEWWhat": "Twistweight: whether the head twists on an off-centre hit. It is how much mass sits far from the long axis (r is how far it strays from that axis)",
     "axisEWFeel": "You feel it most on the return, on the volley and on heavy shots or shots that need stability.",
-    "crossLabel": "Three key observations",
+    "crossLabel": "Key observations",
     "cross1": "Weight and balance are first-order moments; SW is second-order. That is why two racquets with the same weight and balance can have different swingweights.",
     "cross2": "Stringing lowers the vibration frequency by about 8.5%: string tension reduces the transverse stiffness rather than increasing it.",
     "cross3": "Lead at 9 and 3 is the most efficient spot for stability: it raises the twistweight while barely touching the balance and widens the sweet spot along the other axis, so it copes better with off-centre hits.",
+    "cross4": "Shape barely gives spin: snapback does — surface friction and elastic return. Pentagonal or hexagonal on its own adds almost nothing.",
+    "cross5": "If you prestretch, lower the tension by the same percentage: 20 kg at 10 % is 18 kg. Otherwise you end up stringing tighter than you think.",
+    "cross6": "Polyester dies with time, not with breakage: it plasticizes over playing hours and loses snapback and tension before snapping. Watch the hours, not the breaks.",
     "zone": {
       "butt": "Base of the grip",
       "grip": "Grip",
