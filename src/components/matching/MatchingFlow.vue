@@ -25,6 +25,7 @@ import {
   afterOf,
   applyPins,
   MATCH_ZONES,
+  neckCmOf,
   pinAddition,
   solveMatching,
   studySw,
@@ -523,10 +524,10 @@ const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find(
 
 /**
  * Piezas del motor (sin las fijas) que el técnico ha retocado, por plan y
- * raqueta. Los retoques son de esta sesión: si el motor propone otra cosa
- * (lote o ajustes nuevos) se vacían, porque lo retocado ya no es un
- * reparto válido para ese nuevo resultado — así se dice también en
- * pantalla (`plan.editNote`).
+ * raqueta. Se guardan en el snapshot (T8): al recargar o abrir un enlace
+ * vuelven como se dejaron. Solo ante un cambio real del motor (lote o
+ * ajustes nuevos) se vacían, porque lo retocado ya no es un reparto
+ * válido para ese nuevo resultado.
  */
 const edits = ref<MatchingEdits>(
   // los retoques guardados se montan con el lote (el watch del motor solo
@@ -585,10 +586,44 @@ const plans = computed<MatchingPlan[]>(() => {
       hoop += all.filter((a) => a.zone === 'wide' || a.zone === 'head').length
       return { ...rp, additions: all, after }
     })
-    out.push({ ...p, totalAddedG: total, pieces, hoopPieces: hoop, perRacquet })
+    out.push({
+      ...p,
+      totalAddedG: total,
+      pieces,
+      hoopPieces: hoop,
+      neckCm: neckCmOf(perRacquet.flatMap((rp) => rp.additions)),
+      perRacquet,
+    })
+  }
+  // T5: el orden de presentación; la letra A/B/C sale de la posición
+  const maxPieza = (p: MatchingPlan): number =>
+    Math.max(0, ...p.perRacquet.flatMap((rp) => rp.additions.map((a) => a.massG)))
+  if (cfg.planOrder === 'polar') {
+    out.sort((a, b) => b.neckCm - a.neckCm)
+  } else if (cfg.planOrder === 'even') {
+    out.sort((a, b) => maxPieza(a) - maxPieza(b) || a.pieces - b.pieces)
+  } else {
+    out.sort(
+      (a, b) => a.pieces - b.pieces || a.hoopPieces - b.hoopPieces || maxPieza(a) - maxPieza(b),
+    )
   }
   return out
 })
+
+/**
+ * Tendencia de un plan según su lejanía al cuello respecto a los demás
+ * (T5): ya traducida; vacío si todos van parejos.
+ */
+function tendency(plan: MatchingPlan): string {
+  const ns = plans.value.map((p) => p.neckCm)
+  const max = Math.max(...ns)
+  const min = Math.min(...ns)
+  const k = 'sections.igualacion.flow.plan.'
+  if (max - min < 0.05) return ''
+  if (plan.neckCm === max) return t(k + 'tendPolar')
+  if (plan.neckCm === min) return t(k + 'tendThroat')
+  return t(k + 'tendMid')
+}
 
 /** Abre o cierra el retoque de un plan; al abrir, copia sus piezas. */
 function toggleEdit(plan: MatchingPlan): void {
@@ -1834,6 +1869,18 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
         </div>
 
         <!-- Planes · hasta 3 alternativas -->
+        <!-- T5: cómo se presentan los planes (el orden cambia la letra) -->
+        <div v-if="plans.length" class="sl-mch__order">
+          <label class="sl-mch__field sl-mch__field--wide">
+            <span class="sl-mch__label">{{ t('sections.igualacion.flow.plan.order') }}</span>
+            <select v-model="cfg.planOrder" class="sl-mch__input">
+              <option value="polar">{{ t('sections.igualacion.flow.plan.orderPolar') }}</option>
+              <option value="pieces">{{ t('sections.igualacion.flow.plan.orderPieces') }}</option>
+              <option value="even">{{ t('sections.igualacion.flow.plan.orderEven') }}</option>
+            </select>
+          </label>
+        </div>
+
         <div v-if="plans.length" class="sl-mch__plans">
           <details v-for="(plan, i) in plans" :key="plan.id" class="sl-mch__plan" open>
             <summary class="sl-mch__planHead">
@@ -1843,7 +1890,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               <p class="sl-mch__small" :title="t('sections.igualacion.flow.plan.summaryTip')">
                 {{ t('sections.igualacion.flow.plan.total', { g: fmt(plan.totalAddedG, 1) }) }}
                 · {{ t('sections.igualacion.flow.plan.pieces', { n: plan.pieces }) }} ·
-                {{ t('sections.igualacion.flow.plan.hoop', { n: plan.hoopPieces }) }}
+                {{ t('sections.igualacion.flow.plan.hoop', { n: plan.hoopPieces }) }} ·
+                {{ t('sections.igualacion.flow.plan.neck', { cm: fmt(plan.neckCm, 1) })
+                }}<template v-if="tendency(plan)"> · {{ tendency(plan) }}</template>
               </p>
             </summary>
 
@@ -2715,6 +2764,16 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   padding: var(--sl-space-2) var(--sl-space-3);
   border: 1px solid var(--sl-border);
   border-radius: var(--sl-radius-md);
+}
+
+/* T5: el combo de presentación, pegado a los planes; ancho para que se
+   lea entera la opción más larga. */
+.sl-mch__order {
+  margin-top: var(--sl-space-2);
+}
+
+.sl-mch__order .sl-mch__field--wide {
+  max-width: 22rem;
 }
 
 .sl-mch__plans {

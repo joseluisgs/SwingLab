@@ -79,6 +79,34 @@ test('M3 · el modo continuo muestra los planes con antes y después', async ({ 
   await expect(page.locator('.sl-mch__adds li').first()).toBeVisible()
 })
 
+test('T5 · el combo presenta los planes por polarización y guarda la elección', async ({
+  page,
+}) => {
+  await add(page, 'Raqueta A', '300', '32.5', '318')
+  await add(page, 'Raqueta B', '295', '33', '325')
+  await page.getByRole('button', { name: 'Con plan' }).click()
+
+  // el combo arranca por polarización (lejanía al cuello)
+  const combo = page.getByLabel('Ordenar los planes por')
+  await expect(combo).toBeVisible()
+  await expect(combo).toHaveValue('polar')
+
+  // cada alternativa dice a qué distancia del cuello va su masa
+  await expect(page.getByText(/cm del cuello/).first()).toBeVisible()
+  const titulos = await page.locator('.sl-mch__planTitle').allInnerTexts()
+  if (titulos.length > 1) {
+    // con alternativas distintas, la primera es la más polarizada
+    await expect(page.getByText('más polarizada').first()).toBeVisible()
+  }
+
+  // otra forma de presentar y recargar: la elección se guarda
+  await combo.selectOption('pieces')
+  await expect(combo).toHaveValue('pieces')
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Con plan' }).click()
+  await expect(page.getByLabel('Ordenar los planes por')).toHaveValue('pieces')
+})
+
 test('el lote y la configuración quedan guardados en la copia de seguridad', async ({ page }) => {
   await add(page, 'Raqueta A', '300', '32.5', '318')
 

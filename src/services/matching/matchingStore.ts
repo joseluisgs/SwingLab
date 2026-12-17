@@ -38,6 +38,12 @@ export interface SavedRacquet {
 }
 
 /** Configuración de la pantalla (objetivo, tolerancias, techos, modo). */
+/**
+ * Orden en que se presentan los planes A/B/C (T5): por lejanía al cuello
+ * (polarización del encordador), por menos piezas o por reparto equilibrado.
+ */
+export type PlanOrder = 'polar' | 'pieces' | 'even'
+
 export interface SavedConfig {
   /** Reparto: solo objetivo · con plan. */
   mode: 'none' | 'live'
@@ -73,6 +79,8 @@ export interface SavedConfig {
   limitBalanceCm: number | null
   limitSw: number | null
   limitTw: number | null
+  /** Orden de presentación de los planes A/B/C. */
+  planOrder: PlanOrder
 }
 
 /**
@@ -106,6 +114,7 @@ export function defaultConfig(): SavedConfig {
     limitBalanceCm: null,
     limitSw: null,
     limitTw: null,
+    planOrder: 'polar',
   }
 }
 
@@ -278,6 +287,9 @@ export function parseMatching(raw: string): MatchingSaved | null {
       mode,
       igualacion: igualacion as SavedConfig['igualacion'],
       bannedZones: (c.bannedZones as MatchZone['id'][] | undefined) ?? [],
+      // un orden desconocido (o ausente en snapshots antiguos) vuelve al
+      // de por defecto: es cosmético, no merece tirar el snapshot
+      planOrder: c.planOrder === 'pieces' || c.planOrder === 'even' ? c.planOrder : 'polar',
     },
   }
 }

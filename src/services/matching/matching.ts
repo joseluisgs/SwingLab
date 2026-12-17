@@ -71,13 +71,25 @@ export interface MatchingPin {
   xCm: number
 }
 
-/** Zona del catálogo que contiene una posición: la que queda ocupada. */
 /** Zona a la que pertenece una posición (para la posición libre). */
 export function zoneOfCm(xCm: number): MatchZone['id'] {
   if (xCm < 19) return 'handle'
   if (xCm < 33) return 'throat'
   if (xCm < 60) return 'wide'
   return 'head'
+}
+
+/**
+ * Lejanía media de unas piezas al cuello, en cm (T5): la media ponderada
+ * por masa de la distancia al cuello (la posición de la zona `throat`).
+ * Cuanto mayor, más polarizada la masa (punta y base del puño); menor,
+ * más hacia el cuello (bloque, control).
+ */
+export function neckCmOf(adds: readonly MatchingAddition[]): number {
+  const masa = adds.reduce((s, a) => s + a.massG, 0)
+  if (masa <= 0) return 0
+  const cuello = (MATCH_ZONES.find((z) => z.id === 'throat') as MatchZone).xCm
+  return adds.reduce((s, a) => s + Math.abs(a.xCm - cuello) * a.massG, 0) / masa
 }
 
 /** La masa fija convertida en pieza del plan: para listarla y pintarla. */
@@ -176,7 +188,8 @@ export interface MatchingOptions {
   igualacion?: 'exacta' | 'tolerancia'
 }
 
-/** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */ export interface MatchZone {
+/** Zonas de adhesión (decisión del autor, 15/12/2026): las cuatro. */
+export interface MatchZone {
   id: 'handle' | 'throat' | 'wide' | 'head'
   /** Posición desde la base del puño, en cm (dentro de `POS_RULE`). */
   xCm: number
@@ -229,6 +242,12 @@ export interface MatchingPlan {
   pieces: number
   /** Piezas que tocan el aro (3/9 y 12). */
   hoopPieces: number
+  /**
+   * Lejanía media de la masa al cuello, en cm (T5): la media ponderada por
+   * masa de `|xCm − 25|`. Cuanto mayor, más polarizada (masa en punta y
+   * base del puño); menor, más hacia el cuello (bloque, control).
+   */
+  neckCm: number
   perRacquet: RacquetPlan[]
 }
 
@@ -1187,6 +1206,7 @@ export function solveMatching(
       totalAddedG: total,
       pieces: all.length,
       hoopPieces: all.filter(isHoop).length,
+      neckCm: neckCmOf(all),
       perRacquet,
     }
   }

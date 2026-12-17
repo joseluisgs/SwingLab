@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyPins,
+  neckCmOf,
   solveMatching,
   studySw,
   type LotRacquet,
@@ -413,5 +414,32 @@ describe('matching · modo pro, avisos y casos borde', () => {
     expect(r.feasible).toBe(true)
     expect(r.plans.length).toBeGreaterThan(0)
     expect(dt).toBeLessThan(250)
+  })
+})
+
+describe('matching · lejanía al cuello (T5)', () => {
+  it('una pieza en el cuello está a 0 y en la punta a 42 cm', () => {
+    expect(neckCmOf([{ zone: 'throat', xCm: 25, rCm: 0, massG: 3 }])).toBeCloseTo(0, 6)
+    expect(neckCmOf([{ zone: 'head', xCm: 67, rCm: 0, massG: 3 }])).toBeCloseTo(42, 6)
+    expect(neckCmOf([])).toBe(0)
+  })
+
+  it('con varias piezas manda la media ponderada por masa', () => {
+    // 2 g en el cuello (0 cm) y 2 g en la punta (42 cm) → 21 cm
+    const media = neckCmOf([
+      { zone: 'throat', xCm: 25, rCm: 0, massG: 2 },
+      { zone: 'head', xCm: 67, rCm: 0, massG: 2 },
+    ])
+    expect(media).toBeCloseTo(21, 6)
+  })
+
+  it('cada plan trae su cifra y es finita', () => {
+    const r = solveMatching([A, B], opts())
+    expect(r.feasible).toBe(true)
+    expect(r.plans.length).toBeGreaterThan(0)
+    for (const p of r.plans) {
+      expect(Number.isFinite(p.neckCm)).toBe(true)
+      expect(p.neckCm).toBeGreaterThanOrEqual(0)
+    }
   })
 })

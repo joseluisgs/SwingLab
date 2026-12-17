@@ -52,6 +52,7 @@ function snapshot(racquets: SavedRacquet[]): MatchingSaved {
       limitBalanceCm: null,
       limitSw: null,
       limitTw: null,
+      planOrder: 'polar',
     },
   }
 }
