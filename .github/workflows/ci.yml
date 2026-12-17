@@ -14,7 +14,11 @@ jobs:
   quality:
     name: Lint · Typecheck · Test · Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # La suite entera (lint + typecheck + unit + build + e2e de 8
+    # dispositivos) tarda 13-15 min: con 15 el runner lento de main se
+    # pasaba y Actions lo cancelaba a los 15 (dos cancelaciones seguidas,
+    # 17/12/2026). Margen real, no toque de tests.
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
