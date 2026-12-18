@@ -165,7 +165,10 @@
     /* --- Texto --- */
     --sl-text: #ebebf5db;
     --sl-text-mute: #ebebf59a;
-    --sl-text-subtle: #ebebf560;
+    /* alpha subido de 0x60 a 0x8c (18/12/2026): con0x60 el texto tenue
+       del pie y de los formularios se quedaba en3,1:1 (WCAG AA pide4,5);
+       con este alpha ronda5:1 sin perder la jerarquía sobre --sl-text-mute */
+    --sl-text-subtle: #ebebf58c;
 
     /* Dibujo técnico: OPACO (ver nota en :root). Sólido y legible sobre navy. */
     --sl-art: #949aab;

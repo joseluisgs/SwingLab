@@ -175,7 +175,9 @@ function formatDate(iso: string): string {
 </script>
 
 <template>
-  <section class="sl-saved">
+  <!-- La lista de guardados es cosa de pantalla: NUNCA va al papel (en el
+     PDF se colaba sobre el informe — fallo del autor 18/12/2026). -->
+  <section class="sl-saved no-print">
     <h3 class="sl-saved__title">{{ t(props.titleKey) }}</h3>
 
     <p v-if="items.length === 0" class="sl-saved__empty">

@@ -1013,7 +1013,11 @@ function imprimir(item: ZonaItem): void {
 
 .sl-account__link {
   justify-self: center;
-  padding: var(--sl-space-1);
+  /* objetivo táctil de44 px (auditoría UX18/12/2026: medía30 px) */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sl-tap);
+  padding: var(--sl-space-2) var(--sl-space-3);
   border: 0;
   background: none;
   color: var(--sl-accent);

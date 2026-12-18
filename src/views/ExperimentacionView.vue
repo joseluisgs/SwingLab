@@ -543,7 +543,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
            «faltan datos… la información no es la misma»). Se actualiza sola
            mientras se teclea. -->
       <section v-if="dataSheet" class="sl-card">
-        <h3 class="sl-card__title">{{ t('analysis.report.data') }}</h3>
+        <h2 class="sl-card__title">{{ t('analysis.report.data') }}</h2>
         <ReportData :report="dataSheet" :beam="dataBeam" />
       </section>
 
