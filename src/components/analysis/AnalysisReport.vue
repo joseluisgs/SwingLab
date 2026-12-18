@@ -35,6 +35,8 @@ const racquets = useRacquetsStore()
 
 const props = defineProps<{
   report: AnalysisReport
+  /** Nombre del guardado actual, para el campo de «salvar como». */
+  saveName?: string
 }>()
 
 const emit = defineEmits<{ edit: []; reset: []; save: [name: string] }>()
@@ -207,7 +209,7 @@ const beamProfile = computed(() => {
     </section>
 
     <!-- ==================== guardar y compartir ==================== -->
-    <QrPanel :input="report.input" @save="emit('save', $event)" />
+    <QrPanel :input="report.input" :name-initial="saveName" @save="emit('save', $event)" />
 
     <!-- ==================== pie impresa ==================== -->
     <footer class="sl-report__printFoot no-screen">

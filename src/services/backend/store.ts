@@ -13,8 +13,8 @@ import {
   setDoc,
   type Firestore,
 } from 'firebase/firestore'
+import { getAuth } from 'firebase/auth'
 import { getFirebase } from './firebase'
-import { authUser } from './auth'
 
 /**
  * Modelo de datos en Firestore (fase 2 del plan privado, aprobado por el
@@ -106,11 +106,30 @@ function db(): Firestore {
   return dba
 }
 
-/** uid de la sesión; sin sesión, error traducible. */
+/**
+ * uid de la sesión; sin sesión, error traducible.
+ *
+ * Se lee del SDK (`getAuth().currentUser`) y **no del ref de Vue**: el ref
+ * vive en `auth.ts`, que puede cargarse dos veces durante el desarrollo
+ * (Vite mete un `?t=` al invalidar un módulo) y entonces el motor veía
+ * «sin sesión» y no subía nada en silencio. El SDK es uno solo por app.
+ */
 function uid(): string {
-  const u = authUser.value
+  const u = sesion()
   if (!u) throw new Error('auth/no-user')
-  return u.uid
+  return u
+}
+
+/** uid si hay sesión en el SDK; `null` en caso contrario. */
+function sesion(): string | null {
+  const fb = getFirebase()
+  const user = fb ? getAuth(fb).currentUser : null
+  return user ? user.uid : null
+}
+
+/** ¿Hay sesión ahora mismo? Lo usa el motor sin depender de ningún ref. */
+export function haySesion(): boolean {
+  return sesion() !== null
 }
 
 export { db, uid }
@@ -193,4 +212,41 @@ export async function leerLast(kind: string): Promise<string | null> {
   if (!snap.exists()) return null
   const data = snap.data() as { payload?: unknown }
   return typeof data.payload === 'string' ? data.payload : null
+}
+
+export async function borrarLast(kind: string): Promise<void> {
+  await deleteDoc(doc(db(), 'users', uid(), 'last', kind))
+}
+
+/**
+ * Borra **todos los documentos del usuario**: los cuatro guardados y los
+ * últimos estados. Es lo que usa «Borrar todo lo de este navegador».
+ *
+ * Se repite la barrida mientras quede algo: entre listar y borrar, la cola
+ * de sincronización podría haber subido otro pendiente y ese no saldría de
+ * la primera pasada.
+ *
+ * No toca `config/main` (unidades, modo de balance, calibración) ni el
+ * perfil: son ajustes de la cuenta, no datos guardados.
+ *
+ * Devuelve cuántos documentos ha borrado.
+ */
+export async function borrarTodoNube(): Promise<number> {
+  const cols: CloudCol[] = ['analisis', 'experimentacion', 'igualacion', 'personalizacion']
+  const kinds = ['analysis', 'experiment', 'inverse', 'matching']
+  let total = 0
+  for (let pasada = 0; pasada < 3; pasada++) {
+    let borrados = 0
+    for (const col of cols) {
+      const rows = await listarItems(col)
+      for (const r of rows) {
+        await borrarItem(col, r.id)
+        borrados++
+      }
+    }
+    total += borrados
+    if (borrados === 0) break
+  }
+  for (const kind of kinds) await borrarLast(kind)
+  return total
 }

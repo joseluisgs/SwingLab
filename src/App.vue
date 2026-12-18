@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faBars, faCode, faMoon, faSun, faUser } from '@fortawesome/free-solid-svg-icons'
@@ -18,6 +18,7 @@ import { SUPPORTED_LOCALES } from '@/i18n'
 
 const { t } = useI18n({ useScope: 'global' })
 const route = useRoute()
+const router = useRouter()
 const settings = useSettingsStore()
 
 const drawerOpen = ref(false)
@@ -97,6 +98,58 @@ onBeforeUnmount(() => {
 })
 
 const year = new Date().getFullYear()
+
+/**
+ * «PDF» de la zona privada (`/cuenta`): el botón navega al informe con
+ * `?imprimir=1` y AQUÍ se dispara la impresión cuando la vista ya lo ha
+ * cargado y pintado — igual que si el usuario estuviera en Análisis y
+ * pulsara «Descargar PDF». Sin esto solo se imprimía la lista de la cuenta.
+ *
+ * El parámetro se quita de la URL (router.replace) justo antes de
+ * imprimir, así que una recarga o un «atrás» no vuelven a abrir el
+ * diálogo.
+ */
+watch(
+  () => route.query.imprimir,
+  (valor) => {
+    if (valor !== '1') return
+    void imprimirInformes()
+  },
+  { immediate: true },
+)
+
+async function imprimirInformes(): Promise<void> {
+  // La vista nueva entra con transición (out-in): monta, decodifica el
+  // payload y pinta el informe animándose. Imprimir durante la animación
+  // (opacidad a medias) daba el PDF EN BLANCO, así que se espera a que:
+  // 1) exista el informe en el DOM, 2) terminen sus animaciones de
+  // entrada (opacity 1) y 3) carguen las fuentes. Tope 3 s por si el
+  // enlace venía roto.
+  const informe = '.sl-report, .sl-exprep, .sl-cmp, .sl-direct, .sl-mch'
+  const limite = Date.now() + 3000
+  while (!document.querySelector(informe) && Date.now() < limite) {
+    await new Promise((r) => window.setTimeout(r, 50))
+  }
+  const raiz = document.querySelector(informe)
+  const animaciones = raiz?.getAnimations({ subtree: true }) ?? []
+  await Promise.all(animaciones.map((a) => a.finished.catch(() => undefined))).catch(
+    () => undefined,
+  )
+  // un frame más: con la opacidad ya a 1 el layout está asentado
+  await new Promise((r) => requestAnimationFrame(() => r(undefined)))
+  try {
+    await document.fonts.ready
+  } catch {
+    /* sin soporte: se imprime con lo que haya */
+  }
+  // el parámetro se quita ANTES de imprimir (y esperando al router): así
+  // una recarga o un «atrás» durante el diálogo no vuelven a abrirlo, y
+  // la URL ya está limpia en cuanto se dispara la impresión
+  const query = { ...route.query }
+  delete query.imprimir
+  await router.replace({ query })
+  window.print()
+}
 
 const transitionName = computed(() => (route.meta.transition as string | undefined) ?? 'sl-fade-up')
 

@@ -188,7 +188,18 @@ test('T9 · guardar el informe, la lista lo recupera y el QR abre esta pantalla'
   await page.locator('.sl-qr__save button[type="submit"]').click()
   await expect(page.getByText('Set del sábado')).toBeVisible()
 
-  // sin nombre, el informe guarda con el nombre por defecto
+  // el campo NO se borra tras guardar: pulsar de nuevo actualiza ese mismo
+  // guardado en vez de crear otro con el nombre por defecto (patrón
+  // unificado del 18/12/2026: nunca se renombra ni se duplica a la fuerza)
+  await page.locator('.sl-qr__save button[type="submit"]').click()
+  await expect(page.getByText('Set del sábado')).toBeVisible()
+  expect(await page.locator('.sl-saved__item', { hasText: 'Set del sábado' }).count()).toBe(1)
+  expect(await page.locator('.sl-saved__item', { hasText: 'Lote de 1 raquetas' }).count()).toBe(0)
+
+  // sin nada cargado ni escrito, el informe guarda con el nombre por defecto
+  // (estado limpio: al recargar se pierde el enlace con el guardado actual)
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.locator('#sl-save-name').fill('')
   await page.locator('.sl-qr__save button[type="submit"]').click()
   await expect(page.getByText('Lote de 1 raquetas')).toBeVisible()
 

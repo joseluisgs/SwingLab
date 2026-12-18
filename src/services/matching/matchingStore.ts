@@ -362,13 +362,24 @@ export function readSavedMatching(): SavedMatching[] {
   }
 }
 
-/** Añade (o reemplaza por nombre) un informe a la lista. Devuelve la nueva. */
-export function saveNamedMatching(name: string, snap: MatchingSaved): SavedMatching[] {
+/**
+ * Añade (o reemplaza por nombre/id) un informe a la lista. Devuelve la nueva.
+ *
+ * El id reutilizado hace que «actualizar» sobrescriba en la nube en vez de
+ * dejar un duplicado, y permite cambiarle de nombre (18/12/2026).
+ */
+export function saveNamedMatching(
+  name: string,
+  snap: MatchingSaved,
+  fromId?: string,
+): SavedMatching[] {
   const clean = name.trim()
   if (!clean) return readSavedMatching()
-  const list = readSavedMatching().filter((item) => item.name !== clean)
+  const lista = readSavedMatching()
+  const previo = lista.find((i) => i.id === fromId) ?? lista.find((i) => i.name === clean)
+  const list = lista.filter((i) => i.name !== clean && i.id !== previo?.id)
   const next: SavedMatching[] = [
-    { id: newId(), name: clean, payload: JSON.stringify(snap), at: now() },
+    { id: previo?.id ?? newId(), name: clean, payload: JSON.stringify(snap), at: now() },
     ...list,
   ].slice(0, 30)
   writeSetting(MATCHING_SAVED_KEY, JSON.stringify(next))

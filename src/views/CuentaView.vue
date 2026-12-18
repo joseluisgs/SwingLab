@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
   faCheck,
+  faCircleCheck,
+  faCloud,
+  faCloudArrowUp,
   faEye,
   faEyeSlash,
   faFilePdf,
@@ -11,11 +15,12 @@ import {
   faRightFromBracket,
   faShareNodes,
   faTrash,
+  faTriangleExclamation,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { faGoogle } from '@fortawesome/free-brands-svg-icons'
 import { useSettingsStore } from '@/stores/settings'
-import { syncEstado } from '@/services/backend/sync'
+import { syncEstado, conexion } from '@/services/backend/sync'
 import {
   authErrorKey,
   authReady,
@@ -28,6 +33,31 @@ import {
   signUpEmail,
 } from '@/services/backend/auth'
 import { backendConfigured } from '@/services/backend/firebase'
+import { syncTick } from '@/services/backend/syncEngine'
+import { decodeAnalysis } from '@/services/analysis/codec'
+import {
+  encodeComparison,
+  readComparisons as readAnalisisCmp,
+  removeComparison,
+} from '@/services/analysis/comparison'
+import { readSaved as readAnalisis, removeSaved as quitarAnalisis } from '@/services/analysis/store'
+import { decodeExperiment } from '@/services/experiment/codec'
+import {
+  encodeExperimentPair,
+  readExperimentPairs,
+  removeExperimentPair,
+} from '@/services/experiment/comparison'
+import {
+  readSaved as readExperimentos,
+  removeSaved as quitarExperimento,
+  type SavedExperiment,
+} from '@/services/experiment/store'
+import {
+  parseMatching,
+  readSavedMatching,
+  removeSavedMatching,
+} from '@/services/matching/matchingStore'
+import { encodeMatching } from '@/services/matching/codec'
 
 /**
  * Zona privada (backend · fase 1): entrar, crear cuenta, la contraseña de
@@ -166,12 +196,55 @@ function fechaCorta(iso: string | null | undefined): string {
   }).format(d)
 }
 
-/** Texto del estado remoto según la fase de sincronización. */
-const syncTexto = computed(() => {
+/**
+ * Guardados que hay AHORA en este dispositivo (las cinco listas). Se
+ * cuentan con los MISMOS lectores validados que usan las secciones, así
+ * que el número que sale aquí es exactamente lo que aparece allí: si un
+ * payload es de un formato viejo y la vista lo descarta, este contador
+ * también lo descarta (antes contaba crudos y decía «hay cosas» con las
+ * secciones vacías).
+ */
+const localTotal = computed(() => {
+  if (!authUser.value) return 0
+  return (
+    readAnalisis().length +
+    readAnalisisCmp().length +
+    readExperimentos().length +
+    readExperimentPairs().length +
+    readSavedMatching().length
+  )
+})
+
+/**
+ * Texto, icono y color del estado de la nube, todo en una pieza para que
+ * no se pueda desincronizar el glifo del texto. Se lee de un vistazo.
+ */
+const syncVista = computed(() => {
+  // sin red no se puede comprobar nada: no se dice ni «actualizados» ni
+  // «sin datos», que serían mentiras
+  if (conexion.value === 'offline') {
+    return { texto: t('backend.syncOffline'), icon: faTriangleExclamation, clase: 'is-warn' }
+  }
   const s = syncEstado.value
-  if (s.estado === 'actualizado') return t('backend.syncOk', { when: fechaCorta(s.momento) })
-  if (s.estado === 'pendiente') return t('backend.syncPending')
-  return t('backend.syncNone')
+  if (s.estado === 'actualizado') {
+    return {
+      texto: t('backend.syncOk', { when: fechaCorta(s.momento) }),
+      icon: faCircleCheck,
+      clase: 'is-ok',
+    }
+  }
+  if (s.estado === 'pendiente') {
+    return { texto: t('backend.syncPending'), icon: faCloudArrowUp, clase: 'is-warn' }
+  }
+  // «sin datos» con cosas en el dispositivo = aún no ha subido nada
+  if (localTotal.value > 0) {
+    return {
+      texto: t('backend.syncLocalN', { n: localTotal.value }),
+      icon: faCloudArrowUp,
+      clase: 'is-warn',
+    }
+  }
+  return { texto: t('backend.syncNone'), icon: faCloud, clase: 'is-mute' }
 })
 
 /* -------------- zona privada: maqueta con datos mock (fase 6) -------------- */
@@ -179,81 +252,16 @@ type Zona = 'personalizacion' | 'igualacion' | 'analisis' | 'experimentacion'
 
 const ZONAS: readonly Zona[] = ['personalizacion', 'igualacion', 'analisis', 'experimentacion']
 
-/** Ítem guardado de mentira: solo maqueta; la fase 6 lo sustituye. */
-type MockItem = { id: string; nombre: string; fecha: string; ts: number; url: string }
-
-const MOCK: Record<Zona, MockItem[]> = {
-  personalizacion: [
-    {
-      id: 'p1',
-      nombre: 'Ezone 100 · plomo en la punta',
-      fecha: '17 dic 2026, 18:42',
-      ts: Date.UTC(2026, 11, 17, 18, 42),
-      url: '/personalizacion?d=p1',
-    },
-    {
-      id: 'p2',
-      nombre: 'Pure Drive · receta de la Inversa',
-      fecha: '16 dic 2026, 21:05',
-      ts: Date.UTC(2026, 11, 16, 21, 5),
-      url: '/personalizacion?d=p2',
-    },
-  ],
-  igualacion: [
-    {
-      id: 'i1',
-      nombre: 'Set del sábado',
-      fecha: '17 dic 2026, 12:10',
-      ts: Date.UTC(2026, 11, 17, 12, 10),
-      url: '/igualacion?m=i1',
-    },
-    {
-      id: 'i2',
-      nombre: 'Set Pro · dos Ezone',
-      fecha: '14 dic 2026, 09:30',
-      ts: Date.UTC(2026, 11, 14, 9, 30),
-      url: '/igualacion?m=i2',
-    },
-  ],
-  analisis: [
-    {
-      id: 'a1',
-      nombre: 'Mi Ezone 100 (2025)',
-      fecha: '17 dic 2026, 19:00',
-      ts: Date.UTC(2026, 11, 17, 19, 0),
-      url: '/analisis?c=a1',
-    },
-    {
-      id: 'a2',
-      nombre: 'Comparativa: Ezone vs Pure Drive',
-      fecha: '15 dic 2026, 17:44',
-      ts: Date.UTC(2026, 11, 15, 17, 44),
-      url: '/analisis?c=a2',
-    },
-    {
-      id: 'a3',
-      nombre: 'Ficha de la VCORE 98',
-      fecha: '12 dic 2026, 11:20',
-      ts: Date.UTC(2026, 11, 12, 11, 20),
-      url: '/analisis?c=a3',
-    },
-  ],
-  experimentacion: [
-    {
-      id: 'e1',
-      nombre: 'Pesos en 9 y 3 sobre la Ezone',
-      fecha: '16 dic 2026, 20:15',
-      ts: Date.UTC(2026, 11, 16, 20, 15),
-      url: '/experimentacion?c=e1',
-    },
-    {
-      id: 'e2',
-      nombre: 'Comparativa A/B · Ezone vs VCORE',
-      fecha: '13 dic 2026, 18:00',
-      ts: Date.UTC(2026, 11, 13, 18, 0),
-      url: '/experimentacion?c=e2',
-    },
-  ],
+/** Ítem real de la zona: lo que hay en este dispositivo (y en la nube). */
+type ZonaItem = {
+  id: string
+  nombre: string
+  fecha: string
+  ts: number
+  /** Enlace que abre el artículo (QR y «Ver»). Cadena vacía = no abre. */
+  url: string
+  /** Borra el artículo: local y nube a la vez (los stores ya hacen ambas). */
+  borrar: () => void
 }
 
 /** Pestañas: la cuenta y las cuatro listas. */
@@ -267,17 +275,123 @@ const seccion = ref<Seccion>('personalizacion')
 /** Orden de la lista: más reciente arriba (o por nombre). */
 const orden = ref<'fecha' | 'nombre'>('fecha')
 
-/** Fila eliminada en esta visita; se vacía al cambiar de pestaña. */
-const eliminados = ref<Set<string>>(new Set())
+/** Contador local: se sube al borrar para repintar la lista al momento. */
+const listaTick = ref(0)
 
-watch(seccion, () => {
-  eliminados.value = new Set()
-})
+/** Fecha en pantalla y timestamp para ordenar, desde el `at` ISO. */
+function fechaYTs(iso: string): { fecha: string; ts: number } {
+  return { fecha: fechaCorta(iso), ts: Date.parse(iso) || 0 }
+}
 
-/** Lista viva de la pestaña, ordenada; «Eliminar» quita la fila. */
-const zonaItems = computed<MockItem[]>(() => {
+/** Enlace de una comparativa de análisis (`?c=`) desde sus dos lados. */
+function urlComparativa(a: string, b: string): string {
+  const da = decodeAnalysis(a)
+  const db = decodeAnalysis(b)
+  if (!da || !db) return ''
+  return `/analisis?c=${encodeComparison({ a: da, b: db })}`
+}
+
+/** Enlace de una pareja de experimentos (`?c=`) desde sus dos payloads. */
+function urlPareja(a: string | null, b: string | null): string {
+  const da = a ? decodeExperiment(a) : null
+  const db = b ? decodeExperiment(b) : null
+  if (!da && !db) return ''
+  return `/experimentacion?c=${encodeExperimentPair({ a: da, b: db })}`
+}
+
+/**
+ * Enlace de una igualación (`?m=`): el guardado vive como JSON crudo,
+ * pero la URL lleva el payload empaquetado que el codec sabe abrir.
+ */
+function urlIgualacion(payload: string): string {
+  const snap = parseMatching(payload)
+  return snap ? `/igualacion?m=${encodeMatching(snap)}` : ''
+}
+
+/**
+ * Listas REALES de cada pestaña (fase 6): los mismos lectores validados
+ * que usan las vistas, así lo que se ve aquí es exactamente lo que hay —
+ * lo que no se puede abrir no se enseña ni se cuenta.
+ */
+function porSeccion(z: Zona): ZonaItem[] {
+  const experimento = (i: SavedExperiment): ZonaItem => ({
+    id: i.id,
+    nombre: i.name,
+    ...fechaYTs(i.at),
+    url:
+      i.origin === 'personalizacion'
+        ? `/personalizacion?e=${i.payload}`
+        : `/experimentacion?e=${i.payload}`,
+    borrar: () => {
+      quitarExperimento(i.id)
+      listaTick.value += 1
+    },
+  })
+
+  if (z === 'personalizacion') {
+    return readExperimentos()
+      .filter((i) => i.origin === 'personalizacion')
+      .map(experimento)
+  }
+  if (z === 'experimentacion') {
+    const pares: ZonaItem[] = readExperimentPairs().map((i) => ({
+      id: i.id,
+      nombre: i.name,
+      ...fechaYTs(i.at),
+      url: urlPareja(i.a, i.b),
+      borrar: () => {
+        removeExperimentPair(i.id)
+        listaTick.value += 1
+      },
+    }))
+    return [
+      ...readExperimentos()
+        .filter((i) => i.origin !== 'personalizacion')
+        .map(experimento),
+      ...pares,
+    ]
+  }
+  if (z === 'igualacion') {
+    return readSavedMatching().map((i) => ({
+      id: i.id,
+      nombre: i.name,
+      ...fechaYTs(i.at),
+      url: urlIgualacion(i.payload),
+      borrar: () => {
+        removeSavedMatching(i.id)
+        listaTick.value += 1
+      },
+    }))
+  }
+  const fichas: ZonaItem[] = readAnalisis().map((i) => ({
+    id: i.id,
+    nombre: i.name,
+    ...fechaYTs(i.at),
+    url: `/analisis?d=${i.payload}`,
+    borrar: () => {
+      quitarAnalisis(i.id)
+      listaTick.value += 1
+    },
+  }))
+  const comparativas: ZonaItem[] = readAnalisisCmp().map((i) => ({
+    id: i.id,
+    nombre: i.name,
+    ...fechaYTs(i.at),
+    url: urlComparativa(i.a ?? '', i.b ?? ''),
+    borrar: () => {
+      removeComparison(i.id)
+      listaTick.value += 1
+    },
+  }))
+  return [...fichas, ...comparativas]
+}
+
+/** Lista viva de la pestaña, ordenada; «Eliminar» borra de verdad. */
+const zonaItems = computed<ZonaItem[]>(() => {
+  void syncTick.value
+  void listaTick.value
   if (seccion.value === 'cuenta') return []
-  const items = MOCK[seccion.value].filter((i) => !eliminados.value.has(i.id))
+  const items = porSeccion(seccion.value)
   if (orden.value === 'nombre') return items.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
   return items.sort((a, b) => b.ts - a.ts)
 })
@@ -285,9 +399,10 @@ const zonaItems = computed<MockItem[]>(() => {
 /** QR por ítem en cache (miniatura y grande), al estilo de QrPanel. */
 const qrs = ref<Record<string, string>>({})
 
-async function pedirQr(items: readonly MockItem[], width: number): Promise<void> {
+async function pedirQr(items: readonly ZonaItem[], width: number): Promise<void> {
   const QRCode = await import('qrcode')
   for (const it of items) {
+    if (!it.url) continue
     const key = `${it.id}@${width}`
     if (!qrs.value[key]) {
       const absoluto = new URL(it.url, window.location.origin).href
@@ -300,7 +415,7 @@ async function pedirQr(items: readonly MockItem[], width: number): Promise<void>
 }
 
 watch(
-  [seccion, authUser],
+  [seccion, authUser, listaTick, syncTick],
   () => {
     if (authUser.value && seccion.value !== 'cuenta') void pedirQr(zonaItems.value, 96)
   },
@@ -310,13 +425,60 @@ watch(
 /** QR en grande para el modal. */
 const qrGrande = ref<string | null>(null)
 
-async function verQrGrande(item: MockItem): Promise<void> {
+async function verQrGrande(item: ZonaItem): Promise<void> {
+  if (!item.url) return
   await pedirQr([item], 320)
   qrGrande.value = qrs.value[`${item.id}@320`] ?? null
 }
 
-function eliminarMock(id: string): void {
-  eliminados.value = new Set(eliminados.value).add(id)
+/* ----------------------- acciones de cada fila ----------------------- */
+
+const router = useRouter()
+
+/** Id de la fila cuyo enlace se acaba de copiar (para el tick de éxito). */
+const compartidoId = ref('')
+
+/** «Ver»: abre el artículo en su pantalla, con su URL de QR incluida. */
+function verItem(item: ZonaItem): void {
+  if (!item.url) return
+  void router.push(item.url)
+}
+
+/**
+ * «Compartir»: la ventana nativa del móvil o, si no la hay, copiar el
+ * enlace al portapapeles y enseñar un tick dos segundos.
+ */
+async function compartirItem(item: ZonaItem): Promise<void> {
+  if (!item.url) return
+  const absoluto = new URL(item.url, window.location.origin).href
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: document.title, url: absoluto })
+      return
+    } catch {
+      // cancelado o sin sitio donde compartir: seguimos con copiar
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(absoluto)
+    compartidoId.value = item.id
+    window.setTimeout(() => {
+      if (compartidoId.value === item.id) compartidoId.value = ''
+    }, 2000)
+  } catch {
+    // sin permiso de portapapeles: el botón no hace nada, sin gritos
+  }
+}
+
+/**
+ * «PDF»: navega al informe (la misma URL que «Ver») con `imprimir=1`.
+ * App.vue ve el parámetro, espera a que la vista lo pinte y dispara la
+ * impresión — el informe real, no la lista de la cuenta.
+ */
+function imprimir(item: ZonaItem): void {
+  if (!item.url) return
+  const sep = item.url.includes('?') ? '&' : '?'
+  void router.push(`${item.url}${sep}imprimir=1`)
 }
 </script>
 
@@ -505,7 +667,12 @@ function eliminarMock(id: string): void {
             </div>
             <div class="sl-account__metaRow">
               <dt>{{ t('backend.dataState') }}</dt>
-              <dd>{{ syncTexto }}</dd>
+              <dd class="sl-account__sync">
+                <span class="sl-account__syncIco" :class="syncVista.clase">
+                  <FontAwesomeIcon :icon="syncVista.icon" aria-hidden="true" />
+                </span>
+                <span>{{ syncVista.texto }}</span>
+              </dd>
             </div>
           </dl>
 
@@ -569,23 +736,33 @@ function eliminarMock(id: string): void {
           </p>
         </div>
 
-        <!-- listados de la zona (maqueta con datos mock, fase 6) -->
+        <!-- listados de la zona (datos reales del dispositivo y de la nube) -->
         <div v-else class="sl-account__listCard">
           <div class="sl-account__listHead">
             <p class="sl-account__zoneHint">{{ t('backend.zoneHint') }}</p>
-            <div class="sl-account__orden" role="group" :aria-label="t('backend.sortLabel')">
+            <!-- sin nada guardado no hay qué ordenar: los botones sobran.
+                 Mismo estilo de pestañas que el resto de la app
+                 (.sl-tablist / .sl-tab de lab.css, como Configuración) -->
+            <div
+              v-if="zonaItems.length > 0"
+              class="sl-account__orden sl-tablist"
+              role="group"
+              :aria-label="t('backend.sortLabel')"
+            >
               <button
                 type="button"
-                class="sl-btn"
-                :class="orden === 'fecha' ? 'sl-btn--primary' : 'sl-btn--ghost'"
+                class="sl-tab"
+                :class="{ 'is-active': orden === 'fecha' }"
+                :aria-pressed="orden === 'fecha'"
                 @click="orden = 'fecha'"
               >
                 {{ t('backend.sortFecha') }}
               </button>
               <button
                 type="button"
-                class="sl-btn"
-                :class="orden === 'nombre' ? 'sl-btn--primary' : 'sl-btn--ghost'"
+                class="sl-tab"
+                :class="{ 'is-active': orden === 'nombre' }"
+                :aria-pressed="orden === 'nombre'"
                 @click="orden = 'nombre'"
               >
                 {{ t('backend.sortNombre') }}
@@ -602,18 +779,30 @@ function eliminarMock(id: string): void {
                   class="sl-account__act"
                   :aria-label="t('backend.act.view')"
                   :title="t('backend.act.view')"
+                  :disabled="!item.url"
+                  @click="verItem(item)"
                 >
                   <FontAwesomeIcon :icon="faEye" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   class="sl-account__act"
-                  :aria-label="t('backend.act.share')"
-                  :title="t('backend.act.share')"
+                  :aria-label="
+                    compartidoId === item.id ? t('backend.act.copied') : t('backend.act.share')
+                  "
+                  :title="
+                    compartidoId === item.id ? t('backend.act.copied') : t('backend.act.share')
+                  "
+                  :disabled="!item.url"
+                  @click="compartirItem(item)"
                 >
-                  <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
+                  <FontAwesomeIcon
+                    :icon="compartidoId === item.id ? faCheck : faShareNodes"
+                    aria-hidden="true"
+                  />
                 </button>
                 <button
+                  v-if="item.url"
                   type="button"
                   class="sl-account__act sl-account__act--qr"
                   :aria-label="t('backend.act.qr')"
@@ -633,6 +822,8 @@ function eliminarMock(id: string): void {
                   class="sl-account__act"
                   :aria-label="t('backend.act.pdf')"
                   :title="t('backend.act.pdf')"
+                  :disabled="!item.url"
+                  @click="imprimir(item)"
                 >
                   <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
                 </button>
@@ -641,13 +832,17 @@ function eliminarMock(id: string): void {
                   class="sl-account__act sl-account__act--del"
                   :aria-label="`${t('backend.act.delete')}: ${item.nombre}`"
                   :title="t('backend.act.delete')"
-                  @click="eliminarMock(item.id)"
+                  @click="item.borrar"
                 >
                   <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
                 </button>
               </span>
             </li>
           </ul>
+
+          <p v-if="zonaItems.length === 0" class="sl-account__empty" role="status">
+            {{ t('backend.zoneEmpty') }}
+          </p>
         </div>
       </div>
     </template>
@@ -900,6 +1095,31 @@ function eliminarMock(id: string): void {
   overflow-wrap: anywhere;
 }
 
+/* Icono del estado de la nube: color solo en el glifo, el texto se queda
+   en el color de siempre (así el estado se lee pero no grita) */
+.sl-account__sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-space-2);
+}
+
+.sl-account__syncIco {
+  display: inline-flex;
+  flex: none;
+}
+
+.sl-account__syncIco.is-ok {
+  color: var(--sl-success);
+}
+
+.sl-account__syncIco.is-warn {
+  color: var(--sl-warning);
+}
+
+.sl-account__syncIco.is-mute {
+  color: var(--sl-text-mute);
+}
+
 .sl-account__block {
   display: grid;
   gap: var(--sl-space-3);
@@ -977,10 +1197,8 @@ function eliminarMock(id: string): void {
   gap: var(--sl-space-2);
 }
 
-.sl-account__orden {
-  display: flex;
-  gap: var(--sl-space-2);
-}
+/* El orden usa la píldora de pestañas de lab.css (clase .sl-tablist);
+   aquí no hace falta nada más. */
 
 .sl-account__zoneHint {
   margin: 0;

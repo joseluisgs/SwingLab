@@ -127,18 +127,23 @@ export function readComparisons(): SavedComparison[] {
   }
 }
 
-/** Añade (o reemplaza por nombre) una comparativa. Devuelve la nueva. */
-export function saveComparison(name: string, c: Comparison): SavedComparison[] {
+/** Añade (o reemplaza por nombre/id) una comparativa. Devuelve la nueva. */
+export function saveComparison(name: string, c: Comparison, fromId?: string): SavedComparison[] {
   const clean = name.trim() || defaultName(c)
+  const lista = readComparisons()
+  // Id reutilizado: sin esto, «actualizar» dejaba el documento viejo en la
+  // nube y al sincronizar salía el duplicado.
+  const previo = lista.find((i) => i.id === fromId) ?? lista.find((i) => i.name === clean)
+  const list = lista.filter((i) => i.name !== clean && i.id !== previo?.id)
   const next: SavedComparison[] = [
     {
-      id: newId(),
+      id: previo?.id ?? newId(),
       name: clean,
       a: c.a ? encodeAnalysis(c.a) : null,
       b: c.b ? encodeAnalysis(c.b) : null,
       at: now(),
     },
-    ...readComparisons().filter((item) => item.name !== clean),
+    ...list,
   ].slice(0, 30)
   writeSetting(COMPARISONS_KEY, JSON.stringify(next))
   subirNube('analisis', next[0], 'comparacion')

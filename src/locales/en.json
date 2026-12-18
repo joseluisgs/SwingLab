@@ -70,13 +70,17 @@
     "syncOk": "Up to date · {when}",
     "syncPending": "Pending sync",
     "syncNone": "No data in the cloud yet",
+    "syncOffline": "Offline · cannot check",
+    "syncLocalN": "{n} saves on this device · not uploaded",
     "zoneHint": "Your reports and recipes, synced with your account on all your devices.",
+    "zoneEmpty": "Nothing saved in this section yet.",
     "sortLabel": "Sort the list",
     "sortFecha": "Date",
     "sortNombre": "Name",
     "act": {
       "view": "View",
       "share": "Share",
+      "copied": "Link copied",
       "qr": "Show QR",
       "pdf": "Download PDF",
       "delete": "Delete"
@@ -698,7 +702,14 @@
       "invalid": "That file is not a valid SwingLab backup: wrong structure, version or content. Nothing has been changed.",
       "empty": "The backup contains nothing to restore.",
       "ok": "Backup restored ({local} settings and data entries and {idb} catalogue entries). Reloading…",
-      "fail": "The backup could not be restored."
+      "fail": "The backup could not be restored.",
+      "wipeTitle": "Erase everything in this browser",
+      "wipeHint": "Removes every report, experiment, comparison and matching you have saved, both in this browser and in your account, plus the last state of each screen. Theme, language, calculation settings and the catalogue are kept. There is no undo: make a backup first if you want to keep something.",
+      "wipeAsk": "Are you sure you want to erase everything? This removes data from this browser and from your account in the cloud. It cannot be undone.",
+      "wipeCancel": "Cancel",
+      "wipeGo": "Yes, erase everything",
+      "wipeOk": "Erased: {local} from this browser and {nube} from your account. Reloading…",
+      "wipeFail": "Nothing was erased: {msg}. Try again."
     }
   },
   "analysis": {

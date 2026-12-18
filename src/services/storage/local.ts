@@ -25,6 +25,16 @@ export function writeSetting(key: string, value: string | number): void {
   }
 }
 
+/** Borra una clave (migraciones de formato). Sin persistencia, no hace nada. */
+export function removeSetting(key: string): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Safari en modo privado lanza SecurityError: la clave se queda y ya.
+  }
+}
+
 /** Lee un valor de entre los permitidos (claves de texto o números). */
 export function readEnum<T extends string | number>(
   key: string,

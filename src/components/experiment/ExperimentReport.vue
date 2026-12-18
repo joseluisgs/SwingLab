@@ -42,6 +42,8 @@ const props = defineProps<{
   comparison: ExperimentComparison
   /** Datos básicos de la raqueta (para el QR y la longitud del diagrama). */
   input: ExperimentInput
+  /** Nombre del guardado actual, para el campo de «salvar como». */
+  saveName?: string
 }>()
 
 const emit = defineEmits<{ save: [name: string] }>()
@@ -322,6 +324,7 @@ const summary = useExperimentSummary(() => props.comparison)
     <QrPanel
       :input="props.input.base"
       :url="url"
+      :name-initial="saveName"
       title-key="experiment.report.save"
       hint-key="experiment.report.saveHint"
       file-name-base="swinglab-experimento"

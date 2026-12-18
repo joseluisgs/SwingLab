@@ -70,13 +70,17 @@
     "syncOk": "Actualizados · {when}",
     "syncPending": "Pendiente de sincronizar",
     "syncNone": "Sin datos en la nube todavía",
+    "syncOffline": "Sin conexión · no se puede comprobar",
+    "syncLocalN": "{n} guardados en este dispositivo · sin subir",
     "zoneHint": "Tus informes y recetas, sincronizados con tu cuenta en todos tus dispositivos.",
+    "zoneEmpty": "Todavía no hay nada guardado en esta sección.",
     "sortLabel": "Ordenar la lista",
     "sortFecha": "Fecha",
     "sortNombre": "Nombre",
     "act": {
       "view": "Ver",
       "share": "Compartir",
+      "copied": "Enlace copiado",
       "qr": "Ver el QR",
       "pdf": "Descargar PDF",
       "delete": "Eliminar"
@@ -698,7 +702,14 @@
       "invalid": "Ese fichero no es una copia válida de SwingLab: estructura, versión o contenido incorrecto. No se ha cambiado nada.",
       "empty": "La copia no contiene nada que restaurar.",
       "ok": "Copia restaurada ({local} ajustes y datos y {idb} entradas de catálogo). Recargando…",
-      "fail": "No se ha podido restaurar la copia."
+      "fail": "No se ha podido restaurar la copia.",
+      "wipeTitle": "Borrar todo lo de este navegador",
+      "wipeHint": "Elimina todos los informes, experimentos, comparativas e igualaciones guardados, tanto los de este navegador como los de tu cuenta, y el último estado de cada pantalla. Se conservan tema, idioma, ajustes de cálculo y catálogo. No hay marcha atrás: si quieres conservar algo, haz antes una copia.",
+      "wipeAsk": "Seguro que quieres borrarlo todo? Se quitan los datos de este navegador y los de tu cuenta en la nube. No se puede deshacer.",
+      "wipeCancel": "Cancelar",
+      "wipeGo": "Sí, borrar todo",
+      "wipeOk": "Borrado completo: {local} de este navegador y {nube} de la cuenta. Recargando…",
+      "wipeFail": "No se ha borrado nada: {msg}. Inténtalo otra vez."
     }
   },
   "analysis": {

@@ -35,6 +35,12 @@ export interface SavedExperiment {
   payload: string
   /** Fecha ISO de guardado. */
   at: string
+  /**
+   * Quién lo guardó: `personalizacion` si salió de la Directa. Viaja a la
+   * nube para que acabe en su colección (`users/{uid}/personalizacion`)
+   * y no en la de experimentos (plan, fase 2).
+   */
+  origin?: string
 }
 
 /** Nueva fecha de guardado, en ISO. */
@@ -86,16 +92,36 @@ export function readSaved(): SavedExperiment[] {
 }
 
 /** Añade (o reemplaza por nombre) un experimento a la lista. Devuelve la nueva. */
-export function saveNamed(name: string, input: ExperimentInput): SavedExperiment[] {
+export function saveNamed(
+  name: string,
+  input: ExperimentInput,
+  origin?: string,
+  fromId?: string,
+): SavedExperiment[] {
   const clean = name.trim() || defaultName(input)
   const payload = encodeExperiment(input)
-  const list = readSaved().filter((item) => item.name !== clean)
-  const next: SavedExperiment[] = [{ id: newId(), name: clean, payload, at: now() }, ...list].slice(
-    0,
-    30,
-  )
+  const lista = readSaved()
+  // Id reutilizado (ver analysis/store): «actualizar» sobrescribe en la nube
+  // en vez de dejar un duplicado, y sirve para cambiar de nombre.
+  const previo = lista.find((i) => i.id === fromId) ?? lista.find((i) => i.name === clean)
+  const list = lista.filter((i) => i.name !== clean && i.id !== previo?.id)
+  // Si se reemplaza otro, se conserva su `origin`: sin esto, actualizar un
+  // experimento de Personalización lo mandaba a Experimentación.
+  const origen = origin ?? previo?.origin
+  const item: SavedExperiment = {
+    id: previo?.id ?? newId(),
+    name: clean,
+    payload,
+    at: now(),
+    ...(origen ? { origin: origen } : {}),
+  }
+  const next: SavedExperiment[] = [item, ...list].slice(0, 30)
   writeSetting(SAVED_KEY, JSON.stringify(next))
-  subirNube('experimentacion', next[0], 'experimento')
+  subirNube(
+    origin === 'personalizacion' ? 'personalizacion' : 'experimentacion',
+    item,
+    'experimento',
+  )
   return next
 }
 

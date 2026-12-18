@@ -84,15 +84,26 @@ export function readSaved(): SavedAnalysis[] {
   }
 }
 
-/** Añade (o reemplaza por nombre) un informe a la lista. Devuelve la nueva. */
-export function saveNamed(name: string, input: AnalysisInput): SavedAnalysis[] {
+/**
+ * Añade un informe a la lista. Devuelve la nueva.
+ *
+ * **Reutiliza el id** del guardado que se estaba editando (`fromId`) o del
+ * que ya tenga ese nombre: si cada guardado creara un id nuevo, «actualizar»
+ * dejaría el documento viejo en la nube y, al bajarlo, aparecía el duplicado
+ * (bug confirmado por el autor, 18/12/2026: «si le doy a actualizar lo va
+ * duplicando»). Con el mismo id, la nube se sobrescribe y además sirve para
+ * **cambiar de nombre** sin crear otra entrada.
+ */
+export function saveNamed(name: string, input: AnalysisInput, fromId?: string): SavedAnalysis[] {
   const clean = name.trim() || defaultName(input)
   const payload = encodeAnalysis(input)
-  const list = readSaved().filter((item) => item.name !== clean)
-  const next: SavedAnalysis[] = [{ id: newId(), name: clean, payload, at: now() }, ...list].slice(
-    0,
-    30,
-  )
+  const lista = readSaved()
+  const previo = lista.find((i) => i.id === fromId) ?? lista.find((i) => i.name === clean)
+  const list = lista.filter((i) => i.name !== clean && i.id !== previo?.id)
+  const next: SavedAnalysis[] = [
+    { id: previo?.id ?? newId(), name: clean, payload, at: now() },
+    ...list,
+  ].slice(0, 30)
   writeSetting(SAVED_KEY, JSON.stringify(next))
   subirNube('analisis', next[0], 'analisis')
   return next

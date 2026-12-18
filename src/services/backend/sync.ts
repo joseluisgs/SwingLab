@@ -33,7 +33,8 @@ export function marcarConfirmado(): void {
 
 /** La nube y lo local están igual: se apunta el momento (por defecto, ahora). */
 export function marcarSincronizado(momento: string = new Date().toISOString()): void {
-  pendientes.value = 0
+  // el contador NO se toca aquí: solo lo mueven marcarPendiente y
+  // marcarConfirmado, así que nunca se pierde una escritura a medias
   syncEstado.value = { estado: 'actualizado', momento }
 }
 
@@ -63,4 +64,14 @@ export function startConexion(onBack?: () => void): void {
   window.addEventListener('online', volver)
   window.addEventListener('offline', pintar)
   pintar()
+}
+
+/**
+ * Estado que ve Firestore de verdad (fase 6): `navigator.onLine` solo
+ * dice que hay interfaz, no que haya internet — con Wi‑Fi a un portal de
+ * pago sigue diciendo «conectado» y el servidor no responde. Los
+ * listeners llaman a esto con el resultado real de sus operaciones.
+ */
+export function marcarConexion(estado: 'online' | 'offline'): void {
+  if (conexion.value !== estado) conexion.value = estado
 }

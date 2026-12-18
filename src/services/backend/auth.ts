@@ -116,10 +116,14 @@ export async function changePassword(newPassword: string): Promise<void> {
  * cae en la genérica: nunca se enseña un código crudo en pantalla.
  */
 export function authErrorKey(error: unknown): string {
-  const code =
-    typeof error === 'object' && error && 'code' in error
-      ? String((error as { code: unknown }).code)
-      : ''
+  // `code` es el de Firebase; los errores propios se lanzan como
+  // `new Error('backend/not-configured')` y solo llevan mensaje — sin
+  // este respaldo caían siempre en la genérica y la UI no traducía nada
+  let code = ''
+  if (typeof error === 'object' && error !== null) {
+    if ('code' in error && error.code) code = String(error.code)
+    else if ('message' in error && typeof error.message === 'string') code = error.message
+  }
   switch (code) {
     case 'auth/invalid-email':
       return 'backend.err.invalidEmail'

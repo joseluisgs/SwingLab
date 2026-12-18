@@ -88,8 +88,12 @@ const emit = defineEmits<{
    * «Actualizar guardado» (petición del autor, 17/12/2026): sobrescribe
    * ese nombre con lo que hay ahora en pantalla. Los cinco «salvar como»
    * ya reemplazan por nombre, así que la vista solo repite su guardado.
+   * Lleva el id de la fila: con él el guardado se **reemplaza en el sitio**
+   * (mismo id, sin duplicados en la nube) y sirve para cambiarle de nombre.
    */
-  update: [name: string]
+  update: [name: string, id: string]
+  /** Qué se cargó: para que la vista rellene el campo de nombre. */
+  loaded: [meta: { id: string; name: string }]
 }>()
 
 type Item = SavedAnalysis | SavedExperiment | SavedComparison | SavedExperimentPair | SavedMatching
@@ -107,10 +111,10 @@ const items = ref<Item[]>(readOf(props.kind))
 /**
  * «Actualizar guardado»: la vista guarda de forma síncrona al recibir el
  * evento, así que al volver a leer la lista ya está con la fecha nueva
- * (los cinco «salvar como» reemplazan por nombre: no se duplica nada).
+ * (el id de la fila hace que se reemplace en el sitio: no se duplica nada).
  */
-function actualizar(name: string): void {
-  emit('update', name)
+function actualizar(name: string, id: string): void {
+  emit('update', name, id)
   items.value = readOf(props.kind)
 }
 
@@ -123,6 +127,9 @@ function remove(id: string): void {
 }
 
 function load(item: Item): void {
+  // Primero el nombre: la vista lo pone en el campo de «salvar como» para
+  // que se vea qué se carga y se pueda actualizar o renombrar desde ahí.
+  emit('loaded', { id: item.id, name: item.name })
   if (props.kind === 'experiment') {
     const input = loadExperiment(item as SavedExperiment)
     if (input) emit('loadExperiment', input)
@@ -190,7 +197,7 @@ function formatDate(iso: string): string {
             class="sl-btn sl-btn--ghost"
             :aria-label="`${t('analysis.save.update')}: ${item.name}`"
             data-testid="saved-update"
-            @click="actualizar(item.name)"
+            @click="actualizar(item.name, item.id)"
           >
             <FontAwesomeIcon :icon="faArrowsRotate" aria-hidden="true" />
             {{ t('analysis.save.update') }}
