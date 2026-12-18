@@ -1,0 +1,46 @@
+name: Deploy a Firebase Hosting
+
+# Despliegue OPCIONAL (decisión del autor, 17/12/2026): no sale solo en
+# cada push — se lanza a mano desde la pestaña Actions cuando se quiere
+# publicar. El CI de calidad sigue mandando: esto solo compila y sube.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+jobs:
+  hosting:
+    name: Build y publicar en swinglabtennis.web.app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Quality check
+        run: npm run check
+
+      - name: Configurar backend (.env.local)
+        run: |
+          echo "VITE_FB_API_KEY=${{ secrets.VITE_FB_API_KEY }}" >> .env.local
+          echo "VITE_FB_AUTH_DOMAIN=${{ secrets.VITE_FB_AUTH_DOMAIN }}" >> .env.local
+          echo "VITE_FB_PROJECT_ID=${{ secrets.VITE_FB_PROJECT_ID }}" >> .env.local
+          echo "VITE_FB_APP_ID=${{ secrets.VITE_FB_APP_ID }}" >> .env.local
+
+      - name: Build
+        run: npm run build
+
+      - name: Desplegar en Firebase Hosting
+        run: npx -y firebase-tools@15 deploy --only hosting --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"

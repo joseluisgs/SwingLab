@@ -1,4 +1,5 @@
 import { packJson, unpackJson } from '@/services/codec'
+import { borrarNube, subirNube } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeExperiment, encodeExperiment, parseExperiment } from './codec'
 import type { ExperimentInput } from './schema'
@@ -122,20 +123,29 @@ export function readExperimentPairs(): SavedExperimentPair[] {
   }
 }
 
-/** Añade (o reemplaza por nombre) una comparativa. Devuelve la nueva. */
-export function saveExperimentPair(name: string, p: ExperimentPair): SavedExperimentPair[] {
+/** Añade (o reemplaza por nombre/id) una comparativa. Devuelve la nueva. */
+export function saveExperimentPair(
+  name: string,
+  p: ExperimentPair,
+  fromId?: string,
+): SavedExperimentPair[] {
   const clean = name.trim() || defaultPairName(p)
+  const lista = readExperimentPairs()
+  // Id reutilizado (ver analysis/comparison): sin duplicados al actualizar.
+  const previo = lista.find((i) => i.id === fromId) ?? lista.find((i) => i.name === clean)
+  const list = lista.filter((i) => i.name !== clean && i.id !== previo?.id)
   const next: SavedExperimentPair[] = [
     {
-      id: newId(),
+      id: previo?.id ?? newId(),
       name: clean,
       a: p.a ? encodeExperiment(p.a) : null,
       b: p.b ? encodeExperiment(p.b) : null,
       at: now(),
     },
-    ...readExperimentPairs().filter((item) => item.name !== clean),
+    ...list,
   ].slice(0, 30)
   writeSetting(EXPERIMENT_PAIRS_KEY, JSON.stringify(next))
+  subirNube('experimentacion', next[0], 'comparacion')
   return next
 }
 
@@ -152,6 +162,7 @@ function defaultPairName(p: ExperimentPair): string {
 export function removeExperimentPair(id: string): SavedExperimentPair[] {
   const next = readExperimentPairs().filter((item) => item.id !== id)
   writeSetting(EXPERIMENT_PAIRS_KEY, JSON.stringify(next))
+  borrarNube('experimentacion', id)
   return next
 }
 

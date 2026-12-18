@@ -97,6 +97,9 @@ const showForm = ref(false)
 const scanError = ref(false)
 const offerSaved = ref(false)
 const savedTick = ref(0)
+/** Id y nombre del experimento cargado desde la lista (vacío si ninguno). */
+const savedId = ref('')
+const savedName = ref('')
 const editorRef = ref<InstanceType<typeof WeightEditor> | null>(null)
 
 /** Pista y rótulo del editor: dependen de la ficha, no del componente. */
@@ -192,9 +195,27 @@ const shareUrl = computed(
   () => `${window.location.origin}/personalizacion?e=${encodeExperiment(store.experimentInput)}`,
 )
 
-function saveExperiment(name: string): void {
-  saveNamed(name, store.experimentInput)
+function saveExperiment(name: string, id?: string): void {
+  // `origin` la manda a su colección en la nube y permite que la zona
+  // «Personalización» la liste aparte (fase 2 del plan). El id hace que se
+  // reemplace en el sitio: ni duplicados ni pérdida del `origin` (18/12/2026)
+  const clean = name.trim() || savedName.value || name
+  const next = saveNamed(
+    clean,
+    store.experimentInput,
+    'personalizacion',
+    (id ?? savedId.value) || undefined,
+  )
+  const hecho = next[0]
+  savedId.value = hecho?.id ?? ''
+  savedName.value = hecho?.name ?? ''
   savedTick.value += 1
+}
+
+/** La lista dice qué experimento se cargó: su nombre va al campo. */
+function onLoaded(meta: { id: string; name: string }): void {
+  savedId.value = meta.id
+  savedName.value = meta.name
 }
 
 /** Carga un experimento de la lista de guardados: raqueta y pesos. */
@@ -212,6 +233,9 @@ function loadLast(): void {
   store.loadExperiment(last)
   scanError.value = false
   offerSaved.value = false
+  // No es un guardado con nombre: no hay nada que actualizar.
+  savedId.value = ''
+  savedName.value = ''
   scrollToTop()
 }
 
@@ -225,6 +249,10 @@ function startNew(): void {
   scanError.value = false
   showForm.value = false
   offerSaved.value = false
+  // Se suelta el guardado cargado: lo de ahora es algo nuevo y guarda
+  // como entrada nueva (no pisa el anterior — bug del autor, 18/12/2026)
+  savedId.value = ''
+  savedName.value = ''
   if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname)
   }
@@ -241,7 +269,13 @@ function onScan(text: string): void {
   const raw = search
     ? (experimentPayloadFromSearch(search) ?? analysisPayloadFromSearch(search) ?? text)
     : text
-  if (!store.openPayload(raw)) scanError.value = true
+  if (!store.openPayload(raw)) {
+    scanError.value = true
+    return
+  }
+  // Viene de un QR/enlace: no apunta a ningún guardado con nombre.
+  savedId.value = ''
+  savedName.value = ''
 }
 
 onMounted(() => {
@@ -505,6 +539,7 @@ onMounted(() => {
       <QrPanel
         :input="store.base"
         :url="shareUrl"
+        :name-initial="savedName"
         title-key="experiment.report.save"
         hint-key="experiment.report.saveHint"
         file-name-base="swinglab-personalizacion"
@@ -518,6 +553,8 @@ onMounted(() => {
           title-key="experiment.save.list"
           empty-key="experiment.save.empty"
           @load-experiment="loadExperiment"
+          @loaded="onLoaded"
+          @update="saveExperiment"
         />
       </div>
     </section>

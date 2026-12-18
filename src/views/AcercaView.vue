@@ -238,11 +238,17 @@ const THANKS = [
 .sl-about__block h2 {
   margin: 0;
   font-size: var(--sl-text-h2);
-  color: var(--sl-text-subtle);
+  /* Sin color: hereda --sl-text como en Física, Aprendizaje y Advertencias.
+     Ponerle --sl-text-subtle dejaba los títulos más claros que en el resto. */
 }
 
 .sl-about__block p {
   margin: 0;
+  color: var(--sl-text);
+}
+
+/* El bloque de créditos es secundario: ahí sí, texto tenue como el resto. */
+.sl-about__block--muted p {
   color: var(--sl-text-mute);
 }
 

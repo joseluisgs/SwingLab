@@ -6,7 +6,8 @@
     "close": "Cerrar",
     "soon": "En construcción",
     "skipContent": "Saltar al contenido",
-    "backToTop": "Volver arriba"
+    "backToTop": "Volver arriba",
+    "cancel": "Cancelar"
   },
   "nav": {
     "label": "Navegación principal",
@@ -19,7 +20,77 @@
     "aprendizaje": "Aprendizaje",
     "acerca": "Acerca de",
     "advertencias": "Advertencias",
-    "configuracion": "Configuración"
+    "configuracion": "Configuración",
+    "cuenta": "Mi cuenta"
+  },
+  "backend": {
+    "title": "Mi cuenta",
+    "lead": "Regístrate para sincronizar y tener tu información sincronizada en todos tus dispositivos.",
+    "perkOffline": "Funciona sin conexión.",
+    "notConfigured": "El backend todavía no está configurado en esta copia: copia .env.example a .env.local con los datos de tu proyecto de Firebase y reinicia el servidor.",
+    "loading": "Cargando…",
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "email": "Correo electrónico",
+    "emailPh": "tu{'@'}correo.com",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "passPh": "Mínimo 6 caracteres",
+    "showPass": "Mostrar contraseña",
+    "hidePass": "Ocultar contraseña",
+    "enter": "Entrar",
+    "create": "Crear cuenta",
+    "google": "Continuar con Google",
+    "or": "o",
+    "forgot": "He olvidado la contraseña",
+    "resetSend": "Enviar email de recuperación",
+    "resetSent": "Te hemos enviado un email para cambiar la contraseña.",
+    "back": "Volver a iniciar sesión",
+    "changePass": "Cambiar contraseña",
+    "addPass": "Añadir contraseña de la web",
+    "passHint": "Es tu contraseña para entrar en esta web: no toca tu cuenta de Google ni su contraseña.",
+    "passChanged": "Contraseña actualizada.",
+    "logout": "Cerrar sesión",
+    "err": {
+      "invalidEmail": "El correo no tiene un formato válido.",
+      "emailInUse": "Ese correo ya tiene una cuenta.",
+      "weakPassword": "La contraseña es demasiado corta: mínimo 6 caracteres.",
+      "badCredentials": "Correo o contraseña incorrectos.",
+      "popupClosed": "Se cerró la ventana de Google antes de terminar.",
+      "popupBlocked": "El navegador bloqueó la ventana de Google: permite las ventanas emergentes.",
+      "network": "Sin conexión con el servidor: inténtalo otra vez.",
+      "tooMany": "Demasiados intentos: espera un momento y prueba.",
+      "recentLogin": "Por seguridad, vuelve a iniciar sesión para hacer esto.",
+      "noUser": "No hay sesión iniciada.",
+      "generic": "Algo ha fallado: inténtalo otra vez."
+    },
+    "zoneTitle": "Mis guardados",
+    "lastAccess": "Último acceso",
+    "dataState": "Datos remotos",
+    "syncOk": "Actualizados · {when}",
+    "syncPending": "Pendiente de sincronizar",
+    "syncNone": "Sin datos en la nube todavía",
+    "syncOffline": "Sin conexión · no se puede comprobar",
+    "syncLocalN": "{n} guardados en este dispositivo · sin subir",
+    "zoneHint": "Tus informes y recetas, sincronizados con tu cuenta en todos tus dispositivos.",
+    "zoneEmpty": "Todavía no hay nada guardado en esta sección.",
+    "sortLabel": "Ordenar la lista",
+    "sortFecha": "Fecha",
+    "sortNombre": "Nombre",
+    "act": {
+      "view": "Ver",
+      "share": "Compartir",
+      "copied": "Enlace copiado",
+      "qr": "Ver el QR",
+      "pdf": "Descargar PDF",
+      "delete": "Eliminar"
+    }
+  },
+  "sync": {
+    "label": "Estado de sincronización",
+    "offline": "Sin conexión",
+    "offlineN": "Sin conexión · {n} sin enviar",
+    "pendingN": "Pendiente de sincronizar · {n}"
   },
   "theme": {
     "label": "Tema",
@@ -631,7 +702,14 @@
       "invalid": "Ese fichero no es una copia válida de SwingLab: estructura, versión o contenido incorrecto. No se ha cambiado nada.",
       "empty": "La copia no contiene nada que restaurar.",
       "ok": "Copia restaurada ({local} ajustes y datos y {idb} entradas de catálogo). Recargando…",
-      "fail": "No se ha podido restaurar la copia."
+      "fail": "No se ha podido restaurar la copia.",
+      "wipeTitle": "Borrar todo lo de este navegador",
+      "wipeHint": "Elimina todos los informes, experimentos, comparativas e igualaciones guardados, tanto los de este navegador como los de tu cuenta, y el último estado de cada pantalla. Se conservan tema, idioma, ajustes de cálculo y catálogo. No hay marcha atrás: si quieres conservar algo, haz antes una copia.",
+      "wipeAsk": "Seguro que quieres borrarlo todo? Se quitan los datos de este navegador y los de tu cuenta en la nube. No se puede deshacer.",
+      "wipeCancel": "Cancelar",
+      "wipeGo": "Sí, borrar todo",
+      "wipeOk": "Borrado completo: {local} de este navegador y {nube} de la cuenta. Recargando…",
+      "wipeFail": "No se ha borrado nada: {msg}. Inténtalo otra vez."
     }
   },
   "analysis": {

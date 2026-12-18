@@ -109,11 +109,11 @@ function loadNamed(next: AnalysisInput): void {
 
 /**
  * «Actualizar» en la lista de ANÁLISIS que hay en esta pantalla: guarda la
- * ficha actual con ese nombre (el de análisis reemplaza por nombre, no
- * duplica). La lista de experimentos va por `saveExperiment`.
+ * ficha actual con ese nombre y **ese id** (reemplaza en el sitio, sin
+ * duplicar). La lista de experimentos va por `saveExperiment`.
  */
-function updateAnalysis(name: string): void {
-  saveAnalysisNamed(name, base.value)
+function updateAnalysis(name: string, id?: string): void {
+  saveAnalysisNamed(name, base.value, id)
 }
 
 /** Rellena la ficha con una raqueta del catálogo (badge «De serie»). */
@@ -131,6 +131,9 @@ function resetExperiment(): void {
   selectedId.value = null
   editorRef.value?.reset()
   scanError.value = false
+  // Nada nuevo que actualizar: el campo de nombre se queda vacío.
+  savedExpId.value = ''
+  savedExpName.value = ''
   tab.value = 'data'
   if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname)
@@ -154,6 +157,9 @@ function onScan(text: string): void {
     return
   }
   base.value = decoded
+  // Viene de un QR: no apunta a ningún experimento guardado con nombre.
+  savedExpId.value = ''
+  savedExpName.value = ''
   tab.value = 'weights'
   scrollToTop()
 }
@@ -219,9 +225,29 @@ const stateText = computed<string | null>(() => {
  */
 const savedTick = ref(0)
 
-function saveExperiment(name: string): void {
-  saveNamed(name, experimentInput.value)
+/** Id y nombre del experimento al que apunta la pantalla (vacío si ninguno). */
+const savedExpId = ref('')
+const savedExpName = ref('')
+
+function saveExperiment(name: string, id?: string): void {
+  // El id (de la fila de «actualizar» o del cargado) hace que se reemplace
+  // en el sitio: ni duplicados al sincronizar ni entrada nueva por actualizar.
+  const next = saveNamed(
+    name,
+    experimentInput.value,
+    undefined,
+    (id ?? savedExpId.value) || undefined,
+  )
+  const hecho = next[0]
+  savedExpId.value = hecho?.id ?? ''
+  savedExpName.value = hecho?.name ?? ''
   savedTick.value += 1
+}
+
+/** La lista dice qué experimento se cargó: su nombre va al campo. */
+function onLoadedExp(meta: { id: string; name: string }): void {
+  savedExpId.value = meta.id
+  savedExpName.value = meta.name
 }
 
 /** El último experimento se recuerda al salir, como en análisis. */
@@ -326,6 +352,9 @@ function loadLast(): void {
   weights.value = last.weights
   scanError.value = false
   offerSaved.value = false
+  // No es un guardado con nombre: no hay nada que actualizar.
+  savedExpId.value = ''
+  savedExpName.value = ''
   tab.value = 'weights'
   scrollToTop()
 }
@@ -337,6 +366,7 @@ function loadExperiment(next: ExperimentInput): void {
   scanError.value = false
   selectedId.value = null
   offerSaved.value = false
+  // Recién cargado de la lista: su id/nombre los pone `onLoadedExp`.
   tab.value = 'weights'
   scrollToTop()
 }
@@ -513,7 +543,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
            «faltan datos… la información no es la misma»). Se actualiza sola
            mientras se teclea. -->
       <section v-if="dataSheet" class="sl-card">
-        <h3 class="sl-card__title">{{ t('analysis.report.data') }}</h3>
+        <h2 class="sl-card__title">{{ t('analysis.report.data') }}</h2>
         <ReportData :report="dataSheet" :beam="dataBeam" />
       </section>
 
@@ -573,6 +603,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
         <ExperimentReport
           :comparison="comparison"
           :input="experimentInput"
+          :save-name="savedExpName"
           @save="saveExperiment"
         />
       </div>
@@ -588,6 +619,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
           title-key="experiment.save.list"
           empty-key="experiment.save.empty"
           @load-experiment="loadExperiment"
+          @loaded="onLoadedExp"
           @update="saveExperiment"
         />
       </div>

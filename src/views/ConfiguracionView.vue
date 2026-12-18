@@ -19,6 +19,8 @@ import {
   restoreBackup,
   type BackupFile,
 } from '@/services/backup'
+import { borrarTodo } from '@/services/wipe'
+import { authErrorKey } from '@/services/backend/auth'
 import {
   calibrate,
   clearCalibration,
@@ -76,11 +78,48 @@ function formatDate(ts: number): string {
 const aviso = ref<{ ok: boolean; texto: string } | null>(null)
 let avisoTimer: ReturnType<typeof setTimeout> | null = null
 
+/**
+ * Distancia del aviso al suelo del viewport.
+ *
+ * Con `bottom` fijo el toast caía **encima del pie de página** cuando la
+ * vista estaba bajada hasta el final: como el pie es del mismo tono claro,
+ * el aviso se fundía con él y no se apreciaba nada (bug del autor,
+ * 18/12/2026). Se mide lo del pie que se ve por abajo y se le suma, de
+ * modo que el toast queda siempre por encima — o a su sitio normal si el
+ * pie no está en pantalla.
+ */
+const toastBottom = ref(`var(--sl-space-6)`)
+
+function medirToastBottom(): void {
+  let visible = 0
+  const pie = document.querySelector('.sl-footer')
+  if (pie) {
+    const r = pie.getBoundingClientRect()
+    visible = Math.max(0, Math.round(window.innerHeight - r.top))
+  }
+  toastBottom.value = `calc(var(--sl-space-6) + ${visible}px)`
+}
+
+/** El pie puede moverse (scroll, redimensionado) mientras el aviso vive. */
+function vigilarToast(): void {
+  medirToastBottom()
+  window.addEventListener('scroll', medirToastBottom, { passive: true })
+  window.addEventListener('resize', medirToastBottom)
+}
+
+function dejarDeVigilarToast(): void {
+  window.removeEventListener('scroll', medirToastBottom)
+  window.removeEventListener('resize', medirToastBottom)
+}
+
 function mostrarAviso(ok: boolean, texto: string): void {
   if (avisoTimer) clearTimeout(avisoTimer)
+  dejarDeVigilarToast()
   aviso.value = { ok, texto }
+  vigilarToast()
   avisoTimer = setTimeout(() => {
     aviso.value = null
+    dejarDeVigilarToast()
   }, 6000)
 }
 
@@ -174,6 +213,35 @@ async function restaurar(): Promise<void> {
 
 function cancelarRestaurar(): void {
   pendiente.value = null
+}
+
+/* ---------------------------- borrar todo ---------------------------- */
+
+/**
+ * «Borrar todo lo de este navegador»: dos pasos.
+ *
+ * El primer botón solo abre la confirmación; el segundo ejecuta. Si la
+ * nube falla, **no se toca lo local** (nada se pierde a medias) y se
+ * cuenta el motivo en el aviso. Al terminar se recarga la pantalla, para
+ * que todas las listas vuelvan a leer lo que acaba de quedar vacío.
+ */
+const wipePaso = ref(0)
+const wipeBorrando = ref(false)
+
+async function borrarTodoAhora(): Promise<void> {
+  if (wipeBorrando.value) return
+  wipeBorrando.value = true
+  try {
+    const r = await borrarTodo()
+    wipePaso.value = 0
+    mostrarAviso(true, t('settings.backup.wipeOk', { local: r.local, nube: r.nube }))
+    setTimeout(() => window.location.reload(), 1600)
+  } catch (e) {
+    wipePaso.value = 0
+    mostrarAviso(false, t('settings.backup.wipeFail', { msg: t(authErrorKey(e)) }))
+  } finally {
+    wipeBorrando.value = false
+  }
 }
 
 /** Qué hay AHORA en este navegador: para el aviso antes de pisar nada. */
@@ -897,41 +965,84 @@ if (calGuardada?.data) {
             @change="onCopia"
           />
         </label>
+
+        <!-- permiso explícito antes de pisar lo que hay: DENTRO del bloque,
+             así en dos columnas no sale lejos del botón que lo abre -->
+        <div
+          v-if="pendiente"
+          class="sl-settings__confirm"
+          role="alertdialog"
+          aria-labelledby="backup-confirm-title"
+          data-testid="backup-confirm"
+        >
+          <p id="backup-confirm-title" class="sl-settings__note">
+            {{
+              t('settings.backup.confirm', {
+                date: formatDate(Date.parse(pendiente.exportedAt)),
+                local: backupCounts(pendiente).local,
+                idb: backupCounts(pendiente).idb,
+                nowLocal: currentCounts.local,
+                nowIdb: currentCounts.idb,
+              })
+            }}
+          </p>
+          <div class="sl-settings__confirmActions">
+            <button
+              type="button"
+              class="sl-btn sl-btn--primary"
+              data-testid="backup-overwrite"
+              @click="restaurar"
+            >
+              {{ t('settings.backup.overwrite') }}
+            </button>
+            <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarRestaurar">
+              {{ t('settings.backup.cancel') }}
+            </button>
+          </div>
+        </div>
       </fieldset>
 
-      <!-- permiso explícito antes de pisar lo que hay -->
-      <div
-        v-if="pendiente"
-        class="sl-settings__confirm"
-        role="alertdialog"
-        aria-labelledby="backup-confirm-title"
-        data-testid="backup-confirm"
-      >
-        <p id="backup-confirm-title" class="sl-settings__note">
-          {{
-            t('settings.backup.confirm', {
-              date: formatDate(Date.parse(pendiente.exportedAt)),
-              local: backupCounts(pendiente).local,
-              idb: backupCounts(pendiente).idb,
-              nowLocal: currentCounts.local,
-              nowIdb: currentCounts.idb,
-            })
-          }}
-        </p>
-        <div class="sl-settings__confirmActions">
-          <button
-            type="button"
-            class="sl-btn sl-btn--primary"
-            data-testid="backup-overwrite"
-            @click="restaurar"
-          >
-            {{ t('settings.backup.overwrite') }}
-          </button>
-          <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarRestaurar">
-            {{ t('settings.backup.cancel') }}
-          </button>
+      <!-- borrado total: dos pasos (nunca un clic que lo borre todo) -->
+      <fieldset class="sl-field sl-field--backup">
+        <legend>{{ t('settings.backup.wipeTitle') }}</legend>
+        <p class="sl-settings__note">{{ t('settings.backup.wipeHint') }}</p>
+        <button
+          type="button"
+          class="sl-btn sl-btn--ghost"
+          data-testid="wipe-open"
+          @click="wipePaso = 1"
+        >
+          {{ t('settings.backup.wipeTitle') }}
+        </button>
+
+        <!-- la confirmación va con SU botón: en dos columnas, si cuelga
+             suelta en la otra caja y los botones se estiran (18/12/2026) -->
+        <div
+          v-if="wipePaso === 1"
+          class="sl-settings__confirm"
+          role="alertdialog"
+          aria-labelledby="wipe-confirm-title"
+          data-testid="wipe-confirm"
+        >
+          <p id="wipe-confirm-title" class="sl-settings__note">
+            {{ t('settings.backup.wipeAsk') }}
+          </p>
+          <div class="sl-settings__confirmActions">
+            <button
+              type="button"
+              class="sl-btn sl-btn--primary"
+              data-testid="wipe-go"
+              :disabled="wipeBorrando"
+              @click="borrarTodoAhora"
+            >
+              {{ t('settings.backup.wipeGo') }}
+            </button>
+            <button type="button" class="sl-btn sl-btn--ghost" @click="wipePaso = 0">
+              {{ t('settings.backup.wipeCancel') }}
+            </button>
+          </div>
         </div>
-      </div>
+      </fieldset>
     </template>
 
     <!-- resultado de la actualización: fecha, hora y fichas — o el motivo
@@ -941,6 +1052,7 @@ if (calGuardada?.data) {
         v-if="aviso"
         class="sl-toast"
         :class="{ 'sl-toast--error': !aviso.ok }"
+        :style="{ '--sl-toast-bottom': toastBottom }"
         role="status"
         data-testid="refresh-toast"
       >
@@ -1350,15 +1462,17 @@ if (calGuardada?.data) {
   gap: var(--sl-space-3);
 }
 
-/* Aviso del resultado de la actualización: centrado abajo y se va solo. */
+/* Aviso del resultado de la actualización: centrado abajo, por encima del
+   pie si se ve, y se va solo. */
 .sl-toast {
   position: fixed;
   left: 50%;
-  bottom: var(--sl-space-6);
+  bottom: var(--sl-toast-bottom, var(--sl-space-6));
   z-index: var(--sl-z-toast);
   max-width: min(92vw, 34rem);
   margin: 0;
   padding: var(--sl-space-3) var(--sl-space-5);
+  border: 1px solid var(--sl-divider);
   border-radius: var(--sl-radius-pill);
   background: var(--sl-success-bg);
   color: var(--sl-success);

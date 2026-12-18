@@ -220,6 +220,13 @@ a {
     display: none !important;
   }
 
+  /* La navegación de pestañas es de pantalla: al ocultar sus botones
+     (regla de abajo) la píldora se quedaba en el papel como una tira
+     vacía de8 px (auditoría de PDFs, 18/12/2026). */
+  .sl-tablist {
+    display: none !important;
+  }
+
   /* Papel A4 con el MISMO margen en todos los informes (el de cada
      informe puede repetirlo, pero nunca contradecirlo). */
   @page {

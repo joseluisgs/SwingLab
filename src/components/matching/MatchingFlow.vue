@@ -419,6 +419,10 @@ function restoreAll(): void {
 function clearAll(): void {
   racquets.value = []
   cfg.referenceId = ''
+  // Vaciar el lote es empezar de cero: se suelta el informe cargado para
+  // que guardar cree una entrada nueva y no pise el anterior.
+  savedId.value = ''
+  savedName.value = ''
 }
 
 /* -------------------------- objetivo y tolerancias --------------------- */
@@ -991,6 +995,9 @@ const estudioRes = computed<{
 
 /** Contador para refrescar la lista de guardados al salvar (T9). */
 const savedTick = ref(0)
+/** Id y nombre del informe de igualación cargado (vacío si ninguno). */
+const savedId = ref('')
+const savedName = ref('')
 /** El enlace `?m=` que se abrió no decodifica: se dice en pantalla. */
 const shareError = ref(false)
 
@@ -1007,13 +1014,28 @@ function snapshotOf(): MatchingSaved {
 /** URL del QR y de «Copiar enlace»: se recalcula al tocar cualquier cosa. */
 const shareUrl = computed(() => matchingUrl(snapshotOf(), window.location.origin))
 
-/** «Guardar como»: el nombre escrito, o el por defecto si se queda vacío. */
-function saveMatching(name: string): void {
+/**
+ * «Guardar como»: el nombre escrito, o el del guardado cargado, o el por
+ * defecto. El id (de la fila de «actualizar» o del cargado) hace que se
+ * **reemplace en el sitio**: ni duplicados al sincronizar ni entrada nueva
+ * por actualizar (patrón unificado, 18/12/2026).
+ */
+function saveMatching(name: string, id?: string): void {
   const clean =
     name.trim() ||
+    savedName.value ||
     t('sections.igualacion.flow.save.defaultName', { n: String(racquets.value.length) })
-  saveNamedMatching(clean, snapshotOf())
+  const next = saveNamedMatching(clean, snapshotOf(), (id ?? savedId.value) || undefined)
+  const hecho = next[0]
+  savedId.value = hecho?.id ?? ''
+  savedName.value = hecho?.name ?? ''
   savedTick.value += 1
+}
+
+/** La lista dice qué informe se cargó: su nombre va al campo. */
+function onLoaded(meta: { id: string; name: string }): void {
+  savedId.value = meta.id
+  savedName.value = meta.name
 }
 
 /**
@@ -2277,6 +2299,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
       <QrPanel
         v-else
         :url="shareUrl"
+        :name-initial="savedName"
         title-key="sections.igualacion.flow.save.title"
         hint-key="sections.igualacion.flow.save.hint"
         name-key="sections.igualacion.flow.save.name"
@@ -2294,6 +2317,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
         title-key="sections.igualacion.flow.save.list"
         empty-key="sections.igualacion.flow.save.empty"
         @load-matching="applySnapshot"
+        @loaded="onLoaded"
         @update="saveMatching"
       />
     </div>

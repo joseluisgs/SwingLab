@@ -1,3 +1,4 @@
+import { subirConfig } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { computeBalanceCmRaw } from '@/services/physics/balance'
 import { deltaSwRaw } from '@/services/physics/swingweight'
@@ -310,6 +311,7 @@ export function writeCalibration(saved: CalibrationSaved): void {
   writeSetting(CALIBRATION_KEY, JSON.stringify(saved))
   cache = saved
   publicar()
+  subirConfig({ calibration: saved })
 }
 
 /** Borra la calibración y su interruptor. */
@@ -317,6 +319,7 @@ export function clearCalibration(): void {
   writeSetting(CALIBRATION_KEY, '')
   cache = null
   publicar()
+  subirConfig({ calibration: null })
 }
 
 /** Para tests: olvida el caché y vuelve a leer. */

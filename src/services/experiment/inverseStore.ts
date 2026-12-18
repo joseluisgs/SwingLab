@@ -1,3 +1,4 @@
+import { subirUltimo } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeExperiment } from './codec'
 import type { ExperimentInput } from './schema'
@@ -82,7 +83,9 @@ export function readInverse(): InverseSaved | null {
 
 /** Guarda la última búsqueda (snapshot ya montado por la vista). */
 export function writeInverse(saved: InverseSaved): void {
-  writeSetting(INVERSE_KEY, JSON.stringify(saved))
+  const payload = JSON.stringify(saved)
+  writeSetting(INVERSE_KEY, payload)
+  subirUltimo('inverse', payload)
 }
 
 /** Escena del snapshot, ya validada por el codec. */

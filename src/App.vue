@@ -1,23 +1,33 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faBars, faCode, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faCode, faMoon, faSun, faUser } from '@fortawesome/free-solid-svg-icons'
 import SwingMark from '@/components/ui/SwingMark.vue'
 import SocialLinks from '@/components/ui/SocialLinks.vue'
 import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
 import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
+import { authUser, startAuthWatching } from '@/services/backend/auth'
+import { startConexion } from '@/services/backend/sync'
+import SyncChip from '@/components/ui/SyncChip.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
 
 const { t } = useI18n({ useScope: 'global' })
 const route = useRoute()
+const router = useRouter()
 const settings = useSettingsStore()
 
 const drawerOpen = ref(false)
+
+/** Si la foto de Google no carga, el botón de cuenta vuelve al icono. */
+const fotoRotaCab = ref(false)
+watch(authUser, () => {
+  fotoRotaCab.value = false
+})
 
 /**
  * Altura REAL de la cabecera → `--sl-header-real`.
@@ -67,6 +77,17 @@ onMounted(() => {
   window.addEventListener('resize', syncHeaderHeight)
   window.addEventListener('beforeprint', abrirDetalles)
   window.addEventListener('afterprint', restaurarDetalles)
+  // sesión del backend (fase 1): sin configuración no hace nada
+  startAuthWatching()
+  // red (fase 5): al volver, se reintenta la cola de subida — el motor
+  // entra con import dinámico, igual que con la sesión
+  startConexion(() => {
+    void import('@/services/backend/syncEngine')
+      .then((m) => m.subirPendientes())
+      .catch(() => {
+        /* sin backend: la app sigue en local */
+      })
+  })
 })
 
 onBeforeUnmount(() => {
@@ -77,6 +98,58 @@ onBeforeUnmount(() => {
 })
 
 const year = new Date().getFullYear()
+
+/**
+ * «PDF» de la zona privada (`/cuenta`): el botón navega al informe con
+ * `?imprimir=1` y AQUÍ se dispara la impresión cuando la vista ya lo ha
+ * cargado y pintado — igual que si el usuario estuviera en Análisis y
+ * pulsara «Descargar PDF». Sin esto solo se imprimía la lista de la cuenta.
+ *
+ * El parámetro se quita de la URL (router.replace) justo antes de
+ * imprimir, así que una recarga o un «atrás» no vuelven a abrir el
+ * diálogo.
+ */
+watch(
+  () => route.query.imprimir,
+  (valor) => {
+    if (valor !== '1') return
+    void imprimirInformes()
+  },
+  { immediate: true },
+)
+
+async function imprimirInformes(): Promise<void> {
+  // La vista nueva entra con transición (out-in): monta, decodifica el
+  // payload y pinta el informe animándose. Imprimir durante la animación
+  // (opacidad a medias) daba el PDF EN BLANCO, así que se espera a que:
+  // 1) exista el informe en el DOM, 2) terminen sus animaciones de
+  // entrada (opacity 1) y 3) carguen las fuentes. Tope 3 s por si el
+  // enlace venía roto.
+  const informe = '.sl-report, .sl-exprep, .sl-cmp, .sl-direct, .sl-mch'
+  const limite = Date.now() + 3000
+  while (!document.querySelector(informe) && Date.now() < limite) {
+    await new Promise((r) => window.setTimeout(r, 50))
+  }
+  const raiz = document.querySelector(informe)
+  const animaciones = raiz?.getAnimations({ subtree: true }) ?? []
+  await Promise.all(animaciones.map((a) => a.finished.catch(() => undefined))).catch(
+    () => undefined,
+  )
+  // un frame más: con la opacidad ya a 1 el layout está asentado
+  await new Promise((r) => requestAnimationFrame(() => r(undefined)))
+  try {
+    await document.fonts.ready
+  } catch {
+    /* sin soporte: se imprime con lo que haya */
+  }
+  // el parámetro se quita ANTES de imprimir (y esperando al router): así
+  // una recarga o un «atrás» durante el diálogo no vuelven a abrirlo, y
+  // la URL ya está limpia en cuanto se dispara la impresión
+  const query = { ...route.query }
+  delete query.imprimir
+  await router.replace({ query })
+  window.print()
+}
 
 const transitionName = computed(() => (route.meta.transition as string | undefined) ?? 'sl-fade-up')
 
@@ -140,6 +213,23 @@ watch(
         >
           {{ settings.locale === 'en' ? 'EN' : 'ES' }}
         </button>
+        <RouterLink
+          :to="{ name: 'cuenta' }"
+          class="sl-iconbtn"
+          :aria-label="t('nav.cuenta')"
+          :title="t('nav.cuenta')"
+        >
+          <!-- con Google: su foto; si falla la carga o no la trae, el icono -->
+          <img
+            v-if="authUser?.photoURL && !fotoRotaCab"
+            class="sl-header__avatar"
+            :src="authUser.photoURL"
+            alt=""
+            referrerpolicy="no-referrer"
+            @error="fotoRotaCab = true"
+          />
+          <FontAwesomeIcon v-else :icon="faUser" aria-hidden="true" />
+        </RouterLink>
         <button
           type="button"
           class="sl-burger"
@@ -151,6 +241,8 @@ watch(
           <FontAwesomeIcon :icon="faBars" :size="'lg'" aria-hidden="true" />
         </button>
       </div>
+
+      <SyncChip class="sl-header__sync" />
 
       <nav class="sl-nav" :aria-label="t('nav.label')">
         <ul class="sl-nav__list">
@@ -311,6 +403,14 @@ watch(
   margin-left: auto;
 }
 
+/* Foto de Google en el botón de cuenta (si la trae). */
+.sl-header__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .sl-iconbtn {
   display: inline-flex;
   align-items: center;
@@ -333,6 +433,20 @@ watch(
 }
 .sl-iconbtn--lang {
   font-family: var(--sl-font-mono);
+}
+
+/* Chip de sincronización: en su fila cuando hay sitio; en pantallas
+   estrechas baja a una fila propia, centrado, para no apretar los botones. */
+.sl-header__sync {
+  order: 2;
+}
+
+@media (max-width: 899px) {
+  .sl-header__sync {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: center;
+  }
 }
 
 /* Burger: solo cuando la navegación en línea no cabe (< 1024 px) */

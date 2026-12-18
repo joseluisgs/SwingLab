@@ -90,6 +90,10 @@ function loadLast(): void {
   offerSaved.value = false
   if (!last) return
   input.value = last
+  // No es un guardado con nombre: nada que actualizar ni que poner en el
+  // campo (si no, «salvar como» sobrescribiría otro sin querer).
+  savedId.value = ''
+  savedName.value = ''
   mode.value = 'report'
   scrollToTop()
 }
@@ -105,6 +109,10 @@ function resetAll(): void {
   mode.value = 'form'
   offerSaved.value = false
   loadError.value = false
+  // Empieza algo nuevo: el campo de nombre se queda vacío y nada se
+  // sobrescribe sobre el guardado anterior sin decirlo.
+  savedId.value = ''
+  savedName.value = ''
   // Si el informe venía de un QR/enlace (?d=), se limpia la URL: si no, una
   // recarga volvería a pintar el informe viejo y el reinicio parecería no valer.
   if (window.location.search) {
@@ -123,6 +131,21 @@ function startNew(): void {
   resetAll()
 }
 
+/**
+ * «Empezar de cero» del FORMULARIO (botón interno de `AnalysisForm`).
+ *
+ * Sin esto, la vista seguía ligada al informe cargado: el nombre seguía en
+ * el campo y «salvar como» **sobrescribía el guardado anterior** (bug del
+ * autor, 18/12/2026: «si le doy a empezar desde cero desde otro informe…
+ * lo sobrescribe»). Al reiniciar los campos, se suelta también el enlace:
+ * lo de ahora es algo nuevo y guarda como entrada nueva.
+ */
+function onFormReset(): void {
+  savedId.value = ''
+  savedName.value = ''
+  offerSaved.value = false
+}
+
 /** Carga uno de los guardados con nombre (lista «salvar como»). */
 function loadNamed(next: AnalysisInput): void {
   input.value = next
@@ -131,16 +154,42 @@ function loadNamed(next: AnalysisInput): void {
 }
 
 /**
+ * La lista dice **qué** se acaba de cargar: su nombre va al campo de
+ * «salvar como» (bug del autor, 18/12/2026: «si cargo un informe o lo
+ * recargo su nombre debe ir en el campo») y su id sirve para actualizarlo
+ * o renombrarlo sin crear otro guardado.
+ */
+function onLoaded(meta: { id: string; name: string }): void {
+  savedId.value = meta.id
+  savedName.value = meta.name
+}
+
+/**
  * Guarda el análisis actual con nombre en este dispositivo.
+ *
+ * `fromId` es el guardado al que pertenece lo de pantalla (el cargado, o
+ * el de la fila de «actualizar»): con su id se **reemplaza en el sitio** —
+ * ni duplicados en la nube ni entradas nuevas por actualizar.
  *
  * `savedTick` sirve para refrescar la lista de guardados: si no cambia, el
  * componente sigue montado y no vuelve a leer el almacén.
  */
 const savedTick = ref(0)
 
-/** «salvar como» desde el informe. */
-function saveAs(name: string): void {
-  saveNamed(name, input.value)
+/** Id y nombre del guardado al que apunta la pantalla (vacío si ninguno). */
+const savedId = ref('')
+const savedName = ref('')
+
+/** «salvar como» desde el informe (y «actualizar» desde la lista). */
+function saveAs(name: string, id?: string): void {
+  // Nombre vacío = el que ya tiene: nunca se renombra a la fuerza a un
+  // valor por defecto (así «salvar como» con el campo limpio no cambia el
+  // nombre de lo que hay cargado ni pisa otro guardado por casualidad).
+  const efectivo = name.trim() || savedName.value || name
+  const next = saveNamed(efectivo, input.value, (id ?? savedId.value) || undefined)
+  const hecho = next[0]
+  savedId.value = hecho?.id ?? ''
+  savedName.value = hecho?.name ?? ''
   // refresca la lista de guardados que va junto al informe: si no cambia,
   // el componente sigue montado y no vuelve a leer el almacén (mismo
   // mecanismo que en experimentación — igualar comportamientos, 12/12/2026)
@@ -183,6 +232,9 @@ function onScan(text: string): void {
   input.value = decoded
   mode.value = 'report'
   offerSaved.value = false
+  // Viene de un QR: no apunta a ningún guardado con nombre.
+  savedId.value = ''
+  savedName.value = ''
   writeLast(decoded)
   scrollToTop()
 }
@@ -283,6 +335,7 @@ watch(
           v-model="input"
           :issues="issues"
           @generate="generate"
+          @reset="onFormReset"
         />
 
         <!-- escáner con la cámara: carga el informe desde el QR impreso/pantalla -->
@@ -294,14 +347,20 @@ watch(
             {{ t('analysis.scan.bad') }}
           </p>
         </div>
-        <SavedList v-if="mode === 'form'" @load="loadNamed" @update="saveAs" />
+        <SavedList v-if="mode === 'form'" @load="loadNamed" @loaded="onLoaded" @update="saveAs" />
 
         <template v-else-if="report">
-          <AnalysisReport :report="report" @edit="edit" @reset="resetAll" @save="saveAs" />
+          <AnalysisReport
+            :report="report"
+            :save-name="savedName"
+            @edit="edit"
+            @reset="resetAll"
+            @save="saveAs"
+          />
 
           <!-- guardados junto al informe: al guardar aparecen sin volver al
                formulario ni recargar, igual que en experimentación -->
-          <SavedList :key="savedTick" @load="loadNamed" @update="saveAs" />
+          <SavedList :key="savedTick" @load="loadNamed" @loaded="onLoaded" @update="saveAs" />
         </template>
       </template>
 

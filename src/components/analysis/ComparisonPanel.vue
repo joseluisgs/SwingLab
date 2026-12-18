@@ -245,7 +245,28 @@ const diagramLegend = computed(() => ({
 
 /* --------------------------- relleno --------------------------- */
 
+/**
+ * Id y nombre de la comparativa cargada desde la lista (vacío si ninguna).
+ *
+ * Sirven para que «salvar como» **reemplace en el sitio** (mismo id, sin
+ * duplicados en la nube) y para enseñar el nombre en el campo — igual que
+ * en Análisis y Experimentación (patrón unificado, 18/12/2026).
+ */
+const savedId = ref('')
+const savedName = ref('')
+/** Recrea la lista al salvar: si no, se queda con el nombre y la fecha viejos. */
+const savedTick = ref(0)
+
+/** Mientras se carga una pareja de la lista, tocar un lado no la suelta. */
+let cargando = false
+
 function setSide(key: SideKey, value: AnalysisInput | null): void {
+  // Si el usuario cambia un lado, ya no es la pareja guardada: se suelta
+  // el enlace para que guardar cree una entrada nueva y no pise la anterior.
+  if (!cargando) {
+    savedId.value = ''
+    savedName.value = ''
+  }
   if (key === 'a') emit('update:a', value)
   else emit('update:b', value)
 }
@@ -277,13 +298,31 @@ function clear(key: SideKey): void {
 
 /** Carga una pareja completa desde la lista de comparativas guardadas. */
 function loadPair(value: Comparison): void {
+  cargando = true
   setSide('a', value.a)
   setSide('b', value.b)
+  cargando = false
 }
 
-function saveAs(name: string): void {
+/** La lista dice qué comparativa se cargó: su nombre va al campo. */
+function onLoaded(meta: { id: string; name: string }): void {
+  savedId.value = meta.id
+  savedName.value = meta.name
+}
+
+function saveAs(name: string, id?: string): void {
   if (!complete.value) return
-  saveComparison(name, { a: props.a, b: props.b })
+  // Nombre vacío = el que ya tiene (nunca un renombrado a la fuerza).
+  const efectivo = name.trim() || savedName.value || name
+  const next = saveComparison(
+    efectivo,
+    { a: props.a, b: props.b },
+    (id ?? savedId.value) || undefined,
+  )
+  const hecho = next[0]
+  savedId.value = hecho?.id ?? ''
+  savedName.value = hecho?.name ?? ''
+  savedTick.value += 1
 }
 
 /** URL absoluta de la pareja para el QR, el enlace y la ventana de compartir. */
@@ -762,6 +801,7 @@ function photoOf(input: AnalysisInput | null): RacquetRef | null {
       v-if="complete"
       :url="shareUrl"
       :file-name-base="fileNameBase"
+      :name-initial="savedName"
       title-key="analysis.compare.saveTitle"
       hint-key="analysis.compare.saveHint"
       name-key="analysis.compare.saveName"
@@ -771,10 +811,12 @@ function photoOf(input: AnalysisInput | null): RacquetRef | null {
 
     <!-- ============ guardados: misma lista que en Análisis ============ -->
     <SavedList
+      :key="savedTick"
       kind="comparison"
       title-key="analysis.compare.savedList"
       empty-key="analysis.compare.emptySaved"
       @load-comparison="loadPair"
+      @loaded="onLoaded"
       @update="saveAs"
     />
   </section>

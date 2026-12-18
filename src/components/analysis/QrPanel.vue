@@ -42,6 +42,13 @@ const props = withDefaults(
     /** Base del nombre de archivo descargado (por defecto, el alias). */
     fileNameBase?: string
     /**
+     * Nombre del guardado actual. Al cargar uno de la lista **entra en el
+     * campo** (petición del autor, 18/12/2026: «si cargo un informe o lo
+     * recargo su nombre debe ir en el campo»): así se ve qué se actualiza y
+     * se puede cambiar de nombre desde ahí.
+     */
+    nameInitial?: string
+    /**
      * Mostrar el botón «Descargar PDF» (por defecto, sí). Lo apagaba la
      * igualación hasta T8; ya imprime su informe (con los gráficos).
      */
@@ -56,6 +63,17 @@ const dataUrl = ref('')
 const copied = ref(false)
 const savedOk = ref(false)
 const name = ref('')
+
+// El nombre del guardado cargado manda sobre el campo (borra al empezar
+// uno nuevo, rellena al cargar). Si el usuario ya ha escrito otro distinto
+// y la vista no cambia, su texto se queda tal cual.
+watch(
+  () => props.nameInitial,
+  (v) => {
+    name.value = v ?? ''
+  },
+  { immediate: true },
+)
 
 /** ¿El navegador soporta la ventana nativa de compartir? */
 const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
@@ -125,8 +143,10 @@ async function copy(): Promise<void> {
 }
 
 function save(): void {
+  // El texto NO se borra: el campo debe seguir enseñando el nombre con el
+  // que acaba de guardarse, para poder pulsar «salvar como» otra vez y
+  // actualizar ese mismo guardado en lugar de crear otro.
   emit('save', name.value)
-  name.value = ''
   savedOk.value = true
   window.setTimeout(() => (savedOk.value = false), 2500)
 }
@@ -243,9 +263,13 @@ watch(shareUrl, render)
 }
 
 .sl-qr__code {
-  /* 0 1 auto: la caja del QR puede encoger cuando no cabe entera, en vez de
-     empujar al resto fuera del panel */
+  /* ancho EXPLÍCITO: con `flex: 0 1 auto` solo, la base sale del
+     max-content y el `min(200px, 100%)` del img no resuelve su porcentaje
+     en la fase intrínseca → aporta los 640 px naturales del PNG y la caja
+     blanca salía inmensa (658 px) con un QR de 200 dentro. Con el ancho
+     mandado aquí, la caja abraza al QR y sigue encogiéndose si no cabe. */
   flex: 0 1 auto;
+  width: min(218px, 100%);
   min-width: 0;
   padding: var(--sl-space-2);
   border: 1px solid var(--sl-divider);

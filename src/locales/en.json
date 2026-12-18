@@ -6,7 +6,8 @@
     "close": "Close",
     "soon": "Under construction",
     "skipContent": "Skip to content",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "cancel": "Cancel"
   },
   "nav": {
     "label": "Main navigation",
@@ -19,7 +20,77 @@
     "aprendizaje": "Learn",
     "acerca": "About",
     "advertencias": "Warnings",
-    "configuracion": "Settings"
+    "configuracion": "Settings",
+    "cuenta": "My account"
+  },
+  "backend": {
+    "title": "My account",
+    "lead": "Sign up to sync and have your information synced across all your devices.",
+    "perkOffline": "Works offline.",
+    "notConfigured": "The backend is not configured in this copy yet: copy .env.example to .env.local with your Firebase project data and restart the server.",
+    "loading": "Loading…",
+    "login": "Sign in",
+    "signup": "Create account",
+    "email": "Email",
+    "emailPh": "you{'@'}email.com",
+    "password": "Password",
+    "newPassword": "New password",
+    "passPh": "At least 6 characters",
+    "showPass": "Show password",
+    "hidePass": "Hide password",
+    "enter": "Sign in",
+    "create": "Create account",
+    "google": "Continue with Google",
+    "or": "or",
+    "forgot": "I forgot my password",
+    "resetSend": "Send recovery email",
+    "resetSent": "We have emailed you a link to change your password.",
+    "back": "Back to sign in",
+    "changePass": "Change password",
+    "addPass": "Add a password for the web",
+    "passHint": "It is your password for this site: it does not touch your Google account or its password.",
+    "passChanged": "Password updated.",
+    "logout": "Sign out",
+    "err": {
+      "invalidEmail": "That email does not look valid.",
+      "emailInUse": "An account already exists with that email.",
+      "weakPassword": "The password is too short: at least 6 characters.",
+      "badCredentials": "Wrong email or password.",
+      "popupClosed": "The Google window was closed before finishing.",
+      "popupBlocked": "The browser blocked the Google window: allow pop-ups.",
+      "network": "No connection to the server: try again.",
+      "tooMany": "Too many attempts: wait a moment and try again.",
+      "recentLogin": "For security, sign in again to do this.",
+      "noUser": "No user signed in.",
+      "generic": "Something went wrong: try again."
+    },
+    "zoneTitle": "Your saved items",
+    "lastAccess": "Last access",
+    "dataState": "Remote data",
+    "syncOk": "Up to date · {when}",
+    "syncPending": "Pending sync",
+    "syncNone": "No data in the cloud yet",
+    "syncOffline": "Offline · cannot check",
+    "syncLocalN": "{n} saves on this device · not uploaded",
+    "zoneHint": "Your reports and recipes, synced with your account on all your devices.",
+    "zoneEmpty": "Nothing saved in this section yet.",
+    "sortLabel": "Sort the list",
+    "sortFecha": "Date",
+    "sortNombre": "Name",
+    "act": {
+      "view": "View",
+      "share": "Share",
+      "copied": "Link copied",
+      "qr": "Show QR",
+      "pdf": "Download PDF",
+      "delete": "Delete"
+    }
+  },
+  "sync": {
+    "label": "Sync status",
+    "offline": "Offline",
+    "offlineN": "Offline · {n} unsent",
+    "pendingN": "Pending sync · {n}"
   },
   "theme": {
     "label": "Theme",
@@ -631,7 +702,14 @@
       "invalid": "That file is not a valid SwingLab backup: wrong structure, version or content. Nothing has been changed.",
       "empty": "The backup contains nothing to restore.",
       "ok": "Backup restored ({local} settings and data entries and {idb} catalogue entries). Reloading…",
-      "fail": "The backup could not be restored."
+      "fail": "The backup could not be restored.",
+      "wipeTitle": "Erase everything in this browser",
+      "wipeHint": "Removes every report, experiment, comparison and matching you have saved, both in this browser and in your account, plus the last state of each screen. Theme, language, calculation settings and the catalogue are kept. There is no undo: make a backup first if you want to keep something.",
+      "wipeAsk": "Are you sure you want to erase everything? This removes data from this browser and from your account in the cloud. It cannot be undone.",
+      "wipeCancel": "Cancel",
+      "wipeGo": "Yes, erase everything",
+      "wipeOk": "Erased: {local} from this browser and {nube} from your account. Reloading…",
+      "wipeFail": "Nothing was erased: {msg}. Try again."
     }
   },
   "analysis": {

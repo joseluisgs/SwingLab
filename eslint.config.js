@@ -15,6 +15,8 @@ export default tseslint.config(
       // artefactos de Playwright, no código del proyecto
       'playwright-report/**',
       'test-results/**',
+      // material temporal (auditoría, capturas, sondas): no es código del repo
+      'temp/**',
       '*.config.ts',
     ],
   },
@@ -51,7 +53,10 @@ export default tseslint.config(
     },
   },
   {
-    // scripts de mantenimiento: se ejecutan en Node y su salida es la consola
+    // scripts de mantenimiento: se ejecutan en Node y su salida es la consola.
+    // `document`, `localStorage`, `window`, `location` y `getComputedStyle`
+    // aparecen DENTRO de page.evaluate(): Playwright serializa esa función y
+    // la ejecuta en el navegador, no en Node.
     files: ['scripts/**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: {
@@ -60,6 +65,11 @@ export default tseslint.config(
         Buffer: 'readonly',
         URLSearchParams: 'readonly',
         setTimeout: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+        window: 'readonly',
+        location: 'readonly',
+        getComputedStyle: 'readonly',
       },
     },
     rules: {

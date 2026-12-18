@@ -109,7 +109,25 @@ const dataRows = useComparisonData(
 
 /* --------------------------- relleno --------------------------- */
 
+/**
+ * Id y nombre de la pareja cargada desde la lista (vacío si ninguna):
+ * mismo patrón que en Análisis y Experimentación (18/12/2026).
+ */
+const savedId = ref('')
+const savedName = ref('')
+/** Recrea la lista al salvar: si no, se queda con el nombre y la fecha viejos. */
+const savedTick = ref(0)
+
+/** Mientras se carga una pareja de la lista, tocar un lado no la suelta. */
+let cargando = false
+
 function setSide(key: SideKey, value: ExperimentInput | null): void {
+  // Cambiar un lado desde la pantalla suelta el enlace: guardar crea una
+  // entrada nueva en vez de sobrescribir la pareja cargada.
+  if (!cargando) {
+    savedId.value = ''
+    savedName.value = ''
+  }
   if (key === 'a') emit('update:a', value)
   else emit('update:b', value)
 }
@@ -142,13 +160,31 @@ function clear(key: SideKey): void {
 
 /** Carga una pareja completa desde la lista de comparativas guardadas. */
 function loadPair(value: ExperimentPair): void {
+  cargando = true
   setSide('a', value.a)
   setSide('b', value.b)
+  cargando = false
 }
 
-function saveAs(name: string): void {
+/** La lista dice qué pareja se cargó: su nombre va al campo. */
+function onLoaded(meta: { id: string; name: string }): void {
+  savedId.value = meta.id
+  savedName.value = meta.name
+}
+
+function saveAs(name: string, id?: string): void {
   if (!complete.value) return
-  saveExperimentPair(name, { a: props.a, b: props.b })
+  // Nombre vacío = el que ya tiene (nunca un renombrado a la fuerza).
+  const efectivo = name.trim() || savedName.value || name
+  const next = saveExperimentPair(
+    efectivo,
+    { a: props.a, b: props.b },
+    (id ?? savedId.value) || undefined,
+  )
+  const hecho = next[0]
+  savedId.value = hecho?.id ?? ''
+  savedName.value = hecho?.name ?? ''
+  savedTick.value += 1
 }
 
 /** URL absoluta de la pareja para el QR, el enlace y la ventana de compartir. */
@@ -836,6 +872,7 @@ const diagramLegend = computed(() => ({
       v-if="complete"
       :url="shareUrl"
       :file-name-base="fileNameBase"
+      :name-initial="savedName"
       title-key="experiment.compare.saveTitle"
       hint-key="experiment.compare.saveHint"
       name-key="experiment.compare.saveName"
@@ -845,10 +882,12 @@ const diagramLegend = computed(() => ({
 
     <!-- ============ guardados: misma lista que en Experimentación ============ -->
     <SavedList
+      :key="savedTick"
       kind="experiment-pair"
       title-key="experiment.compare.savedList"
       empty-key="experiment.compare.emptySaved"
       @load-experiment-pair="loadPair"
+      @loaded="onLoaded"
       @update="saveAs"
     />
   </section>
