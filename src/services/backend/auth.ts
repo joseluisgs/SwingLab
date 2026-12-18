@@ -29,9 +29,16 @@ export const authReady = ref(false)
 
 let escuchando = false
 
+/** Cierra los listeners de sincronización al cerrar sesión (fase 4). */
+let pararSync: (() => void) | null = null
+
 /**
  * Empieza a escuchar el estado de la sesión (una sola vez). Sin backend
  * configurado no hace nada: la app vive en local como siempre.
+ *
+ * Al entrar en una cuenta arranca el motor de sincronización (import
+ * **perezoso**: Firestore solo entra en el bundle cuando hay sesión) y al
+ * salir se cierra.
  */
 export function startAuthWatching(): void {
   const fb = getFirebase()
@@ -40,6 +47,20 @@ export function startAuthWatching(): void {
   onAuthStateChanged(getAuth(fb), (user) => {
     authUser.value = user
     authReady.value = true
+    if (user) {
+      void import('./syncEngine')
+        .then((m) => {
+          // puede haber cambiado de cuenta entre medias
+          pararSync?.()
+          pararSync = m.arrancarSync()
+        })
+        .catch(() => {
+          /* sin backend: la app sigue en local */
+        })
+    } else {
+      pararSync?.()
+      pararSync = null
+    }
   })
 }
 

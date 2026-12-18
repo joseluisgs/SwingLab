@@ -1,4 +1,5 @@
 import { packJson, unpackJson } from '@/services/codec'
+import { borrarNube, subirNube } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeAnalysis, encodeAnalysis } from './codec'
 import { ANALYSIS_VERSION, type AnalysisInput } from './schema'
@@ -140,6 +141,7 @@ export function saveComparison(name: string, c: Comparison): SavedComparison[] {
     ...readComparisons().filter((item) => item.name !== clean),
   ].slice(0, 30)
   writeSetting(COMPARISONS_KEY, JSON.stringify(next))
+  subirNube('analisis', next[0], 'comparacion')
   return next
 }
 
@@ -154,6 +156,7 @@ function defaultName(c: Comparison): string {
 export function removeComparison(id: string): SavedComparison[] {
   const next = readComparisons().filter((item) => item.id !== id)
   writeSetting(COMPARISONS_KEY, JSON.stringify(next))
+  borrarNube('analisis', id)
   return next
 }
 

@@ -1,4 +1,5 @@
 import { readSetting, writeSetting } from '@/services/storage/local'
+import { borrarNube, subirNube, subirUltimo } from '@/services/backend/queue'
 import { decodeAnalysis, encodeAnalysis } from './codec'
 import type { AnalysisInput } from './schema'
 
@@ -54,7 +55,9 @@ export function readLast(): AnalysisInput | null {
 
 /** Guarda el último informe visto (payload ya validado por `report`). */
 export function writeLast(input: AnalysisInput): void {
-  writeSetting(LAST_KEY, encodeAnalysis(input))
+  const payload = encodeAnalysis(input)
+  writeSetting(LAST_KEY, payload)
+  subirUltimo('analysis', payload)
 }
 
 function isSaved(value: unknown): value is SavedAnalysis {
@@ -91,6 +94,7 @@ export function saveNamed(name: string, input: AnalysisInput): SavedAnalysis[] {
     30,
   )
   writeSetting(SAVED_KEY, JSON.stringify(next))
+  subirNube('analisis', next[0], 'analisis')
   return next
 }
 
@@ -103,6 +107,7 @@ function defaultName(input: AnalysisInput): string {
 export function removeSaved(id: string): SavedAnalysis[] {
   const next = readSaved().filter((item) => item.id !== id)
   writeSetting(SAVED_KEY, JSON.stringify(next))
+  borrarNube('analisis', id)
   return next
 }
 

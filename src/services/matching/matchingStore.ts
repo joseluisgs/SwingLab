@@ -1,3 +1,4 @@
+import { borrarNube, subirNube, subirUltimo } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import type { MatchZone, MatchingAddition, MatchingPin } from '@/services/matching/matching'
 import type { RacquetRef } from '@/services/racqix'
@@ -302,7 +303,9 @@ export function readMatching(): MatchingSaved | null {
 
 /** Guarda el último estado (snapshot ya montado por la vista). */
 export function writeMatching(saved: MatchingSaved): void {
-  writeSetting(MATCHING_KEY, JSON.stringify(saved))
+  const payload = JSON.stringify(saved)
+  writeSetting(MATCHING_KEY, payload)
+  subirUltimo('matching', payload)
 }
 
 /* ------------------------- guardados con nombre ------------------------- */
@@ -369,6 +372,7 @@ export function saveNamedMatching(name: string, snap: MatchingSaved): SavedMatch
     ...list,
   ].slice(0, 30)
   writeSetting(MATCHING_SAVED_KEY, JSON.stringify(next))
+  subirNube('igualacion', next[0], 'igualacion')
   return next
 }
 
@@ -376,6 +380,7 @@ export function saveNamedMatching(name: string, snap: MatchingSaved): SavedMatch
 export function removeSavedMatching(id: string): SavedMatching[] {
   const next = readSavedMatching().filter((item) => item.id !== id)
   writeSetting(MATCHING_SAVED_KEY, JSON.stringify(next))
+  borrarNube('igualacion', id)
   return next
 }
 

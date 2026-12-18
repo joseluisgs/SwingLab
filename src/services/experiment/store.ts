@@ -1,4 +1,5 @@
 import { readSetting, writeSetting } from '@/services/storage/local'
+import { borrarNube, subirNube, subirUltimo } from '@/services/backend/queue'
 import { decodeExperiment, encodeExperiment } from './codec'
 import type { ExperimentInput } from './schema'
 
@@ -55,7 +56,9 @@ export function readLast(): ExperimentInput | null {
 
 /** Guarda el último experimento visto (payload ya validado por la vista). */
 export function writeLast(input: ExperimentInput): void {
-  writeSetting(LAST_KEY, encodeExperiment(input))
+  const payload = encodeExperiment(input)
+  writeSetting(LAST_KEY, payload)
+  subirUltimo('experiment', payload)
 }
 
 function isSaved(value: unknown): value is SavedExperiment {
@@ -92,6 +95,7 @@ export function saveNamed(name: string, input: ExperimentInput): SavedExperiment
     30,
   )
   writeSetting(SAVED_KEY, JSON.stringify(next))
+  subirNube('experimentacion', next[0], 'experimento')
   return next
 }
 
@@ -107,6 +111,7 @@ function defaultName(input: ExperimentInput): string {
 export function removeSaved(id: string): SavedExperiment[] {
   const next = readSaved().filter((item) => item.id !== id)
   writeSetting(SAVED_KEY, JSON.stringify(next))
+  borrarNube('experimentacion', id)
   return next
 }
 

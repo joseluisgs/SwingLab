@@ -1,4 +1,5 @@
 import { packJson, unpackJson } from '@/services/codec'
+import { borrarNube, subirNube } from '@/services/backend/queue'
 import { readSetting, writeSetting } from '@/services/storage/local'
 import { decodeExperiment, encodeExperiment, parseExperiment } from './codec'
 import type { ExperimentInput } from './schema'
@@ -136,6 +137,7 @@ export function saveExperimentPair(name: string, p: ExperimentPair): SavedExperi
     ...readExperimentPairs().filter((item) => item.name !== clean),
   ].slice(0, 30)
   writeSetting(EXPERIMENT_PAIRS_KEY, JSON.stringify(next))
+  subirNube('experimentacion', next[0], 'comparacion')
   return next
 }
 
@@ -152,6 +154,7 @@ function defaultPairName(p: ExperimentPair): string {
 export function removeExperimentPair(id: string): SavedExperimentPair[] {
   const next = readExperimentPairs().filter((item) => item.id !== id)
   writeSetting(EXPERIMENT_PAIRS_KEY, JSON.stringify(next))
+  borrarNube('experimentacion', id)
   return next
 }
 

@@ -62,6 +62,7 @@ export type CloudRow = CloudItem & { id: string }
 export interface CloudConfig {
   units?: string
   balanceMode?: string
+  ttlDias?: number
   calibration?: unknown
   updatedAt: string
 }
@@ -88,6 +89,8 @@ function uid(): string {
   return u.uid
 }
 
+export { db, uid }
+
 function ahora(): string {
   return new Date().toISOString()
 }
@@ -95,7 +98,13 @@ function ahora(): string {
 /* ------------------------------- guardados ------------------------------- */
 
 export async function guardarItem(col: CloudCol, id: string, item: CloudItem): Promise<void> {
-  await setDoc(doc(db(), 'users', uid(), col, id), { ...item, updatedAt: ahora() })
+  // el updatedAt del artículo es su momento de modificación (si lo trae);
+  // solo se pone «ahora» si no lo trae — así el cruce local↔nube es
+  // estable y no entra en bucle de subidas y bajadas
+  await setDoc(doc(db(), 'users', uid(), col, id), {
+    ...item,
+    updatedAt: item.updatedAt ?? ahora(),
+  })
 }
 
 export async function listarItems(col: CloudCol): Promise<CloudRow[]> {
@@ -147,8 +156,12 @@ export async function leerPerfil(): Promise<CloudPerfil | null> {
 /* ---------------------------- último estado ----------------------------- */
 
 /** `kind` = la vista: `analysis`, `experiment`, `inverse`, `matching`. */
-export async function escribirLast(kind: string, payload: string): Promise<void> {
-  await setDoc(doc(db(), 'users', uid(), 'last', kind), { payload, updatedAt: ahora() })
+export async function escribirLast(
+  kind: string,
+  payload: string,
+  updatedAt: string = ahora(),
+): Promise<void> {
+  await setDoc(doc(db(), 'users', uid(), 'last', kind), { payload, updatedAt })
 }
 
 export async function leerLast(kind: string): Promise<string | null> {
