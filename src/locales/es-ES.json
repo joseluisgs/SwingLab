@@ -25,7 +25,8 @@
   },
   "backend": {
     "title": "Mi cuenta",
-    "lead": "Entra o crea tu cuenta para guardar y sincronizar tus informes en todos tus dispositivos.",
+    "lead": "Regístrate para sincronizar y tener tu información sincronizada en todos tus dispositivos.",
+    "perkOffline": "Funciona sin conexión.",
     "notConfigured": "El backend todavía no está configurado en esta copia: copia .env.example a .env.local con los datos de tu proyecto de Firebase y reinicia el servidor.",
     "loading": "Cargando…",
     "login": "Iniciar sesión",
@@ -62,6 +63,23 @@
       "recentLogin": "Por seguridad, vuelve a iniciar sesión para hacer esto.",
       "noUser": "No hay sesión iniciada.",
       "generic": "Algo ha fallado: inténtalo otra vez."
+    },
+    "zoneTitle": "Mis guardados",
+    "lastAccess": "Último acceso",
+    "dataState": "Datos remotos",
+    "syncOk": "Actualizados · {when}",
+    "syncPending": "Pendiente de sincronizar",
+    "syncNone": "Sin datos en la nube todavía",
+    "zoneHint": "Tus informes y recetas, sincronizados con tu cuenta en todos tus dispositivos.",
+    "sortLabel": "Ordenar la lista",
+    "sortFecha": "Fecha",
+    "sortNombre": "Nombre",
+    "act": {
+      "view": "Ver",
+      "share": "Compartir",
+      "qr": "Ver el QR",
+      "pdf": "Descargar PDF",
+      "delete": "Eliminar"
     }
   },
   "theme": {

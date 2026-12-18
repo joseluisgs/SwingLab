@@ -2,9 +2,20 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faEye, faEyeSlash, faKey, faRightFromBracket } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCheck,
+  faEye,
+  faEyeSlash,
+  faFilePdf,
+  faKey,
+  faRightFromBracket,
+  faShareNodes,
+  faTrash,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 import { faGoogle } from '@fortawesome/free-brands-svg-icons'
-import SwingMark from '@/components/ui/SwingMark.vue'
+import { useSettingsStore } from '@/stores/settings'
+import { syncEstado } from '@/services/backend/sync'
 import {
   authErrorKey,
   authReady,
@@ -27,6 +38,7 @@ import { backendConfigured } from '@/services/backend/firebase'
  * un texto traducido, nunca un código crudo.
  */
 const { t } = useI18n({ useScope: 'global' })
+const settings = useSettingsStore()
 
 type Modo = 'login' | 'signup' | 'reset'
 
@@ -139,102 +151,190 @@ const inicial = computed(() => {
   const origen = authUser.value?.displayName ?? authUser.value?.email ?? '?'
   return origen.trim().charAt(0).toUpperCase()
 })
+
+/** Fecha legible en el idioma de la app (con hora, como las listas). */
+function fechaCorta(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  return new Intl.DateTimeFormat(settings.locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d)
+}
+
+/** Texto del estado remoto según la fase de sincronización. */
+const syncTexto = computed(() => {
+  const s = syncEstado.value
+  if (s.estado === 'actualizado') return t('backend.syncOk', { when: fechaCorta(s.momento) })
+  if (s.estado === 'pendiente') return t('backend.syncPending')
+  return t('backend.syncNone')
+})
+
+/* -------------- zona privada: maqueta con datos mock (fase 6) -------------- */
+type Zona = 'personalizacion' | 'igualacion' | 'analisis' | 'experimentacion'
+
+const ZONAS: readonly Zona[] = ['personalizacion', 'igualacion', 'analisis', 'experimentacion']
+
+/** Ítem guardado de mentira: solo maqueta; la fase 6 lo sustituye. */
+type MockItem = { id: string; nombre: string; fecha: string; ts: number; url: string }
+
+const MOCK: Record<Zona, MockItem[]> = {
+  personalizacion: [
+    {
+      id: 'p1',
+      nombre: 'Ezone 100 · plomo en la punta',
+      fecha: '17 dic 2026, 18:42',
+      ts: Date.UTC(2026, 11, 17, 18, 42),
+      url: '/personalizacion?d=p1',
+    },
+    {
+      id: 'p2',
+      nombre: 'Pure Drive · receta de la Inversa',
+      fecha: '16 dic 2026, 21:05',
+      ts: Date.UTC(2026, 11, 16, 21, 5),
+      url: '/personalizacion?d=p2',
+    },
+  ],
+  igualacion: [
+    {
+      id: 'i1',
+      nombre: 'Set del sábado',
+      fecha: '17 dic 2026, 12:10',
+      ts: Date.UTC(2026, 11, 17, 12, 10),
+      url: '/igualacion?m=i1',
+    },
+    {
+      id: 'i2',
+      nombre: 'Set Pro · dos Ezone',
+      fecha: '14 dic 2026, 09:30',
+      ts: Date.UTC(2026, 11, 14, 9, 30),
+      url: '/igualacion?m=i2',
+    },
+  ],
+  analisis: [
+    {
+      id: 'a1',
+      nombre: 'Mi Ezone 100 (2025)',
+      fecha: '17 dic 2026, 19:00',
+      ts: Date.UTC(2026, 11, 17, 19, 0),
+      url: '/analisis?c=a1',
+    },
+    {
+      id: 'a2',
+      nombre: 'Comparativa: Ezone vs Pure Drive',
+      fecha: '15 dic 2026, 17:44',
+      ts: Date.UTC(2026, 11, 15, 17, 44),
+      url: '/analisis?c=a2',
+    },
+    {
+      id: 'a3',
+      nombre: 'Ficha de la VCORE 98',
+      fecha: '12 dic 2026, 11:20',
+      ts: Date.UTC(2026, 11, 12, 11, 20),
+      url: '/analisis?c=a3',
+    },
+  ],
+  experimentacion: [
+    {
+      id: 'e1',
+      nombre: 'Pesos en 9 y 3 sobre la Ezone',
+      fecha: '16 dic 2026, 20:15',
+      ts: Date.UTC(2026, 11, 16, 20, 15),
+      url: '/experimentacion?c=e1',
+    },
+    {
+      id: 'e2',
+      nombre: 'Comparativa A/B · Ezone vs VCORE',
+      fecha: '13 dic 2026, 18:00',
+      ts: Date.UTC(2026, 11, 13, 18, 0),
+      url: '/experimentacion?c=e2',
+    },
+  ],
+}
+
+/** Pestañas: la cuenta y las cuatro listas. */
+type Seccion = 'cuenta' | Zona
+
+const SECCIONES: readonly Seccion[] = ['cuenta', ...ZONAS]
+
+/** Opción de la pestaña (empieza en la lista, que es lo importante). */
+const seccion = ref<Seccion>('personalizacion')
+
+/** Orden de la lista: más reciente arriba (o por nombre). */
+const orden = ref<'fecha' | 'nombre'>('fecha')
+
+/** Fila eliminada en esta visita; se vacía al cambiar de pestaña. */
+const eliminados = ref<Set<string>>(new Set())
+
+watch(seccion, () => {
+  eliminados.value = new Set()
+})
+
+/** Lista viva de la pestaña, ordenada; «Eliminar» quita la fila. */
+const zonaItems = computed<MockItem[]>(() => {
+  if (seccion.value === 'cuenta') return []
+  const items = MOCK[seccion.value].filter((i) => !eliminados.value.has(i.id))
+  if (orden.value === 'nombre') return items.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+  return items.sort((a, b) => b.ts - a.ts)
+})
+
+/** QR por ítem en cache (miniatura y grande), al estilo de QrPanel. */
+const qrs = ref<Record<string, string>>({})
+
+async function pedirQr(items: readonly MockItem[], width: number): Promise<void> {
+  const QRCode = await import('qrcode')
+  for (const it of items) {
+    const key = `${it.id}@${width}`
+    if (!qrs.value[key]) {
+      const absoluto = new URL(it.url, window.location.origin).href
+      qrs.value = {
+        ...qrs.value,
+        [key]: await QRCode.toDataURL(absoluto, { width, margin: 1 }),
+      }
+    }
+  }
+}
+
+watch(
+  [seccion, authUser],
+  () => {
+    if (authUser.value && seccion.value !== 'cuenta') void pedirQr(zonaItems.value, 96)
+  },
+  { immediate: true },
+)
+
+/** QR en grande para el modal. */
+const qrGrande = ref<string | null>(null)
+
+async function verQrGrande(item: MockItem): Promise<void> {
+  await pedirQr([item], 320)
+  qrGrande.value = qrs.value[`${item.id}@320`] ?? null
+}
+
+function eliminarMock(id: string): void {
+  eliminados.value = new Set(eliminados.value).add(id)
+}
 </script>
 
 <template>
   <section class="sl-account sl-container sl-rise">
-    <div class="sl-account__panel">
+    <div v-if="!authUser" class="sl-account__panel">
       <header class="sl-account__brand">
-        <SwingMark :size="38" />
         <h1 class="sl-account__title">{{ t('backend.title') }}</h1>
         <p class="sl-account__sub">{{ t('backend.lead') }}</p>
+        <p class="sl-account__perk">
+          <FontAwesomeIcon :icon="faCheck" aria-hidden="true" />
+          {{ t('backend.perkOffline') }}
+        </p>
       </header>
 
       <!-- sin configurar: la app vive en local como hasta hoy -->
       <div v-if="!backendConfigured()" class="sl-account__card" role="status">
         <p class="sl-account__note">{{ t('backend.notConfigured') }}</p>
-      </div>
-
-      <!-- sesión iniciada: identidad y controles -->
-      <div v-else-if="authUser" class="sl-account__card">
-        <div class="sl-account__identity">
-          <img
-            v-if="authUser.photoURL && !fotoRota"
-            class="sl-account__avatar"
-            :src="authUser.photoURL"
-            alt=""
-            referrerpolicy="no-referrer"
-            @error="fotoRota = true"
-          />
-          <span v-else class="sl-account__avatar sl-account__avatar--init" aria-hidden="true">
-            {{ inicial }}
-          </span>
-          <span class="sl-account__who">
-            <strong v-if="authUser.displayName" class="sl-account__name">
-              {{ authUser.displayName }}
-            </strong>
-            <span class="sl-account__email">{{ authUser.email }}</span>
-          </span>
-        </div>
-
-        <div class="sl-account__stack">
-          <button
-            v-if="!revelarPass"
-            type="button"
-            class="sl-btn sl-btn--ghost sl-account__full"
-            @click="revelarPass = true"
-          >
-            <FontAwesomeIcon :icon="faKey" aria-hidden="true" />
-            {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
-          </button>
-
-          <div v-if="revelarPass" class="sl-account__block">
-            <p class="sl-account__note">{{ t('backend.passHint') }}</p>
-            <label class="sl-account__field">
-              <span class="sl-account__label">{{ t('backend.newPassword') }}</span>
-              <span class="sl-account__control">
-                <input
-                  v-model="nuevaPass"
-                  class="sl-account__input sl-account__input--eye"
-                  :type="verPass ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  :placeholder="t('backend.passPh')"
-                />
-                <button
-                  type="button"
-                  class="sl-account__eye"
-                  :aria-label="verPass ? t('backend.hidePass') : t('backend.showPass')"
-                  @click="verPass = !verPass"
-                >
-                  <FontAwesomeIcon :icon="verPass ? faEyeSlash : faEye" aria-hidden="true" />
-                </button>
-              </span>
-            </label>
-            <div class="sl-account__row">
-              <button
-                type="button"
-                class="sl-btn sl-btn--primary"
-                :disabled="ocupado || nuevaPass.length < 6"
-                @click="cambiarPassword"
-              >
-                {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
-              </button>
-              <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarPass">
-                {{ t('common.cancel') }}
-              </button>
-            </div>
-          </div>
-
-          <button type="button" class="sl-btn sl-btn--ghost sl-account__full" @click="salir">
-            <FontAwesomeIcon :icon="faRightFromBracket" aria-hidden="true" />
-            {{ t('backend.logout') }}
-          </button>
-        </div>
-
-        <p v-if="ok" class="sl-account__alert sl-account__alert--ok" role="status">{{ ok }}</p>
-        <p v-if="error" class="sl-account__alert sl-account__alert--err" role="alert">
-          {{ error }}
-        </p>
       </div>
 
       <!-- Firebase aún no ha dicho nada: sin parpadeos de login -->
@@ -245,22 +345,28 @@ const inicial = computed(() => {
       <!-- entrar / crear cuenta / recuperar contraseña -->
       <div v-else class="sl-account__card">
         <div class="sl-account__modes">
-          <button
-            type="button"
-            class="sl-btn sl-account__mode"
-            :class="{ 'is-on': modo === 'login' }"
-            @click="irA('login')"
-          >
-            {{ t('backend.login') }}
-          </button>
-          <button
-            type="button"
-            class="sl-btn sl-account__mode"
-            :class="{ 'is-on': modo === 'signup' }"
-            @click="irA('signup')"
-          >
-            {{ t('backend.signup') }}
-          </button>
+          <div class="sl-tablist" role="tablist" :aria-label="t('backend.title')">
+            <button
+              type="button"
+              class="sl-tab"
+              :class="{ 'is-active': modo === 'login' }"
+              role="tab"
+              :aria-selected="modo === 'login'"
+              @click="irA('login')"
+            >
+              {{ t('backend.login') }}
+            </button>
+            <button
+              type="button"
+              class="sl-tab"
+              :class="{ 'is-active': modo === 'signup' }"
+              role="tab"
+              :aria-selected="modo === 'signup'"
+              @click="irA('signup')"
+            >
+              {{ t('backend.signup') }}
+            </button>
+          </div>
         </div>
 
         <form class="sl-account__form" @submit.prevent="enviar">
@@ -345,6 +451,223 @@ const inicial = computed(() => {
         </form>
       </div>
     </div>
+
+    <!-- con sesión: una columna con menú lateral (17/12/2026: en
+         pantallas grandes la lista empezaba muy abajo y los datos de la
+         cuenta se veían por todos lados) -->
+    <template v-else>
+      <h1 class="sl-account__h1">{{ t('backend.title') }}</h1>
+      <div class="sl-account__tabs">
+        <div class="sl-tablist" role="tablist" :aria-label="t('backend.title')">
+          <button
+            v-for="s in SECCIONES"
+            :key="s"
+            type="button"
+            class="sl-tab"
+            :class="{ 'is-active': seccion === s }"
+            role="tab"
+            :aria-selected="seccion === s"
+            @click="seccion = s"
+          >
+            {{ s === 'cuenta' ? t('backend.title') : t(`nav.${s}`) }}
+          </button>
+        </div>
+      </div>
+
+      <div class="sl-account__pane">
+        <!-- los datos de la cuenta viven SOLO en esta opción -->
+        <div v-if="seccion === 'cuenta'" class="sl-account__card">
+          <div class="sl-account__identity">
+            <img
+              v-if="authUser.photoURL && !fotoRota"
+              class="sl-account__avatar"
+              :src="authUser.photoURL"
+              alt=""
+              referrerpolicy="no-referrer"
+              @error="fotoRota = true"
+            />
+            <span v-else class="sl-account__avatar sl-account__avatar--init" aria-hidden="true">
+              {{ inicial }}
+            </span>
+            <span class="sl-account__who">
+              <strong v-if="authUser.displayName" class="sl-account__name">
+                {{ authUser.displayName }}
+              </strong>
+              <span class="sl-account__email">{{ authUser.email }}</span>
+            </span>
+          </div>
+
+          <!-- último acceso y estado de la nube (la fase 4 lo pone en vivo) -->
+          <dl class="sl-account__meta">
+            <div class="sl-account__metaRow">
+              <dt>{{ t('backend.lastAccess') }}</dt>
+              <dd class="sl-num">{{ fechaCorta(authUser.metadata?.lastSignInTime) }}</dd>
+            </div>
+            <div class="sl-account__metaRow">
+              <dt>{{ t('backend.dataState') }}</dt>
+              <dd>{{ syncTexto }}</dd>
+            </div>
+          </dl>
+
+          <div class="sl-account__stack">
+            <button
+              v-if="!revelarPass"
+              type="button"
+              class="sl-btn sl-btn--ghost sl-account__full"
+              @click="revelarPass = true"
+            >
+              <FontAwesomeIcon :icon="faKey" aria-hidden="true" />
+              {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
+            </button>
+
+            <div v-if="revelarPass" class="sl-account__block">
+              <p class="sl-account__note">{{ t('backend.passHint') }}</p>
+              <label class="sl-account__field">
+                <span class="sl-account__label">{{ t('backend.newPassword') }}</span>
+                <span class="sl-account__control">
+                  <input
+                    v-model="nuevaPass"
+                    class="sl-account__input sl-account__input--eye"
+                    :type="verPass ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    :placeholder="t('backend.passPh')"
+                  />
+                  <button
+                    type="button"
+                    class="sl-account__eye"
+                    :aria-label="verPass ? t('backend.hidePass') : t('backend.showPass')"
+                    @click="verPass = !verPass"
+                  >
+                    <FontAwesomeIcon :icon="verPass ? faEyeSlash : faEye" aria-hidden="true" />
+                  </button>
+                </span>
+              </label>
+              <div class="sl-account__row">
+                <button
+                  type="button"
+                  class="sl-btn sl-btn--primary"
+                  :disabled="ocupado || nuevaPass.length < 6"
+                  @click="cambiarPassword"
+                >
+                  {{ tienePassword ? t('backend.changePass') : t('backend.addPass') }}
+                </button>
+                <button type="button" class="sl-btn sl-btn--ghost" @click="cancelarPass">
+                  {{ t('common.cancel') }}
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="sl-btn sl-btn--ghost sl-account__full" @click="salir">
+              <FontAwesomeIcon :icon="faRightFromBracket" aria-hidden="true" />
+              {{ t('backend.logout') }}
+            </button>
+          </div>
+
+          <p v-if="ok" class="sl-account__alert sl-account__alert--ok" role="status">{{ ok }}</p>
+          <p v-if="error" class="sl-account__alert sl-account__alert--err" role="alert">
+            {{ error }}
+          </p>
+        </div>
+
+        <!-- listados de la zona (maqueta con datos mock, fase 6) -->
+        <div v-else class="sl-account__listCard">
+          <div class="sl-account__listHead">
+            <p class="sl-account__zoneHint">{{ t('backend.zoneHint') }}</p>
+            <div class="sl-account__orden" role="group" :aria-label="t('backend.sortLabel')">
+              <button
+                type="button"
+                class="sl-btn"
+                :class="orden === 'fecha' ? 'sl-btn--primary' : 'sl-btn--ghost'"
+                @click="orden = 'fecha'"
+              >
+                {{ t('backend.sortFecha') }}
+              </button>
+              <button
+                type="button"
+                class="sl-btn"
+                :class="orden === 'nombre' ? 'sl-btn--primary' : 'sl-btn--ghost'"
+                @click="orden = 'nombre'"
+              >
+                {{ t('backend.sortNombre') }}
+              </button>
+            </div>
+          </div>
+          <ul class="sl-account__list">
+            <li v-for="item in zonaItems" :key="item.id" class="sl-account__item">
+              <span class="sl-account__itemName">{{ item.nombre }}</span>
+              <span class="sl-account__itemDate sl-num">{{ item.fecha }}</span>
+              <span class="sl-account__itemActions">
+                <button
+                  type="button"
+                  class="sl-account__act"
+                  :aria-label="t('backend.act.view')"
+                  :title="t('backend.act.view')"
+                >
+                  <FontAwesomeIcon :icon="faEye" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="sl-account__act"
+                  :aria-label="t('backend.act.share')"
+                  :title="t('backend.act.share')"
+                >
+                  <FontAwesomeIcon :icon="faShareNodes" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="sl-account__act sl-account__act--qr"
+                  :aria-label="t('backend.act.qr')"
+                  :title="t('backend.act.qr')"
+                  @click="verQrGrande(item)"
+                >
+                  <img
+                    v-if="qrs[`${item.id}@96`]"
+                    :src="qrs[`${item.id}@96`]"
+                    alt=""
+                    width="36"
+                    height="36"
+                  />
+                </button>
+                <button
+                  type="button"
+                  class="sl-account__act"
+                  :aria-label="t('backend.act.pdf')"
+                  :title="t('backend.act.pdf')"
+                >
+                  <FontAwesomeIcon :icon="faFilePdf" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="sl-account__act sl-account__act--del"
+                  :aria-label="`${t('backend.act.delete')}: ${item.nombre}`"
+                  :title="t('backend.act.delete')"
+                  @click="eliminarMock(item.id)"
+                >
+                  <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
+                </button>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </template>
+
+    <!-- QR en grande: al pulsar la miniatura -->
+    <Teleport to="body">
+      <div v-if="qrGrande" class="sl-account__overlay" @click.self="qrGrande = null">
+        <div class="sl-account__qrBox" role="dialog" :aria-label="t('backend.act.qr')">
+          <img :src="qrGrande" alt="" />
+          <button
+            type="button"
+            class="sl-account__qrClose"
+            :aria-label="t('common.close')"
+            @click="qrGrande = null"
+          >
+            <FontAwesomeIcon :icon="faXmark" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </Teleport>
   </section>
 </template>
 
@@ -385,6 +708,17 @@ const inicial = computed(() => {
   color: var(--sl-text-mute);
 }
 
+/* «Funciona sin conexión»: el segundo punto bajo la entradilla */
+.sl-account__perk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-space-2);
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-success, #2f7d4f);
+}
+
 .sl-account__card {
   display: grid;
   gap: var(--sl-space-3);
@@ -395,27 +729,10 @@ const inicial = computed(() => {
   background: var(--sl-bg-elv);
 }
 
-/* Pestañas Entrar / Crear cuenta: la misma píldora de toda la app */
+/* Entrar / Crear cuenta: la misma píldora que el resto de la app */
 .sl-account__modes {
   display: flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: var(--sl-radius-pill);
-  background: var(--sl-bg-alt);
-}
-
-.sl-account__modes .sl-btn {
-  flex: 1 1 0;
   justify-content: center;
-  background: transparent;
-  border: 0;
-  color: var(--sl-text-mute);
-}
-
-.sl-account__modes .sl-btn.is-on {
-  background: var(--sl-bg-elv);
-  color: var(--sl-text);
-  box-shadow: 0 1px 2px var(--sl-shadow);
 }
 
 .sl-account__form,
@@ -554,6 +871,35 @@ const inicial = computed(() => {
   gap: var(--sl-space-2);
 }
 
+/* Último acceso + estado de los datos en la nube */
+.sl-account__meta {
+  display: grid;
+  gap: var(--sl-space-2);
+  width: 100%;
+  margin: 0;
+  padding-top: var(--sl-space-3);
+  border-top: 1px dashed var(--sl-border);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-account__metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sl-space-2);
+}
+
+.sl-account__metaRow dt {
+  color: var(--sl-text-mute);
+}
+
+.sl-account__metaRow dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .sl-account__block {
   display: grid;
   gap: var(--sl-space-3);
@@ -593,5 +939,166 @@ const inicial = computed(() => {
   border-color: var(--sl-success);
   background: var(--sl-success-bg);
   color: var(--sl-success);
+}
+
+/* ===== zona privada: pestañas + una columna de ancho fijo ===== */
+.sl-account__h1 {
+  margin: 0 0 var(--sl-space-4);
+}
+
+/* la píldora centrada, igual que en Configuración y Aprendizaje */
+.sl-account__tabs {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 960px);
+  /* aire entre las pestañas y el contenido (petición del autor) */
+  margin-bottom: var(--sl-space-3);
+}
+
+.sl-account__pane {
+  display: grid;
+  gap: var(--sl-space-4);
+  align-content: start;
+  width: min(100%, 960px);
+  min-width: 0;
+}
+
+.sl-account__listCard {
+  display: grid;
+  gap: var(--sl-space-3);
+}
+
+/* pista de la lista + orden por fecha o por nombre */
+.sl-account__listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-2);
+}
+
+.sl-account__orden {
+  display: flex;
+  gap: var(--sl-space-2);
+}
+
+.sl-account__zoneHint {
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+.sl-account__list {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-account__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2) var(--sl-space-3);
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-divider);
+  border-radius: var(--sl-radius-md);
+  background: var(--sl-bg-elv);
+}
+
+.sl-account__itemName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--sl-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.sl-account__itemDate {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-text-subtle);
+}
+
+.sl-account__itemActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sl-space-1);
+  margin-left: auto;
+}
+
+/* Los cinco iconos de la fila: mismos36 px que la papelera de SavedList */
+.sl-account__act {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-control);
+  color: var(--sl-text-mute);
+  font-size: var(--sl-text-base);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sl-account__act:hover {
+  background: var(--sl-accent-soft);
+  color: var(--sl-accent);
+}
+
+.sl-account__act--del:hover {
+  background: var(--sl-danger-bg);
+  color: var(--sl-danger);
+}
+
+.sl-account__act--qr {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sl-account__act--qr img {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+/* Modal del QR en grande (mismo patrón que el visor de fotos) */
+.sl-account__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sl-z-modal, 300);
+  display: grid;
+  place-items: center;
+  padding: var(--sl-space-4);
+  background: #000000a6;
+}
+
+.sl-account__qrBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--sl-space-4);
+  border-radius: var(--sl-radius-lg);
+  background: #fff;
+}
+
+.sl-account__qrBox img {
+  width: min(70vw, 320px);
+  height: auto;
+}
+
+.sl-account__qrClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
 }
 </style>

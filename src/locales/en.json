@@ -25,7 +25,8 @@
   },
   "backend": {
     "title": "My account",
-    "lead": "Sign in or create an account to save and sync your reports across all your devices.",
+    "lead": "Sign up to sync and have your information synced across all your devices.",
+    "perkOffline": "Works offline.",
     "notConfigured": "The backend is not configured in this copy yet: copy .env.example to .env.local with your Firebase project data and restart the server.",
     "loading": "Loading…",
     "login": "Sign in",
@@ -62,6 +63,23 @@
       "recentLogin": "For security, sign in again to do this.",
       "noUser": "No user signed in.",
       "generic": "Something went wrong: try again."
+    },
+    "zoneTitle": "Your saved items",
+    "lastAccess": "Last access",
+    "dataState": "Remote data",
+    "syncOk": "Up to date · {when}",
+    "syncPending": "Pending sync",
+    "syncNone": "No data in the cloud yet",
+    "zoneHint": "Your reports and recipes, synced with your account on all your devices.",
+    "sortLabel": "Sort the list",
+    "sortFecha": "Date",
+    "sortNombre": "Name",
+    "act": {
+      "view": "View",
+      "share": "Share",
+      "qr": "Show QR",
+      "pdf": "Download PDF",
+      "delete": "Delete"
     }
   },
   "theme": {
