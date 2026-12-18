@@ -7,8 +7,8 @@ import { useId } from 'vue'
  * en diagonal, los arcos de movimiento con degradado en otra tonalidad del
  * azul y el punto dulce como pelota de tenis. Sin regla ni halo.
  *
- * A diferencia de `BrandMark.vue`, lleva color fijo (no `currentColor`):
- * el degradado de los arcos no se puede heredar.
+ * Lleva color fijo (no `currentColor`): el degradado de los arcos no se
+ * puede heredar.
  */
 const props = withDefaults(
   defineProps<{

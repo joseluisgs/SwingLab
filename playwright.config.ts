@@ -22,6 +22,12 @@ export default defineConfig({
     trace: 'on-first-retry',
     locale: 'es-ES',
     colorScheme: 'light',
+    // El service worker queda BLOQUEADO en todos los proyectos: `page.route`
+    // (y `unroute`/`abort`) no intercepta las peticiones que coge el SW, así
+    // que con él activo los stubs de catálogo (`/api/racqix`) fallarían de
+    // forma aleatoria. Las pruebas de la PWA lo activan con
+    // `test.use({ serviceWorkers: 'allow' })` en `pwa.spec.ts`.
+    serviceWorkers: 'block',
     // Por defecto el aviso de primera visita (D21) ya está aceptado, para no
     // tapar la cabecera en el resto de tests. `notice.spec.ts` lo limpia.
     storageState: './tests/e2e/storage-state.json',

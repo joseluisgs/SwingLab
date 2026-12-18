@@ -174,16 +174,18 @@ test('A · «Guardar como» guarda varios análisis en el dispositivo', async ({
   await expect(page.locator('article.sl-report')).toBeVisible()
 })
 
-test('A · el PDF lleva logo, pie y todas las gráficas', async ({ page, browserName }) => {
+test('A · el PDF lleva cabecera, pie y todas las gráficas', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'solo se comprueba en Chromium')
   await generarInforme(page)
 
   await page.emulateMedia({ media: 'print' })
 
-  // Cabecera con la marca y pie con la nota legal, solo en papel.
+  // Cabecera solo con el nombre (el logotipo viejo se eliminó: el autor
+  // pidió que no llevara emblema) y pie con la nota legal, solo en papel.
   await expect(page.locator('.sl-report__printHead')).toBeVisible()
   await expect(page.locator('.sl-report__printFoot')).toBeVisible()
-  await expect(page.locator('.sl-report__printHead svg')).toBeVisible()
+  await expect(page.locator('.sl-report__printHead')).toContainText('SwingLab Tennis')
+  await expect(page.locator('.sl-report__printHead svg')).toHaveCount(0)
 
   // Los botones no van al papel, pero las gráficas sí.
   await expect(page.locator('.sl-report__actions')).toBeHidden()

@@ -15,6 +15,8 @@ export default tseslint.config(
       // artefactos de Playwright, no código del proyecto
       'playwright-report/**',
       'test-results/**',
+      // material temporal (auditoría, capturas, sondas): no es código del repo
+      'temp/**',
       '*.config.ts',
     ],
   },

@@ -18,7 +18,6 @@ import QrPanel from './QrPanel.vue'
 import RacquetDiagram from './RacquetDiagram.vue'
 import RangeBar from './RangeBar.vue'
 import ReportData from './ReportData.vue'
-import BrandMark from '@/components/ui/BrandMark.vue'
 import { useRacquetsStore } from '@/stores/racquets'
 
 /**
@@ -88,10 +87,11 @@ const beamProfile = computed(() => {
 <template>
   <article class="sl-report">
     <!-- ==================== cabecera impresa ====================
-         Solo aparece en papel: marca la hoja con el logo y el nombre del
-         informe, para que el PDF se reconozca aunque empiece por la mitad. -->
+         Solo aparece en papel: marca la hoja con el nombre del informe,
+         para que el PDF se reconozca aunque empiece por la mitad.
+         (El emblema que llevaba antes se quitó: era el logotipo viejo
+         —`BrandMark.vue`—, borrado junto a este uso.) -->
     <header class="sl-report__printHead no-screen">
-      <BrandMark :size="46" detail="full" accent="#2f7d4f" />
       <div class="sl-report__printBrand">
         <p class="sl-report__brandName">SwingLab Tennis</p>
         <p class="sl-report__printKicker">{{ t('analysis.report.kicker') }}</p>
