@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { DEFAULT_LOCALE, isSupportedLocale, setLocale as applyLocale, type Locale } from '@/i18n'
 import { readEnum, readSetting, writeSetting } from '@/services/storage/local'
+import { subirConfig } from '@/services/backend/queue'
 
 export const THEME_MODES = ['light', 'dark'] as const
 export type ThemeMode = (typeof THEME_MODES)[number]
@@ -77,9 +78,18 @@ export const useSettingsStore = defineStore('settings', () => {
     { immediate: true },
   )
 
-  watch(units, (value) => writeSetting(UNITS_KEY, value))
-  watch(balance, (value) => writeSetting(BALANCE_KEY, value))
-  watch(ttlDias, (value) => writeSetting(TTL_KEY, value))
+  watch(units, (value) => {
+    writeSetting(UNITS_KEY, value)
+    subirConfig({ units: value })
+  })
+  watch(balance, (value) => {
+    writeSetting(BALANCE_KEY, value)
+    subirConfig({ balanceMode: value })
+  })
+  watch(ttlDias, (value) => {
+    writeSetting(TTL_KEY, value)
+    subirConfig({ ttlDias: value })
+  })
 
   // Aplica el tema ya al crear el store (index.html también lo hace antes del
   // primer pintado, pero el store es la fuente de verdad en runtime).

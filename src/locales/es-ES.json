@@ -82,6 +82,12 @@
       "delete": "Eliminar"
     }
   },
+  "sync": {
+    "label": "Estado de sincronización",
+    "offline": "Sin conexión",
+    "offlineN": "Sin conexión · {n} sin enviar",
+    "pendingN": "Pendiente de sincronizar · {n}"
+  },
   "theme": {
     "label": "Tema",
     "light": "Claro",

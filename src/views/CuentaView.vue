@@ -501,7 +501,7 @@ function eliminarMock(id: string): void {
           <dl class="sl-account__meta">
             <div class="sl-account__metaRow">
               <dt>{{ t('backend.lastAccess') }}</dt>
-              <dd class="sl-num">{{ fechaCorta(authUser.metadata?.lastSignInTime) }}</dd>
+              <dd>{{ fechaCorta(authUser.metadata?.lastSignInTime) }}</dd>
             </div>
             <div class="sl-account__metaRow">
               <dt>{{ t('backend.dataState') }}</dt>

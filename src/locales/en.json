@@ -82,6 +82,12 @@
       "delete": "Delete"
     }
   },
+  "sync": {
+    "label": "Sync status",
+    "offline": "Offline",
+    "offlineN": "Offline · {n} unsent",
+    "pendingN": "Pending sync · {n}"
+  },
   "theme": {
     "label": "Theme",
     "light": "Light",

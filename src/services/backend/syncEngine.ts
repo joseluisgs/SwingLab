@@ -29,7 +29,7 @@ import {
   type CloudConfig,
   type CloudItem,
 } from './store'
-import { marcarSincronizado } from './sync'
+import { marcarConfirmado, marcarPendiente, marcarSincronizado } from './sync'
 
 export { borrarItem } from './store'
 
@@ -103,12 +103,17 @@ function colDe(item: ItemLocal, porDefecto: CloudCol): CloudCol {
  */
 export async function subirItem(col: CloudCol, item: ItemLocal): Promise<void> {
   if (!authUser.value) return
+  marcarPendiente()
   try {
     // el codec local garantiza `name` y `payload`; el tipo es laxo porque
     // las listas traen todos los campos del codec
     await guardarItem(col, item.id, item as unknown as CloudItem)
   } catch {
-    // sin red o sin permiso: intacto; la cola de Firestore lo retoma
+    // sin red la promesa no rechaza: se queda esperando y la cola del SDK
+    // la confirma al volver. Si es un error real (permiso, dato inválido)
+    // se descuenta igual para no dejar el contador clavado en «pendiente»
+  } finally {
+    marcarConfirmado()
   }
 }
 
@@ -128,28 +133,21 @@ export async function subirPendientes(): Promise<void> {
       destinos.set(col, grupo)
     }
   }
-  let subidas = 0
-  let hayNube = false
+  // se lanzan TODAS juntas y se esperan juntas: sin red la primera no
+  // terminaría nunca y el resto se quedaría sin entrar en la cola
+  const cola: Promise<void>[] = []
   for (const [col, grupo] of destinos) {
     let nubeIds: Set<string>
     try {
-      const filas = await listarItems(col)
-      nubeIds = new Set(filas.map((f) => f.id))
-      if (nubeIds.size > 0) hayNube = true
+      nubeIds = new Set((await listarItems(col)).map((f) => f.id))
     } catch {
-      continue // sin red: se intentará en la próxima sincronización
+      continue // sin red y sin caché: se intentará al volver (evento online)
     }
     for (const item of grupo.items) {
-      if (!nubeIds.has(item.id)) {
-        await subirItem(col, item)
-        subidas++
-      }
+      if (!nubeIds.has(item.id)) cola.push(subirItem(col, item))
     }
   }
-  // la nube ya no está vacía: el estado de «Mi cuenta» debe reflejarlo
-  // (si no hay nada en ninguna de las dos partes, «sin datos» sigue
-  // siendo cierto y no se toca)
-  if (subidas > 0 || hayNube) marcarSincronizado()
+  await Promise.allSettled(cola)
 }
 
 /** Aplica un documento remoto a su lista local por la regla del updatedAt. */

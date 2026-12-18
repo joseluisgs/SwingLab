@@ -11,6 +11,8 @@ import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
 import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
 import { authUser, startAuthWatching } from '@/services/backend/auth'
+import { startConexion } from '@/services/backend/sync'
+import SyncChip from '@/components/ui/SyncChip.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES } from '@/i18n'
 
@@ -76,6 +78,15 @@ onMounted(() => {
   window.addEventListener('afterprint', restaurarDetalles)
   // sesión del backend (fase 1): sin configuración no hace nada
   startAuthWatching()
+  // red (fase 5): al volver, se reintenta la cola de subida — el motor
+  // entra con import dinámico, igual que con la sesión
+  startConexion(() => {
+    void import('@/services/backend/syncEngine')
+      .then((m) => m.subirPendientes())
+      .catch(() => {
+        /* sin backend: la app sigue en local */
+      })
+  })
 })
 
 onBeforeUnmount(() => {
@@ -177,6 +188,8 @@ watch(
           <FontAwesomeIcon :icon="faBars" :size="'lg'" aria-hidden="true" />
         </button>
       </div>
+
+      <SyncChip class="sl-header__sync" />
 
       <nav class="sl-nav" :aria-label="t('nav.label')">
         <ul class="sl-nav__list">
@@ -367,6 +380,20 @@ watch(
 }
 .sl-iconbtn--lang {
   font-family: var(--sl-font-mono);
+}
+
+/* Chip de sincronización: en su fila cuando hay sitio; en pantallas
+   estrechas baja a una fila propia, centrado, para no apretar los botones. */
+.sl-header__sync {
+  order: 2;
+}
+
+@media (max-width: 899px) {
+  .sl-header__sync {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: center;
+  }
 }
 
 /* Burger: solo cuando la navegación en línea no cabe (< 1024 px) */

@@ -5,7 +5,10 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  initializeFirestore,
   orderBy,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   query,
   setDoc,
   type Firestore,
@@ -76,10 +79,31 @@ export interface CloudPerfil {
   updatedAt: string
 }
 
+let dba: Firestore | null = null
+
+/**
+ * Instia única de Firestore con **caché en disco** (fase 5 · offline):
+ * `persistentLocalCache` guarda en IndexedDB lo que ya se ha leído, así
+ * que sin red la app abre y enseña lo de antes en lugar de esperar o
+ * fallar. Las escrituras mientras no hay red quedan en la cola del SDK y
+ * se vuelcan al volver.
+ *
+ * Si IndexedDB está bloqueado o no existe, `initializeFirestore` lanza y
+ * se cae a la caché en memoria: la app sigue igual que siempre.
+ */
 function db(): Firestore {
   const fb = getFirebase()
   if (!fb) throw new Error('backend/not-configured')
-  return getFirestore(fb)
+  if (dba) return dba
+  try {
+    dba = initializeFirestore(fb, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    })
+  } catch {
+    // ya inicializada por otra vía o sin IndexedDB: caché en memoria
+    dba = getFirestore(fb)
+  }
+  return dba
 }
 
 /** uid de la sesión; sin sesión, error traducible. */
