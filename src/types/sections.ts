@@ -14,6 +14,7 @@ export const SECTIONS = [
   'acerca',
   'advertencias',
   'configuracion',
+  'ayuda',
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number]

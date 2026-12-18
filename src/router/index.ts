@@ -54,6 +54,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'nav.experimentacion', transition: 'sl-fade-up' },
   },
   {
+    path: '/ayuda',
+    name: 'ayuda',
+    component: () => import('@/views/AyudaView.vue'),
+    meta: { titleKey: 'nav.ayuda', transition: 'sl-fade-up' },
+  },
+  {
     path: '/acerca',
     name: 'acerca',
     component: () => import('@/views/AcercaView.vue'),

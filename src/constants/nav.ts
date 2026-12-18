@@ -10,9 +10,10 @@ export interface NavItem {
 }
 
 /**
- * Orden lógico del menú (8 secciones): 1) personalización (con sus dos
+ * Orden lógico del menú (9 secciones): 1) personalización (con sus dos
  * pestañas: directa e inversa) → 2) igualación y análisis → 3) conocimiento
- * (Aprendizaje, Física) → 4) seguridad → 5) configuración → 6) «Acerca de».
+ * (Aprendizaje, Física) → 4) seguridad → 5) configuración → 6) ayuda →
+ * 7) «Acerca de».
  */
 export const NAV_ITEMS = [
   { name: 'personalizacion', labelKey: 'nav.personalizacion' },
@@ -23,5 +24,6 @@ export const NAV_ITEMS = [
   { name: 'fisica', labelKey: 'nav.fisica' },
   { name: 'advertencias', labelKey: 'nav.advertencias' },
   { name: 'configuracion', labelKey: 'nav.configuracion' },
+  { name: 'ayuda', labelKey: 'nav.ayuda' },
   { name: 'acerca', labelKey: 'nav.acerca' },
 ] as const satisfies readonly NavItem[]

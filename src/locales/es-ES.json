@@ -21,6 +21,7 @@
     "acerca": "Acerca de",
     "advertencias": "Advertencias",
     "configuracion": "Configuración",
+    "ayuda": "Ayuda",
     "cuenta": "Mi cuenta"
   },
   "backend": {
@@ -475,9 +476,152 @@
       "title": "Configuración",
       "text": "Tema, idioma, unidades y las fuentes de datos de la app."
     },
+    "ayuda": {
+      "title": "Ayuda",
+      "text": "Qué hay en cada pantalla y qué puedes hacer en ella."
+    },
     "notFound": {
       "title": "Esta página no existe",
       "text": "La dirección solicitada no corresponde a ninguna vista. Vuelve al inicio."
+    }
+  },
+  "help": {
+    "lead": "Elige una pestaña y abre lo que te interese. En cada una te contamos, sin rodeos, qué hay y qué puedes hacer.",
+    "tabs": {
+      "personalizacion": "Personalización",
+      "igualacion": "Igualación",
+      "analisis": "Análisis",
+      "experimentacion": "Experimentación",
+      "configuracion": "Configuración",
+      "cuenta": "Mi cuenta"
+    },
+    "personalizacion": {
+      "items": {
+        "flujos": {
+          "title": "Dos flujos, una sola pantalla",
+          "text": "En la pestaña Directa partes de tu raqueta y le vas añadiendo componentes para ver qué cambia. En la Inversa haces lo contrario: le dices lo que quieres conseguir y la app te dice qué masas poner y en qué sitio. Las dos trabajan con los mismos datos, así que puedes saltar de una a otra sin perder nada de lo que has escrito, y las dos se guardan con nombre para recuperarlas más tarde."
+        },
+        "directa": {
+          "title": "Directa: parte de la raqueta y añade componentes",
+          "text": "La Directa se lee de arriba abajo en cinco pasos numerados: tu raqueta, tus datos, lo que le pones, lo que cambia y guardar. Aquí colocas plomo, overgrip, encordado o antivibrador sobre el dibujo de la raqueta y, con cada gramo, se actualizan al instante el peso, el balance, el swingweight, el twistweight y el punto dulce. En «Lo que cambia» lo ves en una tabla con el valor de antes, la diferencia y el de después, y más abajo sale el informe con sus gráficas y su diagrama. Si marcas que va encordada o con overgrip, la app lo tiene en cuenta en el dibujo y en los cálculos."
+        },
+        "inversa": {
+          "title": "Inversa: parte del resultado y te da la receta",
+          "text": "Aquí se trabaja al revés: eliges qué quieres conseguir —más swingweight, más balance— y la app busca las masas que lo consiguen. Te da hasta tres recetas ordenadas por lo bien que cumplen el objetivo, y en cada una ves la lista de lo que ha ido logrando, la tabla de antes y después y el diagrama con las bolas dibujadas. Puedes decirle con cuánta masa busca y poner cualquier receta en marcha con «Aplicar esta receta», que la lleva a la Directa para que la modifiques a mano. Si lo que pides no se logra solo con plomo, lo dice claro y te propone lo más parecido."
+        },
+        "guardar": {
+          "title": "Guardar y compartir",
+          "text": "En el último bloque guardas la configuración con nombre; si ya había una cargada, «Actualizar guardado» la sustituye sin hacer copias de más. También puedes compartir un enlace corto o un QR, bajar el informe en PDF o meterlo en una comparativa A/B. Los guardados se quedan en este dispositivo y, si has iniciado sesión, se sincronizan con tu cuenta. Los encontrarás en la lista de esta pantalla y también en «Mi cuenta»."
+        }
+      }
+    },
+    "igualacion": {
+      "items": {
+        "lote": {
+          "title": "Crea tu lote",
+          "text": "Añades las raquetas una a una con el formulario: marca y modelo, peso, balance y swingweight, y twistweight si activas el modo pro. Llegas hasta diez. Si el técnico ya le ha puesto plomo a alguna, márcalo con la masa fija: el motor parte de ahí y no vuelve a meter masa en esa zona. También puedes prohibir zonas enteras. Y cada raqueta se incluye o se saca del cálculo con un clic."
+        },
+        "objetivo": {
+          "title": "Objetivo y tolerancias",
+          "text": "El objetivo es el mismo para todo el lote: el peso, el balance y el swingweight al que quieres que lleguen todas (y el twistweight si vas en modo pro). En cada eje decides la tolerancia: cero, si lo quieres exacto, o una horquilla, si admites un poco de margen. También eliges si el peso común admite 0 g o ±1 g de holgura y pones cuatro techos —peso, balance, swingweight y twistweight— para no pasarte de lo que la raqueta aguanta. Si dejas un eje sin fijar, la app lo busca dentro de su caja; si le pides una imposibilidad, te explica qué métrica te lo impide."
+        },
+        "planes": {
+          "title": "Los planes",
+          "text": "Primero calcula cuánta masa hace falta como mínimo. Después reparte hasta tres planes que no se pueden mejorar entre sí: el más ligero, el que usa menos piezas y el que evita el aro para no estropear la jugabilidad. Van ordenados de más a menos polarizado y cada uno trae su desglose por raqueta, el esquema dibujado y las lecturas de peso, balance y SW de cada una. Si alguno se pasa de tus techos, lo avisa en su fila. Y si quieres tocarlo a mano, se puede: la app vuelve a comprobar el resultado."
+        },
+        "guardar": {
+          "title": "Guardar el set",
+          "text": "Cuando tengas un lote que te valga, ponle nombre y guárdalo. Lo recuperas con un clic desde la lista, lo actualizas si cambian las raquetas o el objetivo y lo borras desde su fila. Para enseñárselo al encordador tienes el enlace corto y el QR: el QR abre este mismo lote, con todo el cálculo, en el móvil o en el ordenador de otro."
+        }
+      }
+    },
+    "analisis": {
+      "items": {
+        "ficha": {
+          "title": "Rellena la ficha",
+          "text": "Puedes escribir los datos a mano o buscar la raqueta en el catálogo de TWU y Racqix, con más de tres mil modelos. Si eliges una de serie, se rellenan solos el peso, el balance, la longitud, la cabeza y el patrón, y aparece la marca «De serie» para distinguirlo de lo que has medido tú. Marca solo lo que sepas de verdad: lo demás se estima y el informe dice, dato por dato, si es «Introducido», «De serie», «Por defecto» o «Estimado». Así nunca parece medido algo que no lo está."
+        },
+        "informe": {
+          "title": "Ver el informe",
+          "text": "El informe lo reúne todo: los datos de la raqueta y de dónde salen, cómo está montada —cuerdas, overgrip y antivibrador con su peso—, la comparación con la media de todo el catálogo en peso, balance, SW, TW, rigidez y longitud, el MGR/I con sus tres zonas, las barras de rango con la posición de cada magnitud, el diagrama de balance y de punto dulce y las fórmulas que se han usado. Al final van el QR y el bloque para guardar o compartir."
+        },
+        "comparativa": {
+          "title": "Comparativa A/B",
+          "text": "En la pestaña «Comparativa A/B» pones dos análisis uno al lado del otro. Cada lado se rellena con una raqueta del catálogo, con el análisis que tengas en pantalla o con un experimento guardado. La tabla marca las diferencias con signo —azul si gana A, naranja si gana B, negro si empatan—, y además muestra el perfil del marco y la banda del punto dulce. Las gráficas van superpuestas, sin duplicar, y el diagrama dibuja A en azul y B en naranja con sus dos balances."
+        },
+        "guardar": {
+          "title": "Guardar, QR y PDF",
+          "text": "Se guarda con nombre desde el bloque del QR: «Guardar como» crea la entrada y «Actualizar guardado» sustituye la que está cargada, sin duplicar. La lista va pegada al informe, así que puedes cargar uno, actualizarlo o borrarlo sin moverte. El QR y «Copiar enlace» lo abren en cualquier otro dispositivo —el enlace viene comprimido, no es un chorizo largo— y «Descargar PDF» lo saca en A4 con cabecera, pie, gráficas en color y el QR listo para escanear desde el papel."
+        }
+      }
+    },
+    "experimentacion": {
+      "items": {
+        "pestanas": {
+          "title": "Tres pestañas",
+          "text": "Hay tres pestañas. «Datos» es la ficha de la raqueta de partida, igual que en Análisis. «Pesos» es donde se trabaja: la lista de lo que has colocado, la raqueta dibujada con las bolas, el editor de cada masa y el informe de antes y después. «Consejos» reúne diez consejos con su explicación, su gráfico y el botón que los aplica. Y la cuarta, «Comparativa A/B», enfrenta dos experimentos guardados."
+        },
+        "pesos": {
+          "title": "Colocar los pesos",
+          "text": "Añades pesos con «Añadir peso» y eliges dónde ponerlos: mango, garganta, 3 y 9, 10 y 2 —la posición que recomienda TWU— o la 12. En la cabeza la masa va siempre en dos bolas, una a cada lado; en el resto la puedes dejar sobre el eje o arrastrarla hacia un lado. El editor mueve los gramos de 0,1 en 0,1 y la lista lleva la cuenta de lo que llevas puesto."
+        },
+        "informe": {
+          "title": "Antes y después",
+          "text": "Compara tu raqueta de antes con la de después: peso, balance, SW, TW, centro de percusión, nodo de vibración y MGR/I en una tabla con su diferencia, más las barras superpuestas, el MGR/I con sus zonas, el diagrama con las bolas nuevas en naranja y la referencia original en azul, y las lecturas de rango. Si has calibrado la máquina, las diferencias salen corregidas contra tu balanza."
+        },
+        "recetas": {
+          "title": "Recetas y comparativa",
+          "text": "Los consejos no son solo texto: cada uno lleva su gráfico con los gramos que cambia cada magnitud y el botón «Aplicar esta receta», que coloca esos pesos en la escena, salta a la pestaña Pesos y deja el informe listo para que sigas ajustando. Son puntos de partida: aplícalos y después módelos a mano. La pestaña «Comparativa A/B» enfrenta dos experimentos completos, cargados desde la lista, con su tabla de diferencias y sus gráficas superpuestas."
+        }
+      }
+    },
+    "configuracion": {
+      "items": {
+        "general": {
+          "title": "General",
+          "text": "Aquí cambias el tema —claro u oscuro— y el idioma —español o inglés—. El cambio es inmediato y se recuerda en este dispositivo; el tema también se puede cambiar con el botón de la cabecera. Los dos ajustes se conservan aunque borres los datos."
+        },
+        "unidades": {
+          "title": "Unidades",
+          "text": "Eliges entre el sistema métrico —gramos y centímetros— y el americano —onzas y pulgadas—, y decides cómo ver el balance: solo en centímetros, solo en puntos —7,2 pts HL— o en las dos unidades a la vez. Lo que elijas aquí es lo que verás en todas las pantallas y también en los PDF."
+        },
+        "fuentes": {
+          "title": "Fuentes de datos",
+          "text": "Los catálogos de TWU y Racqix se descargan y se guardan en el navegador. Aquí ves cuándo se descargaron por última vez, cada cuánto se renuevan y tienes un botón para actualizarlos ya. Sin internet o con la copia vencida, la app sigue funcionando con lo que tenga guardado y te lo avisa. Al actualizar se juntan las dos fuentes, así que tienes más fichas y más datos reales."
+        },
+        "calibracion": {
+          "title": "Calibración",
+          "text": "Si tienes balanza y aparato de SW, puedes calibrar la app contra tu máquina: mides una raqueta de referencia, añades una prueba conocida —10 g en las 12— y otra para el twistweight, y la app calcula los factores que corrigen todos los cálculos. La tabla enseña lo teórico, lo real y la diferencia, con avisos si algo se desvía. Los factores se aplican en las cuatro pantallas, se guardan en la copia y se pueden apagar."
+        },
+        "copia": {
+          "title": "Copia de seguridad y borrado",
+          "text": "«Descargar copia» guarda todo lo del navegador —guardados, últimos estados, ajustes y catálogos— en un solo archivo JSON. «Restaurar» comprueba el archivo antes de tocar nada y, si está bien, te deja confirmar el sobrescrito viendo las cifras de antes y después. «Borrar todo» vacía primero la nube —si tienes sesión— y después el navegador, con doble confirmación; tema e idioma se quedan como estaban."
+        }
+      }
+    },
+    "cuenta": {
+      "items": {
+        "entrar": {
+          "title": "Entrar",
+          "text": "Entra con correo y contraseña o con Google. Una vez dentro, lo que guardas en un dispositivo aparece en el otro. Si no entras, todo funciona igual, pero solo en este navegador. Y si cierras sesión, no se borra nada de lo local."
+        },
+        "secciones": {
+          "title": "Las secciones",
+          "text": "Hay cinco pestañas. «Mi cuenta» muestra tu perfil —correo, foto y nombre— y el estado de la sincronización: pendiente, actualizado o sin datos. Las otras cuatro —Personalización, Igualación, Análisis y Experimentación— listan lo que tienes guardado en cada pantalla. El aviso de arriba explica dónde se guarda cada cosa."
+        },
+        "acciones": {
+          "title": "Acciones de cada fila",
+          "text": "Cada fila trae cinco botones: «Ver» abre el guardado en su pantalla; «Compartir» copia el enlace; «Ver el QR» muestra el código en grande para escanearlo con otro móvil; «Descargar PDF» abre el informe y lanza la impresión —y desde el propio diálogo se guarda el PDF—; «Eliminar» lo borra del dispositivo y de la nube."
+        },
+        "orden": {
+          "title": "Orden de la lista",
+          "text": "Cuando hay guardados aparecen dos pestañas para ordenar: por fecha —lo último primero— o por nombre —de la A a la Z—. Si la sección está vacía no aparecen, porque no hay nada que ordenar. En el móvil todo se adapta sin cortar ningún texto."
+        },
+        "copia": {
+          "title": "Copia y borrado",
+          "text": "La copia de seguridad completa está en Configuración: exporta e importa todo lo del navegador en un archivo. «Borrar todo», también en Configuración, vacía la nube y el navegador con doble confirmación y conserva tema e idioma. Y desde esta misma pantalla puedes cerrar sesión sin tocar tus datos."
+        }
+      }
     }
   },
   "about": {

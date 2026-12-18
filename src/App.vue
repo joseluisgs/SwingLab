@@ -523,8 +523,10 @@ watch(
   justify-content: center;
 }
 
-/* Por debajo de 1024 px la navegación en línea no cabe → burger + cajón */
-@media (max-width: 1023px) {
+/* Por debajo de 1120 px la navegación en línea ya no cabe con 10
+   secciones (medido: a 1024 la lista llegaba a 1031 px y desbordaba)
+   → burger + cajón. Con 1023 sí cabían9; con «Ayuda» ya no. */
+@media (max-width: 1119px) {
   .sl-nav {
     display: none;
   }
