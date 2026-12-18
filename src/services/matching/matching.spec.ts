@@ -420,6 +420,40 @@ describe('matching · modo pro, avisos y casos borde', () => {
   })
 })
 
+describe('matching · casos borde del lote (doc 24)', () => {
+  it('una sola raqueta: con objetivo encima le sale reparto y lo cumple', () => {
+    const r = solveMatching([A], opts({ target: { sw: 302 } }))
+    expect(r.feasible).toBe(true)
+    const plan = r.plans[0]
+    expect(plan?.perRacquet).toHaveLength(1)
+    expect(plan?.totalAddedG).toBeGreaterThan(0)
+    // cumple el objetivo elegido dentro de su tolerancia y solo SUMA masa
+    const rp = plan?.perRacquet[0]
+    expect(Math.abs((rp?.after.sw ?? 0) - (r.target.sw as number))).toBeLessThanOrEqual(
+      TOL.sw + 1e-9,
+    )
+    expect(rp?.after.weightG).toBeGreaterThanOrEqual(A.weightG - 1e-9)
+    for (const p of pieces(r)) expect(p.massG).toBeGreaterThanOrEqual(0)
+  })
+
+  it('todas iguales con el mismo objetivo: mismo reparto en cada una', () => {
+    const iguales: LotRacquet[] = [A, { ...A, id: 'A2' }, { ...A, id: 'A3' }]
+    const r = solveMatching(iguales, opts({ target: { sw: 302 } }))
+    expect(r.feasible).toBe(true)
+    const plan = r.plans[0]
+    expect(plan?.perRacquet).toHaveLength(3)
+    // por simetría, las tres reciben la misma masa total
+    const totales = (plan?.perRacquet ?? []).map((rp) =>
+      rp.additions.reduce((s, a) => s + a.massG, 0),
+    )
+    expect(new Set(totales.map((t) => t.toFixed(4))).size).toBe(1)
+    // y cada una cumple el objetivo elegido
+    for (const rp of plan?.perRacquet ?? []) {
+      expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThanOrEqual(TOL.sw + 1e-9)
+    }
+  })
+})
+
 describe('matching · lejanía al cuello (T5)', () => {
   it('una pieza en el cuello está a 0 y en la punta a 42 cm', () => {
     expect(neckCmOf([{ zone: 'throat', xCm: 25, rCm: 0, massG: 3 }])).toBeCloseTo(0, 6)
