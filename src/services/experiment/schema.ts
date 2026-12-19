@@ -67,16 +67,6 @@ export interface ExperimentInput {
   weights: PlacedWeight[]
 }
 
-/** Problema de validación apuntando a su clave i18n (mismo formato que análisis). */
-export interface WeightIssue {
-  /** Id de la colocación (`w-3`) o `base` para los datos de la raqueta. */
-  field: string
-  /** Clave i18n del mensaje. */
-  key: string
-  /** Parámetros del mensaje (rangos, valores…). */
-  params: Record<string, string | number>
-}
-
 /** Redondea al paso de la regla (0,1 g / 0,1 cm). */
 function snap(value: number, rule: { min: number; max: number; step: number }): number {
   const clamped = Math.min(rule.max, Math.max(rule.min, value))

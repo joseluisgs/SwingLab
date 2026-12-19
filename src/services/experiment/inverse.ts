@@ -405,8 +405,3 @@ function buildSolution(
     complete: missed.length === 0,
   }
 }
-
-/** Total de masa que hay que sumar a la raqueta para una receta, en gramos. */
-export function solutionMassG(weights: readonly PlacedWeight[]): number {
-  return weights.reduce((sum, w) => sum + w.massG, 0)
-}

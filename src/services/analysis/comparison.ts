@@ -28,16 +28,6 @@ export interface Comparison {
   b: AnalysisInput | null
 }
 
-/** Comparativa sin nada que comparar. */
-export function isBlank(c: Comparison): boolean {
-  return c.a === null && c.b === null
-}
-
-/** ¿Está completo (los dos lados)? */
-export function isComplete(c: Comparison): boolean {
-  return c.a !== null && c.b !== null
-}
-
 /** Valida un lado suelto: versión correcta y sin campos inválidos. */
 function validSide(value: unknown): AnalysisInput | null {
   if (!value || typeof value !== 'object') return null

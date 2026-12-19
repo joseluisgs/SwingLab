@@ -25,13 +25,6 @@ export interface RecipePlacement {
   massG: number
 }
 
-/** Una receta: aplicable con masas, o no (quitar masa, tensión, otro marco). */
-export interface Recipe {
-  /** false → no se materializa colocando pesos. */
-  applicable: boolean
-  placements: readonly RecipePlacement[]
-}
-
 /** Zonas del reloj sobre la cara, en cm desde la base del puño.
  *
  * Sale de la geometría del dibujo: el aro arranca en 33 cm, su punto más
@@ -60,32 +53,4 @@ export function pair(xCm: number, massG: number): RecipePlacement {
 /** Masa sobre el eje largo (una sola bola). */
 export function axis(xCm: number, massG: number): RecipePlacement {
   return { xCm, rCm: 0, massG }
-}
-
-/** Recetas por objetivo (`stability`, `power`, …) y por número (`r1`, `r2`). */
-export const RECIPES: Record<string, Record<string, Recipe>> = {
-  stability: {
-    r1: { applicable: true, placements: [pair(CLOCK.wide, 4)] },
-    r2: { applicable: true, placements: [pair(CLOCK.upper, 2)] },
-  },
-  power: {
-    r1: { applicable: true, placements: [axis(CLOCK.tip, 4)] },
-    r2: { applicable: true, placements: [pair(CLOCK.upper, 4)] },
-  },
-  maneuver: {
-    // contrapeso en la base del puño: 1,5 g, dentro del rango 0,1–5 g
-    r1: { applicable: true, placements: [axis(CLOCK.butt, 1.5)] },
-    // quitar masa de punta: no se materializa añadiendo pesos
-    r2: { applicable: false, placements: [] },
-  },
-  sweet: {
-    // bajar la tensión no es una masa
-    r1: { applicable: false, placements: [] },
-    r2: { applicable: true, placements: [pair(CLOCK.wide, 2)] },
-  },
-  arm: {
-    // bajar el sw quitando masa, y cambiar de marco: nada que colocar
-    r1: { applicable: false, placements: [] },
-    r2: { applicable: false, placements: [] },
-  },
 }

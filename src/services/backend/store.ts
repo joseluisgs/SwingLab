@@ -155,11 +155,6 @@ export async function listarItems(col: CloudCol): Promise<CloudRow[]> {
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as CloudItem) }))
 }
 
-export async function leerItem(col: CloudCol, id: string): Promise<CloudItem | null> {
-  const snap = await getDoc(doc(db(), 'users', uid(), col, id))
-  return snap.exists() ? (snap.data() as CloudItem) : null
-}
-
 export async function borrarItem(col: CloudCol, id: string): Promise<void> {
   await deleteDoc(doc(db(), 'users', uid(), col, id))
 }
@@ -179,23 +174,6 @@ export async function escribirConfig(cfg: Omit<CloudConfig, 'updatedAt'>): Promi
   )
 }
 
-/* --------------------------------- perfil -------------------------------- */
-
-export async function escribirPerfil(
-  datos: Pick<CloudPerfil, 'email' | 'displayName' | 'photoURL'>,
-): Promise<void> {
-  await setDoc(
-    doc(db(), 'users', uid()),
-    { ...datos, createdAt: ahora(), updatedAt: ahora() },
-    { merge: true },
-  )
-}
-
-export async function leerPerfil(): Promise<CloudPerfil | null> {
-  const snap = await getDoc(doc(db(), 'users', uid()))
-  return snap.exists() ? (snap.data() as CloudPerfil) : null
-}
-
 /* ---------------------------- último estado ----------------------------- */
 
 /** `kind` = la vista: `analysis`, `experiment`, `inverse`, `matching`. */
@@ -205,13 +183,6 @@ export async function escribirLast(
   updatedAt: string = ahora(),
 ): Promise<void> {
   await setDoc(doc(db(), 'users', uid(), 'last', kind), { payload, updatedAt })
-}
-
-export async function leerLast(kind: string): Promise<string | null> {
-  const snap = await getDoc(doc(db(), 'users', uid(), 'last', kind))
-  if (!snap.exists()) return null
-  const data = snap.data() as { payload?: unknown }
-  return typeof data.payload === 'string' ? data.payload : null
 }
 
 export async function borrarLast(kind: string): Promise<void> {

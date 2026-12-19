@@ -11,7 +11,7 @@
  * conversión a nuestro estado pasa por `sanitizeSpec` con
  * `{ encordado: true }`: peso −18 g, SW −28,8 y balance por paralelogramo.
  */
-import { normalize, sanitizeSpec, type RacquetEntry, type TwuExtras } from '@/services/racqix'
+import { sanitizeSpec, type RacquetEntry, type TwuExtras } from '@/services/racqix'
 
 /** Ficha tal cual la escribe `scripts/twu-sync.mjs` (encordada). */
 export interface TwuRacquet {
@@ -133,9 +133,4 @@ export function toTwuEntry(t: TwuRacquet): RacquetEntry | null {
     origen: 'twu',
     twu: extras(t),
   }
-}
-
-/** «Yonex Ezone 100» = «yonex ezone 100» (mismo criterio que el buscador). */
-export function twuKey(brand: string, model: string): string {
-  return normalize(`${brand} ${model}`)
 }

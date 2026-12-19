@@ -27,16 +27,6 @@ export interface ExperimentPair {
   b: ExperimentInput | null
 }
 
-/** Comparativa sin nada que comparar. */
-export function pairIsBlank(p: ExperimentPair): boolean {
-  return p.a === null && p.b === null
-}
-
-/** ¿Está completo (los dos lados)? */
-export function pairIsComplete(p: ExperimentPair): boolean {
-  return p.a !== null && p.b !== null
-}
-
 /** Valida un lado suelto: `null` si el payload no es fiable. */
 function validSide(value: unknown): ExperimentInput | null {
   // Mismas exigencias que un payload de QR: versión, datos básicos y pesos.
