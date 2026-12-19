@@ -5,12 +5,12 @@ import { ANALYSIS_PRESET } from '@/services/analysis/schema'
 import { CLOCK, axis, pair, type RecipePlacement } from './recipes'
 
 /**
- * Consejos de la pestaña «Consejos»: **nueve** sitios donde poner masa, con
+ * Consejos de la pestaña «Consejos»: **diez** sitios donde poner masa, con
  * su colocación real (para pintar la mini raqueta) y sus efectos calculados
  * con nuestro motor.
  *
  * Fuentes consultadas (11/12/2026) y de donde sale el criterio de cada
- * consejo, anotadas en `docs/estudio-twu/21-CONSEJOS-PLOMO.md`: las guías de
+ * consejo, anotadas en los documentos de estudio del proyecto (privados): las guías de
  * personalización de Tennis Warehouse, la guía de cinta de la USTA, The
  * Tennis Index y Tennis Tension Lab. **Los textos de la app son nuestros**
  * (R-12): aquí solo se define dónde va la masa y qué cambia.

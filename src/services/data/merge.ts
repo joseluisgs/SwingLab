@@ -1,7 +1,7 @@
 /**
  * Fusión de las dos fuentes en un único catálogo canónico.
  *
- * Principios (docs/estudio-twu/22-FUENTES-DATOS-RACQUETFINDER.md, §10):
+ * Principios (documentos de estudio del proyecto, privados, §10):
  *
  * - **identidad de Racqix**: slug, modelo, año y foto no se tocan (el CDN
  *   de Racqix funciona; el de TWU da 404 en los modelos actuales);

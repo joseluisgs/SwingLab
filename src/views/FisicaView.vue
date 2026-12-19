@@ -32,7 +32,8 @@ interface FormulaItem {
 }
 
 /**
- * Fórmulas del doc 01 (`docs/estudio-twu/01-FORMULAS.md`).
+ * Catálogo de fórmulas en los documentos de estudio del proyecto
+ * (privados).
  * Todas verificadas numéricamente con datos de TWU y literatura.
  * Las dos últimas son de cordajes (17/12/2026) →14 en total.
  */

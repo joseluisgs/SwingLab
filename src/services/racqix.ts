@@ -4,7 +4,7 @@
  * La app NUNCA habla con racqix.com directamente: pide `/api/racqix/...`,
  * que en producción resuelve el proxy de `netlify.toml` y en local el proxy
  * de Vite (`vite.config.ts`). Así el fetch es siempre de mismo origen y no
- * hay CORS (ver docs/ESTUDIO-VIABILIDAD-RACQIX.md).
+ * hay CORS (ver los documentos de estudio del proyecto, privados).
  *
  * Solo se usan los 10 campos que necesitan los formularios: los resúmenes
  * de texto y las listas de jugadores (el grueso del megabyte) no se bajan.

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 /**
  * R · Buscador de raquetas reales (API Racqix) — §8 pasos 4-7 del
- * `docs/ESTUDIO-VIABILIDAD-RACQIX.md`.
+ * los documentos de estudio del proyecto (privados).
  *
  * El catálogo se sirve **con una ruta interceptada** (fixture de 3 fichas):
  * así el test no depende de la red de racqix.com ni del proxy y se comporta

@@ -1,6 +1,7 @@
 /**
  * Constantes físicas y de conversión de SwingLab.
- * Todas verificadas con datos reales (doc 01 — `docs/estudio-twu/01-FORMULAS.md`).
+ * Todas verificadas con datos reales (documentos de estudio del proyecto,
+ * privados).
  */
 
 /** 1 pulgada = 2,54 cm */

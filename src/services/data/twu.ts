@@ -5,7 +5,7 @@
  * El navegador nunca habla con racquetfinder.com: el rastreo lo hace el
  * script (y el cron de GitHub Actions). Aquí solo se descarga nuestro
  * propio fichero — 84-103 KB en gzip, sin CORS y sin WAF
- * (docs/estudio-twu/22-FUENTES-DATOS-RACQUETFINDER.md).
+ * (documentos de estudio del proyecto, privados).
  *
  * TWU publica **todo encordado** («Strung Weight», banco RDC), así que la
  * conversión a nuestro estado pasa por `sanitizeSpec` con

@@ -2,7 +2,7 @@ import { openDB, type IDBPDatabase } from 'idb'
 
 /**
  * Acceso a IndexedDB (opción 3 · híbrida elegida por el autor, ver
- * `docs/ESTUDIO-VIABILIDAD-RACQIX.md` §12):
+ * los documentos de estudio del proyecto, privados, §12):
  *
  *  · **ajustes y avisos** (≈100 B) → siguen en `localStorage` (`storage/local.ts`);
  *  · **catálogos grandes** (raquetas 240 kB, de aquí a cuerdas e imágenes) →

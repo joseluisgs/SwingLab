@@ -3,7 +3,7 @@
  * `public/data/twu.json`.
  *
  * La app nunca rastrea racquetfinder: este script es el único que habla con
- * el sitio (medido 13/12/2026, docs/estudio-twu/22-FUENTES-DATOS-RACQUETFINDER.md).
+ * el sitio (medido 13/12/2026, en los documentos de estudio del proyecto).
  *
  *  - Transporte curl: el WAF devuelve 403 a Node (huella TLS), curl pasa.
  *  - `current=N` incluye los modelos que ya no se venden (petición del autor).

@@ -10,7 +10,8 @@ import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
  * Personalización — los DOS flujos en una vista con pestañas (decisión del
  * autor, 08/12/2026): «directa» (las specs + componentes) y «inversa» (el
  * resultado buscado → receta). La fusión completa de los flujos queda
- * anotada como pendiente en `docs/estudio-twu/16-PLAN-IMPLEMENTACION.md`.
+ * anotada como pendiente en el plan de implementación (documentos de
+ * estudio del proyecto, privados).
  *
  * Los dos flujos se montan con `v-show` (no `v-if`) para que al alternar
  * pestañas no se pierda lo que el usuario lleva montado: la máquina de

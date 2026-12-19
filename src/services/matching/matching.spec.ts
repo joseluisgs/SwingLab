@@ -17,8 +17,7 @@ import { deltaTw } from '@/services/physics/twistweight'
 import { lateralRAt } from '@/services/experiment/compute'
 
 /**
- * Tests del motor de matching — la fórmula y el método del doc
- * `estudio-twu/24-MATCHING-ALGORITMICA.md`:
+ * Tests del motor de matching — la fórmula y el método según los documentos de estudio del proyecto (privados):
  *
  *  · ley de mínimos y cuello de botella;
  *  · igualdad de peso entre todas;

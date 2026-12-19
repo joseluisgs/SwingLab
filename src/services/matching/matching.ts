@@ -5,8 +5,7 @@ import { lateralRAt } from '@/services/experiment/compute'
 import { MASS_RULE } from '@/services/experiment/schema'
 
 /**
- * Matching de set — **la fórmula y el método** (docs
- * `estudio-twu/23-MATCHING-IDEAS.md` y `24-MATCHING-ALGORITMICA.md`).
+ * Matching de set — **la fórmula y el método** (los documentos de estudio del proyecto, privados).
  *
  * Problema: N raquetas (peso, balance, SW y, en modo pro, TW) · caja de
  * tolerancias alrededor de un objetivo común · **solo se añade masa** ·
