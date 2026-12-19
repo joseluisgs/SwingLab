@@ -1,149 +1,110 @@
 # 🎾 SwingLab Tennis
 
-> **La física de tu raqueta, en el bolsillo.**
-> Herramienta de personalización de raquetas de tenis con cálculos reales,
-> visualización interactiva y un análisis que razona _por qué_ — no solo _cuánto_.
+![SwingLab Tennis](public/og.png)
+
+**La física de tu raqueta, en el bolsillo.**
 
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Pinia](https://img.shields.io/badge/Pinia-estado-FFD859?logo=pinia&logoColor=black)](https://pinia.vuejs.org)
 [![Vitest](https://img.shields.io/badge/Vitest-unit-729b1b?logo=vitest&logoColor=white)](https://vitest.dev)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E-2ead33?logo=playwright&logoColor=white)](https://playwright.dev)
-[![PWA](https://img.shields.io/badge/PWA-offline-blueviolet)](#)
-[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-blue)](LICENSE)
+[![PWA](https://img.shields.io/badge/PWA-sin%20conexión-blueviolet)](#)
+[![Netlify](https://img.shields.io/badge/Netlify-despliegue-00C7B7?logo=netlify&logoColor=white)](https://netlify.com)
+[![Licencia CC](https://img.shields.io/badge/Licencia-CC%20BY--NC--SA%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es)
 
----
+## 📖 Descripción
 
-## ¿Qué es SwingLab Tennis?
+SwingLab Tennis es una aplicación web para **personalizar raquetas de tenis con criterio**. Introduces los datos de tu raqueta —o eliges una del catálogo—, añades lo que le vayas a poner —plomo, cuerdas, tensión, empuñadura, antivibrador— y ves **en directo** cómo cambia cada cosa:
 
-SwingLab Tennis es una **SPA (aplicación de una sola página) en español e inglés** para
-**personalizar raquetas de tenis** con criterio de laboratorio: introdues las
-especificaciones de tu raqueta (o eliges una de plantilla, como la
-**Yonex Ezone 2025 300 g**), añades modificaciones —plomo, cuerdas, tensión,
-overgrip, antivibrador— y ves **en vivo**, con gráficos espectaculares, cómo
-cambian:
+| Magnitud                | Qué te dice                                         |
+| ----------------------- | --------------------------------------------------- |
+| **Peso**                | Gramos totales tras cada modificación               |
+| **Balance**             | Centro de masas en milímetros o en puntos HL/HH     |
+| **Swingweight**         | Inercia al girar: potencia y empuje al impacto      |
+| **Twistweight**         | Resistencia a la torsión en golpes descentrados     |
+| **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje |
+| **Rigidez y torsión**   | Qué cambia de verdad —y qué nunca cambia: el RA     |
 
-| Magnitud                | Qué te dice                                                  |
-| ----------------------- | ------------------------------------------------------------ |
-| **Peso**                | Gramos totales tras cada modificación                        |
-| **Balance**             | Centro de masas en mm/puntos HL-HH, con barra animada        |
-| **Swingweight (SW)**    | Inercia al girar; potencia y «plow-through»                  |
-| **Twistweight (TW)**    | Resistencia a la torsión: estabilidad en golpes descentrados |
-| **MGR/I y punto dulce** | Dónde está y cómo se mueve la zona útil del cordaje          |
-| **Rigidez y torsión**   | Qué cambia de verdad (y qué **nunca** cambia: el RA)         |
+Y no solo te da el número: la aplicación **razona el por qué** de cada cambio y te dice qué compensa poner en otro sitio.
 
-### Secciones
+## ▶ Pruébalo ya
 
-1. **Personalización** — dos pestañas: _«He puesto 4 g a 3 y 9»_ → la app te
-   muestra **todo lo que cambia**; _«Quiero más potencia»_ → te dice **qué receta**
-   aplicar.
-2. **Experimentación** — pesas la raqueta: eliges masa y posición, añades todos
-   los pesos que quieras y ves el informe resultante; o preguntas qué buscas y
-   te damos recetas con su efecto y su cuidado.
-3. **Análisis** — de los datos de tu raqueta a informe exportable (PDF + QR),
-   con lo que dice el modelo: Δ por componente, dónde compensa poner masa,
-   reparto aro↔mango y veredicto frente a lo típico.
-4. **Física 🧪** — modo friki: cada fórmula explicada con **causa → efecto**,
-   slider vivo y enlace al test que la valida.
+**[swinglabtennis.netlify.app](https://swinglabtennis.netlify.app)** — ya en producción. No hay nada que instalar: abres y empiezas a personalizar.
 
-## Principios (no negociables)
+## ✨ Características
 
-- 🇪🇸 **Español de España (RAE)** por defecto + inglés; **sistema métrico** por
-  defecto + imperial — ambos conmutables en vivo.
-- 📐 **Cálculos verificados**: cada fórmula está contrastada con la literatura
-  especializada de ingeniería del tenis (Cross, 2001; Cross & Lindsey, 2019…).
-  **Si un número es estimado, se marca como tal.**
-- ⚠️ **Honestidad**: las medidas son **orientativas** — no sustituyen a una
-  máquina profesional. SwingLab Tennis es una **guía de experimentación y conocimiento**
-  antes de tocar la raqueta.
-- 🚫 **Sin servidores, sin cuentas, sin cookies de terceros**: todo el cálculo
-  ocurre en tu dispositivo (PWA, funciona sin conexión).
-- ⚛️ **TypeScript estricto** + **Vitest** para la lógica de física y
-  **Playwright E2E en todos los dispositivos** (escritorio, móvil y tablet).
-- 🚫 **Diseño espectacular, NO negociable:** moderno, animaciones y presentación
-  de la información **increíbles** — requisito duro del proyecto, verificado en
-  cada PR con regresión visual. Si no se ve y se siente profesional en móvil,
-  tablet y escritorio, no se aprueba.
-- 🎨 Identidad visual heredada de [joseluisgs.dev](https://joseluisgs.dev)
-  (tipografía Ubuntu, azul de marca, temas claro/oscuro).
+- 📐 **Cálculos en directo** — cada magnitud se recalcula mientras mueves los controles, con la fórmula contrastada y marcando lo que es una estimación.
+- 🔁 **Sincroniza en todos tus dispositivos** — crea una cuenta y lo que guardas en el ordenador aparece en el móvil, y al revés; sin conexión también se guarda y luego se sube solo.
+- 📤 **Comparte tus raquetas personalizadas** — enlace corto, código QR para escanear con otro móvil, o importar o exportar una copia de seguridad completa.
+- 📄 **Genera informes** — cada análisis sale en PDF con tus datos, tus gráficos y un veredicto; desde el propio informe se guarda o se imprime.
+- 🌐 **Español e inglés** — los dos idiomas y las dos unidades (métrico/imperial), conmutables en caliente.
+- 🌗 **Tema claro y oscuro**, pensado para **móvil, tablet y escritorio**.
+- 📱 **Instalable y sin conexión** — se añade al móvil como cualquier aplicación y sigue funcionando sin red.
 
-## Estado
+## 🗂️ Secciones de la aplicación
 
-🟢 **Fase de estudio y diseño completada.** Toda la investigación está
-documentada en [`docs/estudio-twu/`](docs/estudio-twu/INDICE.md):
+| Sección                                       | Qué encontrarás                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Personalización](docs/01-personalizacion.md) | Introduce lo que le has puesto a tu raqueta y mira qué cambia; o dile qué buscas y te propone qué poner |
+| [Igualación](docs/02-igualacion.md)           | Iguala dos raquetas —o una serie— al peso, al balance y a la inercia que buscas                         |
+| [Análisis](docs/03-analisis.md)               | La ficha de tu raqueta convertida en informe, con comparativas entre dos raquetas                       |
+| [Experimentación](docs/04-experimentacion.md) | Pesas la raqueta en la aplicación: colocas masas, miras el resultado y guardas cada prueba              |
+| [Aprendizaje](docs/05-aprendizaje.md)         | Lecciones cortas para entender qué significan los números                                               |
+| [Física](docs/06-fisica.md)                   | Las fórmulas explicadas con causa → efecto y un control deslizante para experimentar con ellas          |
+| [Advertencias](docs/07-advertencias.md)       | Lo que no conviene tocar y hasta dónde se puede llegar                                                  |
+| [Configuración](docs/08-configuracion.md)     | Idioma, unidades, tema, fuentes de datos, calibración y copia de seguridad                              |
+| [Mi cuenta](docs/09-mi-cuenta.md)             | Tu perfil y todo lo que tienes guardado, con sus acciones                                               |
+| [Ayuda](docs/10-ayuda.md)                     | Qué hay y qué se puede hacer en cada pantalla                                                           |
+| [Acerca de](docs/11-acerca-de.md)             | De dónde sale todo esto y quién lo hace                                                                 |
 
-| Doc                                                                                      | Contenido                                                |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [01-FORMULAS](docs/estudio-twu/01-FORMULAS.md)                                           | Catálogo completo de fórmulas verificado numéricamente   |
-| [02-GUIA-TRUCOS-TW](docs/estudio-twu/02-GUIA-TRUCOS-TW.md)                               | Recetas y reglas de oro de personalización               |
-| [03-MARCA-INTERFAZ-UI](docs/estudio-twu/03-MARCA-INTERFAZ-UI.md)                         | Paleta, temas, i18n, responsive, animaciones             |
-| [04-TIRAS-PLOMO-TUNGSTENO](docs/estudio-twu/04-TIRAS-PLOMO-TUNGSTENO.md)                 | Mercado de cintas, densidades y guía de «tamaño»         |
-| [05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md)                           | Netlify + GitFlow reducido + GitHub Actions              |
-| [06-REQUISITOS-DECISIONES](docs/estudio-twu/06-REQUISITOS-DECISIONES.md)                 | **Fuente única de verdad**: decisiones D1-D23            |
-| [07-RIGIDEZ-Y-TORSION](docs/estudio-twu/07-RIGIDEZ-Y-TORSION.md)                         | RA, rigidez dinámica, torsión y qué cambia de verdad     |
-| [08-TESTING-CALIDAD-PLAYWRIGHT](docs/estudio-twu/08-TESTING-CALIDAD-PLAYWRIGHT.md)       | Estrategia de calidad Vitest + Playwright                |
-| [09-MATRICES-EZONE](docs/estudio-twu/09-MATRICES-EZONE.md)                               | Matrices fábrica vs. personalizado con la Ezone 2025     |
-| [10-CONTENIDO-ACERCA-ADVERTENCIAS](docs/estudio-twu/10-CONTENIDO-ACERCA-ADVERTENCIAS.md) | Textos de «Acerca de» y «Advertencias» (ES/EN)           |
-| [11-PROS-CONTRAS-OPCIONES](docs/estudio-twu/11-PROS-CONTRAS-OPCIONES.md)                 | Pros y contras de cada opción (12 vs 3/9, polarización…) |
+## 📚 Documentación
 
-### Estado del build — iteración 1 ✅
+La documentación está en [`docs/`](docs/README.md): ahí tienes el índice y, para cada sección de la aplicación, una ficha con lo que hace, cómo se usa y qué puedes hacer desde ella.
 
-Scaffold completo y en verde:
+## 🏃 Inicio rápido
 
-- Vue 3.5 + Vite 8 + **TypeScript estricto** (`strict`, `noUncheckedIndexedAccess`).
-- Tokens `--sl-*` con la **paleta exacta de joseluisgs.dev**, verificada contra su CSS
-  (incluido el acento oscuro `#7289da`, el `accent-soft #1438b824/29` y el hover).
-- i18n **es-ES / en** e unidades métrico/imperial, conmutables en vivo.
-- Shell: cabecera, router con carga perezosa, **menú burger + cajón** (< 1024 px),
-  pie con autoría y redes. Iconos **Font Awesome** (misma librería que joseluisgs.dev).
-- `src/services/physics/` — balance, swingweight, twistweight, MGR/I, RW, punto dulce
-  con **40 tests Vitest** verificados contra TWU.
-- CI en GitHub Actions: `lint · format:check · typecheck · vitest · build`.
-- Bundle actual: **97 kB gzip** (presupuesto ≤ 180 kB).
+SwingLab Tennis ya está en producción: **no hay nada que instalar ni que configurar**.
 
-### ▶ Siguiente paso
+1. Entra en **[swinglabtennis.netlify.app](https://swinglabtennis.netlify.app)**.
+2. Elige una sección en el menú —empieza por **Personalización** si quieres ver algo enseguida—.
+3. Guarda con nombre, comparte por QR o descarga el informe en PDF.
 
-1. **Playwright** con la matriz de 8 dispositivos (D17) + un smoke E2E en CI:
-   es la puerta de calidad y tiene que existir _antes_ de construir funcionalidad.
-2. **Componentes**: specs base de la Ezone 2025 300 g, alta de componentes con
-   Δ en vivo y el SVG interactivo de la raqueta.
-3. **PWA**: manifest + iconos rasterizados desde `public/favicon.svg` (16/32/180/192/512 + maskable).
+Si quieres que tus guardados te sigan de un dispositivo a otro, crea cuenta desde **Mi cuenta**; si no, todo funciona igual, guardado en tu navegador.
 
-## Desarrollo
+## 👨‍💻 Autor
 
-```bash
-git clone https://github.com/joseluisgs/SwingLab.git
-cd SwingLab
-npm install
-npm run dev        # desarrollo
-npm run test       # Vitest (unidad)
-npm run test:e2e   # Playwright (todos los dispositivos)
-npm run build      # producción
-```
+Codificado con 💖 por [José Luis González Sánchez](https://joseluisgs.dev)
 
-Flujo Git: `main` (etiquetas `v*`) ← `dev` ← `feature/*` (commits convencionales).
-CI con GitHub Actions; despliegue en Netlify. Detalle en
-[05-GIT-CICD-NETLIFY](docs/estudio-twu/05-GIT-CICD-NETLIFY.md).
+[![GitHub](https://img.shields.io/github/followers/joseluisgs?style=social)](https://github.com/joseluisgs)
+[![GitHub](https://img.shields.io/github/stars/joseluisgs?style=social)](https://github.com/joseluisgs)
 
-## Autor
+### Contacto
 
-**[José Luis González Sánchez, PhD](https://joseluisgs.dev)** — Doctor en
-Informática y profesor de Desarrollo de Software (IES Luis Vives · Universidad
-Carlos III de Madrid). Kotlin Trainer Certified by JetBrains · GitHub Campus
-Advisor. Tenista de fin de semana obsesionado con los números.
+<p>
+    <a href="https://joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/favicon.png" height="32">
+    </a>&nbsp;
+    <a href="https://github.com/joseluisgs" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/github.svg" height="32">
+    </a>&nbsp;
+    <a href="https://www.linkedin.com/in/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/linkedin.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.youtube.com/@joseluisgs" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/youtube.png" height="32">
+    </a>&nbsp;
+    <a href="https://x.com/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/twitter.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.instagram.com/joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://raw.githubusercontent.com/joseluisgs/joseluisgs/master/images/social-icons/instagram.png" height="32">
+    </a>
+</p>
 
-📫 [Web](https://joseluisgs.dev) · [GitHub](https://github.com/joseluisgs) ·
-[X](https://x.com/JoseLuisGSDev) ·
-[LinkedIn](https://www.linkedin.com/in/joseluisgsdev) ·
-[Instagram](https://www.instagram.com/joseluisgs.dev) ·
-[YouTube](https://www.youtube.com/@joseluisgs)
+## Licencia de uso
 
-## Aviso legal
+Este repositorio está licenciado bajo **Creative Commons**. Por favor, si compartes, usas o modificas este proyecto, cita a su autor.
 
-Los cálculos de SwingLab Tennis son **orientativos** y se basan en fórmulas físicas
-verificadas. **No sustituyen** a la medición con equipos profesionales
-especializados. Úsala como guía de experimentación y conocimiento; modifica tu
-raqueta bajo tu responsabilidad. Consulta la sección «Advertencias» de la app.
-
-## Licencia
-
-[MIT](LICENSE)
+<a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es"><img alt="Licencia de Creative Commons" style="border-width:0" src="https://i.creativecommons.org/l/by-nc-sa/4.0/88x31.png" /></a>

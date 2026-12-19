@@ -58,3 +58,12 @@ docs/PLAN-BACKEND-PRIVADO.md
 
 # Capturas de la revisiín visual a varios anchos (scripts/visual-review.mjs)
 temp/
+
+# Internos del proyecto (decision del autor, 19/12/2026): nunca se publican
+AGENTS.md
+.opencode/
+docs/PENDIENTES.md
+docs/ESTUDIO-VIABILIDAD-RACQIX.md
+docs/INFORME-EXPERIMENTACION-PESOS.md
+docs/INFORME-LAVADO-DE-CARA.md
+docs/estudio-twu/

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "SwingLab — la física de tu raqueta, en el bolsillo. Personalización de raquetas de tenis.",
-  "license": "MIT",
+  "license": "CC BY-NC-SA-4.0",
   "author": "José Luis González Sánchez",
   "repository": {
     "type": "git",
