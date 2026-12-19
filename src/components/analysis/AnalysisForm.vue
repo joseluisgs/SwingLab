@@ -29,7 +29,7 @@ import { balanceMmToPoints, pointsToBalanceMm, roundTo } from '@/services/physic
 
 /**
  * Formulario del análisis — tres perfiles en la misma interfaz, sin modos
- * (decisión del autor):
+ * (decisión mía):
  *
  *  · **novato** rellena lo obligatorio (peso, balance, estado de montaje) y
  *    se va con el informe: lo demás sale por defecto o estimado;

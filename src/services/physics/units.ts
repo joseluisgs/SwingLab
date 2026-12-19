@@ -67,7 +67,7 @@ export function formatBalancePoints(points: number, decimals = 1): string {
 export type BalanceDisplay = 'distance' | 'points' | 'both'
 
 /**
- * Balance formateado según el modo configurado (decisión del autor):
+ * Balance formateado según el modo configurado (decisión mía):
  *
  *  · `distance` — «32,0 cm» (métrico) o «12,60 in» (imperial);
  *  · `points`   — «7,2 pts HL» (convención TWU: 1 pt = 1/8 plg desde el

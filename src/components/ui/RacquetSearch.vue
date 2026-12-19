@@ -280,7 +280,7 @@ function specOf(entry: RacquetEntry): string {
 }
 
 /* Campo: etiqueta ARRIBA del cuadro, con su aire — antes salían pegadas
-   en la misma línea (petición del autor, 11/12/2026). */
+   en la misma línea (lo pedí el 11/12/2026). */
 .sl-field {
   display: grid;
   gap: var(--sl-space-2);

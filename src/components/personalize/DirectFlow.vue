@@ -32,8 +32,7 @@ import { useExperimentBars, useExperimentSummary } from '@/services/experiment/e
 import type { RacquetEntry } from '@/services/racqix'
 
 /**
- * Personalización · pestaña **Directa** (especificación aprobada por el
- * autor, 14-15/12/2026): **una sola pantalla de bloques apilados, sin
+ * Personalización · pestaña **Directa** (especificación aprobada por mí, 14-15/12/2026): **una sola pantalla de bloques apilados, sin
  * pestañas internas**, que responde a «he puesto 4 g a 3 y 9, ¿qué me ha
  * cambiado?» moviendo los plomos y analizando el camino recorrido.
  *
@@ -58,7 +57,7 @@ import type { RacquetEntry } from '@/services/racqix'
  *
  * Las **recetas** (consejos con «Aplicar») NO viven aquí: van en
  * Experimentación (pestaña Consejos), que es donde se experimenta con
- * ellas (criterio del autor, 15/12/2026).
+ * ellas (criterio propio, 15/12/2026).
  *
  * El estado vive en `useCustomizationStore` (P1 del plan §7.1: mismos
  * datos de entrada, dos salidas), para que la futura Inversa escriba su
@@ -250,7 +249,7 @@ function startNew(): void {
   showForm.value = false
   offerSaved.value = false
   // Se suelta el guardado cargado: lo de ahora es algo nuevo y guarda
-  // como entrada nueva (no pisa el anterior — bug del autor, 18/12/2026)
+  // como entrada nueva (no pisa el anterior — bug mío, 18/12/2026)
   savedId.value = ''
   savedName.value = ''
   if (window.location.search) {

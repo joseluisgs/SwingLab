@@ -23,7 +23,7 @@ import { PAIR_ZONES, type ExperimentInput, type PlacedWeight } from './schema'
  * y de las fórmulas del doc 01 §4 (ΔSW, ΔTW, balance) para el **después**:
  * no hay ninguna tabla escrita a mano.
  *
- * La regla que pidió el autor y que gobierna todo el módulo:
+ * La regla que pedí y que gobierna todo el módulo:
  *
  * > **en garganta y cabeza la masa se parte en dos bolas simétricas**
  * > (una a cada lado del eje): 3 g → 2 × 1,5 g.
@@ -69,7 +69,7 @@ export function isPairZone(xCm: number): boolean {
  *    del mango (1,69 cm) y abriéndose hasta 7,74 cm donde se enganchan en el
  *    aro. Antes estaba invertido —un triángulo que cerraba a 0 justo donde la
  *    garganta es más ancha— y por eso la masa se fusionaba en medio de la
- *    garganta y las bolas se salían del brazo (autor, 12/12/2026);
+ *    garganta y las bolas se salían del brazo (12/12/2026);
  *  · **aro** (cabeza y punta) → la elipse del marco (`hoopRAt`).
  */
 function widthAt(xCm: number): number {
@@ -82,7 +82,7 @@ function widthAt(xCm: number): number {
  * apretadas. La bola mide 38 px de radio 19 (`MassDot`), que a 9,49 px/cm son
  * 4,0 cm de diámetro, así que las dos necesitan 2 cm de mediaanchura.
  *
- *  · **aro** (cabeza y punta) → **3 cm**, decisión del autor (11/12/2026): así
+ *  · **aro** (cabeza y punta) → **3 cm**, decisión mía (11/12/2026): así
  *    las dos bolas nunca se juntan en la punta, donde el marco se cierra;
  *  · **garganta** → **2 cm** (lo justo para que no se toquen): con el brazo
  *    del dibujo se cumple desde 19,9 cm, casi al salir del mango.

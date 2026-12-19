@@ -96,7 +96,7 @@ describe('matching · viabilidad y ley de mínimos', () => {
   })
 
   it('con el SW repartido y las tolerancias a cero, iguala en vez de no tener objetivo', () => {
-    // el lote del autor (16/12/2026): cuatro raquetas a 300 g y 32 cm con
+    // mi lote (16/12/2026): cuatro raquetas a 300 g y 32 cm con
     // el SW de 286,2 a 296,2 y las tres tolerancias a cero
     const lote: LotRacquet[] = [
       { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
@@ -122,7 +122,7 @@ describe('matching · viabilidad y ley de mínimos', () => {
     }
   })
 
-  it('con el lote del autor, tolerancias 4/6/3 y «Dentro de tolerancia», con plan sale el plan', () => {
+  it('con mi lote, tolerancias 4/6/3 y «Dentro de tolerancia», con plan sale el plan', () => {
     const lote: LotRacquet[] = [
       { id: 'E', weightG: 300, balanceCm: 32, sw: 286.2 },
       { id: 'D', weightG: 300, balanceCm: 32, sw: 288.2 },

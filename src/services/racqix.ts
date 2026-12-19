@@ -79,7 +79,7 @@ export interface RacquetCatalog {
  * Identidad de la raqueta elegida en el buscador: lo mínimo para poder
  * volver a pintar su foto y su nombre. **Viaja dentro del análisis** (como
  * `given` o `catalog`) para que la selección **no se borre** al generar el
- * informe, al recargar o al compartirlo por QR (petición del autor,
+ * informe, al recargar o al compartirlo por QR (petición mía,
  * 11/12/2026).
  */
 export interface RacquetRef {
@@ -142,7 +142,7 @@ export interface SanitizedSpec {
  * - solo **18** son pares coherentes (6 sin encordar, 12 encordados ya
  *   contados).
  *
- * Regla (propuesta **a**, elegida por el autor el 11/12/2026), sobre
+ * Regla (propuesta **a**, elegida el 11/12/2026), sobre
  * `d = sw − peso`:
  *
  * 1. `d` fuera de **[−20, +30]** → **sin SW** (que lo estime el motor,

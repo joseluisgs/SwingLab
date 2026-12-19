@@ -24,7 +24,7 @@ import { useRacquetsStore } from '@/stores/racquets'
  * Informe estático: los datos con su procedencia, la masa desglosada, las
  * barras de rango, el análisis (MGR/I, RW, punto dulce) y el diagrama.
  *
- * Sin animaciones (decisión del autor) y con estilos de impresión propios:
+ * Sin animaciones (decisión mía) y con estilos de impresión propios:
  * la impresión sale de «Descargar PDF» en el bloque del QR (`window.print()`)
  * y la hoja A4 sale con la identidad de la app (tokens, Ubuntu, fondo
  * claro).
@@ -64,7 +64,7 @@ const title = computed(() => props.report.alias || t('analysis.report.title'))
 
 /**
  * Raqueta elegida en el catálogo (marca · modelo · año): se remarca en
- * letras grandes en la cabecera del informe, que es lo que el autor pide
+ * letras grandes en la cabecera del informe, que pedí
  * ver de un vistazo (11/12/2026). Viaja en el análisis, así que también
  * sale en el PDF y en el QR compartido.
  */

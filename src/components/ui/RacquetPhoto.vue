@@ -9,7 +9,7 @@ import RacquetPlaceholder from '@/components/ui/RacquetPlaceholder.vue'
 /**
  * Raqueta elegida en el buscador: **tarjeta marcada** con su foto, su
  * marca, su modelo y su año, más el **visor en grande** al pulsar la imagen
- * (peticiones del autor, 11/12/2026: «no se queda marcada», «ni se sabe,
+ * (lo pedí el 11/12/2026: «no se queda marcada», «ni se sabe,
  * se borra» y «una imagen muy triste al lado»).
  *
  * La identidad vive en `input.racquet`, no aquí: este componente solo
@@ -27,7 +27,7 @@ const props = defineProps<{
   /**
    * Solo la imagen, sin la tarjeta de texto: es lo que lleva el informe,
    * para que la raqueta elegida siga **visible al abrir el informe**
-   * (petición del autor, 11/12/2026) sin repetir el nombre de la cabecera.
+   * (lo pedí el 11/12/2026) sin repetir el nombre de la cabecera.
    */
   only?: boolean
 }>()
@@ -136,7 +136,7 @@ document.addEventListener('keydown', onKey)
     <!-- visor en grande: TELEPORT al body — así el diálogo es hijo directo del
          documento y ningún transform de las vistas (entradas de router, etc.)
          lo containe: cubre SIEMPRE la ventana y la foto queda centrada en
-         todos los dispositivos (fallo del autor, 12/12/2026). -->
+         todos los dispositivos (fallo mío, 12/12/2026). -->
     <Teleport to="body">
       <div
         v-if="open && thumbUrl"

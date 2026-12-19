@@ -25,7 +25,7 @@ describe('regla de simetría (garganta y cabeza)', () => {
     expect(balls.reduce((sum, b) => sum + b.massG, 0)).toBe(3)
   })
 
-  it('parte la garganta también (confirmado por el autor)', () => {
+  it('parte la garganta también (confirmado)', () => {
     // garganta ancha: el brazo del dibujo todavía da para las dos bolas
     const balls = expandWeight(weight({ xCm: 30, rCm: 4 }))
     const [a, b] = balls

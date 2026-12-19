@@ -107,7 +107,7 @@ const swLabel = computed(() => `${fmt(current.value.sw, 1)} kg·cm²`)
 const swNumber = computed(() => fmt(current.value.sw, 1))
 
 /**
- * Lo que la ficha NO cuenta (recuadro nuevo, autor 08/12/2026): con los
+ * Lo que la ficha NO cuenta (recuadro nuevo, 08/12/2026): con los
  * MISMOS peso y balance, los dos repartos salen con distinta polarización y
  * distinto retroceso — por eso la ficha idéntica no basta.
  */
@@ -150,7 +150,7 @@ const equilibriumLabel = computed(() =>
 )
 
 /** Nota de la base de fábrica, contextualizada: va ARRIBA, junto a la
- *  respuesta del experimento, no al pie (petición del autor). */
+ *  respuesta del experimento, no al pie (a petición mía). */
 const baseNote = computed(() =>
   isMetric.value
     ? `Base: ${fmt(BASE_MASS, 0)} g · ${fmt(BASE_BAL_CM * 10, 0)} mm · SW ${fmt(BASE_SW, 1)} kg·cm²`
@@ -367,7 +367,7 @@ const blobs = computed(() =>
   font-size: 15px;
   font-weight: var(--sl-weight-bold);
   /* SIN halo: el borde blanco de 4 px alrededor del número se veía como
-     sombreado sobre el dibujo y ensuciaba la lectura (petición del autor). */
+     sombreado sobre el dibujo y ensuciaba la lectura (a petición mía). */
 }
 
 .sl-lab__caption {

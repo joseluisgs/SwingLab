@@ -7,7 +7,7 @@ import type { ExperimentInput } from './schema'
 /**
  * Comparativa A/B de experimentación — dos experimentos lado a lado.
  *
- * Espejo exacto de `analysis/comparison.ts` (petición del autor, 14/12/2026:
+ * Espejo exacto de `analysis/comparison.ts` (lo pedí el 14/12/2026:
  * «replicar esto en Experimentos»), con el mismo contrato:
  *
  *  · **URL** — `?c=<payload>` con el envoltorio común (`services/codec.ts`,

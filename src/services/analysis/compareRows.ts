@@ -8,8 +8,7 @@ import type { AnalysisReport } from './report'
 
 /**
  * Filas de «Datos de la raqueta» de las **dos** comparativas A/B — la de
- * Análisis y la de Experimentación — desde una sola pieza (petición del
- * autor, 14/12/2026: «analiza por qué faltan cosas… y las tablas de
+ * Análisis y la de Experimentación — desde una sola pieza (petición mía, 14/12/2026: «analiza por qué faltan cosas… y las tablas de
  * resumen tampoco»).
  *
  * Antes cada comparativa montaba su tabla por su cuenta: la de

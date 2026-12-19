@@ -160,7 +160,7 @@ function cycleLocale(): void {
   if (next !== undefined) settings.setLocale(next)
 }
 
-// Título del documento: solo el nombre de la app (decisión del autor: nada de
+// Título del documento: solo el nombre de la app (decisión mía: nada de
 // sección ni subtítulo en la barra de título).
 //
 // SEO por ruta: el canonical apunta siempre a la URL canónica de la página

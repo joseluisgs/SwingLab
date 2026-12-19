@@ -140,7 +140,7 @@ function patch(partial: Partial<PlacedWeight>): void {
  * movido a mano, se respeta su decisión — salvo que la posición deje de
  * admitir pareja (punta estrecha, mango), donde vuelve al eje.
  *
- * Regla del autor (15/12/2026): en zona de aro el plomo **nunca vuelve al
+ * Regla (15/12/2026): en zona de aro el plomo **nunca vuelve al
  * eje**; el mínimo de esa posición es su propio aro.
  */
 function patchX(xCm: number): void {
@@ -225,7 +225,7 @@ const lateralValue = computed({
 /* ------------------- atajos de nodo (idea del «mod lab») ------------------- */
 
 /**
- * Nodos con nombre: la misma idea que el simulador que pasó el autor — en
+ * Nodos con nombre: la misma idea que el simulador que pasé — en
  * lugar de arrastrar, se preselecciona una posición conocida (12 en punto,
  * 10 y 2, garganta, tapón del puño) y el usuario solo elige la masa.
  */
@@ -245,7 +245,7 @@ const nodoActivo = computed(() => {
 })
 
 /**
- * Modo de la posición (decisión del autor, 11/12/2026): con una píldora
+ * Modo de la posición (decidí el 11/12/2026): con una píldora
  * elegida **no hay deslizadores** de posición ni de lateral; solo aparecen en
  * «Posición libre».
  *
@@ -260,7 +260,7 @@ const posicionForzada = ref<boolean | null>(null)
  * ¿Se muestran activos los deslizadores de posición y de lateral?
  *
  * Solo se apagan al pulsar una píldora. **No se ocultan**: si desaparecen, la
- * fila salta y el arrastre se corta a mitad (bug del autor, 11/12/2026: «los
+ * fila salta y el arrastre se corta a mitad (bug mío, 11/12/2026: «los
  * controles se mueven» y «el deslizador se vuelve loco»). Arrastrar pone la
  * decisión a `null` y los vuelve a dejar operativos.
  */
@@ -334,8 +334,7 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
 
     <!-- control único: edita la seleccionada o prepara la siguiente -->
     <div class="sl-exp__controls">
-      <!-- masa: campo con botones de ±0,1 g. Sin deslizador (decisión del
-           autor, 11/12/2026): el rango es de 0,1 a 5 g y el deslizador
+      <!-- masa: campo con botones de ±0,1 g. Sin deslizador (decisión mía, 11/12/2026): el rango es de 0,1 a 5 g y el deslizador
            medía 668 px en un modo y 128 px en el otro -->
       <fieldset class="sl-exp__group sl-exp__group--mass">
         <legend>
@@ -421,7 +420,7 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
       <!-- acciones en SU PROPIA FILA: dentro de la fila de controles, el
            botón «Añadir peso» (uno solo) repartía el espacio distinto que
            «Dejar de editar + Quitar» y toda la fila cambiaba de ancho
-           (medido: 352 ↔ 251 px; petición del autor, 11/12/2026) -->
+           (medido: 352 ↔ 251 px; lo pedí el 11/12/2026) -->
     </div>
 
     <div class="sl-exp__actions">
@@ -508,7 +507,7 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
 
 /* Estado de la raqueta de partida: sin este rótulo, el peso de la ficha se
    lee como si ya incluyera lo que no está montado. Centrado, igual que las
-   píldoras y los botones (petición del autor, 12/12/2026). */
+   píldoras y los botones (lo pedí el 12/12/2026). */
 .sl-exp__state {
   margin: 0;
   font-size: var(--sl-text-sm);
@@ -539,7 +538,7 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
 }
 
 .sl-exp__controls {
-  /* Tres controles, TRES filas (petición del autor, 15/12/2026): la masa
+  /* Tres controles, TRES filas (lo pedí el 15/12/2026): la masa
      centrada arriba y, debajo, los dos deslizadores cada uno en su fila a
      todo el ancho. Antes iban 2+1 en una fila y el desbarajuste era feo. */
   display: flex;
@@ -598,8 +597,8 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
 /* masa: el deslizador y el campo numérico van de la mano, para poder
    teclear «0,3» sin apartar la vista del control. Los dos se apoyan en la
    MISMA línea de abajo: el campo es más alto que el deslizador y, centrado,
-   lo dejaba 14 px por encima de los otros dos (petición del autor).
-   Los botones van CENTRADOS dentro de la caja (petición del autor,
+   lo dejaba 14 px por encima de los otros dos (a petición mía).
+   Los botones van CENTRADOS dentro de la caja (petición mía,
    12/12/2026): la caja mide 17 rem y los cuatro elementos no la llenan. */
 .sl-exp__row {
   display: flex;
@@ -656,7 +655,7 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
   flex-wrap: wrap;
   gap: var(--sl-space-2);
   /* fila propia: siempre en el mismo sitio, con el mismo ancho, y centrada
-     como el resto de la sección (petición del autor, 12/12/2026) */
+     como el resto de la sección (lo pedí el 12/12/2026) */
   justify-content: center;
 }
 
@@ -725,6 +724,6 @@ function aplicarNodo(n: (typeof NODOS)[number]): void {
 }
 
 /* Sin media query de apilado: los tres controles van SIEMPRE en tres filas
-   (autor, 15/12/2026) — la masa centrada y los dos deslizadores a todo el
+   (15/12/2026) — la masa centrada y los dos deslizadores a todo el
    ancho, que es el mismo reparto en escritorio y en móvil. */
 </style>

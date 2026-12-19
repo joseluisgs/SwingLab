@@ -10,7 +10,7 @@ import { LATERAL_RULE, POS_RULE, type PlacedWeight } from '@/services/experiment
 /**
  * Lienzo de pesos (Exp 5) — la raqueta con las masas colocadas, **arrastrables**.
  *
- * Lo que pidió el autor: «que pueda incluso moverlos, quitarlos, cambiarlos y
+ * Lo que pedí: «que pueda incluso moverlos, quitarlos, cambiarlos y
  * sobre la marcha ver todo». Aquí está lo de **moverlos**:
  *
  *  · arrastrar en horizontal cambia la posición (0 → 68,5 cm, paso 0,1);
@@ -107,7 +107,7 @@ function onDrag(evt: PointerEvent, id: string): void {
   const xCm = snap((p.x - RACQUET.buttX) / SVG_PER_CM, POS_RULE)
   // Solo donde el aro da para las dos bolas; en la punta estrecha y en mango
   // y tope la masa se queda sobre el eje. Donde sí cabe, el plomo NUNCA va
-  // sobre el eje (autor, 15/12/2026): el mínimo es el aro de esa posición,
+  // sobre el eje (15/12/2026): el mínimo es el aro de esa posición,
   // así que soltar en el centro reparte las dos bolas a izquierda y derecha.
   const rCm = canPair(xCm)
     ? Math.max(lateralRAt(xCm), snap(Math.abs(p.y - RACQUET.axisY) / SVG_PER_CM, LATERAL_RULE))

@@ -277,7 +277,7 @@ const beforeDistance = computed(() =>
         />
 
         <!-- ============ ANTES (azul): sin las masas añadidas ============
-             Pinta PRIMERO, debajo del «después» (petición del autor,
+             Pinta PRIMERO, debajo del «después» (petición mía,
              12/12/2026: «primero el azul y luego el naranja encima»). Son
              casi coincidentes (2 g mueven el balance 1 o 2 mm), así que el
              naranja tapa lo suyo y el azul asoma por los bordes. Todo lo del
@@ -481,7 +481,7 @@ const beforeDistance = computed(() =>
   display: grid;
   gap: var(--sl-space-3);
 
-  /* Tamaño ajustado (petición del autor: «en un monitor normal los gráficos
+  /* Tamaño ajustado (a petición mía: «en un monitor normal los gráficos
      salen inmensos»). A contenedor completo (1180 px) la escena medía 652 px
      de alto y los rótulos del SVG salían a 20-25 px; con este tope baja a
      ~405 px y los rótulos se quedan en su tamaño nominal (12-15 px). Por
@@ -538,8 +538,7 @@ const beforeDistance = computed(() =>
   font-size: 12px;
   font-weight: var(--sl-weight-bold);
   /* SIN halo: el borde de 4 px alrededor de la letra (paint-order) se leía
-     como una mancha de sombreado y ensuciaba los rótulos (petición del
-     autor). Ninguna línea cruza hoy los rótulos: la de balance empieza
+     como una mancha de sombreado y ensuciaba los rótulos (petición mía). Ninguna línea cruza hoy los rótulos: la de balance empieza
      debajo del rótulo superior y termina sobre la regla. */
 }
 
@@ -690,7 +689,7 @@ const beforeDistance = computed(() =>
 }
 
 /* Banda del «antes» en la regla: solo trazo discontinuo, sin relleno —
-   al estilo de la marca de balance del antes (petición del autor,
+   al estilo de la marca de balance del antes (petición mía,
    12/12/2026). */
 .sl-diagram__ruleBandBefore {
   fill: none;

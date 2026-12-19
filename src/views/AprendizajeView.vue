@@ -42,7 +42,7 @@ type LearnId =
  * columnas (1 en móvil). Ojo: el comentario antiguo decía «múltiplo de3»
  * por una rejilla de3 columnas que ya no existe.
  *
- * Cambios del autor (08/12/2026):
+ * Cambios míos (08/12/2026):
  *  · overgrip y antivibrador se **fusionan** en «Complementos» y el hueco lo
  *    ocupa **Rigidez (RA)**;
  *  · las **cuerdas pasan a «Montaje y complementos»** (todo lo que se monta
@@ -154,7 +154,7 @@ const CORDAJES: readonly LearnId[] = [
 
 /* --------------------------- pestañas reales --------------------------- */
 /**
- * Cuatro pestañas que **cargan su pantalla** (decisión del autor,
+ * Cuatro pestañas que **cargan su pantalla** (decisión mía,
  * 17/12/2026): antes la página era gigante, con todo apilado, y el estado
  * de pestaña se seguía por la posición del scroll — con sus problemas en
  * móvil. Ahora es un conmutador puro: un clic, un contenido.
@@ -191,7 +191,7 @@ const fichasLead = computed(() =>
     <nav class="sl-learn__nav" :aria-label="t('learn.navLabel')">
       <!-- misma píldora que el resto de la app (.sl-tablist / .sl-tab de
            lab.css); ahora son pestañas de verdad: cada una carga su
-           pantalla y no hay scroll que sincronizar (decisión del autor,
+           pantalla y no hay scroll que sincronizar (decisión mía,
            17/12/2026) -->
       <div class="sl-tablist" role="tablist" :aria-label="t('learn.navLabel')">
         <button
@@ -357,7 +357,7 @@ const fichasLead = computed(() =>
   z-index: 30;
   display: flex;
   flex-wrap: wrap;
-  /* la píldora de pestañas, centrada (lo pidió el autor) */
+  /* la píldora de pestañas, centrada (lo pedí) */
   justify-content: center;
   gap: var(--sl-space-2);
   padding-block: var(--sl-space-2);

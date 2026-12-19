@@ -25,7 +25,7 @@ import { useRacquetsStore } from '@/stores/racquets'
 /**
  * Vista Análisis — formulario → informe estático.
  *
- * Orden de carga del estado (decisión del autor):
+ * Orden de carga del estado (decisión mía):
  *
  *  1. `?d=` — un QR escaneado manda y pinta el informe directamente;
  *  2. `localStorage` — si hay un análisis guardado **se avisa** con un botón
@@ -59,7 +59,7 @@ const cmpB = ref<AnalysisInput | null>(null)
 /**
  * Raqueta elegida: **no es un estado aparte**, vive dentro del propio
  * análisis (`input.racquet`), así que no se borra al generar el informe, al
- * editar, al recargar ni al escanear el QR (petición del autor, 11/12/2026).
+ * editar, al recargar ni al escanear el QR (lo pedí el 11/12/2026).
  */
 const picked = computed<RacquetRef | null>(() => input.value.racquet ?? null)
 const loadError = ref(false)
@@ -126,7 +126,7 @@ function startNew(): void {
   // Solo resetea lo de pantalla: el guardado sigue en el dispositivo (y en
   // la lista «salvar como»). El aviso NO vuelve a aparecer en esta visita —
   // si reapareciera al instante, parecería que el botón no borra nada
-  // (bug confirmado por el autor, 11/12/2026). En la próxima visita se
+  // (bug confirmado, 11/12/2026). En la próxima visita se
   // volverá a ofrecer.
   resetAll()
 }
@@ -135,8 +135,7 @@ function startNew(): void {
  * «Empezar de cero» del FORMULARIO (botón interno de `AnalysisForm`).
  *
  * Sin esto, la vista seguía ligada al informe cargado: el nombre seguía en
- * el campo y «salvar como» **sobrescribía el guardado anterior** (bug del
- * autor, 18/12/2026: «si le doy a empezar desde cero desde otro informe…
+ * el campo y «salvar como» **sobrescribía el guardado anterior** (bug mío, 18/12/2026: «si le doy a empezar desde cero desde otro informe…
  * lo sobrescribe»). Al reiniciar los campos, se suelta también el enlace:
  * lo de ahora es algo nuevo y guarda como entrada nueva.
  */
@@ -155,7 +154,7 @@ function loadNamed(next: AnalysisInput): void {
 
 /**
  * La lista dice **qué** se acaba de cargar: su nombre va al campo de
- * «salvar como» (bug del autor, 18/12/2026: «si cargo un informe o lo
+ * «salvar como» (bug mío, 18/12/2026: «si cargo un informe o lo
  * recargo su nombre debe ir en el campo») y su id sirve para actualizarlo
  * o renombrarlo sin crear otro guardado.
  */

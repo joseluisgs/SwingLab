@@ -43,7 +43,7 @@ const props = withDefaults(
     fileNameBase?: string
     /**
      * Nombre del guardado actual. Al cargar uno de la lista **entra en el
-     * campo** (petición del autor, 18/12/2026: «si cargo un informe o lo
+     * campo** (lo pedí el 18/12/2026: «si cargo un informe o lo
      * recargo su nombre debe ir en el campo»): así se ve qué se actualiza y
      * se puede cambiar de nombre desde ahí.
      */
@@ -80,7 +80,7 @@ const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 
 
 /** URL absoluta del informe a compartir (la que se pase, o la del análisis).
  *
- *  No se **muestra** en pantalla (petición del autor, 14/12/2026): ni
+ *  No se **muestra** en pantalla (lo pedí el 14/12/2026): ni
  *  entera ni cortada — un `?c=` de ~700 caracteres no lo lee nadie y asusta
  *  más de lo que informa. La llevan el QR, «Copiar enlace» y «Compartir». */
 const shareUrl = computed(() => props.url ?? analysisUrl(props.input!, window.location.origin))

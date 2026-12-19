@@ -8,7 +8,7 @@ import SocialLinks from '@/components/ui/SocialLinks.vue'
 const { t } = useI18n({ useScope: 'global' })
 
 /**
- * Avatar del autor (D20 / doc 10 §1.3): solo se usa en esta página,
+ * Avatar del bloque «Autor» (D20 / doc 10 §1.3): solo se usa en esta página,
  * nunca en la UI de cálculo. Alojado en local para que cargue también
  * sin conexión (la app promete funcionar offline).
  */
@@ -147,7 +147,7 @@ const THANKS = [
   gap: var(--sl-space-5);
 }
 
-/* El logo es de la APLICACIÓN; la cara del autor va en el bloque «Autor». */
+/* El logo es de la APLICACIÓN; mi cara va en el bloque «Autor». */
 .sl-about__logo {
   flex: none;
   color: var(--sl-accent);
@@ -289,7 +289,7 @@ const THANKS = [
 
 @media (max-width: 560px) {
   /* La raqueta del hero no aporta en teléfono: ocupa media pantalla y
-     empuja el título hacia abajo (petición del autor). En tablet y
+     empuja el título hacia abajo (a petición mía). En tablet y
      escritorio se queda igual. */
   .sl-about__logo {
     display: none;

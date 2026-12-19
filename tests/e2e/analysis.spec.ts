@@ -88,7 +88,7 @@ test('A · «+ añadir dato» sube de novato a avanzado con badges', async ({ pa
 test('A · el QR recarga el mismo informe en otra visita', async ({ page }) => {
   await generarInforme(page)
 
-  // La URL no se muestra en pantalla (petición del autor, 14/12/2026): va
+  // La URL no se muestra en pantalla (lo pedí el 14/12/2026): va
   // en el atributo `data-url` del QR, que es donde la leen los tests.
   const url = await page.locator('.sl-qr__img').getAttribute('data-url')
   expect(url).toContain('/analisis?d=')
@@ -180,8 +180,8 @@ test('A · el PDF lleva cabecera, pie y todas las gráficas', async ({ page, bro
 
   await page.emulateMedia({ media: 'print' })
 
-  // Cabecera solo con el nombre (el logotipo viejo se eliminó: el autor
-  // pidió que no llevara emblema) y pie con la nota legal, solo en papel.
+  // Cabecera solo con el nombre (el logotipo viejo se eliminó: pedí
+  // que no llevara emblema) y pie con la nota legal, solo en papel.
   await expect(page.locator('.sl-report__printHead')).toBeVisible()
   await expect(page.locator('.sl-report__printFoot')).toBeVisible()
   await expect(page.locator('.sl-report__printHead')).toContainText('SwingLab Tennis')

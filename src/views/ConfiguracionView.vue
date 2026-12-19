@@ -39,7 +39,7 @@ const racquets = useRacquetsStore()
 const THEMES: ThemeMode[] = ['light', 'dark']
 
 /**
- * Pestañas de la vista (petición del autor, 13/12/2026): así no queda todo
+ * Pestañas de la vista (lo pedí el 13/12/2026): así no queda todo
  * apilado en una sola vista — tema e idioma en «General», unidades y balance
  * en «Unidades», el catálogo en «Fuentes de datos», la calibración de la
  * máquina en «Calibración» (tarea 5, 17/12/2026) y la copia de seguridad
@@ -83,7 +83,7 @@ let avisoTimer: ReturnType<typeof setTimeout> | null = null
  *
  * Con `bottom` fijo el toast caía **encima del pie de página** cuando la
  * vista estaba bajada hasta el final: como el pie es del mismo tono claro,
- * el aviso se fundía con él y no se apreciaba nada (bug del autor,
+ * el aviso se fundía con él y no se apreciaba nada (bug mío,
  * 18/12/2026). Se mide lo del pie que se ve por abajo y se le suma, de
  * modo que el toast queda siempre por encima — o a su sitio normal si el
  * pie no está en pantalla.
@@ -156,7 +156,7 @@ async function refresh(): Promise<void> {
 
 /* ------------------------ copia de seguridad ------------------------ */
 
-/** Copia ya validada, esperando el permiso del autor para sobreescribir. */
+/** Copia ya validada, esperando mi confirmación para sobreescribir. */
 const pendiente = ref<BackupFile | null>(null)
 
 /** Descarga TODO lo de este navegador en un único JSON, con aviso. */
@@ -499,7 +499,7 @@ if (calGuardada?.data) {
 
     <!-- ==================== fuentes de datos ====================
          TTL elegible (1 · 7 · 15 · 30 días), estado de cada fuente y
-         botón de actualización forzada (petición del autor, 13/12/2026).
+         botón de actualización forzada (lo pedí el 13/12/2026).
          Condición explícita (antes era el `v-else` de la cadena): así
          «Copia de seguridad» puede ir detrás sin colarse en las otras. -->
     <template v-else-if="tab === 'fuentes'">
@@ -580,7 +580,7 @@ if (calGuardada?.data) {
           {{ racquets.loading ? t('sources.refreshing') : t('sources.refresh') }}
         </button>
 
-        <!-- qué se está descargando mientras dura (petición del autor) -->
+        <!-- qué se está descargando mientras dura (a petición mía) -->
         <p v-if="racquets.paso" class="sl-settings__step" role="status" data-testid="refresh-step">
           {{ t(`sources.step.${racquets.paso}`) }}
         </p>
@@ -1070,7 +1070,7 @@ if (calGuardada?.data) {
      y las cajas se salen 3 px del contenedor a 320 px. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sl-space-5);
-  /* Centra las cajas cuando solo hay una columna (petición del autor:
+  /* Centra las cajas cuando solo hay una columna (a petición mía:
      «centra el contenido de las pestañas»). En dos columnas manda el
      `stretch` del media query de más abajo. */
   justify-items: center;
@@ -1159,7 +1159,7 @@ if (calGuardada?.data) {
 }
 
 /* Copia de seguridad: el texto y el botón tienen que **respirar** (petición
-   del autor, 14/12/2026: «los botones no respiran con el texto»). El reset
+   mía, 14/12/2026: «los botones no respiran con el texto»). El reset
    global deja los márgenes a cero, así que el aire va por `gap`. */
 .sl-field--backup {
   display: grid;
@@ -1393,14 +1393,14 @@ if (calGuardada?.data) {
 }
 
 /* Mismo activo que las pestañas del resto de la app: acento sólido con
-   sombreado (petición del autor: estilo consistente en toda la app). */
+   sombreado (a petición mía: estilo consistente en toda la app). */
 .sl-segmented__btn.active {
   background: var(--sl-accent);
   color: var(--sl-accent-contrast);
   box-shadow: var(--sl-elev-1);
 }
 
-/* ------------------- pestañas centradas (petición del autor) --------------
+/* ------------------- pestañas centradas (a petición mía) --------------
    En «Unidades» y en «Fuentes de datos» el grupo no se estira a todo el
    ancho de la caja: queda centrado, con botones de ancho de contenido.
    Va al final del fichero a propósito: así gana a `.sl-segmented`. */

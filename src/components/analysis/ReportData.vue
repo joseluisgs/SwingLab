@@ -11,7 +11,7 @@ import type { AnalysisReport } from '@/services/analysis/report'
  * procedencia y, si la ficha lo trae, el **perfil del marco** (TWU).
  *
  * Es la misma tabla del informe de análisis, sacada a su propia pieza para
- * poder pintarla en otro sitio **sin copiarla** (petición del autor,
+ * poder pintarla en otro sitio **sin copiarla** (petición mía,
  * 14/12/2026: en Experimentación «faltan datos… la maquetación y la
  * información no es la misma»). Así Análisis y Experimentación enseñan
  * exactamente lo mismo, fila a fila.

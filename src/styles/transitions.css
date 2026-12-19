@@ -49,7 +49,7 @@
   /* `backwards` y NO `both`: con `both` el fill mantiene el último keyframe
      (transform interpolido a `none` se serializa como matriz identidad) y esa
      matriz —aunque sea identidad— convierte al elemento en bloque contenedor
-     de los `position: fixed` descendientes. El visor de foto del autor salía
+     de los `position: fixed` descendientes. Mi visor de foto salía
      containido en el artículo («fondo gris enorme, hay que hacer scroll»):
      con `backwards` el fill termina con la animación y el transform vuelve a
      `none` de verdad. El keyframe final (opacity 1 / none) es idéntico al

@@ -651,7 +651,7 @@ function toggleEdit(plan: MatchingPlan): void {
 }
 
 /**
- * Deshacer del retoque (petición del autor, 17/12/2026): se vuelve a lo
+ * Deshacer del retoque (lo pedí el 17/12/2026): se vuelve a lo
  * que propuso el motor. Se copia desde el plan CRUDO del motor (el de la
  * pantalla ya lleva los retoques encima), y sin las fijas delante: las
  * copias de edición solo contienen las piezas del motor.
@@ -2512,7 +2512,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   max-width: none;
 }
 
-/* Los dos textos que el autor pidió en seminegrita: mismo tamaño que el
+/* Los dos textos que pedí en seminegrita: mismo tamaño que el
    resto de párrafos de la pantalla (16 px) y peso medio. */
 .sl-mch__small--strong {
   font-weight: var(--sl-weight-medium);

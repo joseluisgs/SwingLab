@@ -1,5 +1,5 @@
 /**
- * SwingLab · service worker (PWA instalable, decisión del autor
+ * SwingLab · service worker (PWA instalable, decisión mía
  * 18/12/2026: «sí, la quiero en su móvil»).
  *
  * Estrategia, sin dependencias y sin romper lo que ya hace la app:

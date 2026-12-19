@@ -1,5 +1,5 @@
 /**
- * Textos de masa con la precisión justa (petición del autor): **los dos
+ * Textos de masa con la precisión justa (a petición mía): **los dos
  * decimales son válidos** y el texto nunca puede contradecir la suma —
  * «1,5 g» son «0,75» + «0,75», nunca «0,8» + «0,8» (que suman 1,6).
  */

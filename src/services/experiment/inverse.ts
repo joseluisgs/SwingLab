@@ -28,7 +28,7 @@ import { roundTo } from '@/services/physics/units'
  *  · **solo se añade masa**, nunca se quita: si el objetivo está por debajo
  *    de la raqueta de serie (p. ej. bajar el SW), la receta lo dice como
  *    «no alcanzable» en vez de inventar;
- *  · **en conflicto manda el swingweight** (criterio del autor): si no cabe
+ *  · **en conflicto manda el swingweight** (criterio propio): si no cabe
  *    cumplir todo a la vez, el error de SW pesa más y las soluciones se
  *    ordenan dejando lo incumplido de SW al final;
  *  · **éxito parcial explicado**: cada solución lleva sus objetivos
@@ -61,7 +61,7 @@ const TOL: Record<TargetKey, number> = {
 
 /**
  * Peso de cada objetivo en la función de coste: en conflicto manda el SW
- * (autor, 15/12/2026). El TW después, y balance/masa empatados abajo.
+ * (15/12/2026). El TW después, y balance/masa empatados abajo.
  */
 const W: Record<TargetKey, number> = { sw: 3, tw: 1.5, balanceCm: 1.5, massG: 1 }
 
@@ -204,7 +204,7 @@ function applyCandidate(
  * banda, dos masas de referencia y el desplazamiento lateral de esa
  * posición.
  *
- * Regla del autor (15/12/2026): **el plomo no se pone sobre el eje en la
+ * Regla (15/12/2026): **el plomo no se pone sobre el eje en la
  * cabeza** — ahí el marco está cerrado por el encordado. Donde el aro da
  * para las dos bolas, el candidato va pegado al aro (`lateralRAt`); solo
  * fuera de esas zonas (mango, tope, punta cerrada) va sobre el eje.
@@ -253,7 +253,7 @@ function refine(
       for (const move of moves) {
         if (move.massG < MASS_RULE.min || move.massG > MASS_RULE.max) continue
         if (move.xCm < POS_RULE.min || move.xCm > POS_RULE.max) continue
-        // la regla del autor (15/12/2026): donde el aro da para las dos
+        // la regla (15/12/2026): donde el aro da para las dos
         // bolas, el plomo nunca vuelve al eje — se normaliza antes de medir
         const rLimit = lateralRAt(move.xCm)
         const rCm = rLimit > 0 ? (move.rCm > 0 ? Math.min(move.rCm, rLimit) : rLimit) : 0

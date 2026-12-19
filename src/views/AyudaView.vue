@@ -5,21 +5,21 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons'
 
 /**
- * Ayuda (18/12/2026, encargo del autor): guía breve de la app con
+ * Ayuda (18/12/2026, encargo propio): guía breve de la app con
  * **pestañas centradas, una por sección** (la misma píldora que
  * Configuración) y, dentro de cada una, **un acordeón con lo que hay y lo
  * que se puede hacer** —incluida la de «Mi cuenta» con todo lo que
  * ofrece—. El patrón del acordeón es el de los consejos: uno abierto a
  * la vez, botón con `aria-expanded`.
  *
- * Los textos están **solo en español** por decisión del autor («nada de
+ * Los textos están **solo en español** por decisión mía («nada de
  * traducciones»): el `fallbackLocale` del i18n es el español, así que en
  * el resto de idiomas se ven tal cual, sin claves sueltas.
  */
 const { t } = useI18n({ useScope: 'global' })
 
 /** Sección de la app que explica esta pestaña, con sus entradas.
- * Cuatro secciones se quedaron FUERA por decisión del autor (18/12/2026):
+ * Cuatro secciones se quedaron FUERA por decisión mía (18/12/2026):
  * Aprendizaje, Física, Advertencias y Acerca de — «no aportan» como
  * guía. Siguen en el menú; esto es solo la ayuda. */
 interface Seccion {

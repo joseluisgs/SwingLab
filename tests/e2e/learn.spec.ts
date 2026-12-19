@@ -5,7 +5,7 @@ test('Aprendizaje: cuatro pestañas que cargan su pantalla', async ({ page }) =>
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprendizaje')
 
-  // las cuatro pestañas, en el orden pedido por el autor (17/12/2026)
+  // las cuatro pestañas, en el orden que pedí (17/12/2026)
   const tabs = page.locator('.sl-learn__nav .sl-tab')
   await expect(tabs).toHaveCount(4)
   await expect(tabs.nth(0)).toHaveText('Raquetas')
@@ -125,7 +125,7 @@ test('Aprendizaje: mismo peso y balance con SW distinto', async ({ page }) => {
 
   const a = await readouts()
   //5 lecturas en una sola fila: las3 de la ficha + las2 que la ficha no
-  // cuenta (autor, 08/12/2026). La caja «Ficha» se quitó: era redundante.
+  // cuenta (08/12/2026). La caja «Ficha» se quitó: era redundante.
   expect(a.map((s) => s.k)).toEqual([
     'Peso',
     'Balance',

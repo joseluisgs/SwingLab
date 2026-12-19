@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * P · Personalización · pestaña Directa (especificación del autor,
+ * P · Personalización · pestaña Directa (especificación propia,
  * 14-15/12/2026): UNA sola pantalla de seis bloques apilados —identidad,
  * datos, pesos, qué cambia, recetas, guardar— sin pestañas internas, con
  * el estado compartido con la futura Inversa (`useCustomizationStore`).
@@ -53,7 +53,7 @@ test('P · la Directa es una pantalla de seis bloques, sin pestañas internas', 
   ]) {
     await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeVisible()
   }
-  // sin bloque de recetas: eso vive en Experimentación (autor, 15/12/2026)
+  // sin bloque de recetas: eso vive en Experimentación (15/12/2026)
   await expect(page.getByRole('heading', { level: 2, name: 'Recetas' })).toHaveCount(0)
 
   // sin pesos todavía, el bloque «Lo que cambia» lo dice de frente

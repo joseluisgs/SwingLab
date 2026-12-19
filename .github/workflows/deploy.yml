@@ -1,6 +1,6 @@
 name: Deploy a Firebase Hosting
 
-# Despliegue OPCIONAL (decisión del autor, 17/12/2026): no sale solo en
+# Despliegue OPCIONAL (decisión mía, 17/12/2026): no sale solo en
 # cada push — se lanza a mano desde la pestaña Actions cuando se quiere
 # publicar. El CI de calidad sigue mandando: esto solo compila y sube.
 on:

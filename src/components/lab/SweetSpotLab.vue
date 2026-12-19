@@ -127,7 +127,7 @@ const baseX2 = computed(() => cmToX(baseBand.value.toCm))
  *
  * El contorno del **20 %** (24 × 18,3 cm) quedó fuera: era tan grande que
  * apenas cabía en el cordaje, no llevaba rótulo que dijera qué era y solo
- * sumaba una línea más de ruido (lo pidió el autor).
+ * sumaba una línea más de ruido (lo pedí).
  */
 const CONTOURS = [
   { pct: 30, largo: 8.9, ancho: 11.2 },
@@ -475,7 +475,7 @@ function cmLabel(cm: number): string {
 /* Contornos anidados 30/40 % tipo Yonex/TWU (E4-3, opción C).
    Los tamaños son DATOS MEDIDOS por Yonex/TWU (doc 19 §3 y §8); lo nuestro
    es que el centro se desplaza con el plomo. Cada contorno es MAYOR que el
-   anterior en largo Y en ancho — eso es lo que pedía el autor. */
+   anterior en largo Y en ancho — eso es lo que pedí. */
 .sl-ss__contour {
   fill: none;
   stroke-width: 3;

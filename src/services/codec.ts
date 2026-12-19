@@ -10,7 +10,7 @@ import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate'
  * anterior no contenía puntos, así que un payload ajeno ni siquiera se
  * llega a interpretar.
  *
- * **Sin red de compatibilidad** (decisión del autor, 17/12/2026: «la app
+ * **Sin red de compatibilidad** (decidí el 17/12/2026: «la app
  * no está en producción, no habrá enlaces antiguos… todo funciona con lo
  * nuevo»): solo se lee este formato. Un payload de otra versión o
  * corrupto devuelve `null`.

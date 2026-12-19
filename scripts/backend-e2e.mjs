@@ -15,7 +15,7 @@
  * crearla, para no acumular usuarios de prueba en el proyecto.
  *
  * El usuario de prueba queda en el proyecto (el cliente no puede borrar
- * cuentas): se imprimen las credenciales al final para que el autor lo
+ * cuentas): se imprimen las credenciales al final para que yo lo
  * limpie desde la consola si quiere.
  *
  * Nota: con sesión abierta Firestore mantiene conexión viva, así que

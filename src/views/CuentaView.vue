@@ -869,7 +869,7 @@ function imprimir(item: ZonaItem): void {
 <style scoped>
 /* Vertical corta: en un portátil de ~800 px de alto la tarjeta entera
    (hasta «He olvidado la contraseña») tiene que caber sin hacer scroll
-   (petición del autor, 17/12/2026: «se corta por abajo»). */
+   (lo pedí el 17/12/2026: «se corta por abajo»). */
 .sl-account {
   display: grid;
   justify-items: center;
@@ -1175,7 +1175,7 @@ function imprimir(item: ZonaItem): void {
   display: flex;
   justify-content: center;
   width: min(100%, 960px);
-  /* aire entre las pestañas y el contenido (petición del autor) */
+  /* aire entre las pestañas y el contenido (a petición mía) */
   margin-bottom: var(--sl-space-3);
 }
 

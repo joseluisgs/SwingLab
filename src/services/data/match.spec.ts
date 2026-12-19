@@ -45,7 +45,7 @@ const entrada = (o: Partial<RacquetEntry>): RacquetEntry => ({
 })
 
 /**
- * Reglas añadidas el 13/12/2026 tras el fallo que señaló el autor («Head
+ * Reglas añadidas el 13/12/2026 tras el fallo que detecté («Head
  * Graphene Touch Radical Pro» salía con los datos de un «Radical MP»):
  * peso, año, números y letras del slug, y la cuarta vía de candidatas.
  */

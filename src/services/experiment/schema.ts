@@ -4,7 +4,7 @@ import type { AnalysisInput } from '@/services/analysis/schema'
  * Esquema de la experimentación — fuente única de verdad de lo que acepta
  * un experimento.
  *
- * Un experimento son DOS cosas (decisión del autor, 08/12/2026):
+ * Un experimento son DOS cosas (decidí el 08/12/2026):
  *
  *  · **los datos básicos de la raqueta** — los mismos que el análisis
  *    (peso, balance, longitud y superficie de cabeza, más los secundarios),
@@ -14,7 +14,7 @@ import type { AnalysisInput } from '@/services/analysis/schema'
  *
  * La simetría va en el esquema, no en la interfaz: en garganta y cabeza
  * **la colocación se parte en dos bolas** (una a cada lado del eje, 3 y 9),
- * porque en el aro no puedes llevar un solo lado (autor, confirmado:
+ * porque en el aro no puedes llevar un solo lado (confirmado:
  * «si pongo 3 gramos, en el fondo son dos de 1,5 gramos»). Ver
  * `compute.ts → expandWeight`.
  */

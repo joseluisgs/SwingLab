@@ -6,7 +6,7 @@
  * el sitio (medido 13/12/2026, en los documentos de estudio del proyecto).
  *
  *  - Transporte curl: el WAF devuelve 403 a Node (huella TLS), curl pasa.
- *  - `current=N` incluye los modelos que ya no se venden (petición del autor).
+ *  - `current=N` incluye los modelos que ya no se venden (a petición mía).
  *  - Tope de 100 resultados por consulta → bisección por cabeza (80-140) y,
  *    si una pulgada llega al tope, por swingweight (250-450).
  *  - Cortesía: concurrencia 1 y 150 ms entre peticiones (el volcado completo

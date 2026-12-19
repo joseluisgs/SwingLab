@@ -99,7 +99,7 @@ export interface AnalysisReport {
   hoopPct: number
   /**
    * Las tres partes de la raqueta en cm, derivadas de longitud + superficie
-   * + puño (autor, 08/12/2026): puño, garganta (hasta donde empieza la
+   * + puño (08/12/2026): puño, garganta (hasta donde empieza la
    * cabeza) y cabeza. `headStartCm` = desde la base del puño.
    */
   geometry: { gripCm: number; throatCm: number; headCm: number; headStartCm: number }
@@ -219,7 +219,7 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
       provenance: provenanceOf(input, 'balanceMm'),
     },
     {
-      // Datos básicos del informe (autor): peso, balance, longitud y cabeza.
+      // Datos básicos del informe: peso, balance, longitud y cabeza.
       id: 'lengthCm',
       value: present('lengthCm', lengthCm),
       unitKey: 'analysis.unit.cm',
@@ -233,7 +233,7 @@ export function buildReport(input: AnalysisInput): AnalysisReport {
     },
     // Los componentes solo aparecen si el montaje los lleva: si no, poner
     // «Peso de las cuerdas 18 g» en el informe daría a entender que esos
-    // gramos ya están incluidos en el peso (petición del autor, 11/12/2026).
+    // gramos ya están incluidos en el peso (lo pedí el 11/12/2026).
     ...FIELDS.filter((rule) => !rule.requires || input.montaje?.[rule.requires]).map((rule) => {
       // SW y TW sin dato: en la tabla manda la ESTIMACIÓN del motor, no el
       // valor por defecto del catálogo — si el badge dice «estimado», el

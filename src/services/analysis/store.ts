@@ -6,7 +6,7 @@ import type { AnalysisInput } from './schema'
 /**
  * Persistencia de los informes de análisis.
  *
- * Dos niveles (decisión del autor):
+ * Dos niveles (decisión mía):
  *
  *  · **último** — el informe que estabas viendo, para no perderlo al salir;
  *    se ofrece con un botón al volver a entrar, no se abre solo;
@@ -90,7 +90,7 @@ export function readSaved(): SavedAnalysis[] {
  * **Reutiliza el id** del guardado que se estaba editando (`fromId`) o del
  * que ya tenga ese nombre: si cada guardado creara un id nuevo, «actualizar»
  * dejaría el documento viejo en la nube y, al bajarlo, aparecía el duplicado
- * (bug confirmado por el autor, 18/12/2026: «si le doy a actualizar lo va
+ * (bug confirmado, 18/12/2026: «si le doy a actualizar lo va
  * duplicando»). Con el mismo id, la nube se sobrescribe y además sirve para
  * **cambiar de nombre** sin crear otra entrada.
  */

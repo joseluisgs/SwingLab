@@ -33,7 +33,7 @@ test('El texto cambia de sistema de unidades (métrico ↔ imperial)', async ({ 
 
   // Nota: antes se comprobaba también aquí el texto de «Igualación», que era
   // el único de `sections.*` con unidades (±1 g ↔ ±0,04 oz). Se quitó con el
-  // texto nuevo del autor, que no lleva unidades; la conmutación métrico ↔
+  // texto nuevo mío, que no lleva unidades; la conmutación métrico ↔
   // imperial sigue cubierta arriba con /advertencias y /fisica.
 })
 

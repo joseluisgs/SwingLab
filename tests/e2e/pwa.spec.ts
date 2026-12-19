@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * P · PWA instalable (decisión del autor 18/12/2026: «sí, la quiero en
+ * P · PWA instalable (decisión mía 18/12/2026: «sí, la quiero en
  * su móvil»): manifest enlazado con iconos que existen de verdad, service
  * worker registrado en producción y arranque SIN RED desde su caché.
  *

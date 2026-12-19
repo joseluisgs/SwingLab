@@ -44,7 +44,7 @@ import type { MatchingSaved } from '@/services/matching/matchingStore'
 /**
  * Lista de lo guardado con «salvar como» en este dispositivo.
  *
- * **Una sola pieza para las cinco listas** (petición del autor, 12/12/2026:
+ * **Una sola pieza para las cinco listas** (lo pedí el 12/12/2026:
  * «debes unificar la experiencia de usuario y la funcionalidad», y
  * 14/12/2026 para las comparativas: «tampoco sale el listado de comparativas
  * guardadas como en análisis, debes unificar eso también»): Análisis,
@@ -85,7 +85,7 @@ const emit = defineEmits<{
   /** El informe de Igualación: lote + configuración. */
   loadMatching: [value: MatchingSaved]
   /**
-   * «Actualizar guardado» (petición del autor, 17/12/2026): sobrescribe
+   * «Actualizar guardado» (lo pedí el 17/12/2026): sobrescribe
    * ese nombre con lo que hay ahora en pantalla. Los cinco «salvar como»
    * ya reemplazan por nombre, así que la vista solo repite su guardado.
    * Lleva el id de la fila: con él el guardado se **reemplaza en el sitio**
@@ -176,7 +176,7 @@ function formatDate(iso: string): string {
 
 <template>
   <!-- La lista de guardados es cosa de pantalla: NUNCA va al papel (en el
-     PDF se colaba sobre el informe — fallo del autor 18/12/2026). -->
+     PDF se colaba sobre el informe — fallo mío, 18/12/2026). -->
   <section class="sl-saved no-print">
     <h3 class="sl-saved__title">{{ t(props.titleKey) }}</h3>
 

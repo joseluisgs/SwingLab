@@ -168,7 +168,7 @@ export interface MatchingOptions {
    * Reparto: `none` = solo objetivo, `live` = con plan. El «paso de masa»
    * (`stepG`) es el único regulador del redondeo — antes había un tercer
    * modo `stepped` que hacía exactamente lo mismo que `live` (unificado
-   * por el autor, 16/12/2026).
+   * por mí, 16/12/2026).
    */
   reparto?: 'none' | 'live'
   /**
@@ -177,7 +177,7 @@ export interface MatchingOptions {
    */
   bannedZones?: readonly MatchZone['id'][]
   /**
-   * Cómo de estricta es la igualación (decisión del autor, 16/12/2026):
+   * Cómo de estricta es la igualación (decidí el 16/12/2026):
    *
    *  · `exacta` (por defecto) — todas las raquetas terminan en el objetivo;
    *    para conseguirlo el peso común puede subir por encima de la más
@@ -188,7 +188,7 @@ export interface MatchingOptions {
   igualacion?: 'exacta' | 'tolerancia'
 }
 
-/** Zonas de adhesión (decisión del autor, 15/12/2026): las cinco. */
+/** Zonas de adhesión (decidí el 15/12/2026): las cinco. */
 export interface MatchZone {
   id: 'handle' | 'throat' | 'wide' | 'shoulder' | 'head'
   /** Posición desde la base del puño, en cm (dentro de `POS_RULE`). */
@@ -202,7 +202,7 @@ export interface MatchZone {
  * `lateralRAt` — la MISMA regla que el arrastre de la Directa: donde el
  * aro da para las dos masas, dos masas; si no, sobre el eje.
  *
- * 10/2 (62 cm, decisión del autor 17/12/2026): la posición que recomienda
+ * 10/2 (62 cm, decisión mía 17/12/2026): la posición que recomienda
  * TWU — SW casi como la 12 con la mitad de su pérdida de estabilidad.
  * 11/1 queda fuera: sube el balance casi como la 12 y su única ganancia
  * sobre mezclar 10/2 + 12 es ruido (informe T6).
@@ -1090,7 +1090,7 @@ export function solveMatching(
   // La tolerancia del usuario es «entre raquetas» (el campo se llama «Peso
   // entre raquetas»): para que dos no se pasen de ella, cada raqueta se
   // mide contra el objetivo con la MITAD. Sin esto, dos opuestas podían
-  // diferir el doble de la tolerancia (autor, 16/12/2026).
+  // diferir el doble de la tolerancia (16/12/2026).
   const userBox: MatchingTolerance = {
     weightG: tol.weightG,
     balanceCm: tol.balanceCm / 2,

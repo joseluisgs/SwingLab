@@ -39,14 +39,14 @@ import {
 import { compareExperiment, type ExperimentComparison } from '@/services/experiment/compute'
 
 /**
- * Experimentación (decisión del autor, 08/12/2026) — tres pestañas:
+ * Experimentación (decidí el 08/12/2026) — tres pestañas:
  *
  *  · **datos** — la misma ficha que el análisis (peso, balance, longitud y
  *    superficie de cabeza, más los secundarios), reutilizando `AnalysisForm`
  *    tal cual, con entrada por QR y cargando desde los informes guardados;
  *  · **pesos** — cualquier masa de 0,1 a 5 g en cualquier posición, **arrastrable**
  *    en el lienzo, editable y recalculado sobre la marcha. En garganta y
- *    cabeza la masa se parte en dos bolas simétricas (autor, confirmado);
+ *    cabeza la masa se parte en dos bolas simétricas (confirmado);
  *  · **consejos** — qué buscas y qué recetas existen, con su efecto y su
  *    cuidado, y los números del doc 01 §5.
  *
@@ -59,7 +59,7 @@ const racquets = useRacquetsStore()
 type Tab = 'data' | 'weights' | 'advice' | 'compare'
 const tab = ref<Tab>('data')
 
-/** Lados de la comparativa A/B (petición del autor, 14/12/2026). */
+/** Lados de la comparativa A/B (lo pedí el 14/12/2026). */
 const cmpA = ref<ExperimentInput | null>(null)
 const cmpB = ref<ExperimentInput | null>(null)
 
@@ -123,7 +123,7 @@ function onPickRacquet(entry: RacquetEntry): void {
 
 /**
  * «Empezar de cero» del formulario: reinicia TODO el experimento — datos,
- * pesos, selección y pestaña — no solo la ficha (bug del autor, 11/12/2026:
+ * pesos, selección y pestaña — no solo la ficha (bug mío, 11/12/2026:
  * el botón dejaba los pesos y el informe en pantalla).
  */
 function resetExperiment(): void {
@@ -496,7 +496,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
     </div>
 
     <!-- la raqueta elegida: fuera de la pestaña de datos, para que NO se
-         pierda al pasar a pesos o consejos (petición del autor) -->
+         pierda al pasar a pesos o consejos (a petición mía) -->
     <div v-if="tab !== 'data' && tab !== 'compare' && picked" class="sl-exp__picked">
       <RacquetPhoto :entry="picked" />
     </div>
@@ -539,7 +539,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
       </div>
 
       <!-- tabla-resumen de la ficha: la MISMA que el informe de análisis,
-           con el perfil del marco (petición del autor, 14/12/2026:
+           con el perfil del marco (lo pedí el 14/12/2026:
            «faltan datos… la información no es la misma»). Se actualiza sola
            mientras se teclea. -->
       <section v-if="dataSheet" class="sl-card">
@@ -582,12 +582,12 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
         />
 
         <!-- lecturas: antes → después, en vivo. Van DESPUÉS de la lista de
-             pesos, que es lo que pidió el autor (11/12/2026) -->
+             pesos, que es lo que pedí (11/12/2026) -->
         <div class="sl-readouts">
           <div v-for="r in readouts" :key="r.id" class="sl-stat">
             <span class="sl-stat__k">{{ r.label }}</span>
             <span class="sl-stat__v sl-num">{{ r.after }}</span>
-            <!-- sin pesos no hay «antes» que tachar (petición del autor,
+            <!-- sin pesos no hay «antes» que tachar (petición mía,
                  12/12/2026) -->
             <span v-if="weights.length > 0" class="sl-stat__d sl-num">
               <span class="sl-stat__before">{{ r.before }}</span>
@@ -609,7 +609,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
       </div>
 
       <!-- guardados: la MISMA lista que en Análisis, con los experimentos de
-           este dispositivo (unificación pedida por el autor, 12/12/2026).
+           este dispositivo (unificación que pedí, 12/12/2026).
            `savedTick` la recrea al guardar, para que el nombre recién
            escrito aparezca sin cambiar de pestaña -->
       <div class="sl-card">
@@ -629,7 +629,7 @@ function barras(tip: Tip): { id: string; label: string; value: string; pct: numb
          Condición explícita (antes era un `v-else` colgando de «el resto»):
          con la comparativa A/B fuera de la cadena, al abrir esa pestaña se
          cumplían los dos falsos y caía aquí, pintando consejos debajo de la
-         comparativa (fallos del autor, 14/12/2026). -->
+         comparativa (fallos míos, 14/12/2026). -->
     <template v-else-if="tab === 'advice'">
       <div class="sl-card">
         <h2 class="sl-card__title">{{ t('experiment.tips.title') }}</h2>

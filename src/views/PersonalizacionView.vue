@@ -7,8 +7,7 @@ import InverseFlow from '@/components/personalize/InverseFlow.vue'
 import CalibrationNotice from '@/components/ui/CalibrationNotice.vue'
 
 /**
- * Personalización — los DOS flujos en una vista con pestañas (decisión del
- * autor, 08/12/2026): «directa» (las specs + componentes) y «inversa» (el
+ * Personalización — los DOS flujos en una vista con pestañas (decisión mía, 08/12/2026): «directa» (las specs + componentes) y «inversa» (el
  * resultado buscado → receta). La fusión completa de los flujos queda
  * anotada como pendiente en el plan de implementación (documentos de
  * estudio del proyecto, privados).

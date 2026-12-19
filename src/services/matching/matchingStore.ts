@@ -61,7 +61,7 @@ export interface SavedConfig {
   /**
    * Igualación: `exacta` (todas llegan al objetivo y el peso común puede
    * subir) o `tolerancia` (manda la caja del usuario y el peso queda en el
-   * mínimo). Decisión del autor, 16/12/2026.
+   * mínimo). Decidí el 16/12/2026.
    */
   igualacion: 'exacta' | 'tolerancia'
   /** Tolerancias: peso en g, balance en mm, SW y TW. */

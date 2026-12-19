@@ -5,7 +5,7 @@ import type { ExperimentInput } from './schema'
 import type { InverseSolution, InverseTargets } from './inverse'
 
 /**
- * Persistencia de la Inversa (petición del autor, 15/12/2026: «recuerda
+ * Persistencia de la Inversa (lo pedí el 15/12/2026: «recuerda
  * que en copia de seguridad estos informes se guarden y se recuperen
  * también»).
  *

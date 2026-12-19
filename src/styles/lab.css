@@ -129,7 +129,7 @@
   color: var(--sl-text);
 }
 /* Activo en acento sólido + el MISMO sombreado que sube la pestaña del
-   resto de la app (petición del autor: «la activa debe ser azul» y estilo
+   resto de la app (a petición mía: «la activa debe ser azul» y estilo
    consistente en toda la app). El sombreado es lo que diferencia la activa
    de las inactivas, que se quedan planas sobre la píldora gris. */
 .sl-tab[aria-selected='true'],

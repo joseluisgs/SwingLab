@@ -176,7 +176,7 @@ test('X · las píldoras de posición mandan y «Posición libre» activa los de
 
   // los deslizadores NO desaparecen nunca (si se ocultan, el arrastre se
   // corta a mitad y el ratón se queda sin control): son DOS —posición y
-  // lateral—, porque la masa ya es un campo con botones ± (autor, 11/12/2026)
+  // lateral—, porque la masa ya es un campo con botones ± (11/12/2026)
   const rangos = page.locator('.sl-exp__group input[type="range"]')
   await expect(rangos).toHaveCount(2)
   await expect(rangos.first()).toBeEnabled()

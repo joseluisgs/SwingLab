@@ -32,7 +32,7 @@ import type { RacquetEntry, RacquetRef } from '@/services/racqix'
 /**
  * Comparativa A/B — dos análisis lado a lado.
  *
- * **Tres formas de rellenar cada lado** (petición del autor, 14/12/2026):
+ * **Tres formas de rellenar cada lado** (lo pedí el 14/12/2026):
  * el buscador una vez por lado, un informe guardado, o el análisis actual
  * de la otra pestaña trasladado a A o a B.
  *
@@ -111,7 +111,7 @@ const derivedA = useReportDerived(() => reportA.value)
 const derivedB = useReportDerived(() => reportB.value)
 
 /* ------------------- gráficas superpuestas: A azul · B naranja -------------------
-   El autor (14/12/2026): «en Tu raqueta en comparación con la media ahí
+   Yo (14/12/2026): «en Tu raqueta en comparación con la media ahí
    superpones las dos, una en azul y otra en naranja y nos ahorramos
    repetir… en Cómo se comporta superpones los valores… Diagrama · balance /
    punto dulce superpon». Una sola gráfica con las dos marcas, no dos
@@ -173,7 +173,7 @@ const statRows = computed(() => {
 /**
  * Filas de masa (marco, cuerdas, overgrip, antivibrador) con su incremento:
  * las pinta SOLO la sección «Cómo está configurada», que es donde están las
- * barras — en la tabla no se repiten (petición del autor, 14/12/2026:
+ * barras — en la tabla no se repiten (lo pedí el 14/12/2026:
  * «¿y por qué repites esta fila? la del peso ya la he comparado en la
  * primera fila de datos de raqueta»).
  */
@@ -200,7 +200,7 @@ const massRows = computed<Row[]>(() => {
     if (m.key === 'frameG' && !mounted) continue
     // Los componentes solo aparecen si el montaje los lleva: si no, la fila
     // daría a entender que esos gramos ya están en el peso (misma regla que
-    // en el informe, petición del autor 11/12/2026).
+    // en el informe, lo pedí el 11/12/2026).
     const va = ra ? ra.mass[m.key] : null
     const vb = rb ? rb.mass[m.key] : null
     const onA = ra !== null && (m.key === 'frameG' || ra.mass[m.key] > 0)
@@ -435,7 +435,7 @@ function bandText(r: AnalysisReport): string {
 
 /**
  * Δ de la banda: compara la LONGITUD de la banda — la distancia entre CoP y
- * nodo — y no dónde empieza o acaba (petición del autor, 14/12/2026:
+ * nodo — y no dónde empieza o acaba (lo pedí el 14/12/2026:
  * «mires la distancia entre los dos puntos y las compares… compara cómo de
  * mayor es, en términos absolutos, no dónde empieza o termina»). Azul si la
  * de A es más larga, naranja si la de B, negro si miden lo mismo.

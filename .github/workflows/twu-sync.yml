@@ -1,6 +1,6 @@
 # Sincronización automática del catálogo TWU (racquetfinder.com).
 #
-# Decisión del autor y mía (13/12/2026): GitHub Actions y no Netlify.
+# Decisión mía (13/12/2026): GitHub Actions y no Netlify.
 # Motivos: es transparente (el cron vive en el repo, visible y editable),
 # no toca la configuración de despliegue, permite el lanzamiento manual
 # (`workflow_dispatch`) y el commit resultante dispara el deploy de Netlify

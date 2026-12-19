@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faQrcode, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 /**
- * Escáner de QR con la cámara (objetivo obligatorio del autor): abre el
+ * Escáner de QR con la cámara (objetivo fijo): abre el
  * flujo de vídeo, decuadra con `jsqr` (puro JS, sin WASM) y devuelve el
  * texto leído. Si no hay cámara o el permiso se niega, se avisa y no se
  * rompe nada: el informe se puede cargar igual a mano o por enlace.

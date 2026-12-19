@@ -56,7 +56,7 @@ describe('racquetPatch — relleno de la ficha desde el catálogo', () => {
   })
 
   it('la identidad de la raqueta viaja dentro del análisis: no se borra', () => {
-    // Petición del autor (11/12/2026): la elegida debe seguir marcada al
+    // Lo pedí (11/12/2026): la elegida debe seguir marcada al
     // generar el informe, al recargar y al compartir el QR.
     const p = racquetPatch(ENTRY)
     expect(p.racquet).toEqual({

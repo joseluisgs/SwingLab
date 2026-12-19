@@ -35,7 +35,7 @@ describe('buildReport — métricas', () => {
   })
 
   it('los componentes solo salen en la tabla si el montaje los lleva', () => {
-    // Petición del autor (11/12/2026): sin marcar «Encordada», no puede
+    // Lo pedí (11/12/2026): sin marcar «Encordada», no puede
     // aparecer «Peso de las cuerdas 18 g» — daría a entender que esos
     // gramos ya están en el peso.
     const ids = (montaje: AnalysisInput['montaje']) =>

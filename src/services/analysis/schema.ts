@@ -6,7 +6,7 @@ import type { RacquetRef } from '@/services/racqix'
  * Esquema del análisis de raqueta — fuente única de verdad de los datos que
  * acepta el informe, sus rangos realistas y los valores por defecto.
  *
- * Tres perfiles de usuario conviven en el mismo esquema (decisión del autor):
+ * Tres perfiles de usuario conviven en el mismo esquema (decisión mía):
  *
  * - **novato** — solo rellena peso, balance y el estado de montaje; todo lo
  *   demás se resuelve con valores por defecto o estimaciones, y así se
@@ -17,7 +17,7 @@ import type { RacquetRef } from '@/services/racqix'
  *   de tienda `sw` / `tw`; nada queda estimado.
  *
  * Los por defecto son la ficha de la Yonex Ezone 100 (2025) 300 g del doc 09 §1,
- * la referencia que el autor pidió. Rangos: junior, madera antigua y custom
+ * la referencia que pedí. Rangos: junior, madera antigua y custom
  * caben; lo que no cabe es cero, negativo o absurdo.
  */
 
@@ -53,7 +53,7 @@ export interface AnalysisInput {
    * Campos rellenados al elegir una raqueta del **catálogo Racqix** (badge
    * «De serie»). Va aparte de `given`: el dato es real pero no lo tecleó
    * el usuario. Si después lo cambia a mano, sale de aquí y entra en `given`.
-   * Viaja en el QR como el resto (decisión del autor: todo es editable).
+   * Viaja en el QR como el resto (decisión mía: todo es editable).
    */
   catalog?: readonly FieldId[]
   /**
@@ -259,7 +259,7 @@ export const ANALYSIS_INITIAL: AnalysisInput = {
   v: ANALYSIS_VERSION,
   weightG: BUILD_BASE.massG,
   balanceMm: BUILD_BASE.balanceCm * 10,
-  // Datos básicos del informe (autor, 08/12/2026): peso, balance, longitud y
+  // Datos básicos del informe (08/12/2026): peso, balance, longitud y
   // tamaño de cabeza — los cuatro los sabe todo el mundo; si no, a defecto.
   lengthCm: STANDARD_LENGTH_IN * INCH_TO_CM,
   headIn2: 100,

@@ -32,7 +32,7 @@ import './styles/scrollbar.css'
 import './styles/lab.css'
 // Estilos de la comparativa A/B: UNA pieza para las dos (Análisis y
 // Experimentación), también global a propósito — misma maquetación sin
-// duplicar reglas (petición del autor, 14/12/2026).
+// duplicar reglas (lo pedí el 14/12/2026).
 import './styles/compare.css'
 
 const app = createApp(App)
@@ -48,7 +48,7 @@ useSettingsStore(pinia)
 
 app.mount('#app')
 
-// PWA instalable (decisión del autor, 18/12/2026: «sí, la quiero en su
+// PWA instalable (decidí el 18/12/2026: «sí, la quiero en su
 // móvil»): el service worker solo en producción — en dev (Vite + HMR) su
 // caché estorbaría los recargos. Sin SW la app funciona igual; solo no
 // se ofrecería la instalación.

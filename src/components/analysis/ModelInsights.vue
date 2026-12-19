@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/stores/settings'
 /**
  * «Lo que dice el modelo» — solo lo que el motor ya calcula y no se contaba:
  * el Δ de SW y de balance que aporta CADA componente del montaje sobre el
- * resto ya montado (lista 2 · A del autor).
+ * resto ya montado (lista 2 · A (mía)).
  *
  * El resto de bloques (dónde poner masa, reparto aro↔mango, sensación,
  * veredicto frente a lo típico) se han retirado: irán en la sección

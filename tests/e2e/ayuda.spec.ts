@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * H · Ayuda (18/12/2026, encargo del autor): entrada en el menú antes de
+ * H · Ayuda (18/12/2026, encargo propio): entrada en el menú antes de
  * «Acerca de», pestañas centradas —una por sección— y acordeón con lo que
  * hay y lo que se puede hacer, con la de «Mi cuenta» y todo lo que
- * ofrece. Solo español (sin traducciones, decisión del autor).
+ * ofrece. Solo español (sin traducciones, decisión mía).
  *
- * Secciones de la ayuda (decisión del autor): Personalización, Igualación,
+ * Secciones de la ayuda (decisión mía): Personalización, Igualación,
  * Análisis, Experimentación, Configuración y Mi cuenta — Aprendizaje,
  * Física, Advertencias y Acerca de se quedaron fuera por no aportar.
  */
@@ -49,7 +49,7 @@ test('H · pestañas centradas con acordeón: una por sección, uno abierto a la
 }) => {
   await page.goto('/ayuda', { waitUntil: 'domcontentloaded' })
 
-  // las6 pestañas decididas por el autor
+  // las 6 pestañas que decidí
   const pestanas = page.locator('.sl-help__tabs .sl-tab')
   await expect(pestanas).toHaveCount(6)
   await expect(pestanas.filter({ hasText: 'Mi cuenta' })).toHaveCount(1)

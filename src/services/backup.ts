@@ -6,7 +6,7 @@ import { parseMatching } from '@/services/matching/matchingStore'
 
 /**
  * Copia de seguridad: exportar e importar **todo** lo que la app guarda en
- * el navegador (petición del autor, 14/12/2026): «exporta datos de
+ * el navegador (lo pedí el 14/12/2026): «exporta datos de
  * raquetas, todos los informes de todos los lados, TODO hasta
  * configuraciones de unidades, tema, TODO».
  *
@@ -28,7 +28,7 @@ import { parseMatching } from '@/services/matching/matchingStore'
  *    guardados y últimos estados) tienen que contener JSON válido. Si algo
  *    falla, se devuelve `null` y **no se escribe una sola clave**;
  *  · **permiso antes de sobreescribir**: la vista muestra cuánto contiene
- *    el fichero y cuánto hay ahora, y solo restaura si el autor lo
+ *    el fichero y cuánto hay ahora, y solo restaura si yo lo
  *    confirma;
  *  · **sobrescribir de verdad**: se borra lo que no venga en la copia, así
  *    el navegador queda como cuando se exportó.
@@ -73,7 +73,7 @@ const JSON_LIST_KEYS: readonly string[] = [
  * fichero no es íntegro — o se estarían restaurando datos que la app no
  * va a poder leer.
  *
- * La Inversa entra también (petición del autor, 15/12/2026): su snapshot
+ * La Inversa entra también (lo pedí el 15/12/2026): su snapshot
  * se valida con el parser de `inverseStore`, que a su vez pasa el escena
  * por `decodeExperiment`.
  */
@@ -184,7 +184,7 @@ export function parseBackup(raw: string): BackupFile | null {
 /**
  * Restaura la copia: escribe sus claves, **borra las de la app que no
  * traiga** (sobrescribir de verdad) y rehace el almacén de IndexedDB.
- * Devuelve cuánto se ha escrito. Solo llamar tras el permiso del autor.
+ * Devuelve cuánto se ha escrito. Solo llamar tras el permiso explícito.
  */
 export async function restoreBackup(b: BackupFile): Promise<{ local: number; idb: number }> {
   const keep = new Set(Object.keys(b.local))

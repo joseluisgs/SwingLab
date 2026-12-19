@@ -27,7 +27,7 @@ import { EXPERIMENT_VERSION } from '@/services/experiment/schema'
 import type { RacquetEntry } from '@/services/racqix'
 
 /**
- * Personalización · pestaña **Inversa** (especificación del autor,
+ * Personalización · pestaña **Inversa** (especificación propia,
  * 15/12/2026): **parámetros objetivo → imágenes y medidas de las posibles
  * soluciones**.
  *
@@ -108,7 +108,7 @@ function readTargets(): InverseTargets {
 
 /**
  * La última búsqueda se guarda al hacerla y se recupera al volver — o tras
- * importar una copia de seguridad (petición del autor, 15/12/2026): los
+ * importar una copia de seguridad (lo pedí el 15/12/2026): los
  * informes de la Inversa tienen que sobrevivir a un recargar, igual que
  * los de la Directa.
  *
@@ -683,7 +683,7 @@ function aplicar(sol: InverseSolution): void {
 }
 
 /* el valor no conseguido se distingue solo por el color: sin subrayado
-   (petición del autor, 15/12/2026: «queda horroroso») */
+   (lo pedí el 15/12/2026: «queda horroroso») */
 .sl-inv__checkVal.is-no {
   color: var(--sl-warning, var(--sl-text-mute));
 }

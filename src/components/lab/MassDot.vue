@@ -9,7 +9,7 @@ import { computed } from 'vue'
  * Aquí bola y número viajan en el **mismo `<g>`** con una sola transformación
  * por CSS: es imposible que se despeguen y se anima en todos los navegadores.
  *
- * **El texto tiene que caber** (lo pidió el autor): «0,5 g» mide 44 unidades
+ * **El texto tiene que caber** (lo pedí): «0,5 g» mide 44 unidades
  * a 15 px y la bola tiene 38, así que la letra se salía y los extremos se
  * quedaban blanco sobre gris — invisible. Por eso el cuerpo baja solo lo
  * necesario; **la bola (r) y la familia (Ubuntu Mono) no cambian nunca**.

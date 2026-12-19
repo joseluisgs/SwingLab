@@ -13,7 +13,7 @@
   --sl-bg-soft: #ffffffe6;
 
   /* --- Texto ---
-     Tono más oscuro en el tema claro (petición del autor: «en claro todo está
+     Tono más oscuro en el tema claro (a petición mía: «en claro todo está
      demasiado claro y cuesta leer»). Contraste sobre blanco: texto 10,9 ·
      tenue 7,6 · sutil 5,2 (antes 5,6 y 3,1, el sutil no llegaba a 4,5). */
   --sl-text: #3c3c43;
@@ -61,7 +61,7 @@
   /* Estado «después» del informe de experimentación (Exp 5): naranja, para
      que lo nuevo se distinga de un vistazo. El «antes» se queda en el azul
      propio de la app («como estábamos»). Solo se usa al comparar. */
-  /* Naranja del «después»: elección del autor sobre las medidas de contraste.
+  /* Naranja del «después»: elección propia sobre las medidas de contraste.
      `#ea580c` — contraste 3,56 sobre blanco y distinción 2,80 contra el azul
      `#253c8d`, el mejor equilibrio (el `#c2410c` anterior apenas se distinguía
      del azul: 1,92). El alfa sube de 0x24 a 0x2e para que el relleno suave

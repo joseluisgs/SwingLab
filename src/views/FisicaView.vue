@@ -40,7 +40,7 @@ interface FormulaItem {
 const ITEMS: readonly FormulaItem[] = [
   {
     // Balance y su cambio por gramo: las dos caras de la misma moneda
-    // (agrupación del autor, 08/12/2026 → 12 fórmulas).
+    // (agrupación mía, 08/12/2026 → 12 fórmulas).
     id: 'balance',
     tex: String.raw`\begin{aligned}
 h &= \frac{M \cdot h_{0} + \sum_{i} m_{i}\, x_{i}}{M + \sum_{i} m_{i}} \\

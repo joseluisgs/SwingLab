@@ -36,7 +36,7 @@ import type { RacquetEntry, RacquetRef } from '@/services/racqix'
 /**
  * Comparativa A/B de experimentación — dos experimentos lado a lado.
  *
- * Réplica de la comparativa de Análisis (petición del autor, 14/12/2026:
+ * Réplica de la comparativa de Análisis (lo pedí el 14/12/2026:
  * «replicar esto en Experimentos»), con las mismas secciones que el informe
  * de un solo experimento — resumen, dónde quedan las masas, cómo se
  * comporta, diagrama, guardar y compartir, guardados — y el mismo esquema
@@ -100,7 +100,7 @@ const baseB = computed(() =>
  * Filas de «Datos de la raqueta»: la MISMA pieza que en la comparativa de
  * análisis (`useComparisonData`) — métricas, perfil del marco, balance en
  * puntos y geometría. Antes aquí solo salían las métricas y faltaba todo
- * lo demás (petición del autor, 14/12/2026).
+ * lo demás (lo pedí el 14/12/2026).
  */
 const dataRows = useComparisonData(
   () => baseA.value,
@@ -348,7 +348,7 @@ function st(c: ExperimentComparison | null, key: 'balanceCm' | 'copCm' | 'nodeCm
  *
  * Además de las magnitudes del experimento, lleva la **masa en el aro** y
  * la **clase de rigidez** de la ficha — datos que antes faltaban (petición
- * del autor, 14/12/2026).
+ * mía, 14/12/2026).
  */
 const resultRows = computed<Row[]>(() => {
   const ra = baseA.value
@@ -897,7 +897,7 @@ const diagramLegend = computed(() => ({
 /* Lo propio de la comparativa de experimentos: el resumen de cada lado y la
    lista de colocaciones. Todo lo demás —tarjetas, lados, tabla, Δ, leyenda,
    rangos y impresión— vive en `styles/compare.css`, compartido con la
-   comparativa de Análisis (petición del autor, 14/12/2026). */
+   comparativa de Análisis (lo pedí el 14/12/2026). */
 
 .sl-cmp__summary {
   margin: 0;

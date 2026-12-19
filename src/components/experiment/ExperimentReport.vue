@@ -17,7 +17,7 @@ import { formatBalance } from '@/services/physics/units'
 import { useRacquetsStore } from '@/stores/racquets'
 
 /**
- * Informe de la experimentación — las secciones que pidió el autor:
+ * Informe de la experimentación — las secciones que pedí:
  *
  *  · **qué te ha aportado** — el mismo cambio contado en palabras: qué
  *    significan las cifras para quien juega (sin repetir los números);
@@ -56,7 +56,7 @@ const hayPesos = computed(() => props.input.weights.length > 0)
 /**
  * Raqueta elegida en el catálogo: se pinta también en la cabecera del
  * informe de experimentación, para que **no desaparezca** al generar
- * (petición del autor, 11/12/2026).
+ * (lo pedí el 11/12/2026).
  */
 const racquet = computed(() => props.input.base.racquet ?? null)
 

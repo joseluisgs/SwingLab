@@ -11,7 +11,7 @@ export const UNIT_SYSTEMS = ['metric', 'imperial'] as const
 export type UnitSystem = (typeof UNIT_SYSTEMS)[number]
 
 /**
- * Cómo se muestra el balance (Configuración, decisión del autor):
+ * Cómo se muestra el balance (Configuración, decisión mía):
  *  · `distance` — solo distancia (cm en métrico, in en imperial);
  *  · `points`   — solo el sistema americano (7,2 pts HL/HH, convención TWU);
  *  · `both`     — las dos unidades juntas: «32,0 cm · 7,2 pts HL».
@@ -21,7 +21,7 @@ export type BalanceMode = (typeof BALANCE_MODES)[number]
 
 /**
  * Caducidad de los catálogos (Configuración → fuentes de datos, petición
- * del autor 13/12/2026): cada cuánto se vuelven a descargar TWU y Racqix.
+ * mío 13/12/2026): cada cuánto se vuelven a descargar TWU y Racqix.
  * Mientras no pasa, manda la copia de IndexedDB — sin red y sin consultas.
  */
 export const TTL_DAYS = [1, 7, 15, 30] as const

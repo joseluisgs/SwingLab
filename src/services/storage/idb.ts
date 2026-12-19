@@ -1,7 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb'
 
 /**
- * Acceso a IndexedDB (opción 3 · híbrida elegida por el autor, ver
+ * Acceso a IndexedDB (opción 3 · híbrida elegida, ver
  * los documentos de estudio del proyecto, privados, §12):
  *
  *  · **ajustes y avisos** (≈100 B) → siguen en `localStorage` (`storage/local.ts`);

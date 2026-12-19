@@ -17,8 +17,7 @@ import { getAuth } from 'firebase/auth'
 import { getFirebase } from './firebase'
 
 /**
- * Modelo de datos en Firestore (fase 2 del plan privado, aprobado por el
- * autor el18/12/2026): **una colección por tipo, anidadas bajo
+ * Modelo de datos en Firestore (fase 2 del plan privado, aprobado por mí el 18/12/2026): **una colección por tipo, anidadas bajo
  * `users/{uid}` y con el uid como clave — nunca el correo** (el correo
  * puede cambiar y las reglas comparan `request.auth.uid`).
  *

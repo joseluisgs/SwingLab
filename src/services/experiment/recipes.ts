@@ -3,8 +3,7 @@ import { lateralRAt } from './compute'
 /**
  * Recetas de la pestaña «consejos», en números y no en prosa.
  *
- * El texto de `experiment.advice.*` sigue mandando (es el que revisó el
- * autor), pero ahí no hay con qué dibujar ni con qué aplicar: «2 g a las 3 y
+ * El texto de `experiment.advice.*` sigue mandando (es el que yo revisé), pero ahí no hay con qué dibujar ni con qué aplicar: «2 g a las 3 y
  * 2 g a las 9» es una frase, no una colocación. Aquí cada receta se define
  * como lo que es — una masa en una posición — para poder pintar la mini
  * raqueta y para poder **aplicarla** de verdad al experimento.

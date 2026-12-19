@@ -38,7 +38,7 @@ import { marcarConexion, marcarConfirmado, marcarPendiente, marcarSincronizado }
 export { borrarItem } from './store'
 
 /**
- * Motor de sincronización (fase 4) — **REGLA DEL AUTOR (18/12/2026):
+ * Motor de sincronización (fase 4) — **REGLA (18/12/2026):
  * NO se pierde NADA de lo local**:
  *
  * 1. Por artículo manda el `updatedAt` más nuevo: lo local solo se

@@ -16,7 +16,7 @@ import type { ExperimentInput } from './schema'
  * Todo viaja por el mismo codec que el QR: si el contenido está roto o es
  * de otra versión, se ignora en silencio en vez de pintar un experimento
  * inventado. Al recargar, **cada peso vuelve donde y como lo puso el usuario**
- * (autor, 08/12/2026).
+ * (08/12/2026).
  */
 
 /** Clave del último experimento visto. */

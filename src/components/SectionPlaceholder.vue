@@ -10,7 +10,7 @@ import type { SectionId } from '@/types/sections'
  *
  * Se pinta siempre `.text`. «Igualación» **conserva** sus tolerancias con
  * unidades en `sections.igualacion.textMetric` / `.textImperial` (±1 g ↔
- * ±0,04 oz), pero hoy no se muestran porque el texto del autor no las incluye:
+ * ±0,04 oz), pero hoy no se muestran porque mi texto no las incluye:
  * están guardadas para cuando la página vuelva a necesitarlas. Si se vuelven a
  * usar, hay que recuperar aquí la rama por `settings.units` y las aserciones
  * de `/igualacion` que había en `tests/e2e/units.spec.ts`.

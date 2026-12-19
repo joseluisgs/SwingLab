@@ -78,7 +78,7 @@ export const useRacquetsStore = defineStore('racquets', () => {
   /**
    * Paso que se está ejecutando en la actualización (`racqix` → `twu` →
    * `fusion`): la pantalla de fuentes lo pinta mientras dura, para que se
-   * vea que algo se está descargando (petición del autor, 13/12/2026).
+   * vea que algo se está descargando (lo pedí el 13/12/2026).
    */
   const paso = ref<'racqix' | 'twu' | 'fusion' | null>(null)
   /** Si ya se intentó leer la caché en este store (una sola vez). */

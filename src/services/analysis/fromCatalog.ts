@@ -5,7 +5,7 @@ import { racquetRefOf, type RacquetEntry } from '@/services/racqix'
 /**
  * Rellena la ficha del formulario al elegir una raqueta del catálogo Racqix.
  *
- * Reglas (decisiones del autor, 11/12/2026):
+ * Reglas (lo decidí el 11/12/2026):
  *
  *  · **solo lo que el catálogo trae**: lo ausente no se inventa (longitud,
  *    puño y componentes siguen por defecto con su badge);
