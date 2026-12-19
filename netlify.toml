@@ -7,6 +7,14 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Firebase web config: no es secreto (va en el bundle del cliente por
+  # diseño; lo protegen Authorized domains y las reglas de Firestore).
+  # El escáner de secretos de Netlify ve el valor de VITE_FB_PROJECT_ID
+  # ("swinglabtennis") en los archivos del repo — aparece en el dominio
+  # swinglabtennis.netlify.app de index.html, robots.txt y sitemap — y
+  # tumba el build. Se omiten SOLO estas cuatro claves; el escáner sigue
+  # vigilando el resto.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_FB_API_KEY,VITE_FB_APP_ID,VITE_FB_AUTH_DOMAIN,VITE_FB_PROJECT_ID"
 
 # API Racqix en MISMO ORIGEN (evita el CORS: el navegador solo habla con
 # Netlify). Ver docs/ESTUDIO-VIABILIDAD-RACQIX.md — decisión A.
