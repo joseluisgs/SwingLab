@@ -68,7 +68,7 @@ import { racquetRefOf, type RacquetEntry, type RacquetRef } from '@/services/rac
  *      marca·modelo y peso/balance/SW (+TW en pro), check de exclusión que
  *      recalcula al vuelo y «restaurar todas»;
  *  2 · **objetivo** — tres modos (`auto` por defecto · referencia · manual),
- *      tolerancias con presets y ajuste fino, paso de gramos y modo pro;
+ *      tolerancias escritas a mano, paso de gramos y modo pro;
  *  3 · **techos** — cuatro topes configurables; el motor avisa al superarlos;
  *  4 · **resultado** — ley de mínimos (W*), cuello de botella, avisos y hasta
  *      tres planes con lo que añade y lo que queda en cada raqueta.
@@ -121,21 +121,12 @@ const ZONES: readonly MatchZone['id'][] = ['handle', 'throat', 'wide', 'shoulder
 const IGUALACION: readonly SavedConfig['igualacion'][] = ['exacta', 'tolerancia']
 /** Los tres modos de objetivo (doc 23 §2, FR-3). */
 const TARGET_MODES = ['auto', 'reference', 'manual'] as const
-/** Los presets de tolerancia (doc 23 §4, FR-4). */
-const PRESET_IDS = ['beginner', 'advanced', 'pro'] as const
 
 /* ------------------------------- estado ------------------------------- */
 
 const saved: MatchingSaved | null = readMatching()
 
 const racquets = ref<SavedRacquet[]>(saved?.racquets ?? [])
-
-/** Presets de tolerancia (doc 23 §4): el peso va exacto en avanzado y pro. */
-const PRESETS = {
-  beginner: { tolWeightG: 10, tolBalanceMm: 10, tolSw: 8, tolTw: 4 },
-  advanced: { tolWeightG: 0, tolBalanceMm: 6, tolSw: 5, tolTw: 3 },
-  pro: { tolWeightG: 0, tolBalanceMm: 4, tolSw: 3, tolTw: 2 },
-} as const
 
 const cfg = reactive<SavedConfig>(saved?.config ?? defaultConfig())
 
@@ -427,35 +418,11 @@ function clearAll(): void {
 
 /* -------------------------- objetivo y tolerancias --------------------- */
 
-function applyPreset(id: NonNullable<SavedConfig['preset']>): void {
-  cfg.preset = id
-  const p = PRESETS[id]
-  cfg.tolWeightG = p.tolWeightG
-  cfg.tolBalanceMm = p.tolBalanceMm
-  cfg.tolSw = p.tolSw
-  cfg.tolTw = p.tolTw
-}
-
-/** Al tocar un número a mano el preset pasa a «ajuste fino». */
-function onTolEdit(): void {
-  cfg.preset = null
-}
-
 /** Vetar o liberar una zona del reparto (interruptor por set, T2). */
 function toggleZone(id: MatchZone['id']): void {
   const i = cfg.bannedZones.indexOf(id)
   if (i >= 0) cfg.bannedZones.splice(i, 1)
   else cfg.bannedZones.push(id)
-}
-
-/** Tooltip de un preset: las cuatro tolerancias que aplica, con números. */
-function presetTip(id: NonNullable<SavedConfig['preset']>): string {
-  const p = PRESETS[id]
-  const sep = ' · '
-  return (
-    t('sections.igualacion.flow.tip.preset') +
-    `±${p.tolWeightG} g${sep}±${p.tolBalanceMm} mm${sep}±${p.tolSw} SW${sep}±${p.tolTw} TW`
-  )
 }
 
 const target = computed<MatchingTarget | undefined>(() => {
@@ -1619,20 +1586,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 
       <div class="sl-mch__block">
         <p class="sl-mch__label">{{ t('sections.igualacion.flow.tol.title') }}</p>
-        <div class="sl-mch__seg" role="group">
-          <button
-            v-for="p in PRESET_IDS"
-            :key="p"
-            class="sl-mch__segBtn"
-            :class="{ 'sl-mch__segBtn--on': cfg.preset === p }"
-            type="button"
-            :aria-pressed="cfg.preset === p"
-            :title="presetTip(p)"
-            @click="applyPreset(p)"
-          >
-            {{ t(`sections.igualacion.flow.preset.${p}`) }}
-          </button>
-        </div>
 
         <div class="sl-mch__grid">
           <label class="sl-mch__field">
@@ -1646,7 +1599,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               max="20"
               step="0.5"
               :title="t('sections.igualacion.flow.tip.tol.weight')"
-              @input="onTolEdit"
             />
           </label>
           <label class="sl-mch__field">
@@ -1660,7 +1612,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               max="50"
               step="1"
               :title="t('sections.igualacion.flow.tip.tol.balance')"
-              @input="onTolEdit"
             />
           </label>
           <label class="sl-mch__field">
@@ -1674,7 +1625,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               max="50"
               step="0.5"
               :title="t('sections.igualacion.flow.tip.tol.sw')"
-              @input="onTolEdit"
             />
           </label>
           <label v-if="cfg.pro" class="sl-mch__field">
@@ -1688,7 +1638,6 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               max="50"
               step="0.5"
               :title="t('sections.igualacion.flow.tip.tol.tw')"
-              @input="onTolEdit"
             />
           </label>
         </div>

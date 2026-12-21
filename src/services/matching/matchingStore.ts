@@ -56,8 +56,6 @@ export interface SavedConfig {
   manualBalanceCm: number | null
   manualSw: number | null
   manualTw: number | null
-  /** Nivel del preset de tolerancia, o `null` si se ha tocado a mano. */
-  preset: 'beginner' | 'advanced' | 'pro' | null
   /**
    * Igualación: `exacta` (todas llegan al objetivo y el peso común puede
    * subir) o `tolerancia` (manda la caja del usuario y el peso queda en el
@@ -102,7 +100,6 @@ export function defaultConfig(): SavedConfig {
     manualBalanceCm: null,
     manualSw: null,
     manualTw: null,
-    preset: 'advanced',
     igualacion: 'exacta',
     tolWeightG: 0,
     tolBalanceMm: 6,
@@ -248,14 +245,6 @@ export function parseMatching(raw: string): MatchingSaved | null {
   if (!isStr(c.referenceId)) return null
   if (!isNullableNum(c.manualBalanceCm) || !isNullableNum(c.manualSw)) return null
   if (!isNullableNum(c.manualTw)) return null
-  if (
-    c.preset !== null &&
-    c.preset !== 'beginner' &&
-    c.preset !== 'advanced' &&
-    c.preset !== 'pro'
-  ) {
-    return null
-  }
   // ausente en snapshots antiguos = el valor por defecto (exacta)
   const igualacion: unknown = c.igualacion ?? 'exacta'
   if (igualacion !== 'exacta' && igualacion !== 'tolerancia') return null
@@ -279,12 +268,18 @@ export function parseMatching(raw: string): MatchingSaved | null {
     return r
   })
 
+  // `preset` (los perfiles de tolerancia) ya no existe: los snapshots
+  // viejos lo traen y aquí se descarta, sin tirar el lote entero por una
+  // clave de más.
+  const sinPreset: Record<string, unknown> = { ...c }
+  delete sinPreset.preset
+
   return {
     at: data.at,
     racquets,
     ...(edits ? { edits } : {}),
     config: {
-      ...(c as unknown as SavedConfig),
+      ...(sinPreset as unknown as SavedConfig),
       mode,
       igualacion: igualacion as SavedConfig['igualacion'],
       bannedZones: (c.bannedZones as MatchZone['id'][] | undefined) ?? [],

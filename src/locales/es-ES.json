@@ -289,11 +289,6 @@
           "swName": "el swingweight",
           "noNet": "Sin red de seguridad: {campos} en 0 y, si algún caso justo no da plan, no habrá solución. Prueba con ±6 mm de balance y ±3 de SW."
         },
-        "preset": {
-          "beginner": "Principiante",
-          "advanced": "Avanzado",
-          "pro": "Pro"
-        },
         "equal": {
           "title": "Igualación",
           "exacta": "Exacta",
@@ -324,7 +319,6 @@
             "reference": "Toma el balance y el swingweight de la raqueta que elijas del lote.",
             "manual": "Fijas tú el balance y el swingweight que quieres alcanzar; el peso común se sigue calculando solo."
           },
-          "preset": "Tolerancias de este preset: ",
           "equal": {
             "exacta": "Todas las raquetas terminan en el objetivo. El peso común puede subir por encima de la más pesada; las tolerancias de arriba solo valen de recurso si la igualación exacta no es posible.",
             "tolerancia": "Aprovecha el margen que fijes arriba: el peso común queda en el mínimo posible y cada raqueta se acerca al objetivo lo que su masa permite."

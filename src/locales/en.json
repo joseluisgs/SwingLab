@@ -288,11 +288,6 @@
           "swName": "the swingweight",
           "noNet": "No safety net: {campos} at 0 and, if a tight case does not work out, there will be no plan. Try ±6 mm of balance and ±3 of SW."
         },
-        "preset": {
-          "beginner": "Beginner",
-          "advanced": "Advanced",
-          "pro": "Pro"
-        },
         "equal": {
           "title": "Equalisation",
           "exacta": "Exact",
@@ -323,7 +318,6 @@
             "reference": "Takes the balance and swingweight of the racquet you pick from the lot.",
             "manual": "You set the balance and swingweight to reach; the common weight is still worked out on its own."
           },
-          "preset": "Tolerances of this preset: ",
           "equal": {
             "exacta": "Every racquet ends on the target. The common weight may rise above the heaviest; the tolerances above only act as a fallback when exact equalisation is not possible.",
             "tolerancia": "Uses the margin you set above: the common weight stays at the minimum and each racquet gets as close to the target as its mass allows."
