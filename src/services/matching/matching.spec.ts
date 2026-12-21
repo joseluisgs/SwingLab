@@ -89,7 +89,9 @@ describe('matching · viabilidad y ley de mínimos', () => {
     expect(r.plans.length).toBeGreaterThan(0)
     for (const p of r.plans) {
       for (const rp of p.perRacquet) {
-        expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThan(0.1)
+        expect(Math.abs(rp.after.balanceCm - (r.target.balanceCm as number))).toBeLessThan(
+          0.1 + 1e-9,
+        )
         expect(Math.abs(rp.after.sw - (r.target.sw as number))).toBeLessThan(1)
       }
     }

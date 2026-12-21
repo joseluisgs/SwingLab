@@ -979,6 +979,140 @@ function envolvente(pts: readonly Punto[]): Punto[] {
   return [...baja, ...alta]
 }
 
+/* --------------------- F3 · polígonos alcanzables ---------------------- */
+
+/**
+ * Expande una envolvente por la caja de tolerancia (±tb en balance, ±ts
+ * en SW): Minkowski con las cuatro esquinas. El resultado es el conjunto
+ * de centros tales que alguna masa de esa raqueta cae dentro de la caja.
+ */
+function expandir(h: readonly Punto[], tb: number, ts: number): Punto[] {
+  const esquinas: Punto[] = [
+    { b: -tb, sw: -ts },
+    { b: tb, sw: -ts },
+    { b: tb, sw: ts },
+    { b: -tb, sw: ts },
+  ]
+  const todos: Punto[] = []
+  for (const p of h) {
+    for (const c of esquinas) todos.push({ b: p.b + c.b, sw: p.sw + c.sw })
+  }
+  const he = envolvente(todos)
+  return he.length > 0 ? he : todos
+}
+
+/** Recorta un polígono convexo por el semiplano `n·p ≤ d`. */
+function recortarPor(poly: readonly Punto[], nx: number, ny: number, d: number): Punto[] {
+  const out: Punto[] = []
+  const f = (p: Punto): number => nx * p.b + ny * p.sw - d
+  for (let i = 0; i < poly.length; i += 1) {
+    const a = poly[i] as Punto
+    const b = poly[(i + 1) % poly.length] as Punto
+    const fa = f(a)
+    const fb = f(b)
+    if (fa <= 0) out.push(a)
+    if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) {
+      const t = fa / (fa - fb)
+      out.push({ b: a.b + t * (b.b - a.b), sw: a.sw + t * (b.sw - a.sw) })
+    }
+  }
+  return out
+}
+
+/**
+ * Intersección de dos polígonos convexos (recorte mutuo por los bordes
+ * del segundo; la orientación de cada normal la da el centroide). Los
+ * dos polígonos vienen de `expandir`, así que siempre tienen ≥4 puntos.
+ */
+function intersectar(a: readonly Punto[], b: readonly Punto[]): Punto[] {
+  if (a.length === 0 || b.length === 0 || b.length < 2) return a.length === 0 ? [] : [...a]
+  let cx = 0
+  let cy = 0
+  for (const p of b) {
+    cx += p.b
+    cy += p.sw
+  }
+  cx /= b.length
+  cy /= b.length
+  let poly = [...a]
+  for (let i = 0; i < b.length && poly.length > 0; i += 1) {
+    const p1 = b[i] as Punto
+    const p2 = b[(i + 1) % b.length] as Punto
+    let nx = -(p2.sw - p1.sw)
+    let ny = p2.b - p1.b
+    // la normal hacia fuera apunta al lado contrario del centroide
+    if (nx * (cx - p1.b) + ny * (cy - p1.sw) > 0) {
+      nx = -nx
+      ny = -ny
+    }
+    poly = recortarPor(poly, nx, ny, nx * p1.b + ny * p1.sw)
+  }
+  return poly
+}
+
+/**
+ * F3 · un objetivo que TODAS alcanzan con ese peso común: la
+ * intersección de las envolventes expandidas por la caja — el mismo
+ * cálculo que el certificado, pero para todas las raquetas a la vez.
+ *
+ * Los ejes que el usuario fijó (objetivo manual o de referencia) se
+ * respetan: la intersección se recorta a su banda (± la tolerancia
+ * pedida) y al final se fijan a lo pedido — si ni siquiera la banda
+ * cabe, no hay objetivo con ese peso. Los ejes automáticos son libres:
+ * ahí está la ventaja de F3, que la rejilla no miraba más allá de su
+ * recorrido.
+ */
+function objetivoEnPoligonos(
+  racquets: readonly LotRacquet[],
+  wStar: number,
+  box: MatchingTolerance,
+  banned: readonly MatchZone['id'][],
+  fijos: { balanceCm?: number; sw?: number },
+  pedidas: MatchingTolerance,
+): FullTarget | null {
+  const zonas = MATCH_ZONES.filter((z) => !banned.includes(z.id))
+  if (zonas.length === 0) return null
+  let inter: Punto[] | null = null
+  for (const rq of racquets) {
+    const mass = wStar - rq.weightG
+    if (mass < -EPS) return null
+    const pts = puntosAlcance(rq, mass, zonas)
+    const h = envolvente(pts)
+    const exp = expandir(h.length > 0 ? h : pts, box.balanceCm, box.sw)
+    inter = inter === null ? exp : intersectar(inter, exp)
+    if (inter.length === 0) return null
+  }
+  if (!inter || inter.length === 0) return null
+  // banda de lo que el usuario pidió en ese eje (si lo pidió)
+  let poly = inter
+  const banda = (eje: 'b' | 'sw', fijo: number, tol: number): boolean => {
+    const half = Math.max(tol, 1e-6)
+    const nx = eje === 'b' ? 1 : 0
+    const ny = eje === 'b' ? 0 : 1
+    poly = recortarPor(poly, nx, ny, fijo + half)
+    if (poly.length === 0) return false
+    poly = recortarPor(poly, -nx, -ny, -(fijo - half))
+    return poly.length > 0
+  }
+  if (fijos.balanceCm !== undefined && !banda('b', fijos.balanceCm, pedidas.balanceCm)) {
+    return null
+  }
+  if (fijos.sw !== undefined && !banda('sw', fijos.sw, pedidas.sw)) return null
+  // el centroide de una intersección convexa es un punto interior;
+  // los ejes fijos se quedan exactamente donde los pidió el usuario
+  let b = 0
+  let s = 0
+  for (const p of poly) {
+    b += p.b
+    s += p.sw
+  }
+  const r6 = (x: number): number => Math.round(x * 1e6) / 1e6
+  return {
+    balanceCm: fijos.balanceCm !== undefined ? fijos.balanceCm : r6(b / poly.length),
+    sw: fijos.sw !== undefined ? fijos.sw : r6(s / poly.length),
+  }
+}
+
 /** ¿Toca la envolvente la caja? (ejes de separación: 2 + los bordes). */
 function envolventeTocaCaja(
   h: readonly Punto[],
@@ -1663,6 +1797,26 @@ export function solveMatching(
     found = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned)
   }
   if (!found) return empty('no-target')
+
+  // F3 · primera vuelta por polígonos: si la geometría encuentra un
+  // objetivo alcanzable con poco peso, se prueba ANTES que la rejilla
+  // (que sigue detrás como respaldo). Sin modo pro: el polígono vive
+  // solo en balance-SW y el twistweight lo cubre la rejilla.
+  if (!pro) {
+    const maxW = Math.max(...racquets.map((r) => r.weightG))
+    const pasoW = step > 0 ? step : 0.5
+    const topeW = maxW + WALK_EXTRA_G + pasoW
+    const fijos = { balanceCm: opts.target?.balanceCm, sw: opts.target?.sw }
+    for (let w = maxW; w <= topeW + EPS; w += pasoW) {
+      const t = objetivoEnPoligonos(racquets, w, box, banned, fijos, tol)
+      if (!t) continue
+      const ev2 = evaluate(racquets, t, box, pro, eff, tolW, banned)
+      if (ev2.feasible) {
+        found.candidatos.unshift({ target: t, eval: ev2, dist: 0 })
+        break
+      }
+    }
+  }
 
   // Verificación del plan: se acepta lo que cumpla la caja MÁS ANCHA de
   // las dos (la de igualación y la del usuario). Si el usuario admite más
