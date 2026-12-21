@@ -213,6 +213,21 @@ describe('matching · zonas vetadas (T2)', () => {
     const sinVeto = solveMatching([A, B], opts({ target: { balanceCm: 31, sw: 300 } }))
     expect(sinVeto.feasible).toBe(true)
   })
+
+  it('cuando no hay plan, explica por qué con números (F2)', () => {
+    const r = solveMatching(
+      [A, B],
+      opts({ target: { balanceCm: 31, sw: 300 }, bannedZones: ['handle'] }),
+    )
+    expect(r.feasible).toBe(false)
+    const m = r.motivo
+    expect(m).toBeTruthy()
+    if (!m) return
+    // el rango que la raqueta alcanza no toca el que pide la caja
+    const solape = Math.min(m.alcanzable[1], m.pedido[1]) - Math.max(m.alcanzable[0], m.pedido[0])
+    expect(solape).toBeLessThan(0)
+    expect(['balance', 'sw', 'tw']).toContain(m.eje)
+  })
 })
 
 describe('matching · masa fija (T4)', () => {
@@ -567,5 +582,23 @@ describe('matching · el lote del encordador (21/12/2026)', () => {
       expect(r.feasible).toBe(true)
       expect(r.plans.length).toBeGreaterThan(0)
     }
+  })
+
+  it('avisa cuando el plan sube demasiada masa en una raqueta (F2)', () => {
+    // el encordador viendo +14,4 g preguntó si eso era una igualación
+    // ideal: con la garganta vetada y el objetivo bajado, la masa se
+    // dispara — el motor lo avisa (umbral: 10 g)
+    const r = solveMatching(lote, {
+      tolerance: tol,
+      stepG: 0.1,
+      igualacion: 'exacta',
+      target: { balanceCm: 31.9 },
+      bannedZones: ['throat'],
+      reparto: 'live',
+    })
+    expect(r.feasible).toBe(true)
+    const aviso = r.warnings.find((w) => w.code === 'massHigh')
+    expect(aviso).toBeTruthy()
+    expect(aviso?.value ?? 0).toBeGreaterThan(10)
   })
 })

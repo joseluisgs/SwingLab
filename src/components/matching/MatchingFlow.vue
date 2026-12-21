@@ -853,6 +853,26 @@ const reasonKey = computed(() => {
   return key
 })
 
+/**
+ * Explicación con números del fallo (F2): qué rango puede alcanzar la
+ * raqueta en el eje que se queda fuera y qué pide la caja — el motor da
+ * los números, aquí se traducen y se pintan.
+ */
+const motivoTexto = computed(() => {
+  const m = result.value?.motivo
+  if (!m) return ''
+  const dec = m.eje === 'balance' ? 2 : 1
+  const corto = m.eje === 'balance' ? 'balanceShort' : m.eje === 'sw' ? 'swShort' : 'twShort'
+  return t('sections.igualacion.flow.reason.motivo', {
+    racquet: nameById.value.get(m.racquetId) ?? m.racquetId,
+    eje: t(`sections.igualacion.flow.lot.${corto}`),
+    a: fmt(m.alcanzable[0], dec),
+    b: fmt(m.alcanzable[1], dec),
+    c: fmt(m.pedido[0], dec),
+    d: fmt(m.pedido[1], dec),
+  })
+})
+
 const zoneKey = (zone: string): string => `sections.igualacion.flow.zone.${zone}`
 
 const metricKey = (metric: string): string => `sections.igualacion.flow.metric.${metric}`
@@ -892,7 +912,11 @@ function deltasOf(rp: RacquetPlan): Delta[] {
     t('sections.igualacion.flow.lot.weightShort'),
     rp.after.weightG,
     res.weightTargetG,
-    cfg.tolWeightG,
+    // la misma regla que el motor: el peso común admite ±paso/2 aunque
+    // el usuario pida 0 (los dos acaban en el mismo múltiplo; `push`
+    // divide entre dos por la regla «entre raquetas») — antes, con 0,
+    // un plan perfecto salía con aspa (21/12/2026)
+    Math.max(cfg.tolWeightG, cfg.stepG),
     ' g',
   )
   push(
@@ -1873,6 +1897,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 
       <template v-else-if="!result.feasible">
         <p class="sl-mch__empty">{{ t(reasonKey, { campos: camposCero }) }}</p>
+        <p v-if="motivoTexto" class="sl-mch__small">{{ motivoTexto }}</p>
       </template>
 
       <template v-else>

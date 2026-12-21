@@ -268,7 +268,7 @@ export interface MatchingPlan {
 
 /** Aviso del plan (techos configurables, datos que faltan…). */
 export interface MatchingWarning {
-  code: 'limit.weight' | 'limit.balance' | 'limit.sw' | 'limit.tw' | 'missing-tw'
+  code: 'limit.weight' | 'limit.balance' | 'limit.sw' | 'limit.tw' | 'missing-tw' | 'massHigh'
   racquetId?: string
   value?: number
   limit?: number
@@ -283,6 +283,23 @@ export type MatchingFailReason =
   /** Con las zonas vetadas no hay reparto admisible. */
   | 'banned'
 
+/**
+ * Explicación numérica de por qué no hay plan (F2, 21/12/2026): qué
+ * raqueta no llega, en qué eje, qué rango puede alcanzar con ese peso y
+ * qué pide la caja. La vista lo traduce al idioma activo — el motor no
+ * inventa textos.
+ */
+export interface Motivo {
+  /** Raqueta que no alcanza la caja. */
+  racquetId: string
+  /** Eje que se queda fuera. */
+  eje: 'balance' | 'sw' | 'tw'
+  /** Rango que la raqueta PUEDE alcanzar con ese peso. */
+  alcanzable: [number, number]
+  /** Rango que pide la caja de verificación. */
+  pedido: [number, number]
+}
+
 /** Cuello de botella: qué raqueta y qué métrica impone el peso mínimo. */
 export interface Bottleneck {
   racquetId: string
@@ -292,6 +309,8 @@ export interface Bottleneck {
 export interface MatchingResult {
   feasible: boolean
   reason?: MatchingFailReason
+  /** Si no hay plan, la explicación con números (F2): la traduce la vista. */
+  motivo?: Motivo
   /** Objetivo elegido dentro de la caja (el mejor de la rejilla). */
   target: MatchingTarget
   /** Peso al que hay que subir el lote (ley de mínimos). */
@@ -322,6 +341,13 @@ const MAX_INTENTOS = 150
  * banco — y el veto sigue diciendo la verdad.
  */
 const WALK_EXTRA_G = 20
+/**
+ * Aviso de masa alta (21/12/2026): más de 10 g en una raqueta no es un
+ * montaje normal (el encordador, viendo +14,4 g, preguntó si eso era una
+ * igualación ideal). Se avisa para relajar el veto o el objetivo antes de
+ * aplicar tanto plomo — se avisa, no se prohíbe: el técnico decide.
+ */
+const MASS_HIGH_G = 10
 
 /* ----------------------------- álgebra chica ---------------------------- */
 
@@ -939,6 +965,15 @@ function envolventeTocaCaja(
  * misma aritmética que un técnico hace a mano para decir «con esto no
  * llega», y el cimiento de los mensajes de «por qué» (F2).
  */
+/** Puntos «toda la masa en una zona»: el (balance, SW) alcanzable. */
+function puntosAlcance(rq: LotRacquet, mass: number, zonas: readonly MatchZone[]): Punto[] {
+  const w = rq.weightG + mass
+  return zonas.map((z) => ({
+    b: (rq.weightG * rq.balanceCm + mass * z.xCm) / w,
+    sw: rq.sw + deltaSw(mass, z.xCm),
+  }))
+}
+
 function hayAlcance(
   rq: LotRacquet,
   target: FullTarget,
@@ -960,16 +995,91 @@ function hayAlcance(
   const kMax = Math.floor((dW + tolW) / step + EPS)
   if (kMax - kMin > 40) return true // banda ancha: no compensa certificar
   for (let k = Math.max(0, kMin); k <= kMax; k += 1) {
-    const mass = k * step
-    const w = rq.weightG + mass
-    const pts = zonas.map((z) => ({
-      b: (rq.weightG * rq.balanceCm + mass * z.xCm) / w,
-      sw: rq.sw + deltaSw(mass, z.xCm),
-    }))
+    const pts = puntosAlcance(rq, k * step, zonas)
     const h = envolvente(pts)
     if (envolventeTocaCaja(h.length > 0 ? h : pts, lo, hi, slo, shi)) return true
   }
   return false
+}
+
+/**
+ * La explicación con números del fallo (F2): con el peso que se estaba
+ * usando, qué rango puede alcanzar la raqueta en cada eje y qué pide la
+ * caja. `null` = todos los ejes se solapan (entonces el problema no es el
+ * alcance, es el reparto redondeado).
+ */
+function motivoDe(
+  rq: LotRacquet,
+  target: FullTarget,
+  verif: MatchingTolerance,
+  wStar: number,
+  step: number,
+  pro: boolean,
+  banned: readonly MatchZone['id'][],
+): Motivo | null {
+  const zonas = MATCH_ZONES.filter((z) => !banned.includes(z.id))
+  if (zonas.length === 0) return null
+  const dW = wStar - rq.weightG
+  const mass = step > 0 ? Math.round(dW / step) * step : Math.max(0, dW)
+  if (mass < -EPS) return null
+  // el recorrido completo: con hasta WALK_EXTRA_G de masa (el mismo techo
+  // que la caminata) — así se ve de una vez todo lo que ese eje puede dar
+  const masas = new Set<number>([
+    0,
+    WALK_EXTRA_G / 4,
+    WALK_EXTRA_G / 2,
+    (3 * WALK_EXTRA_G) / 4,
+    WALK_EXTRA_G,
+    Math.max(0, mass),
+  ])
+  const bal: [number, number] = [Infinity, -Infinity]
+  const swR: [number, number] = [Infinity, -Infinity]
+  const tw0 = pro && rq.tw !== undefined ? rq.tw : null
+  const twR: [number, number] | null = tw0 !== null ? [Infinity, -Infinity] : null
+  for (const m of masas) {
+    const pts = puntosAlcance(rq, m, zonas)
+    for (const p of pts) {
+      if (p.b < bal[0]) bal[0] = p.b
+      if (p.b > bal[1]) bal[1] = p.b
+      if (p.sw < swR[0]) swR[0] = p.sw
+      if (p.sw > swR[1]) swR[1] = p.sw
+    }
+    if (twR && tw0 !== null) {
+      for (const z of zonas) {
+        const v = tw0 + deltaTw(m, lateralRAt(z.xCm))
+        if (v < twR[0]) twR[0] = v
+        if (v > twR[1]) twR[1] = v
+      }
+    }
+  }
+  const solape = (a: [number, number], b: [number, number]): number =>
+    Math.min(a[1], b[1]) - Math.max(a[0], b[0])
+  const cajaBal: [number, number] = [
+    target.balanceCm - verif.balanceCm,
+    target.balanceCm + verif.balanceCm,
+  ]
+  const cajaSw: [number, number] = [target.sw - verif.sw, target.sw + verif.sw]
+  const sb = solape(bal, cajaBal)
+  const ss = solape(swR, cajaSw)
+  let st = Infinity
+  let cajaTw: [number, number] | null = null
+  if (twR && target.tw !== undefined) {
+    cajaTw = [target.tw - (verif.tw ?? 0), target.tw + (verif.tw ?? 0)]
+    st = solape(twR, cajaTw)
+  }
+  // el eje que no llega; si son varios, el que menos se solapa
+  const opciones: [Motivo['eje'], number, [number, number], [number, number]][] = [
+    ['balance', sb, bal, cajaBal],
+    ['sw', ss, swR, cajaSw],
+  ]
+  if (twR && cajaTw) opciones.push(['tw', st, twR, cajaTw])
+  let mejor: [Motivo['eje'], number, [number, number], [number, number]] | null = null
+  for (const op of opciones) {
+    if (op[1] >= 0) continue
+    if (!mejor || op[1] < mejor[1]) mejor = op
+  }
+  if (!mejor) return null
+  return { racquetId: rq.id, eje: mejor[0], alcanzable: mejor[2], pedido: mejor[3] }
 }
 
 /* ------------------------ reparto: pools por raqueta ------------------- */
@@ -983,8 +1093,8 @@ interface Candidate {
 /**
  * Pools de candidatos (uno por raqueta) para un objetivo y un peso común
  * concretos: vértices redondeados al paso y verificados con el motor de la
- * app. `null` = alguna raqueta no tiene reparto admisible — es el fallo
- * `snap` que antes se quedaba sin plan.
+ * app. Si alguna raqueta no tiene reparto admisible, devuelve la
+ * explicación con números (F2) en vez de un `null` mudo.
  */
 function poolsOf(
   racquets: readonly LotRacquet[],
@@ -997,16 +1107,18 @@ function poolsOf(
   tolW: number,
   step: number,
   verif: MatchingTolerance,
-): Candidate[][] | null {
+): { pools: Candidate[][] } | { motivo: Motivo | null } {
   const pools: Candidate[][] = []
   for (let i = 0; i < racquets.length; i += 1) {
     const rq = racquets[i] as LotRacquet
     const dW = wStar - rq.weightG
-    if (dW < -EPS) return null
+    if (dW < -EPS) return { motivo: null }
     // certificado cerrado: si ni la envolvente alcanzable toca la caja,
     // no hay reparto para esta raqueta y no hace falta enumerar vértices
     const bans = rq.banned && rq.banned.length > 0 ? [...banned, ...rq.banned] : banned
-    if (!hayAlcance(rq, target, verif, dW, step, tolW, bans)) return null
+    if (!hayAlcance(rq, target, verif, dW, step, tolW, bans)) {
+      return { motivo: motivoDe(rq, target, verif, wStar, step, pro, bans) }
+    }
     const raws = solutionsOf(rq, target, box, pro, eff, dW, tolW, banned)
     const seen = new Set<string>()
     const pool: Candidate[] = []
@@ -1022,7 +1134,11 @@ function poolsOf(
       })
       pool.push({ vec, adds })
     }
-    if (pool.length === 0) return null
+    if (pool.length === 0) {
+      // o la envolvente no toca la caja estrecha del enum, o el borde no
+      // admite el redondeo: en ambos casos, con números si se puede
+      return { motivo: motivoDe(rq, target, verif, wStar, step, pro, bans) }
+    }
 
     // variante «parejo»: media de los candidatos (convexidad: sigue válida)
     if (pool.length >= 2) {
@@ -1044,7 +1160,7 @@ function poolsOf(
     }
     pools.push(pool)
   }
-  return pools
+  return { pools }
 }
 
 /* ------------------------ objetivo: rejilla + refino -------------------- */
@@ -1491,10 +1607,14 @@ export function solveMatching(
    * plan que sale es el de mínima masa que SÍ es construible.
    */
   type Intento = { c: Candidato; w: number; dist: number }
-  /** Prueba los candidatos dados, del menor peso al mayor, hasta cuadrar. */
+  type Ronda = { it: Intento; pools: Candidate[][] }
+  /**
+   * Prueba los candidatos dados, del menor peso al mayor, hasta cuadrar.
+   * Si nada cuadra, devuelve la mejor explicación con números que salió.
+   */
   const probar = (
     candidatos: readonly Candidato[],
-  ): { it: Intento; pools: Candidate[][] } | null => {
+  ): { ronda: Ronda | null; motivo: Motivo | null } => {
     const intentos: Intento[] = []
     for (const c of candidatos) {
       // hasta la capacidad de la ventana: fuera de ella no llegan todas
@@ -1510,29 +1630,77 @@ export function solveMatching(
       }
     }
     intentos.sort((a, b) => a.w - b.w || a.dist - b.dist)
+    let motivo: Motivo | null = null
     for (const it of intentos.slice(0, MAX_INTENTOS)) {
-      const p = poolsOf(racquets, it.c.target, box, pro, eff, banned, it.w, tolW, step, verif)
-      if (p) return { it, pools: p }
+      const res = poolsOf(racquets, it.c.target, box, pro, eff, banned, it.w, tolW, step, verif)
+      if ('pools' in res) return { ronda: { it, pools: res.pools }, motivo }
+      if (!motivo && res.motivo) motivo = res.motivo
     }
-    return null
+    return { ronda: null, motivo }
   }
 
-  let ronda: { it: Intento; pools: Candidate[][] } | null = null
-  if (found.eval.feasible) ronda = probar(found.candidatos)
-  // segunda vuelta: si la rejilla normal no dio plan —o ni siquiera era
-  // viable—, se camina el eje del SW por encima de ella. Con zonas
-  // vetadas la única caja alcanzable vive mucho más arriba (21/12/2026:
-  // garganta vetada, todas las soluciones del lote en SW 335-345).
+  let ronda: Ronda | null = null
+  let motivo: Motivo | null = null
+  if (found.eval.feasible) {
+    const r1 = probar(found.candidatos)
+    ronda = r1.ronda
+    motivo = r1.motivo
+  }
   if (!ronda) {
-    const maxSW1 = found.candidatos.reduce((m, c) => Math.max(m, c.target.sw), -Infinity)
-    const amplio = searchTarget(racquets, opts.target ?? {}, tol, box, pro, eff, tolW, banned, true)
-    if (amplio) {
-      // además de los de la rejilla normal, solo objetivos cuyo peso
-      // común no se despegue de lo razonable (ver WALK_EXTRA_G)
-      const techo = Math.max(...racquets.map((r) => r.weightG)) + WALK_EXTRA_G
-      ronda = probar(
-        amplio.candidatos.filter((c) => c.target.sw > maxSW1 + EPS && c.eval.wStar <= techo + EPS),
+    // F2 · refino dirigido: si los objetivos admisibles fallan, se afina
+    // alrededor de los tres mejores — la solución suele estar a un paso
+    // de donde ya se miró, en el borde de la caja.
+    if (found.candidatos.length > 0) {
+      const pasoB = Math.max(box.balanceCm / 2, 0.01)
+      const pasoS = Math.max(box.sw / 3, 0.05)
+      const finos: Candidato[] = []
+      for (const c of found.candidatos.slice(0, 3)) {
+        for (const db of [-pasoB, 0, pasoB]) {
+          for (const ds of [-pasoS, 0, pasoS]) {
+            if (db === 0 && ds === 0) continue
+            const tgt: FullTarget = {
+              ...c.target,
+              balanceCm: c.target.balanceCm + db,
+              sw: c.target.sw + ds,
+            }
+            const ev2 = evaluate(racquets, tgt, box, pro, eff, tolW, banned)
+            if (ev2.feasible) finos.push({ target: tgt, eval: ev2, dist: c.dist })
+          }
+        }
+      }
+      const r2 = probar(finos)
+      if (r2.ronda) ronda = r2.ronda
+      if (!motivo && r2.motivo) motivo = r2.motivo
+    }
+    // segunda vuelta: si la rejilla normal no dio plan —o ni siquiera era
+    // viable—, se camina el eje del SW por encima de ella. Con zonas
+    // vetadas la única caja alcanzable vive mucho más arriba (21/12/2026:
+    // garganta vetada, todas las soluciones del lote en SW 335-345).
+    if (!ronda) {
+      const maxSW1 = found.candidatos.reduce((m, c) => Math.max(m, c.target.sw), -Infinity)
+      const amplio = searchTarget(
+        racquets,
+        opts.target ?? {},
+        tol,
+        box,
+        pro,
+        eff,
+        tolW,
+        banned,
+        true,
       )
+      if (amplio) {
+        // además de los de la rejilla normal, solo objetivos cuyo peso
+        // común no se despegue de lo razonable (ver WALK_EXTRA_G)
+        const techo = Math.max(...racquets.map((r) => r.weightG)) + WALK_EXTRA_G
+        const r3 = probar(
+          amplio.candidatos.filter(
+            (c) => c.target.sw > maxSW1 + EPS && c.eval.wStar <= techo + EPS,
+          ),
+        )
+        if (r3.ronda) ronda = r3.ronda
+        if (!motivo && r3.motivo) motivo = r3.motivo
+      }
     }
   }
 
@@ -1545,6 +1713,17 @@ export function solveMatching(
     : Number.isFinite(ev.wStar)
       ? ev.wStar
       : Math.max(...racquets.map((r) => r.weightG))
+  // F2: si nadie explicó el fallo con números, se calcula aquí con el
+  // objetivo y el peso que se estaban usando
+  if (!ronda && !motivo) {
+    for (const rq of racquets) {
+      const m = motivoDe(rq, target, verif, weightG, step, pro, banned)
+      if (m) {
+        motivo = m
+        break
+      }
+    }
+  }
   const base: MatchingResult = {
     feasible: ev.feasible,
     target: { balanceCm: target.balanceCm, sw: target.sw, ...(pro ? { tw: target.tw } : {}) },
@@ -1556,6 +1735,7 @@ export function solveMatching(
     bottleneck: ev.feasible ? bindingBottleneck(racquets, ev, target, pro, eff) : ev.blocker,
     warnings,
     plans: [],
+    ...(motivo && !ronda ? { motivo } : {}),
   }
 
   if (!ev.feasible) {
@@ -1574,6 +1754,14 @@ export function solveMatching(
     const finalG = rq.weightG + Math.max(0, weightG - rq.weightG)
     if (limit !== undefined && finalG > limit + EPS) {
       warnings.push({ code: 'limit.weight', racquetId: rq.id, value: finalG, limit })
+    }
+  }
+  // aviso de masa alta (21/12/2026): más de MASS_HIGH_G en una raqueta
+  // no es un montaje normal — se avisa antes de aplicar tanto plomo
+  for (const rq of racquets) {
+    const subida = weightG - rq.weightG
+    if (subida > MASS_HIGH_G + EPS) {
+      warnings.push({ code: 'massHigh', racquetId: rq.id, value: subida, limit: MASS_HIGH_G })
     }
   }
   if (opts.limits?.balanceCm !== undefined && target.balanceCm > opts.limits.balanceCm + EPS) {

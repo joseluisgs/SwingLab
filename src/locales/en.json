@@ -371,7 +371,8 @@
           "noTargetZero": "There is no target every racquet can reach: {campos} at 0 with no safety net. Relax them (try ±6 mm and ±3) or change the target.",
           "snapZero": "The plan could not be snapped to the chosen mass step: {campos} at 0 leaves no margin. Relax them (try ±6 mm and ±3) or try a smaller step.",
           "snap": "The plan could not be snapped to the chosen mass step: try a smaller step.",
-          "banned": "With the banned zones there is no distribution for some racquet: remove a zone from the list or relax the tolerance."
+          "banned": "With the banned zones there is no distribution for some racquet: remove a zone from the list or relax the tolerance.",
+          "motivo": "{racquet} does not reach it: at that weight its {eje} would land between {a} and {b}, while the box asks for {c} and {d}. Relax that margin or change the target."
         },
         "warn": {
           "missingTw": "A racquet is missing twistweight: pro mode cannot be calculated.",
@@ -380,7 +381,8 @@
             "balance": "{racquet} lands at {value} cm, above the {limit} cm ceiling.",
             "sw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling.",
             "tw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling."
-          }
+          },
+          "massHigh": "{racquet} goes up {value} g: too much lead for a normal build. Relax the veto, move the target or set a weight ceiling."
         },
         "metric": {
           "weight": "weight",

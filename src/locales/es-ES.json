@@ -372,7 +372,8 @@
           "noTargetZero": "No hay objetivo que todas alcancen: {campos} en 0 y no hay red de seguridad. Relájalos (prueba ±6 mm y ±3) o cambia el objetivo.",
           "snapZero": "No se pudo ajustar el plan al paso de masa: {campos} en 0 no da margen. Relájalos (prueba ±6 mm y ±3) o prueba con un paso menor.",
           "snap": "No se pudo ajustar el plan al paso de masa elegido: prueba con un paso menor.",
-          "banned": "Con las zonas vetadas no sale reparto para alguna raqueta: quita una zona de la lista o relaja la tolerancia."
+          "banned": "Con las zonas vetadas no sale reparto para alguna raqueta: quita una zona de la lista o relaja la tolerancia.",
+          "motivo": "{racquet} no llega: con ese peso su {eje} quedaría entre {a} y {b}, y la caja pide entre {c} y {d}. Relaja ese margen o cambia el objetivo."
         },
         "warn": {
           "missingTw": "A alguna raqueta le falta twistweight: el modo pro no puede calcularse.",
@@ -381,7 +382,8 @@
             "balance": "{racquet} queda en {value} cm, por encima del techo de {limit} cm.",
             "sw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm².",
             "tw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm²."
-          }
+          },
+          "massHigh": "{racquet} sube {value} g: es demasiado plomo para un montaje normal. Relaja el veto, mueve el objetivo o fija un techo de peso."
         },
         "metric": {
           "weight": "peso",
