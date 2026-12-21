@@ -2534,6 +2534,15 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   color: var(--sl-text-mute);
 }
 
+/* Etiquetas de bloque (Tolerancias, Igualación, Modo de igualación…):
+   en negrita y un punto más de cuerpo — con el mismo estilo que las de
+   campo se perdían entre los inputs (21/12/2026). Las etiquetas de
+   campo (span) siguen como estaban. */
+p.sl-mch__label {
+  font-size: var(--sl-text-base);
+  font-weight: var(--sl-weight-bold);
+}
+
 /* Respuesta del estudio: centrada, con el dato en color de acento y en
    negrita — sin recuadro, que el bloque azul quedaba como un pegote. */
 .sl-mch__studyOut {

@@ -47,8 +47,9 @@ test('M1 · con dos raquetas sale la ley de mínimos y lo que le falta a cada un
   const valor = await bloque.locator('.sl-mch__big').innerText()
   expect(Number(valor.replace(/[^\d,]/g, '').replace(',', '.'))).toBeGreaterThanOrEqual(300)
 
-  // en modo «solo objetivo» cada raqueta recibe su masa
-  await expect(page.getByText('Masa que le falta a cada raqueta')).toBeVisible()
+  // en modo «solo objetivo» cada raqueta recibe su masa (exact: la ayuda
+  // visible del modo contiene una subcadena similar y casaba con dos)
+  await expect(page.getByText('Masa que le falta a cada raqueta', { exact: true })).toBeVisible()
   await expect(page.locator('.sl-mch__needs li')).toHaveCount(2)
 })
 
