@@ -320,8 +320,8 @@
             "manual": "Fijas tú el balance y el swingweight que quieres alcanzar; el peso común se sigue calculando solo."
           },
           "equal": {
-            "exacta": "Todas las raquetas terminan en el objetivo. El peso común puede subir por encima de la más pesada; las tolerancias de arriba solo valen de recurso si la igualación exacta no es posible.",
-            "tolerancia": "Aprovecha el margen que fijes arriba: el peso común queda en el mínimo posible y cada raqueta se acerca al objetivo lo que su masa permite."
+            "exacta": "Todas las raquetas acaban en el punto exacto del objetivo; para lograrlo, el peso común puede subir el que haga falta. Tu tolerancia solo sirve de recurso si no es posible.",
+            "tolerancia": "Cada raqueta acaba dentro del margen que fijas arriba —eso es lo que promete— y el peso común se queda en el mínimo posible: la opción que menos peso añade."
           },
           "tol": {
             "weight": "Diferencia máxima de peso entre las raquetas del set. A 0 todas pesan lo mismo.",
@@ -412,7 +412,7 @@
           "vsTarget": "Frente al objetivo",
           "deltaOk": "dentro de la tolerancia",
           "deltaOff": "fuera de la tolerancia",
-          "holgura": "Margen: {valor} en {eje} antes de salir de la caja que pediste.",
+          "holgura": "Margen: {valor} en {eje} antes de salirse de la caja.",
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
           "dragHint": "Arrastra una pieza para moverla por la raqueta; la posición, la zona y el «después» se recalculan solos. Las flechas del teclado mueven 0,1 cm (1 cm con mayúsculas).",

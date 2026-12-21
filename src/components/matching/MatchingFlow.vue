@@ -942,6 +942,15 @@ function deltasOf(rp: RacquetPlan): Delta[] {
       unidad: unit.trim(),
     })
   }
+  // La caja REAL contra la que el motor acepta el plan (`inBox`): en
+  // «Exacta» manda su caja fina salvo que la tuya sea más estrecha, y en
+  // «Dentro de tolerancia», la tuya entera. Antes los chips pintaban solo
+  // contra la tolerancia tecleada y un plan aceptado salía con aspa
+  // (21/12/2026). `push` divide entre dos por la regla «entre raquetas».
+  const fina = cfg.igualacion !== 'tolerancia'
+  const tolBal = fina ? Math.max(0.2, cfg.tolBalanceMm / 10) : cfg.tolBalanceMm / 10
+  const tolSwChip = fina ? Math.max(1, cfg.tolSw) : cfg.tolSw
+  const tolTwChip = fina ? Math.max(1, cfg.tolTw) : cfg.tolTw
   push(
     t('sections.igualacion.flow.lot.weightShort'),
     rp.after.weightG,
@@ -957,12 +966,12 @@ function deltasOf(rp: RacquetPlan): Delta[] {
     t('sections.igualacion.flow.lot.balanceShort'),
     rp.after.balanceCm,
     target.balanceCm,
-    cfg.tolBalanceMm / 10,
+    tolBal,
     ' cm',
   )
-  push(t('sections.igualacion.flow.lot.swShort'), rp.after.sw, target.sw, cfg.tolSw, UNIT_ST)
+  push(t('sections.igualacion.flow.lot.swShort'), rp.after.sw, target.sw, tolSwChip, UNIT_ST)
   if (cfg.pro) {
-    push(t('sections.igualacion.flow.lot.twShort'), rp.after.tw, target.tw, cfg.tolTw, UNIT_ST)
+    push(t('sections.igualacion.flow.lot.twShort'), rp.after.tw, target.tw, tolTwChip, UNIT_ST)
   }
   return out
 }
@@ -1599,6 +1608,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             {{ t(`sections.igualacion.flow.mode.${m}`) }}
           </button>
         </div>
+        <p class="sl-mch__small">{{ t(`sections.igualacion.flow.tip.mode.${cfg.mode}`) }}</p>
       </div>
 
       <div class="sl-mch__block">
@@ -1617,6 +1627,9 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             {{ t(`sections.igualacion.flow.t${m}`) }}
           </button>
         </div>
+        <p class="sl-mch__small">
+          {{ t(`sections.igualacion.flow.tip.target.${cfg.targetMode}`) }}
+        </p>
 
         <label v-if="cfg.targetMode === 'reference'" class="sl-mch__field">
           <span class="sl-mch__label">{{ t('sections.igualacion.flow.target.ref') }}</span>
@@ -1769,6 +1782,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
             {{ t(`sections.igualacion.flow.equal.${m}`) }}
           </button>
         </div>
+        <p class="sl-mch__small">{{ t(`sections.igualacion.flow.tip.equal.${cfg.igualacion}`) }}</p>
       </div>
 
       <!-- estudio: dos parámetros (E1) -->

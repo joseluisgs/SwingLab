@@ -319,8 +319,8 @@
             "manual": "You set the balance and swingweight to reach; the common weight is still worked out on its own."
           },
           "equal": {
-            "exacta": "Every racquet ends on the target. The common weight may rise above the heaviest; the tolerances above only act as a fallback when exact equalisation is not possible.",
-            "tolerancia": "Uses the margin you set above: the common weight stays at the minimum and each racquet gets as close to the target as its mass allows."
+            "exacta": "Every racquet ends exactly on the target; to get there, the common weight may rise as needed. Your tolerance only acts as a fallback when exact is not possible.",
+            "tolerancia": "Each racquet ends inside the margin you set above —that is what it promises— and the common weight stays at the minimum: the option that adds the least mass."
           },
           "tol": {
             "weight": "Maximum weight difference between the racquets in the lot. At 0 they all weigh the same.",
@@ -411,7 +411,7 @@
           "vsTarget": "Versus the target",
           "deltaOk": "within tolerance",
           "deltaOff": "outside tolerance",
-          "holgura": "Margin: {valor} in {eje} before leaving the box you set.",
+          "holgura": "Margin: {valor} in {eje} before stepping out of the box.",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
           "dragHint": "Drag a piece to move it along the racquet; position, zone and the after state recalculate on their own. Arrow keys move 0.1 cm (1 cm with shift).",
