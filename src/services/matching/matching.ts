@@ -1061,13 +1061,17 @@ function intersectar(a: readonly Punto[], b: readonly Punto[]): Punto[] {
  * cabe, no hay objetivo con ese peso. Los ejes automáticos son libres:
  * ahí está la ventaja de F3, que la rejilla no miraba más allá de su
  * recorrido.
+ *
+ * En modo pro el polígono sigue viviendo en balance-SW (2-D): el
+ * twistweight se fija aparte (`fijos.tw`) y quien lo valida es
+ * `evaluate`, con sus ventanas de la cuarta métrica.
  */
 function objetivoEnPoligonos(
   racquets: readonly LotRacquet[],
   wStar: number,
   box: MatchingTolerance,
   banned: readonly MatchZone['id'][],
-  fijos: { balanceCm?: number; sw?: number },
+  fijos: { balanceCm?: number; sw?: number; tw?: number },
   pedidas: MatchingTolerance,
 ): FullTarget | null {
   const zonas = MATCH_ZONES.filter((z) => !banned.includes(z.id))
@@ -1110,6 +1114,7 @@ function objetivoEnPoligonos(
   return {
     balanceCm: fijos.balanceCm !== undefined ? fijos.balanceCm : r6(b / poly.length),
     sw: fijos.sw !== undefined ? fijos.sw : r6(s / poly.length),
+    ...(fijos.tw !== undefined ? { tw: fijos.tw } : {}),
   }
 }
 
@@ -1800,13 +1805,17 @@ export function solveMatching(
 
   // F3 · primera vuelta por polígonos: si la geometría encuentra un
   // objetivo alcanzable con poco peso, se prueba ANTES que la rejilla
-  // (que sigue detrás como respaldo). Sin modo pro: el polígono vive
-  // solo en balance-SW y el twistweight lo cubre la rejilla.
-  if (!pro) {
+  // (que sigue detrás como respaldo). En modo pro el polígono propone
+  // en balance-SW y `evaluate` valida el twistweight con sus ventanas.
+  {
     const maxW = Math.max(...racquets.map((r) => r.weightG))
     const pasoW = step > 0 ? step : 0.5
     const topeW = maxW + WALK_EXTRA_G + pasoW
-    const fijos = { balanceCm: opts.target?.balanceCm, sw: opts.target?.sw }
+    const fijos = {
+      balanceCm: opts.target?.balanceCm,
+      sw: opts.target?.sw,
+      tw: pro ? (opts.target?.tw ?? median(racquets.map((r) => r.tw ?? 0))) : undefined,
+    }
     for (let w = maxW; w <= topeW + EPS; w += pasoW) {
       const t = objetivoEnPoligonos(racquets, w, box, banned, fijos, tol)
       if (!t) continue
