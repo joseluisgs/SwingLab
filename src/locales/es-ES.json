@@ -412,6 +412,7 @@
           "vsTarget": "Frente al objetivo",
           "deltaOk": "dentro de la tolerancia",
           "deltaOff": "fuera de la tolerancia",
+          "holgura": "Margen: {valor} en {eje} antes de salir de la caja que pediste.",
           "drawing": "Ver esquema de configuración",
           "drawingAria": "Esquema de configuración de la raqueta",
           "dragHint": "Arrastra una pieza para moverla por la raqueta; la posición, la zona y el «después» se recalculan solos. Las flechas del teclado mueven 0,1 cm (1 cm con mayúsculas).",

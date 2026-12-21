@@ -901,7 +901,15 @@ const metricKey = (metric: string): string => `sections.igualacion.flow.metric.$
 
 /* ------------------------- desviación del objetivo ---------------------- */
 
-type Delta = { label: string; value: string; ok: boolean }
+type Delta = {
+  label: string
+  value: string
+  ok: boolean
+  /** Cuánto sobra antes de salir de la caja (C.2). */
+  sobra: number
+  /** Unidad del eje, sin el espacio inicial (para la holgura). */
+  unidad: string
+}
 
 /**
  * Desviación de lo que acaba cada raqueta respecto al objetivo (C4b): el
@@ -923,11 +931,15 @@ function deltasOf(rp: RacquetPlan): Delta[] {
     if (got === undefined || want === undefined) return
     const d = got - want
     const sign = d > 0.049 ? '+' : d < -0.049 ? '−' : '±'
+    // margen que queda antes de salir de la caja (C.2): la tolerancia es
+    // «entre raquetas», contra el objetivo vale la mitad
+    const sobra = tol / 2 - Math.abs(d)
     out.push({
       label,
       value: `${sign}${fmt(Math.abs(d), 1)}${unit}`,
-      // la tolerancia es «entre raquetas»: contra el objetivo vale la mitad
-      ok: Math.abs(d) <= tol / 2 + 1e-9,
+      ok: sobra >= -1e-9,
+      sobra,
+      unidad: unit.trim(),
     })
   }
   push(
@@ -953,6 +965,30 @@ function deltasOf(rp: RacquetPlan): Delta[] {
     push(t('sections.igualacion.flow.lot.twShort'), rp.after.tw, target.tw, cfg.tolTw, UNIT_ST)
   }
   return out
+}
+
+/**
+ * Holgura del plan (C.2, 21/12/2026): cuánto falta en el eje más
+ * apretado para salirse de la caja que pidió el técnico — el «te quedan
+ * 0,03 cm de balance» del especialista. Si el margen ya es negativo no
+ * se dice nada: eso lo cuenta el chip con su aspa.
+ */
+function holguraOf(rp: RacquetPlan): string {
+  const ds = deltasOf(rp)
+  if (ds.length === 0) return ''
+  let peor = ds[0] as Delta
+  for (const d of ds) if (d.sobra < peor.sobra) peor = d
+  if (peor.sobra < -1e-9) return ''
+  // el balance se lee en mm (como el campo de tolerancia del técnico);
+  // en cm, un margen de 0,04 mm saldría «0,00» y pareciera cero
+  const enMm = peor.unidad === 'cm'
+  const magnitud = enMm ? peor.sobra * 10 : peor.sobra
+  const unidad = enMm ? 'mm' : peor.unidad
+  const dec = magnitud < 0.1 ? 2 : 1
+  return t('sections.igualacion.flow.plan.holgura', {
+    valor: `${fmt(magnitud, dec)} ${unidad}`.trim(),
+    eje: peor.label,
+  })
 }
 
 /* ------------------- estudio: dos parámetros (E1) ---------------------- */
@@ -2119,6 +2155,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                       <span aria-hidden="true">{{ d.ok ? '✓' : '✕' }}</span>
                     </li>
                   </ul>
+                  <p v-if="holguraOf(rp)" class="sl-mch__small">{{ holguraOf(rp) }}</p>
                 </div>
 
                 <ul class="sl-mch__adds">

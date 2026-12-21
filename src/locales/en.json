@@ -411,6 +411,7 @@
           "vsTarget": "Versus the target",
           "deltaOk": "within tolerance",
           "deltaOff": "outside tolerance",
+          "holgura": "Margin: {valor} in {eje} before leaving the box you set.",
           "drawing": "See the configuration scheme",
           "drawingAria": "Configuration scheme of the racquet",
           "dragHint": "Drag a piece to move it along the racquet; position, zone and the after state recalculate on their own. Arrow keys move 0.1 cm (1 cm with shift).",
