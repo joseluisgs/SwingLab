@@ -515,3 +515,57 @@ describe('matching · zona 10/2 (T6)', () => {
     expect(pieces(r).some((a) => a.zone === 'wide' || a.zone === 'head')).toBe(false)
   })
 })
+
+describe('matching · el lote del encordador (21/12/2026)', () => {
+  /** Su lote y sus tolerancias: 0 · ±1 mm · ±1, con paso de 0,1 g. */
+  const lote: LotRacquet[] = [
+    { id: 'r1', weightG: 300, balanceCm: 32.5, sw: 318 },
+    { id: 'r2', weightG: 305, balanceCm: 31.8, sw: 322 },
+  ]
+  const tol = { weightG: 0, balanceCm: 0.1, sw: 1 }
+
+  it('con esas tolerancias sale plan en los dos modos de igualación', () => {
+    // antes: los dos modos «Con plan» fallaban con `snap` (la solución
+    // existía — se encontraba a mano — pero el motor no la daba)
+    for (const igualacion of ['exacta', 'tolerancia'] as const) {
+      const r = solveMatching(lote, { tolerance: tol, stepG: 0.1, igualacion, reparto: 'live' })
+      expect(r.feasible).toBe(true)
+      expect(r.plans.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('en modo tolerancia el plan respeta lo pedido entre las dos raquetas', () => {
+    const r = solveMatching(lote, {
+      tolerance: tol,
+      stepG: 0.1,
+      igualacion: 'tolerancia',
+      reparto: 'live',
+    })
+    const [a, b] = r.plans[0]?.perRacquet ?? []
+    expect(a && b).toBeTruthy()
+    // peso igual (al paso), ±1 mm de balance y ±1 de SW entre las dos
+    expect(Math.abs((a?.after.weightG ?? 0) - (b?.after.weightG ?? 0))).toBeLessThanOrEqual(
+      0.1 + 1e-9,
+    )
+    expect(
+      Math.abs((a?.after.balanceCm ?? 0) - (b?.after.balanceCm ?? 0)) * 10,
+    ).toBeLessThanOrEqual(1 + 1e-9)
+    expect(Math.abs((a?.after.sw ?? 0) - (b?.after.sw ?? 0))).toBeLessThanOrEqual(1 + 1e-9)
+  })
+
+  it('con la garganta vetada también sale plan (su solución vive en SW alto)', () => {
+    // el encordador vetó «Garganta» en la pantalla: la solución existe pero
+    // en SW 335-345, fuera de la rejilla normal — la caminata la encuentra
+    for (const igualacion of ['exacta', 'tolerancia'] as const) {
+      const r = solveMatching(lote, {
+        tolerance: tol,
+        stepG: 0.1,
+        igualacion,
+        bannedZones: ['throat'],
+        reparto: 'live',
+      })
+      expect(r.feasible).toBe(true)
+      expect(r.plans.length).toBeGreaterThan(0)
+    }
+  })
+})
