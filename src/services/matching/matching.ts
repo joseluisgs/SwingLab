@@ -300,6 +300,24 @@ export interface Motivo {
   pedido: [number, number]
 }
 
+/**
+ * Remedio con números (F3, 21/12/2026): si la masa se dispara, qué
+ * cambiar y cuánto bajaría — el «quita la garganta y te ahorras 3,5 g»
+ * del encordador, calculado en vez de adivinado.
+ */
+export interface Sugerencia {
+  /** `veto`: quitar `zonas`; `objetivo`: volver al objetivo automático. */
+  tipo: 'veto' | 'objetivo'
+  /** Para `veto`: la zona que habría que quitar. */
+  zonas?: MatchZone['id'][]
+  /** Raqueta que disparó el aviso de masa alta. */
+  racquetId: string
+  /** Cuánto sube ahora (con el veto / con el objetivo manual). */
+  actualG: number
+  /** Cuánto subiría con el remedio. */
+  mejorG: number
+}
+
 /** Cuello de botella: qué raqueta y qué métrica impone el peso mínimo. */
 export interface Bottleneck {
   racquetId: string
@@ -311,6 +329,8 @@ export interface MatchingResult {
   reason?: MatchingFailReason
   /** Si no hay plan, la explicación con números (F2): la traduce la vista. */
   motivo?: Motivo
+  /** Si la masa se dispara, el remedio con números (F3): la traduce la vista. */
+  sugerencia?: Sugerencia
   /** Objetivo elegido dentro de la caja (el mejor de la rejilla). */
   target: MatchingTarget
   /** Peso al que hay que subir el lote (ley de mínimos). */
@@ -1536,6 +1556,12 @@ export function studySw(
 export function solveMatching(
   racquets: readonly LotRacquet[],
   opts: MatchingOptions,
+  /**
+   * Profundidad de reentrada (F3): los sondeos de sensibilidad vuelven a
+   * llamar a este motor, y a partir de 1 no se calculan mas avisos ni
+   * remedios — solo se necesitan los pesos.
+   */
+  profundidad = 0,
 ): MatchingResult {
   const pro = opts.pro === true
   const step = opts.stepG && opts.stepG > 0 ? opts.stepG : 0
@@ -1724,6 +1750,59 @@ export function solveMatching(
       }
     }
   }
+
+  // Aviso de masa alta y su remedio (F3): más de MASS_HIGH_G en una
+  // raqueta no es un montaje normal; si un cambio — quitar una zona
+  // vetada o volver al objetivo automático — la desinfla de verdad, se
+  // dice con números («quita la garganta y baja de 13,4 a 9,9 g»). Los
+  // sondeos reentran con `profundidad + 1` y ahí no se calcula esto.
+  let sugerencia: Sugerencia | undefined
+  if (ev.feasible && profundidad === 0) {
+    for (const rq of racquets) {
+      const subida = weightG - rq.weightG
+      if (subida > MASS_HIGH_G + EPS) {
+        warnings.push({ code: 'massHigh', racquetId: rq.id, value: subida, limit: MASS_HIGH_G })
+      }
+    }
+    let alto: MatchingWarning | undefined
+    for (const w of warnings) {
+      if (w.code !== 'massHigh' || w.value === undefined) continue
+      if (!alto || w.value > (alto.value ?? 0)) alto = w
+    }
+    if (alto?.racquetId !== undefined && alto.value !== undefined) {
+      const id = alto.racquetId
+      const con = alto.value
+      const prueba = (
+        opciones: MatchingOptions,
+        tipo: Sugerencia['tipo'],
+        zonas?: MatchZone['id'][],
+      ): Sugerencia | null => {
+        const alt = solveMatching(racquets, { ...opciones, reparto: 'none' }, profundidad + 1)
+        if (!alt.feasible) return null
+        const sin = alt.needs.find((n) => n.racquetId === id)?.addedG
+        if (sin === undefined || con - sin < 1 - EPS) return null
+        return { tipo, racquetId: id, actualG: con, mejorG: sin, ...(zonas ? { zonas } : {}) }
+      }
+      const candidatas: (Sugerencia | null)[] = []
+      for (const z of banned) {
+        candidatas.push(
+          prueba({ ...opts, bannedZones: banned.filter((x) => x !== z) }, 'veto', [z]),
+        )
+      }
+      const tgt = opts.target
+      if (tgt && (tgt.balanceCm !== undefined || tgt.sw !== undefined || tgt.tw !== undefined)) {
+        candidatas.push(prueba({ ...opts, target: {} }, 'objetivo'))
+      }
+      let mejorAhorro = 1 - EPS // que ahorre 1 g como mínimo para merecer la frase
+      for (const s of candidatas) {
+        if (s && con - s.mejorG > mejorAhorro) {
+          mejorAhorro = con - s.mejorG
+          sugerencia = s
+        }
+      }
+    }
+  }
+
   const base: MatchingResult = {
     feasible: ev.feasible,
     target: { balanceCm: target.balanceCm, sw: target.sw, ...(pro ? { tw: target.tw } : {}) },
@@ -1736,6 +1815,7 @@ export function solveMatching(
     warnings,
     plans: [],
     ...(motivo && !ronda ? { motivo } : {}),
+    ...(sugerencia ? { sugerencia } : {}),
   }
 
   if (!ev.feasible) {
@@ -1756,14 +1836,7 @@ export function solveMatching(
       warnings.push({ code: 'limit.weight', racquetId: rq.id, value: finalG, limit })
     }
   }
-  // aviso de masa alta (21/12/2026): más de MASS_HIGH_G en una raqueta
-  // no es un montaje normal — se avisa antes de aplicar tanto plomo
-  for (const rq of racquets) {
-    const subida = weightG - rq.weightG
-    if (subida > MASS_HIGH_G + EPS) {
-      warnings.push({ code: 'massHigh', racquetId: rq.id, value: subida, limit: MASS_HIGH_G })
-    }
-  }
+  // aviso de masa alta: ya calculado con su remedio antes de montar base
   if (opts.limits?.balanceCm !== undefined && target.balanceCm > opts.limits.balanceCm + EPS) {
     warnings.push({ code: 'limit.balance', value: target.balanceCm, limit: opts.limits.balanceCm })
   }

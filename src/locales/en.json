@@ -382,7 +382,9 @@
             "sw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling.",
             "tw": "{racquet} lands at {value} kg·cm², above the {limit} kg·cm² ceiling."
           },
-          "massHigh": "{racquet} goes up {value} g: too much lead for a normal build. Relax the veto, move the target or set a weight ceiling."
+          "massHigh": "{racquet} goes up {value} g: too much lead for a normal build. Relax the veto, move the target or set a weight ceiling.",
+          "suggestVeto": "Lifting the veto on {zonas}, {racquet} would go up {sin} g instead of {con}.",
+          "suggestAuto": "With the automatic target, {racquet} would go up {sin} g instead of {con}."
         },
         "metric": {
           "weight": "weight",

@@ -601,4 +601,22 @@ describe('matching · el lote del encordador (21/12/2026)', () => {
     expect(aviso).toBeTruthy()
     expect(aviso?.value ?? 0).toBeGreaterThan(10)
   })
+
+  it('sugiere el remedio cuando la masa se dispara (F3)', () => {
+    // «con garganta sale menos» del encordador: el motor lo calcula —
+    // quita el veto y compara la masa de la misma raqueta
+    const r = solveMatching(lote, {
+      tolerance: tol,
+      stepG: 0.1,
+      igualacion: 'exacta',
+      bannedZones: ['throat'],
+      reparto: 'live',
+    })
+    expect(r.warnings.some((w) => w.code === 'massHigh')).toBe(true)
+    const s = r.sugerencia
+    expect(s?.tipo).toBe('veto')
+    expect(s?.zonas).toContain('throat')
+    // ahorra de verdad: al menos 1 g menos en esa raqueta
+    expect(s?.mejorG ?? Infinity).toBeLessThan((s?.actualG ?? Number.POSITIVE_INFINITY) - 1)
+  })
 })

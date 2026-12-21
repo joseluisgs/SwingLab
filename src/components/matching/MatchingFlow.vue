@@ -873,6 +873,28 @@ const motivoTexto = computed(() => {
   })
 })
 
+/**
+ * El remedio con números (F3): si la masa se dispara, cuánto bajaría
+ * quitando la zona vetada o volviendo al objetivo automático — el motor
+ * ya hizo el sondeo, aquí solo se traduce.
+ */
+const sugerenciaTexto = computed(() => {
+  const s = result.value?.sugerencia
+  if (!s) return ''
+  const comunes = {
+    racquet: nameById.value.get(s.racquetId) ?? s.racquetId,
+    sin: fmt(s.mejorG, 1),
+    con: fmt(s.actualG, 1),
+  }
+  if (s.tipo === 'veto') {
+    return t('sections.igualacion.flow.warn.suggestVeto', {
+      ...comunes,
+      zonas: (s.zonas ?? []).map((z) => t(zoneKey(z))).join(' y '),
+    })
+  }
+  return t('sections.igualacion.flow.warn.suggestAuto', comunes)
+})
+
 const zoneKey = (zone: string): string => `sections.igualacion.flow.zone.${zone}`
 
 const metricKey = (metric: string): string => `sections.igualacion.flow.metric.${metric}`
@@ -1959,6 +1981,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
               }}
             </template>
           </li>
+          <li v-if="sugerenciaTexto">{{ sugerenciaTexto }}</li>
         </ul>
 
         <!-- M1 · solo objetivo: cuánto le falta a cada una -->

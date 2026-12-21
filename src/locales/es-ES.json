@@ -383,7 +383,9 @@
             "sw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm².",
             "tw": "{racquet} queda en {value} kg·cm², por encima del techo de {limit} kg·cm²."
           },
-          "massHigh": "{racquet} sube {value} g: es demasiado plomo para un montaje normal. Relaja el veto, mueve el objetivo o fija un techo de peso."
+          "massHigh": "{racquet} sube {value} g: es demasiado plomo para un montaje normal. Relaja el veto, mueve el objetivo o fija un techo de peso.",
+          "suggestVeto": "Quitando el veto a {zonas}, {racquet} subiría {sin} g en vez de {con}.",
+          "suggestAuto": "Con el objetivo automático, {racquet} subiría {sin} g en vez de {con}."
         },
         "metric": {
           "weight": "peso",
