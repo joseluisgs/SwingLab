@@ -861,10 +861,51 @@ function transferir(
 }
 
 /**
+ * A3 · búsqueda local con reinicios (21/12/2026): si las tres
+ * estrategias se atascan en un mínimo local — cualquier transferencia
+ * única empeora —, se parte del mejor vector con una perturbación
+ * determinista (`2·paso` entre un par de zonas, de la más masa a la
+ * menos) y se reanuda la reparación greedy. Acotada a 8 pares: solo
+ * corre cuando todo lo demás ha fallado.
+ */
+function reiniciar(
+  rq: LotRacquet,
+  base: readonly number[],
+  target: FullTarget,
+  wStar: number,
+  pro: boolean,
+  step: number,
+  tol: MatchingTolerance,
+  weightTol: number,
+  banned: readonly MatchZone['id'][],
+): number[] | null {
+  const pares: [number, number][] = []
+  for (let i = 0; i < base.length; i += 1) {
+    for (let j = 0; j < base.length; j += 1) {
+      if (i === j) continue
+      if (banned.includes((MATCH_ZONES[i] as MatchZone).id)) continue
+      if (banned.includes((MATCH_ZONES[j] as MatchZone).id)) continue
+      if ((base[i] as number) < 2 * step - EPS) continue
+      pares.push([i, j])
+    }
+  }
+  // primero los pares con más masa: ahí hay más sitio para moverse
+  pares.sort((a, b) => (base[b[0]] as number) - (base[a[0]] as number))
+  for (const [i, j] of pares.slice(0, 8)) {
+    const v = [...base]
+    v[i] = (v[i] as number) - 2 * step
+    v[j] = (v[j] as number) + 2 * step
+    if (transferir(rq, v, target, wStar, pro, step, tol, weightTol, banned)) return v
+  }
+  return null
+}
+
+/**
  * Redondea un vector al paso con **tres estrategias** (al más cercano,
  * hacia abajo y hacia arriba) y repara hasta que cabe en la caja: primero
- * se cuadra el peso y luego se transfiere masa entre zonas. Ninguna
- * estrategia acaba dentro → `null`.
+ * se cuadra el peso y luego se transfiere masa entre zonas. Si ninguna
+ * estrategia acaba dentro, intenta escapar del mínimo local con
+ * `reiniciar` (A3). Devuelve `null` si todo falla.
  */
 function snapAndVerify(
   rq: LotRacquet,
@@ -886,6 +927,7 @@ function snapAndVerify(
         ]
       : [(m: number) => m]
 
+  let mejor: { vec: number[]; score: number } | null = null
   for (const redondea of estrategias) {
     const v = raw.map(redondea)
     if (step > 0) {
@@ -894,7 +936,15 @@ function snapAndVerify(
         transferir(rq, v, target, wStar, pro, step, tol, weightTol, banned)
       }
     }
-    if (inBox(afterOf(rq, piezasDe(v, banned)), target, wStar, tol, weightTol, pro)) return v
+    const after = afterOf(rq, piezasDe(v, banned))
+    if (inBox(after, target, wStar, tol, weightTol, pro)) return v
+    const score = violationScore(after, target, wStar, tol, weightTol, pro)
+    if (!mejor || score < mejor.score) mejor = { vec: [...v], score }
+  }
+
+  if (step > 0 && mejor) {
+    const salida = reiniciar(rq, mejor.vec, target, wStar, pro, step, tol, weightTol, banned)
+    if (salida) return salida
   }
   return null
 }
