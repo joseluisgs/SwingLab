@@ -10,7 +10,7 @@ import NavDrawer from '@/components/layout/NavDrawer.vue'
 import FirstVisitNotice from '@/components/layout/FirstVisitNotice.vue'
 import BackToTop from '@/components/layout/BackToTop.vue'
 import { NAV_ITEMS } from '@/constants/nav'
-import { authUser, startAuthWatching } from '@/services/backend/auth'
+import { authUser, backendConfigured } from '@/services/backend/session'
 import { startConexion } from '@/services/backend/sync'
 import SyncChip from '@/components/ui/SyncChip.vue'
 import { useSettingsStore } from '@/stores/settings'
@@ -25,6 +25,14 @@ const drawerOpen = ref(false)
 
 /** Si la foto de Google no carga, el botón de cuenta vuelve al icono. */
 const fotoRotaCab = ref(false)
+
+/**
+ * Nombre accesible del botón de idioma: **tiene que llevar el texto
+ * visible** («ES»/«EN»), no solo «Idioma» — con el rótulo suelto el
+ * navegador leía «Idioma» y Lighthouse lo marcaba como nombre que no
+ * coincide con lo que se ve.
+ */
+const langAria = computed(() => `${t('lang.label')}: ${settings.locale === 'en' ? 'EN' : 'ES'}`)
 watch(authUser, () => {
   fotoRotaCab.value = false
 })
@@ -77,8 +85,16 @@ onMounted(() => {
   window.addEventListener('resize', syncHeaderHeight)
   window.addEventListener('beforeprint', abrirDetalles)
   window.addEventListener('afterprint', restaurarDetalles)
-  // sesión del backend (fase 1): sin configuración no hace nada
-  startAuthWatching()
+  // sesión del backend (fase 1): el SDK entra con import perezoso y
+  // SOLO si hay configuración — sin ella (la realidad desplegada) no
+  // se descarga ni una línea y la app sigue viva en local
+  if (backendConfigured()) {
+    void import('@/services/backend/auth')
+      .then((m) => m.startAuthWatching())
+      .catch(() => {
+        /* sin backend: la app sigue en local */
+      })
+  }
   // red (fase 5): al volver, se reintenta la cola de subida — el motor
   // entra con import dinámico, igual que con la sesión
   startConexion(() => {
@@ -207,8 +223,8 @@ watch(
         <button
           type="button"
           class="sl-iconbtn sl-iconbtn--lang"
-          :aria-label="t('lang.label')"
-          :title="t('lang.label')"
+          :aria-label="langAria"
+          :title="langAria"
           @click="cycleLocale"
         >
           {{ settings.locale === 'en' ? 'EN' : 'ES' }}
@@ -511,6 +527,12 @@ watch(
 }
 
 .sl-footer__credits a {
+  /* objetivo táctil ≥ 24 px (WCAG 2.5.8): con el cuerpo de0,7rem el
+     enlace medía 15,7 px de alto y Lighthouse lo rechazaba; el alto
+     mínimo lo sube sin tocar el tamaño de letra */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--sl-text-subtle);
   text-decoration: none;
 }

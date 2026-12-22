@@ -46,7 +46,16 @@ app.use(i18n)
 // así no hay parpadeo ni duplicamos lógica aquí.
 useSettingsStore(pinia)
 
-app.mount('#app')
+// La ruta inicial puede ser perezosa (`() => import(...)`): si se monta
+// antes de resolverla, el cascarón pinta solo y la vista llega después,
+// con lo que el contenido y el pie se mueven (es el CLS que marca
+// Lighthouse). Montando con la ruta ya resuelta, las dos cosas se pintan
+// juntas. Si la ruta falla (chunk caído) se monta igual: la app no se
+// queda en blanco.
+void router
+  .isReady()
+  .catch(() => undefined)
+  .then(() => app.mount('#app'))
 
 // PWA instalable (decidí el 18/12/2026: «sí, la quiero en su
 // móvil»): el service worker solo en producción — en dev (Vite + HMR) su
