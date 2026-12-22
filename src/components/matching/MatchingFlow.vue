@@ -2644,7 +2644,7 @@ function addsDe(rp: RacquetPlan): { a: MatchingAddition; massG: number; pinned: 
 
 .sl-mch__h3 {
   margin: 0;
-  font-size: var(--sl-text-md, 1rem);
+  font-size: var(--sl-text-base);
 }
 
 .sl-mch__small {
@@ -3020,7 +3020,7 @@ p.sl-mch__label {
   background: transparent;
   color: var(--sl-text-mute);
   font: inherit;
-  font-size: var(--sl-text-md, 1rem);
+  font-size: var(--sl-text-base);
   line-height: 1;
   cursor: pointer;
 }
@@ -3156,7 +3156,7 @@ p.sl-mch__label {
 }
 
 .sl-mch__big {
-  font-size: var(--sl-text-md, 1rem);
+  font-size: var(--sl-text-base);
   overflow-wrap: anywhere;
 }
 
@@ -3381,7 +3381,7 @@ p.sl-mch__label {
 
 .sl-mch__planTitle {
   margin: 0;
-  font-size: var(--sl-text-md, 1rem);
+  font-size: var(--sl-text-base);
 }
 
 .sl-mch__rp {

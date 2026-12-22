@@ -513,7 +513,7 @@ function aplicar(sol: InverseSolution): void {
 }
 
 .sl-inv__name {
-  font-size: var(--sl-text-md, 1rem);
+  font-size: var(--sl-text-base);
 }
 
 .sl-inv__year {
