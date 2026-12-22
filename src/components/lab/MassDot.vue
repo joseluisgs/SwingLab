@@ -92,7 +92,7 @@ const fontSize = computed(() => {
      de 1 px y se veía gris. En el Exp 3, fuera de la raqueta, no pasaba. */
   stroke: none;
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
   font-weight: var(--sl-weight-bold);
 }
 </style>

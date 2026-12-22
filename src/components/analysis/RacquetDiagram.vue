@@ -716,13 +716,13 @@ const beforeDistance = computed(() =>
 .sl-diagram__ruleTick text {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
 }
 
 .sl-diagram__ruleUnit {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
 }
 
 /* --------------------------- imp ---------------------------- */

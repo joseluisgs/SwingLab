@@ -457,6 +457,8 @@ function aplicar(sol: InverseSolution): void {
 .sl-inv__small {
   margin: 0;
   max-width: 68ch;
+  /* secundario: por debajo del cuerpo (16) y de los títulos */
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 

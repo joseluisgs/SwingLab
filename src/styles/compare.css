@@ -21,7 +21,8 @@
 
 .sl-cmp__hint {
   margin: 0;
-  font-size: var(--sl-text-lg);
+  /* secundario: por debajo de su h2 (18) y del cuerpo (16) */
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
@@ -298,7 +299,7 @@
 }
 
 .sl-cmp__table thead th {
-  font-size: var(--sl-text-xs);
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
@@ -312,7 +313,7 @@
 /* Cabecera de grupo: el mismo rótulo que la sección del informe. */
 .sl-cmp__group th {
   text-align: left;
-  font-size: var(--sl-text-xs);
+  font-size: var(--sl-text-sm);
   font-weight: var(--sl-weight-bold);
   color: var(--sl-text-subtle);
   background: var(--sl-bg-alt);

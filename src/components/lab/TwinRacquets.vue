@@ -349,7 +349,7 @@ const blobs = computed(() =>
 .sl-lab__tick text {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
 }
 
 .sl-lab__mass circle {
@@ -364,7 +364,7 @@ const blobs = computed(() =>
 .sl-lab__mass text {
   fill: var(--sl-accent);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
   font-weight: var(--sl-weight-bold);
   /* SIN halo: el borde blanco de 4 px alrededor del número se veía como
      sombreado sobre el dibujo y ensuciaba la lectura (a petición mía). */
@@ -373,7 +373,7 @@ const blobs = computed(() =>
 .sl-lab__caption {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
   letter-spacing: 0.04em;
 }
 

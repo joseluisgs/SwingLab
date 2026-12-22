@@ -571,12 +571,12 @@ function cmLabel(cm: number): string {
 .sl-ss__ruleTick text {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
 }
 .sl-ss__ruleUnit {
   fill: var(--sl-text-subtle);
   font-family: var(--sl-font-mono);
-  font-size: 15px;
+  font-size: var(--sl-text-sm);
 }
 
 /* ------------- anclas de contexto de la regla (B) ------------- */

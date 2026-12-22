@@ -168,7 +168,8 @@ const readouts = computed(() => {
 .sl-duo__row--head {
   background: transparent;
   padding-block: 0;
-  font-size: var(--sl-text-xs);
+  /* al mismo cuerpo que sus datos (14): la cabecera no se lee menor */
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 

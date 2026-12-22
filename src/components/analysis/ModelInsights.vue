@@ -106,7 +106,8 @@ const deltas = computed(() =>
 }
 
 .sl-insights__row--head {
-  font-size: var(--sl-text-xs);
+  /* al mismo cuerpo que sus datos (14): la cabecera no se lee menor */
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-subtle);
   letter-spacing: 0.04em;
   border-bottom-color: var(--sl-text-subtle);
