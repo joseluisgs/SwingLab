@@ -1,5 +1,5 @@
 import { removeSetting } from '@/services/storage/local'
-import { borrarTodoNube, haySesion } from '@/services/backend/store'
+import { backendConfigured } from '@/services/backend/session'
 
 /**
  * «Borrar todo lo de este navegador»: el arranque de cero real.
@@ -55,9 +55,15 @@ export interface WipeResult {
  */
 export async function borrarTodo(): Promise<WipeResult> {
   let nube = 0
-  if (haySesion()) {
-    // primero la nube: si falla, se corta aquí y lo local sigue intacto
-    nube = await borrarTodoNube()
+  // el SDK de Firestore entra aquí, con import perezoso: sin
+  // configuración de backend (la realidad desplegada) no se descarga
+  // nada y Configuración no arrastra los 533 kB del módulo de nube
+  if (backendConfigured()) {
+    const { borrarTodoNube, haySesion } = await import('@/services/backend/store')
+    if (haySesion()) {
+      // primero la nube: si falla, se corta aquí y lo local sigue intacto
+      nube = await borrarTodoNube()
+    }
   }
   let local = 0
   for (const key of CLAVES_DATO) {

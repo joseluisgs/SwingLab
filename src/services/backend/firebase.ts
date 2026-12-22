@@ -1,4 +1,5 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app'
+import { backendConfigured } from './session'
 
 /**
  * Inicialización de Firebase (backend · fase 1 del plan privado).
@@ -8,19 +9,16 @@ import { getApps, initializeApp, type FirebaseApp } from 'firebase/app'
  * siempre**: `getFirebase()` devuelve `null`, la zona privada enseña
  * «backend sin configurar» y todo lo demás vive en local como hasta hoy.
  *
+ * `backendConfigured` vive en `session.ts` (sin SDK) para que la primera
+ * carga no arrastre `firebase/app`; aquí se reexporta para no romper a
+ * quien ya la importaba de aquí.
+ *
  * No se usa Analytics (ni cookies ni medida de terceros: el `measurementId`
  * del proyecto se queda sin usar a propósito).
  */
-let app: FirebaseApp | null = null
+export { backendConfigured }
 
-/** ¿Hay configuración de backend en este entorno? */
-export function backendConfigured(): boolean {
-  return Boolean(
-    import.meta.env.VITE_FB_API_KEY &&
-    import.meta.env.VITE_FB_PROJECT_ID &&
-    import.meta.env.VITE_FB_APP_ID,
-  )
-}
+let app: FirebaseApp | null = null
 
 /** App de Firebase inicializada (una sola vez) o `null` si no hay config. */
 export function getFirebase(): FirebaseApp | null {

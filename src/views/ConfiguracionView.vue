@@ -20,7 +20,7 @@ import {
   type BackupFile,
 } from '@/services/backup'
 import { borrarTodo } from '@/services/wipe'
-import { authErrorKey } from '@/services/backend/auth'
+import { authErrorKey } from '@/services/backend/session'
 import {
   calibrate,
   clearCalibration,

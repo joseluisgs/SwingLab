@@ -1,4 +1,3 @@
-import { ref } from 'vue'
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -10,26 +9,30 @@ import {
   signOut as firebaseSignOut,
   updatePassword,
   type Auth,
-  type User,
 } from 'firebase/auth'
 import { getFirebase } from './firebase'
+import { authReady, authUser } from './session'
+
+// las refs de sesión, la bandera de configuración y el traductor de
+// errores viven en `session.ts`, que no lleva SDK: aquí se reexportan
+// para no romper a quien los importaba de este módulo
+export { authErrorKey, backendConfigured } from './session'
+export { authReady, authUser }
 
 /**
  * Sesión de Firebase (backend · fase 1): email+contraseña y Google.
  *
- * `authUser` es la única fuente de verdad de la sesión: null mientras no
- * haya backend configurado o nadie dentro. Todas las operaciones lanzan el
- * error de Firebase tal cual; para la UI está `authErrorKey` que lo
- * traduce a una clave i18n (`backend.err.*`).
+ * Este módulo es el único que toca el SDK, y por eso **no entra en la
+ * primera carga**: `App.vue` lo importa con import perezoso y solo si
+ * hay backend configurado. `authUser` es la única fuente de verdad de
+ * la sesión: null mientras no haya backend configurado o nadie dentro.
+ * Todas las operaciones lanzan el error de Firebase tal cual; para la
+ * UI está `authErrorKey` que lo traduce a una clave i18n
+ * (`backend.err.*`).
  */
-export const authUser = ref<User | null>(null)
-
-/** true en cuanto Firebase confirma el estado (para no parpadear el login). */
-export const authReady = ref(false)
-
-let escuchando = false
 
 /** Cierra los listeners de sincronización al cerrar sesión (fase 4). */
+let escuchando = false
 let pararSync: (() => void) | null = null
 
 /**
@@ -109,47 +112,4 @@ export async function changePassword(newPassword: string): Promise<void> {
   const user = authUser.value
   if (!user) throw new Error('auth/no-user')
   await updatePassword(user, newPassword)
-}
-
-/**
- * Error de Firebase → clave i18n `backend.err.*`. Lo que no se reconoce
- * cae en la genérica: nunca se enseña un código crudo en pantalla.
- */
-export function authErrorKey(error: unknown): string {
-  // `code` es el de Firebase; los errores propios se lanzan como
-  // `new Error('backend/not-configured')` y solo llevan mensaje — sin
-  // este respaldo caían siempre en la genérica y la UI no traducía nada
-  let code = ''
-  if (typeof error === 'object' && error !== null) {
-    if ('code' in error && error.code) code = String(error.code)
-    else if ('message' in error && typeof error.message === 'string') code = error.message
-  }
-  switch (code) {
-    case 'auth/invalid-email':
-      return 'backend.err.invalidEmail'
-    case 'auth/email-already-in-use':
-      return 'backend.err.emailInUse'
-    case 'auth/weak-password':
-      return 'backend.err.weakPassword'
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-      return 'backend.err.badCredentials'
-    case 'auth/popup-closed-by-user':
-      return 'backend.err.popupClosed'
-    case 'auth/popup-blocked':
-      return 'backend.err.popupBlocked'
-    case 'auth/network-request-failed':
-      return 'backend.err.network'
-    case 'auth/too-many-requests':
-      return 'backend.err.tooMany'
-    case 'auth/requires-recent-login':
-      return 'backend.err.recentLogin'
-    case 'backend/not-configured':
-      return 'backend.notConfigured'
-    case 'auth/no-user':
-      return 'backend.err.noUser'
-    default:
-      return 'backend.err.generic'
-  }
 }
