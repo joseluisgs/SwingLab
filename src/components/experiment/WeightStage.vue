@@ -40,7 +40,7 @@ const props = withDefaults(
     /** ¿Lleva overgrip? Anillas de overgrip en el mango (coherente con el montaje). */
     overgrip?: boolean
   }>(),
-  { strung: true, overgrip: true },
+  { selectedId: undefined, strung: true, overgrip: true },
 )
 
 const emit = defineEmits<{

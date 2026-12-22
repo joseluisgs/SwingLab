@@ -54,7 +54,18 @@ const props = withDefaults(
      */
     pdf?: boolean
   }>(),
-  { pdf: true },
+  {
+    // opcionales sin valor por defecto: `undefined` es lo que ya veían
+    // los componentes cuando no los pasaban (nada cambia en pantalla)
+    input: undefined,
+    url: undefined,
+    titleKey: undefined,
+    hintKey: undefined,
+    nameKey: undefined,
+    fileNameBase: undefined,
+    nameInitial: undefined,
+    pdf: true,
+  },
 )
 
 const emit = defineEmits<{ save: [name: string] }>()
