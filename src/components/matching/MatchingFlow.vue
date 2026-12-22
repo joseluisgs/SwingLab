@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
   faCheck,
+  faCircleNotch,
   faCopy,
   faPen,
   faPlus,
@@ -56,6 +57,7 @@ import type {
   SavedRacquet,
 } from '@/services/matching/matchingStore'
 import { decodeMatching, matchingPayloadFromSearch, matchingUrl } from '@/services/matching/codec'
+import { busquedaProfunda, type DeepResult } from '@/services/matching/deep'
 import { racquetRefOf, type RacquetEntry, type RacquetRef } from '@/services/racqix'
 
 /**
@@ -492,6 +494,83 @@ const nameById = computed(() => new Map(racquets.value.map((r) => [r.id, nameOf(
 
 const racquetOf = (id: string): SavedRacquet | undefined => racquets.value.find((r) => r.id === id)
 
+/* ------------------------- búsqueda profunda (F4) ---------------------- */
+
+/**
+ * El botón opcional que enumera el espacio completo de repartos (F4):
+ * solo corre cuando lo pide el técnico, porque es el cálculo pesado de la
+ * pantalla. Mientras corre se pinta el spinner con su mensaje (puede
+ * tardar unos segundos); ante cualquier cambio del motor el resultado se
+ * descarta, porque deja de ser válido para los datos nuevos.
+ */
+const deepBusy = ref(false)
+const deepResult = ref<DeepResult | null>(null)
+
+watch(result, () => {
+  deepResult.value = null
+})
+
+/** Diferencia mínima para hablar de mejora (evita el ruido del redondeo). */
+const deepMejora = computed<boolean>(() => {
+  const d = deepResult.value
+  const motor = result.value
+  if (!d?.plan || d.weightTargetG === null || !motor?.feasible) return false
+  return d.weightTargetG < motor.weightTargetG - 1e-6
+})
+
+/**
+ * Frase principal del resultado: mejora, certificado o búsqueda parcial.
+ * Siempre con los números de la comprobación, nunca en caliente.
+ */
+const deepTexto = computed<string | null>(() => {
+  const d = deepResult.value
+  const motor = result.value
+  if (!d || !motor) return null
+  const base = 'sections.igualacion.flow.deep'
+  if (d.plan && d.weightTargetG !== null) {
+    return deepMejora.value
+      ? t(`${base}.better`, { w: fmt(d.weightTargetG, 1), motor: fmt(motor.weightTargetG, 1) })
+      : t(`${base}.same`, { w: fmt(d.weightTargetG, 1) })
+  }
+  if (d.completo) {
+    return t(`${base}.certified`, {
+      pesos: String(d.pesos),
+      estados: String(d.estados),
+      ms: String(d.ms),
+    })
+  }
+  if (d.pesos === 0) return t(`${base}.noPlan`)
+  return t(`${base}.partial`, {
+    pesos: String(d.pesos),
+    estados: String(d.estados),
+    ms: String(d.ms),
+  })
+})
+
+/** Segunda línea: solo cuando hay plan pero la búsqueda no cerró. */
+const deepNota = computed<string | null>(() => {
+  const d = deepResult.value
+  if (!d || d.completo || !d.plan) return null
+  return t('sections.igualacion.flow.deep.partial', {
+    pesos: String(d.pesos),
+    estados: String(d.estados),
+    ms: String(d.ms),
+  })
+})
+
+async function buscarProfunda(): Promise<void> {
+  const motor = result.value
+  if (!motor || !motor.feasible || deepBusy.value) return
+  deepBusy.value = true
+  // la búsqueda es síncrona y bloquea el hilo: se deja pintar el spinner
+  await new Promise((resolve) => setTimeout(resolve, 40))
+  try {
+    deepResult.value = busquedaProfunda(lotOf(), options.value, motor)
+  } finally {
+    deepBusy.value = false
+  }
+}
+
 /* --------------------------- retoque del plan (T8) -------------------- */
 
 /**
@@ -540,9 +619,8 @@ function motorIndex(rp: RacquetPlan, k: number): number {
  * calcular con `afterOf` (las MISMAS fórmulas del motor).
  */
 const plans = computed<MatchingPlan[]>(() => {
-  const out: MatchingPlan[] = []
   const lot = new Map(lotOf().map((r) => [r.id, r]))
-  for (const p of result.value?.plans ?? []) {
+  const armar = (p: MatchingPlan): MatchingPlan => {
     let total = 0
     let pieces = 0
     let hoop = 0
@@ -558,15 +636,20 @@ const plans = computed<MatchingPlan[]>(() => {
       hoop += all.filter((a) => isHoopZone(a.zone)).length
       return { ...rp, additions: all, after }
     })
-    out.push({
+    return {
       ...p,
       totalAddedG: total,
       pieces,
       hoopPieces: hoop,
       neckCm: neckCmOf(perRacquet.flatMap((rp) => rp.additions)),
       perRacquet,
-    })
+    }
   }
+  const out = (result.value?.plans ?? []).map(armar)
+  // F4: la búsqueda profunda entra como un plan más y se ordena JUNTO con
+  // los demás: el selector de orden también la incluye
+  const profundo = deepResult.value?.plan
+  if (profundo) out.push(armar(profundo))
   // T5: el orden de presentación; la letra A/B/C sale de la posición
   const maxPieza = (p: MatchingPlan): number =>
     Math.max(0, ...p.perRacquet.flatMap((rp) => rp.additions.map((a) => a.massG)))
@@ -581,6 +664,12 @@ const plans = computed<MatchingPlan[]>(() => {
   }
   return out
 })
+
+/** Letra del plan (A/B/C) según su posición entre los del motor. */
+function planLetter(i: number): string {
+  const antes = plans.value.slice(0, i).filter((p) => p.id !== 'plan-deep').length
+  return String.fromCharCode(65 + antes)
+}
 
 /**
  * Tendencia de un plan según su lejanía al cuello respecto a los demás
@@ -675,7 +764,7 @@ function setPieceCm(plan: MatchingPlan, rp: RacquetPlan, k: number, ev: Event): 
 
 /* ---------------------- arrastre en el esquema (T8) ------------------- */
 
-type BallDrag = { plan: MatchingPlan; rp: RacquetPlan; k: number } | null
+type BallDrag = { plan: MatchingPlan; rp: RacquetPlan; ks: number[] } | null
 const ballDrag = ref<BallDrag>(null)
 
 /** Índice de pieza a partir del id de la bola (`3-9` → pieza 3). */
@@ -683,9 +772,57 @@ function ballPiece(id: string): number {
   return Number(id.slice(0, id.indexOf('-')))
 }
 
+/** Clave de posición de una pieza: misma zona y mismo sitio (a 0,1 cm). */
+function clavePos(a: MatchingAddition): string {
+  return `${a.zone}@${Math.round(a.xCm * 10)}`
+}
+
+/** Índices de TODAS las piezas que ocupan la misma posición que la k. */
+function grupoDe(rp: RacquetPlan, k: number): number[] {
+  const a = rp.additions[k]
+  if (!a) return []
+  const clave = clavePos(a)
+  return rp.additions.reduce<number[]>((acc, b, i) => {
+    if (clavePos(b) === clave) acc.push(i)
+    return acc
+  }, [])
+}
+
+/**
+ * Mueve una posición entera (todas las piezas que hay en ella) a unos cm:
+ * lo que se arrastra o se teclea es el sitio, no una bola suelta, para que
+ * dos piezas en el mismo sitio sigan juntas al moverlo.
+ */
+function moverPiezasCm(plan: MatchingPlan, rp: RacquetPlan, ks: number[], v: number): void {
+  const arr = editedOf(plan.id, rp.racquetId)
+  if (!arr) return
+  // las piezas fijas no se tocan (van en otro array); el resto, juntas
+  const piezas = ks
+    .map((k) => arr[motorIndex(rp, k)])
+    .filter((p): p is MatchingAddition => p !== undefined)
+  if (!piezas.length) return
+  const base = piezas[0]
+  if (!base) return
+  const x = Math.min(68.5, Math.max(0, Math.round(v * 10) / 10))
+  const delta = x - base.xCm
+  for (const p of piezas) {
+    const nx = Math.min(68.5, Math.max(0, Math.round((p.xCm + delta) * 10) / 10))
+    p.xCm = nx
+    p.zone = zoneOfCm(nx)
+    p.rCm = lateralRAt(nx)
+  }
+}
+
 /** ¿Se puede mover esta bola? Solo en el plan que se está retocando. */
 function ballMovable(plan: MatchingPlan, rp: RacquetPlan, k: number): boolean {
-  return editPlanId.value === plan.id && k >= pinCount(rp.racquetId)
+  if (editPlanId.value !== plan.id) return false
+  const fijas = pinCount(rp.racquetId)
+  return grupoDe(rp, k).some((i) => i >= fijas)
+}
+
+/** ¿Se está arrastrando esta bola ahora mismo? */
+function ballOn(id: string): boolean {
+  return ballDrag.value?.ks.includes(ballPiece(id)) ?? false
 }
 
 /** Coordenada x del puntero en cm desde la base del puño (un decimal). */
@@ -706,7 +843,7 @@ function startBallDrag(evt: PointerEvent, plan: MatchingPlan, rp: RacquetPlan, i
   } catch {
     // puntero no capturable (p. ej. eventos sintéticos): se arrastra igual
   }
-  ballDrag.value = { plan, rp, k }
+  ballDrag.value = { plan, rp, ks: grupoDe(rp, k) }
 }
 
 function moveBallDrag(evt: PointerEvent): void {
@@ -714,7 +851,7 @@ function moveBallDrag(evt: PointerEvent): void {
   if (!d) return
   const cm = ballCm(evt)
   if (cm === null || !Number.isFinite(cm)) return
-  placePieceCm(d.plan, d.rp, d.k, cm)
+  moverPiezasCm(d.plan, d.rp, d.ks, cm)
 }
 
 function endBallDrag(evt: PointerEvent): void {
@@ -736,7 +873,7 @@ function ballKey(evt: KeyboardEvent, plan: MatchingPlan, rp: RacquetPlan, id: st
   const pieza = editedOf(plan.id, rp.racquetId)?.[motorIndex(rp, k)]
   if (!pieza) return
   const paso = evt.shiftKey ? 1 : 0.1
-  placePieceCm(plan, rp, k, pieza.xCm + (evt.key === 'ArrowRight' ? paso : -paso))
+  moverPiezasCm(plan, rp, grupoDe(rp, k), pieza.xCm + (evt.key === 'ArrowRight' ? paso : -paso))
 }
 
 /** Masa de una pieza: al paso del formulario; un 0 o basura no la cambia. */
@@ -915,11 +1052,18 @@ type Delta = {
  * Desviación de lo que acaba cada raqueta respecto al objetivo (C4b): el
  * peso contra el común y las demás métricas contra su tolerancia, para que
  * se vea de un vistazo si coincide o solo está dentro de la caja.
+ *
+ * Cada plan se mide contra SU objetivo: el del motor para los suyos y el
+ * de la búsqueda profunda para el suyo, que se para en otro punto de los
+ * ejes — así ningún plan sale pintado contra el número de otro.
  */
-function deltasOf(rp: RacquetPlan): Delta[] {
+function deltasOf(plan: MatchingPlan, rp: RacquetPlan): Delta[] {
   const res = result.value
-  const target = res?.target
-  if (!res || !target) return []
+  if (!res) return []
+  const profundo = plan.id === 'plan-deep' ? deepResult.value : null
+  const target = profundo ? profundo.target : res.target
+  const pesoComun = profundo ? profundo.weightTargetG : res.weightTargetG
+  if (!target || pesoComun === null) return []
   const out: Delta[] = []
   const push = (
     label: string,
@@ -954,7 +1098,7 @@ function deltasOf(rp: RacquetPlan): Delta[] {
   push(
     t('sections.igualacion.flow.lot.weightShort'),
     rp.after.weightG,
-    res.weightTargetG,
+    pesoComun,
     // la misma regla que el motor: el peso común admite ±paso/2 aunque
     // el usuario pida 0 (los dos acaban en el mismo múltiplo; `push`
     // divide entre dos por la regla «entre raquetas») — antes, con 0,
@@ -982,8 +1126,8 @@ function deltasOf(rp: RacquetPlan): Delta[] {
  * 0,03 cm de balance» del especialista. Si el margen ya es negativo no
  * se dice nada: eso lo cuenta el chip con su aspa.
  */
-function holguraOf(rp: RacquetPlan): string {
-  const ds = deltasOf(rp)
+function holguraOf(plan: MatchingPlan, rp: RacquetPlan): string {
+  const ds = deltasOf(plan, rp)
   if (ds.length === 0) return ''
   let peor = ds[0] as Delta
   for (const d of ds) if (d.sobra < peor.sobra) peor = d
@@ -1186,43 +1330,100 @@ function gramos(v: number): string {
 type Bola = { id: string; x: number; y: number; label: string; tone: 'a' | 'c'; cm: number }
 
 /**
- * Bolas a pintar en el dibujo de una raqueta: la MISMA regla del
- * laboratorio (`isPaired`), para que lo que se vea sea lo que hay que
- * montar en el banco. Las que ya ha fijado el técnico salen en verde.
+ * Bolas a pintar en el dibujo de una raqueta: una por POSICIÓN, con la
+ * masa de todas las piezas que hay ahí sumada — si el plan reparte 10 g en
+ * el mango en dos piezas, el dibujo pinta 10 g en el mango, no dos bolas
+ * de 5 la una encima de la otra. Misma regla del laboratorio
+ * (`isPaired`), para que lo que se vea sea lo que hay que montar en el
+ * banco:
  *
- *  · posición que admite pareja → **dos** bolas simétricas a ±r, con la
- *    mitad de la masa cada una (así no se mueve el twistweight);
+ *  · posición que admite pareja → **dos** bolas simétricas con la mitad
+ *    de la masa de la posición cada una (así no se mueve el tw);
  *  · el resto → **una** bola con toda la masa sobre el eje largo.
+ *
+ * Las posiciones que son solo del técnico (fijas) salen en verde.
  */
 function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
   const fijas = pinCount(rp.racquetId)
-  return rp.additions.flatMap((a: MatchingAddition, i: number): Bola[] => {
-    const tone: 'a' | 'c' = i < fijas ? 'c' : 'a'
-    if (isPaired(a)) {
-      const half = a.massG / 2
-      return [
-        {
-          id: `${i}-3`,
-          x: cmToX(a.xCm),
-          y: lateralToY(a.rCm, 1),
-          label: gramos(half),
-          tone,
-          cm: a.xCm,
-        },
-        {
-          id: `${i}-9`,
-          x: cmToX(a.xCm),
-          y: lateralToY(a.rCm, -1),
-          label: gramos(half),
-          tone,
-          cm: a.xCm,
-        },
-      ]
+  // masa total por posición: misma zona Y mismo sitio (a 0,1 cm), que es
+  // lo que hay que montar de una sentada en el banco
+  const grupos = new Map<string, { masa: number; ks: number[] }>()
+  rp.additions.forEach((a, k) => {
+    const clave = clavePos(a)
+    const cur = grupos.get(clave)
+    if (cur) {
+      cur.masa += a.massG
+      cur.ks.push(k)
+    } else {
+      grupos.set(clave, { masa: a.massG, ks: [k] })
     }
-    return [
-      { id: `${i}-e`, x: cmToX(a.xCm), y: RACQUET.axisY, label: gramos(a.massG), tone, cm: a.xCm },
-    ]
   })
+  const out: Bola[] = []
+  for (const { masa, ks } of grupos.values()) {
+    const k0 = ks[0]
+    if (k0 === undefined) continue
+    const a = rp.additions[k0]
+    if (!a) continue
+    const tone: 'a' | 'c' = ks.every((i) => i < fijas) ? 'c' : 'a'
+    if (isPaired(a)) {
+      const half = masa / 2
+      out.push({
+        id: `${k0}-3`,
+        x: cmToX(a.xCm),
+        y: lateralToY(a.rCm, 1),
+        label: gramos(half),
+        tone,
+        cm: a.xCm,
+      })
+      out.push({
+        id: `${k0}-9`,
+        x: cmToX(a.xCm),
+        y: lateralToY(a.rCm, -1),
+        label: gramos(half),
+        tone,
+        cm: a.xCm,
+      })
+    } else {
+      out.push({
+        id: `${k0}-e`,
+        x: cmToX(a.xCm),
+        y: RACQUET.axisY,
+        label: gramos(masa),
+        tone,
+        cm: a.xCm,
+      })
+    }
+  }
+  return out
+}
+
+/**
+ * Filas de la lista de masas: una por POSICIÓN con la masa sumada (mango
+ * y mango → una fila de 7,6 g), lo mismo que en el dibujo. En modo
+ * edición la lista es por pieza, porque ahí se retoca cada una.
+ */
+function addsDe(rp: RacquetPlan): { a: MatchingAddition; massG: number; pinned: boolean }[] {
+  const fijas = pinCount(rp.racquetId)
+  const grupos = new Map<string, { masa: number; ks: number[] }>()
+  rp.additions.forEach((a, k) => {
+    const clave = clavePos(a)
+    const cur = grupos.get(clave)
+    if (cur) {
+      cur.masa += a.massG
+      cur.ks.push(k)
+    } else {
+      grupos.set(clave, { masa: a.massG, ks: [k] })
+    }
+  })
+  const out: { a: MatchingAddition; massG: number; pinned: boolean }[] = []
+  for (const { masa, ks } of grupos.values()) {
+    const k0 = ks[0]
+    if (k0 === undefined) continue
+    const a = rp.additions[k0]
+    if (!a) continue
+    out.push({ a, massG: masa, pinned: ks.every((i) => i < fijas) })
+  }
+  return out
 }
 </script>
 
@@ -2034,6 +2235,35 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           <li v-if="sugerenciaTexto">{{ sugerenciaTexto }}</li>
         </ul>
 
+        <!-- Búsqueda profunda (F4): opcional, solo corre si la pide el técnico -->
+        <div class="sl-mch__deep">
+          <button
+            type="button"
+            class="sl-btn sl-btn--ghost"
+            data-testid="deep-search"
+            :disabled="deepBusy"
+            :title="t('sections.igualacion.flow.deep.runTip')"
+            @click="buscarProfunda"
+          >
+            <FontAwesomeIcon v-if="deepBusy" :icon="faCircleNotch" spin />
+            {{
+              deepBusy
+                ? t('sections.igualacion.flow.deep.running')
+                : t('sections.igualacion.flow.deep.run')
+            }}
+          </button>
+          <p v-if="deepBusy" class="sl-mch__small" role="status">
+            {{ t('sections.igualacion.flow.deep.hint') }}
+          </p>
+        </div>
+        <p class="sl-mch__note">{{ t('sections.igualacion.flow.deep.note') }}</p>
+
+        <div v-if="deepResult && deepTexto" class="sl-mch__deepOut" data-testid="deep-output">
+          <p class="sl-mch__label">{{ t('sections.igualacion.flow.deep.resultLabel') }}</p>
+          <p class="sl-mch__small" role="status">{{ deepTexto }}</p>
+          <p v-if="deepNota" class="sl-mch__small">{{ deepNota }}</p>
+        </div>
+
         <!-- M1 · solo objetivo: cuánto le falta a cada una -->
         <div v-if="cfg.mode === 'none'" class="sl-mch__block">
           <p class="sl-mch__label">{{ t('sections.igualacion.flow.result.needs') }}</p>
@@ -2065,7 +2295,11 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
           <details v-for="(plan, i) in plans" :key="plan.id" class="sl-mch__plan" open>
             <summary class="sl-mch__planHead">
               <h4 class="sl-mch__planTitle">
-                {{ t('sections.igualacion.flow.plan.title', { n: String.fromCharCode(65 + i) }) }}
+                {{
+                  plan.id === 'plan-deep'
+                    ? t('sections.igualacion.flow.deep.planTitle')
+                    : t('sections.igualacion.flow.plan.title', { n: planLetter(i) })
+                }}
               </h4>
               <p class="sl-mch__small" :title="t('sections.igualacion.flow.plan.summaryTip')">
                 {{ t('sections.igualacion.flow.plan.total', { g: fmt(plan.totalAddedG, 1) }) }}
@@ -2154,7 +2388,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                   </p>
                   <ul class="sl-mch__deltasList">
                     <li
-                      v-for="d in deltasOf(rp)"
+                      v-for="d in deltasOf(plan, rp)"
                       :key="d.label"
                       class="sl-mch__chip"
                       :class="d.ok ? 'sl-mch__chip--ok' : 'sl-mch__chip--off'"
@@ -2169,109 +2403,133 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                       <span aria-hidden="true">{{ d.ok ? '✓' : '✕' }}</span>
                     </li>
                   </ul>
-                  <p v-if="holguraOf(rp)" class="sl-mch__small">{{ holguraOf(rp) }}</p>
+                  <p v-if="holguraOf(plan, rp)" class="sl-mch__small">
+                    {{ holguraOf(plan, rp) }}
+                  </p>
                 </div>
 
                 <ul class="sl-mch__adds">
-                  <li
-                    v-for="(a, k) in rp.additions"
-                    :key="k"
-                    :class="
-                      editPlanId === plan.id && k >= pinCount(rp.racquetId)
-                        ? 'sl-mch__pieceEdit'
-                        : ''
-                    "
-                  >
-                    <!-- masa fija: intocable aquí, ya tiene su editor en el lote -->
-                    <template v-if="editPlanId !== plan.id || k < pinCount(rp.racquetId)">
-                      <span>{{ t(zoneKey(a.zone)) }}</span>
-                      <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
-                      <span v-if="k < pinCount(rp.racquetId)" class="sl-mch__pinTag">
+                  <!-- una fila por POSICIÓN, con la masa sumada: lo que
+                       hay que montar de una sentada en el banco -->
+                  <template v-if="editPlanId !== plan.id">
+                    <li v-for="(g, gi) in addsDe(rp)" :key="`${g.a.zone}-${gi}`">
+                      <span>{{ t(zoneKey(g.a.zone)) }}</span>
+                      <strong class="sl-mch__num">+{{ fmt(g.massG, 1) }} g</strong>
+                      <span v-if="g.pinned" class="sl-mch__pinTag">
                         {{ t('sections.igualacion.flow.lot.pinned') }}
                       </span>
                       <span class="sl-mch__small">
-                        <template v-if="isPaired(a)">
-                          {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
+                        <template v-if="isPaired(g.a)">
+                          {{ t('sections.igualacion.flow.plan.pair', { r: fmt(g.a.rCm, 1) }) }}
                         </template>
                         <template v-else>{{ t('sections.igualacion.flow.plan.axis') }}</template>
                       </span>
-                    </template>
+                    </li>
+                  </template>
 
-                    <!-- retocable (T8): mismo dibujo que la masa fija —
+                  <!-- en edición, pieza a pieza: cada una tiene su campo -->
+                  <template v-else>
+                    <li
+                      v-for="(a, k) in rp.additions"
+                      :key="k"
+                      :class="
+                        editPlanId === plan.id && k >= pinCount(rp.racquetId)
+                          ? 'sl-mch__pieceEdit'
+                          : ''
+                      "
+                    >
+                      <!-- masa fija: intocable aquí, ya tiene su editor en el lote -->
+                      <template v-if="k < pinCount(rp.racquetId)">
+                        <span>{{ t(zoneKey(a.zone)) }}</span>
+                        <strong class="sl-mch__num">+{{ fmt(a.massG, 1) }} g</strong>
+                        <span class="sl-mch__pinTag">
+                          {{ t('sections.igualacion.flow.lot.pinned') }}
+                        </span>
+                        <span class="sl-mch__small">
+                          <template v-if="isPaired(a)">
+                            {{ t('sections.igualacion.flow.plan.pair', { r: fmt(a.rCm, 1) }) }}
+                          </template>
+                          <template v-else>{{ t('sections.igualacion.flow.plan.axis') }}</template>
+                        </span>
+                      </template>
+
+                      <!-- retocable (T8): mismo dibujo que la masa fija —
                          campo con etiqueta, posición (con libre en cm) y
                          la papelera al final -->
-                    <template v-else>
-                      <label class="sl-mch__field">
-                        <span class="sl-mch__label">
-                          {{ t('sections.igualacion.flow.lot.pinMass') }}
-                        </span>
-                        <input
-                          class="sl-mch__input"
-                          type="number"
-                          inputmode="decimal"
-                          :min="cfg.stepG"
-                          :step="cfg.stepG"
-                          :value="massInput(a.massG)"
-                          @change="setPieceMass(plan, rp, k, $event)"
-                        />
-                      </label>
-                      <label class="sl-mch__field">
-                        <span class="sl-mch__label">
-                          {{ t('sections.igualacion.flow.lot.pinPos') }}
-                        </span>
-                        <select
-                          class="sl-mch__input"
-                          :value="a.zone"
-                          @change="
-                            movePiece(
-                              plan,
-                              rp,
-                              k,
-                              ($event.target as HTMLSelectElement).value as MatchZone['id'],
-                            )
-                          "
-                        >
-                          <option
-                            v-for="z in MATCH_ZONES"
-                            :key="z.id"
-                            :value="z.id"
-                            :disabled="cfg.bannedZones.includes(z.id)"
-                            :title="
-                              cfg.bannedZones.includes(z.id)
-                                ? t('sections.igualacion.flow.plan.zoneVetoed')
-                                : ''
+                      <template v-else>
+                        <label class="sl-mch__field">
+                          <span class="sl-mch__label">
+                            {{ t('sections.igualacion.flow.lot.pinMass') }}
+                          </span>
+                          <input
+                            class="sl-mch__input"
+                            type="number"
+                            inputmode="decimal"
+                            :min="cfg.stepG"
+                            :step="cfg.stepG"
+                            :value="massInput(a.massG)"
+                            @change="setPieceMass(plan, rp, k, $event)"
+                          />
+                        </label>
+                        <label class="sl-mch__field">
+                          <span class="sl-mch__label">
+                            {{ t('sections.igualacion.flow.lot.pinPos') }}
+                          </span>
+                          <select
+                            class="sl-mch__input"
+                            :value="a.zone"
+                            @change="
+                              movePiece(
+                                plan,
+                                rp,
+                                k,
+                                ($event.target as HTMLSelectElement).value as MatchZone['id'],
+                              )
                             "
                           >
-                            {{ t(zoneKey(z.id)) }}
-                          </option>
-                        </select>
-                      </label>
-                      <label class="sl-mch__field">
-                        <span class="sl-mch__label">
-                          {{ t('sections.igualacion.flow.plan.posCm') }}
-                        </span>
-                        <input
-                          class="sl-mch__input"
-                          type="number"
-                          inputmode="decimal"
-                          min="0"
-                          max="68.5"
-                          step="0.1"
-                          :value="cmInput(a.xCm)"
-                          @change="setPieceCm(plan, rp, k, $event)"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        class="sl-mch__icon"
-                        :aria-label="t('sections.igualacion.flow.plan.delPiece')"
-                        :title="t('sections.igualacion.flow.plan.delPiece')"
-                        @click="removePiece(plan, rp, k)"
-                      >
-                        <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
-                      </button>
-                    </template>
-                  </li>
+                            <option
+                              v-for="z in MATCH_ZONES"
+                              :key="z.id"
+                              :value="z.id"
+                              :disabled="cfg.bannedZones.includes(z.id)"
+                              :title="
+                                cfg.bannedZones.includes(z.id)
+                                  ? t('sections.igualacion.flow.plan.zoneVetoed')
+                                  : ''
+                              "
+                            >
+                              {{ t(zoneKey(z.id)) }}
+                            </option>
+                          </select>
+                        </label>
+                        <label class="sl-mch__field">
+                          <span class="sl-mch__label">
+                            {{ t('sections.igualacion.flow.plan.posCm') }}
+                          </span>
+                          <input
+                            class="sl-mch__input"
+                            type="number"
+                            inputmode="decimal"
+                            min="0"
+                            max="68.5"
+                            step="0.1"
+                            :value="cmInput(a.xCm)"
+                            @change="setPieceCm(plan, rp, k, $event)"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          class="sl-mch__icon"
+                          :aria-label="t('sections.igualacion.flow.plan.delPiece')"
+                          :title="t('sections.igualacion.flow.plan.delPiece')"
+                          @click="removePiece(plan, rp, k)"
+                        >
+                          <FontAwesomeIcon :icon="faTrash" aria-hidden="true" />
+                        </button>
+                      </template>
+                    </li>
+                  </template>
+
                   <li v-if="editPlanId === plan.id" class="sl-mch__addRow">
                     <button type="button" class="sl-btn sl-btn--ghost" @click="addPiece(plan, rp)">
                       <FontAwesomeIcon :icon="faPlus" aria-hidden="true" />
@@ -2302,9 +2560,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                         :key="b.id"
                         class="sl-mch__ball"
                         :class="{
-                          'sl-mch__ball--on':
-                            ballMovable(plan, rp, ballPiece(b.id)) &&
-                            ballDrag?.k === ballPiece(b.id),
+                          'sl-mch__ball--on': ballOn(b.id),
                           'sl-mch__ball--grab': ballMovable(plan, rp, ballPiece(b.id)),
                         }"
                         :tabindex="ballMovable(plan, rp, ballPiece(b.id)) ? 0 : -1"
@@ -2320,7 +2576,7 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
                           :y="b.y"
                           :label="b.label"
                           :tone="b.tone"
-                          :active="ballDrag?.k === ballPiece(b.id)"
+                          :active="ballOn(b.id)"
                         />
                       </g>
                     </svg>
@@ -2394,6 +2650,17 @@ function ballsOf(rp: MatchingPlan['perRacquet'][number]): Bola[] {
 .sl-mch__small {
   margin: 0;
   max-width: 68ch;
+  /* secundario: por debajo del cuerpo (16) y de los títulos (16/18) */
+  font-size: var(--sl-text-sm);
+  color: var(--sl-text-mute);
+}
+
+/* Nota de la búsqueda profunda: se lee sin acercarse, pero sigue siendo
+   texto secundario — nunca por encima del cuerpo ni de un título. */
+.sl-mch__note {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--sl-text-sm);
   color: var(--sl-text-mute);
 }
 
@@ -2986,6 +3253,25 @@ p.sl-mch__label {
   padding: var(--sl-space-2) var(--sl-space-3);
   border: 1px solid var(--sl-border);
   border-radius: var(--sl-radius-md);
+}
+
+/* Búsqueda profunda (F4): botón opcional y su respuesta */
+.sl-mch__deep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-3);
+}
+
+.sl-mch__deepOut {
+  display: grid;
+  gap: var(--sl-space-2);
+  margin: 0;
+  padding: var(--sl-space-3);
+  border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-md);
+  color: var(--sl-text);
+  font-size: var(--sl-text-sm);
 }
 
 /* T5: el combo de presentación, pegado a los planes; ancho para que se

@@ -364,6 +364,21 @@
           "needs": "Mass each racquet is missing",
           "onlyTargetNote": "Target only mode: only the common weight and how much each racquet is missing are worked out. To see where every gram goes and each racquet's scheme, pick “With a plan” above."
         },
+        "deep": {
+          "title": "Deep search",
+          "resultLabel": "Result",
+          "planTitle": "Deep search plan",
+          "run": "Deep search",
+          "running": "Calculating…",
+          "note": "The motor gives you a very good plan in milliseconds, but without a guarantee that no better one exists. This button gives that guarantee: it goes through every possible split and tells you whether yours is already the best possible, or what the best one is. Takes a few seconds and only runs when you ask.",
+          "runTip": "Checks every possible split and guarantees that the plan you have is the best possible.",
+          "hint": "Checking every possible split…",
+          "better": "Better plan: {w} g common, against {motor} g.",
+          "same": "Already at the minimum: {w} g common.",
+          "certified": "Nothing better: {pesos} weights checked in {ms} ms.",
+          "partial": "Stopped after {ms} ms ({pesos} weights checked): not everything could be checked.",
+          "noPlan": "No feasible split below the motor."
+        },
         "reason": {
           "empty": "The lot is empty.",
           "missingTw": "In pro mode every racquet needs twistweight: fill it in or turn pro mode off.",

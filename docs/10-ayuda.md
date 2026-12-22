@@ -7,7 +7,7 @@
 | Pestaña | Qué cubre |
 | --- | --- |
 | **Personalización** | Los dos flujos —Directa e Inversa—, qué es cada uno y cómo se usa |
-| **Igualación** | El lote, el objetivo, la tolerancia y los avisos |
+| **Igualación** | El lote, el objetivo, la tolerancia, los planes, la búsqueda profunda y los avisos |
 | **Análisis** | El informe, la comparativa y las acciones de cada guardado |
 | **Experimentación** | Pesos, consejos, datos y comparativa |
 | **Configuración** | Las cinco pestañas y qué se ajusta en cada una |

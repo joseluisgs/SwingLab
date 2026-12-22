@@ -14,10 +14,20 @@ Pensada para quien prepara dos o tres raquetas idénticas y no quiere estar repi
 ## Lo que verás
 
 - **Techos y zonas**: hasta dónde se puede llegar en cada magnitud y qué zonas están vetadas.
-- **Desviación por raqueta** bajo cada tabla, para ver de un vistazo cuánto se separa cada una.
+- **Desviación por raqueta** bajo cada tabla, para ver de un vistazo cuánto se separa cada una. Cada plan se mide contra **su propio** objetivo: ningún plan sale pintado con los números de otro.
+- **Masas sumadas por posición**: si una misma posición lleva varias piezas, la lista y el dibujo muestran una sola fila con el total —dos piezas en el mango salen como «Mango +7,8 g», no como dos filas—. El esquema pinta una bola por posición con toda la masa ahí acumulada.
 - **Avisos de «sin red de seguridad»** cuando la solución se queda fuera de lo razonable.
 - **Botón de pesa en la fila del lote** —abre un formulario con la masa, la posición y la casilla «en todas las raquetas»—, y la píldora `fijo +5,0 g · 67 cm` que marca lo que ya está decidido.
 - **Masa fija**: si fijas una masa, pasa al estado base de la raqueta, se veta su zona solo para ella y el plan la señala primero como «Fijo por ti».
+
+## La búsqueda profunda
+
+Botón **opcional** al final del resultado. El motor ya devuelve un plan bueno en milisegundos, pero sin garantía de que no exista otro mejor; este botón da esa garantía.
+
+- Recorre **todos** los repartos posibles, sin atajos, y responde de dos formas: **certificado** de que no hay nada mejor, o **un plan mejor** con sus números. Si se gasta el presupuesto de cálculo, lo dice y no certifica a medias.
+- **No corre solo**: solo cuando lo pide el técnico, y tarda unos segundos (un par de segundos en el lote de ejemplo).
+- Cuando termina, su plan entra en la lista con el título **«Plan búsqueda profunda»**, se **ordena junto con los demás** —el selector «Ordenar los planes por» lo incluye— y se retoca a mano igual que cualquier otro.
+- Sus lecturas de peso, balance y SW se comparan contra **su** objetivo, no contra el del motor.
 
 ## Qué puedes hacer desde aquí
 

@@ -365,6 +365,21 @@
           "needs": "Masa que le falta a cada raqueta",
           "onlyTargetNote": "Modo «Solo objetivo»: solo se calcula el peso común y la masa que le falta a cada una. Para ver dónde va cada gramo y el esquema de cada raqueta, elige «Con plan» arriba."
         },
+        "deep": {
+          "title": "Búsqueda profunda",
+          "resultLabel": "Resultado",
+          "planTitle": "Plan búsqueda profunda",
+          "run": "Búsqueda profunda",
+          "running": "Calculando…",
+          "note": "El motor te da un plan muy bueno en milisegundos, pero sin garantía de que no exista otro mejor. Este botón da esa garantía: recorre todos los repartos posibles y te dice si el que tienes es ya el mejor posible, o cuál es el mejor que existe. Tarda unos segundos y solo corre cuando lo pides.",
+          "runTip": "Comprueba todos los repartos posibles y te da la garantía de que el plan que tienes es el mejor posible.",
+          "hint": "Mirando todos los repartos posibles…",
+          "better": "Mejor plan: {w} g comunes, frente a los {motor} g del motor.",
+          "same": "Ya está en el mínimo: {w} g comunes.",
+          "certified": "No hay nada mejor: revisados {pesos} pesos en {ms} ms.",
+          "partial": "Se cortó por tiempo tras {ms} ms ({pesos} pesos revisados): no se pudo comprobar todo.",
+          "noPlan": "No hay reparto posible por debajo del motor."
+        },
         "reason": {
           "empty": "El lote está vacío.",
           "missingTw": "En modo pro todas las raquetas necesitan twistweight: complétalo o desactiva el modo pro.",
@@ -526,7 +541,11 @@
         },
         "planes": {
           "title": "Los planes",
-          "text": "Primero calcula cuánta masa hace falta como mínimo. Después reparte hasta tres planes que no se pueden mejorar entre sí: el más ligero, el que usa menos piezas y el que evita el aro para no estropear la jugabilidad. Van ordenados de más a menos polarizado y cada uno trae su desglose por raqueta, el esquema dibujado y las lecturas de peso, balance y SW de cada una. Si alguno se pasa de tus techos, lo avisa en su fila. Y si quieres tocarlo a mano, se puede: la app vuelve a comprobar el resultado."
+          "text": "Primero calcula cuánta masa hace falta como mínimo. Después reparte hasta tres planes que no se pueden mejorar entre sí: el más ligero, el que usa menos piezas y el que evita el aro para no estropear la jugabilidad. Van ordenados de más a menos polarizado —el selector «Ordenar los planes por» lo cambia— y cada uno trae su desglose por raqueta, el esquema dibujado y las lecturas de peso, balance y SW de cada una. Cada plan se mide contra su propio objetivo, así que ninguno sale pintado con los números del otro. Las masas que caen en la misma posición salen sumadas, en la lista y en el dibujo: si el mango lleva dos piezas, verás una sola fila de mango con el total. Si alguno se pasa de tus techos, lo avisa en su fila. Y si quieres tocarlo a mano, se puede: la app vuelve a comprobar el resultado."
+        },
+        "profunda": {
+          "title": "La búsqueda profunda",
+          "text": "Al final del resultado tienes un botón opcional, «Búsqueda profunda». El motor ya te da un plan bueno en milisegundos, pero sin garantía de que no exista otro mejor; este botón da esa garantía. Recorre todos los repartos posibles, sin atajos, y te contesta de dos formas: o te certifica que el plan que tienes es ya el mejor posible, o te enseña uno mejor con sus números. Puede tardar unos segundos y no corre solo: solo cuando lo pides. Cuando termina, su plan entra en la lista con los demás con el título «Plan búsqueda profunda» y se ordena igual que ellos, así que puedes retocarlo a mano como cualquier otro."
         },
         "guardar": {
           "title": "Guardar el set",

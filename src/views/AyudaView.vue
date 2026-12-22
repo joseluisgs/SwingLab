@@ -29,7 +29,7 @@ interface Seccion {
 
 const SECCIONES: readonly Seccion[] = [
   { id: 'personalizacion', items: ['flujos', 'directa', 'inversa', 'guardar'] },
-  { id: 'igualacion', items: ['lote', 'objetivo', 'planes', 'guardar'] },
+  { id: 'igualacion', items: ['lote', 'objetivo', 'planes', 'profunda', 'guardar'] },
   { id: 'analisis', items: ['ficha', 'informe', 'comparativa', 'guardar'] },
   { id: 'experimentacion', items: ['pestanas', 'pesos', 'informe', 'recetas'] },
   {
