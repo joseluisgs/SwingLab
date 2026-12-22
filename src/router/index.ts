@@ -1,14 +1,20 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+// La home es la única que NO va perezosa: es la página que más se visita
+// y la que mide Lighthouse. Con su chunk aparte, el título llegaba
+// después de una petición más y el LCP subía medio segundo (medido el
+// 22/12/2026); pesa0,9 kB gzip, así que entra en el bundle de entrada.
+import HomeView from '@/views/HomeView.vue'
 
 /**
- * Rutas con carga perezosa (doc 15 §1): cada vista es su propio chunk.
- * `meta.transition` alimenta el `<Transition>` por vista de `App.vue`.
+ * Rutas con carga perezosa (doc 15 §1): cada vista es su propio chunk,
+ * salvo la home. `meta.transition` alimenta el `<Transition>` por vista
+ * de `App.vue`.
  */
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('@/views/HomeView.vue'),
+    component: HomeView,
     meta: { titleKey: 'nav.home', transition: 'sl-fade-up' },
   },
   {

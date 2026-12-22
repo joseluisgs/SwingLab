@@ -1,6 +1,26 @@
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
+
+/**
+ * Mensajes ya compilados en el build.
+ *
+ * Por defecto vue-i18n se empaqueta con su **compilador de mensajes**
+ * (~56 kB de fuentes) para traducir en caliente; con este plugin los
+ * JSON de `src/locales` salen convertidos en funciones y se apunta al
+ * build **runtime only** (`vue-i18n.runtime.esm-bundler`), así que el
+ * compilador no viaja en el bundle. Es lo que recomendaba la propia
+ * documentación de vue-i18n para bajar el peso de la primera carga.
+ */
+const mensajes = VueI18nPlugin({
+  include: resolve(dirname(fileURLToPath(import.meta.url)), 'src/locales/**'),
+  runtimeOnly: true,
+  // los mensajes ya salen compilados del build, así que el compilador
+  // (`@intlify/message-compiler`, ~56 kB de fuentes) no hace falta
+  dropMessageCompiler: true,
+})
 
 /**
  * KaTeX reparte cada una de sus caras en woff2 + woff + ttf. Los
@@ -58,10 +78,16 @@ const precargaFuentes = (): Plugin => ({
     if (item.type !== 'asset') return
     const html = String(item.source)
     if (html.includes('rel="preload"')) return
-    // solo el subset `latin`: el español no necesita greek/cyrillic
-    const fuentes = Object.keys(bundle).filter((n) =>
-      /^ubuntu-(?:mono-)?latin-\d+-normal-.+\.woff2$/.test(n.split('/').pop() ?? ''),
-    )
+    // solo el subset `latin` y solo lo que se pinta en la primera
+    // pantalla: el mono 700 (números en negrita) no se usa en la home
+    // y precargarlo eran 25 kB de regalo en cada visita
+    const fuentes = Object.keys(bundle).filter((n) => {
+      const nombre = n.split('/').pop() ?? ''
+      return (
+        /^ubuntu-(?:mono-)?latin-\d+-normal-.+\.woff2$/.test(nombre) &&
+        !/mono-latin-700/.test(nombre)
+      )
+    })
     if (!fuentes.length) return
     const enlaces = fuentes
       .map((n) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${n}">`)
@@ -83,7 +109,7 @@ const racqixProxy: ProxyOptions = {
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
-  plugins: [vue(), quitaTtfKatex(), precargaFuentes()],
+  plugins: [vue(), mensajes, quitaTtfKatex(), precargaFuentes()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
